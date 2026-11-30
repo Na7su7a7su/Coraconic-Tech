@@ -23,11 +23,12 @@ import net.minecraft.world.entity.player.Inventory;
 /**
  * 合金仪 Enhanced 的客户端界面。
  *
- * <p>显示三条独立生产线、共享放电槽、能量缓存和三个独立进度条。
+ * <p>显示三个原料槽、一个成品槽、一个充电槽、能量缓存、中央进度条和
+ * 玩家背包。
  *
- * <p>Client screen for Alloying Machine Enhanced. It shows three independent
- * production lines, the shared discharge slot, the energy buffer, and three
- * separate progress bars.
+ * <p>Client screen for Alloying Machine Enhanced. It shows three input slots, one
+ * output slot, one charging slot, the energy buffer, a central progress bar,
+ * and the player inventory.
  */
 public class AlloyingMachineEnhancedScreen
   extends AbstractContainerScreen<AlloyingMachineEnhancedMenu>
@@ -40,14 +41,13 @@ public class AlloyingMachineEnhancedScreen
     );
 
   private static final int BAR_X = 149;
-  private static final int BAR_Y = 17;
+  private static final int BAR_Y = 13;
   private static final int BAR_WIDTH = 14;
   private static final int BAR_HEIGHT = 54;
   private static final int ENERGY_COLOR = 0x9A4FD784;
 
-  private static final int PROGRESS_X = 83;
-  private static final int PROGRESS_START_Y = 23;
-  private static final int PROGRESS_LINE_SPACING = 28;
+  private static final int PROGRESS_X = 63;
+  private static final int PROGRESS_Y = 42;
   private static final int PROGRESS_WIDTH = 30;
   private static final int PROGRESS_HEIGHT = 8;
   private static final int PROGRESS_COLOR = 0xFF4FD784;
@@ -59,7 +59,7 @@ public class AlloyingMachineEnhancedScreen
   ) {
     super(menu, playerInventory, title);
     this.imageWidth = 176;
-    this.imageHeight = 192;
+    this.imageHeight = 184;
     this.inventoryLabelY = this.imageHeight - 94;
   }
 
@@ -105,6 +105,7 @@ public class AlloyingMachineEnhancedScreen
 
     int energyX = this.leftPos + BAR_X;
     int energyY = this.topPos + BAR_Y;
+
     long capacity = menu.getCapacity();
     double energyRatio = capacity <= 0L
       ? 0.0D
@@ -126,36 +127,27 @@ public class AlloyingMachineEnhancedScreen
       );
     }
 
-    for (
-      int lineIndex = 0;
-      lineIndex < AlloyingMachineEnhancedMenu.LINE_COUNT;
-      lineIndex++
-    ) {
-      int progressX = this.leftPos + PROGRESS_X;
-      int progressY =
-        this.topPos +
-        PROGRESS_START_Y +
-        lineIndex * PROGRESS_LINE_SPACING;
-      int maxProgress = menu.getMaxProgress(lineIndex);
-      double progressRatio = maxProgress <= 0
-        ? 0.0D
-        : Mth.clamp(
-            (double) menu.getProgress(lineIndex) / (double) maxProgress,
-            0.0D,
-            1.0D
-          );
-      int progressFilled = (int) Math.round(
-        PROGRESS_WIDTH * progressRatio
-      );
-      if (progressFilled > 0) {
-        graphics.fill(
-          progressX,
-          progressY,
-          progressX + progressFilled,
-          progressY + PROGRESS_HEIGHT,
-          PROGRESS_COLOR
+    int progressX = this.leftPos + PROGRESS_X;
+    int progressY = this.topPos + PROGRESS_Y;
+    int maxProgress = menu.getMaxProgress();
+    double progressRatio = maxProgress <= 0
+      ? 0.0D
+      : Mth.clamp(
+          (double) menu.getProgress() / (double) maxProgress,
+          0.0D,
+          1.0D
         );
-      }
+    int progressFilled = (int) Math.round(
+      PROGRESS_WIDTH * progressRatio
+    );
+    if (progressFilled > 0) {
+      graphics.fill(
+        progressX,
+        progressY,
+        progressX + progressFilled,
+        progressY + PROGRESS_HEIGHT,
+        PROGRESS_COLOR
+      );
     }
   }
 

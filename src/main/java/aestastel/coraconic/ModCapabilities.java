@@ -45,12 +45,12 @@ public final class ModCapabilities {
     );
     event.registerBlockEntity(
       Capabilities.ItemHandler.BLOCK,
-      ModBlockEntityType.ITEM_STORAGE_UNIT_REFINED_ENTITY.get(),
+      ModBlockEntityType.ITEM_STORAGE_UNIT_ENHANCED_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getItemHandler()
     );
     event.registerBlockEntity(
       Capabilities.ItemHandler.BLOCK,
-      ModBlockEntityType.ITEM_STORAGE_UNIT_ENHANCED_ENTITY.get(),
+      ModBlockEntityType.ITEM_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getItemHandler()
     );
 
@@ -58,7 +58,7 @@ public final class ModCapabilities {
     // Energy storage units: expose their FE storage on every side.
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.ENERGY_STORAGE_UNIT_REFINED_ENTITY.get(),
+      ModBlockEntityType.ENERGY_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
@@ -68,7 +68,7 @@ public final class ModCapabilities {
     );
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.ENERGY_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+      ModBlockEntityType.ENERGY_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
 
@@ -76,12 +76,12 @@ public final class ModCapabilities {
     // Solar generators: expose face-mode-gated buffer access on every side.
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.ALLOYING_MACHINE_REFINED_ENTITY.get(),
+      ModBlockEntityType.ALLOYING_MACHINE_ENHANCED_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.ALLOYING_MACHINE_ENHANCED_ENTITY.get(),
+      ModBlockEntityType.ALLOYING_MACHINE_ASCENDANT_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
@@ -96,7 +96,7 @@ public final class ModCapabilities {
     );
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.SMELTING_METALLURGY_MACHINE_REFINED_ENTITY.get(),
+      ModBlockEntityType.SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
@@ -116,12 +116,12 @@ public final class ModCapabilities {
     );
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.GEOMAGNETIC_GENERATOR_REFINED_ENTITY.get(),
+      ModBlockEntityType.GEOMAGNETIC_GENERATOR_ENHANCED_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.GEOMAGNETIC_GENERATOR_ENHANCED_ENTITY.get(),
+      ModBlockEntityType.GEOMAGNETIC_GENERATOR_ASCENDANT_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
@@ -131,12 +131,12 @@ public final class ModCapabilities {
     );
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.SOLAR_GENERATOR_REFINED_ENTITY.get(),
+      ModBlockEntityType.SOLAR_GENERATOR_ENHANCED_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.SOLAR_GENERATOR_ENHANCED_ENTITY.get(),
+      ModBlockEntityType.SOLAR_GENERATOR_ASCENDANT_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
@@ -147,9 +147,9 @@ public final class ModCapabilities {
 
     // 能量存储单元物品：让物品本身也能作为 FE 容器被充放电。
     // Energy storage unit items: expose their own FE storage for charging.
-    registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_REFINED.get());
+    registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
-    registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+    registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
   }
 
   private static void registerEnergyItem(

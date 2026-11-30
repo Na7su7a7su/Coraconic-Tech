@@ -33,12 +33,10 @@ import net.minecraft.world.phys.HitResult;
 /**
  * 合金仪（Enhanced）方块。
  *
- * <p>负责创建方块实体、打开界面，并在破坏时保留缓存、槽位内容与三条
- * 生产线的加工进度。
+ * <p>负责创建方块实体、打开界面，并在破坏时保留缓存和槽位内容。
  *
  * <p>Alloying Machine Enhanced block. It creates the block entity, opens the
- * GUI, and preserves the buffer, slot contents, and all three production-line
- * progress values when broken.
+ * GUI, and preserves the buffer and slot contents when broken.
  */
 public class AlloyingMachineEnhancedBlock
   extends Block
@@ -130,7 +128,7 @@ public class AlloyingMachineEnhancedBlock
         AlloyingMachineEnhancedBlockEntity blockEntity &&
       (blockEntity.getEnergyStoredLong() > 0L ||
         !blockEntity.isEmpty() ||
-        blockEntity.hasProgress())
+        blockEntity.getProgress() > 0)
     ) {
       ItemStack stack = new ItemStack(this);
       blockEntity.saveToItem(stack, level.registryAccess());

@@ -25,43 +25,41 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * 合金仪 Enhanced 菜单：三条独立生产线、一个共享放电槽和玩家背包。
+ * 合金仪 Enhanced 菜单：三个原料槽、一个成品槽、一个放电槽和玩家背包。
  *
- * <p>能量与三条生产线的进度通过数据槽同步。
+ * <p>能量与进度通过数据槽同步；放电槽只接受可提取能量的物品。
  *
- * <p>Alloying Machine Enhanced menu with three independent production lines, one
- * shared discharge slot, and the player inventory. Energy and all three
- * production-line progress values are synchronized through data slots.
+ * <p>Alloying Machine Enhanced menu with three input slots, one output slot, one
+ * discharge slot, and the player inventory. Energy and progress are synchronized
+ * through data slots; the discharge slot only accepts energy-extractable items.
  */
 public class AlloyingMachineEnhancedMenu extends AbstractContainerMenu {
 
-  public static final int LINE_COUNT =
-    AlloyingMachineEnhancedBlockEntity.LINE_COUNT;
-  public static final int INPUT_SLOTS =
-    AlloyingMachineEnhancedBlockEntity.INPUT_SLOT_COUNT;
-  public static final int OUTPUT_SLOT_START =
-    AlloyingMachineEnhancedBlockEntity.OUTPUT_SLOT_START;
-  public static final int DISCHARGE_SLOT =
-    AlloyingMachineEnhancedBlockEntity.DISCHARGE_SLOT;
   public static final int MACHINE_SLOTS =
     AlloyingMachineEnhancedBlockEntity.SLOT_COUNT;
+  public static final int INPUT_SLOTS =
+    AlloyingMachineEnhancedBlockEntity.INPUT_SLOT_COUNT;
+  public static final int OUTPUT_SLOT =
+    AlloyingMachineEnhancedBlockEntity.OUTPUT_SLOT;
+  public static final int DISCHARGE_SLOT =
+    AlloyingMachineEnhancedBlockEntity.DISCHARGE_SLOT;
 
-  private static final int PLAYER_INVENTORY_Y = 110;
-  private static final int HOTBAR_Y = 168;
+  private static final int PLAYER_INVENTORY_Y = 102;
+  private static final int HOTBAR_Y = 160;
   private static final int ENERGY_LOW_INDEX = 0;
   private static final int ENERGY_HIGH_INDEX = 1;
-  private static final int PROGRESS_START_INDEX = 2;
-  private static final int MAX_PROGRESS_START_INDEX = 5;
-  private static final int DATA_COUNT = 8;
+  private static final int PROGRESS_INDEX = 2;
+  private static final int MAX_PROGRESS_INDEX = 3;
+  private static final int DATA_COUNT = 4;
 
   private final AlloyingMachineEnhancedBlockEntity blockEntity;
   private final long capacity;
   private final ContainerData data;
   private final boolean clientSide;
-  private final int[] progress = new int[LINE_COUNT];
-  private final int[] maxProgress = new int[LINE_COUNT];
   private int energyLow;
   private int energyHigh;
+  private int progress;
+  private int maxProgress = AlloyingMachineEnhancedBlockEntity.MAX_PROGRESS;
 
   public AlloyingMachineEnhancedMenu(
     int containerId,
@@ -84,7 +82,7 @@ public class AlloyingMachineEnhancedMenu extends AbstractContainerMenu {
     AlloyingMachineEnhancedBlockEntity blockEntity,
     long capacity
   ) {
-    super(ModMenuType.ALLOYING_MACHINE_ENHANCED.get(), containerId);
+    super(ModMenuType.ALLOYING_MACHINE.get(), containerId);
     checkContainerSize(container, MACHINE_SLOTS);
     this.blockEntity = blockEntity;
     this.capacity = capacity;
@@ -94,61 +92,38 @@ public class AlloyingMachineEnhancedMenu extends AbstractContainerMenu {
       long stored = blockEntity.getEnergyStoredLong();
       this.energyLow = (int) stored;
       this.energyHigh = (int) (stored >>> 32);
-      for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
-        this.progress[lineIndex] = blockEntity.getProgress(lineIndex);
-        this.maxProgress[lineIndex] = blockEntity.getMaxProgress(lineIndex);
-      }
+      this.progress = blockEntity.getProgress();
+      this.maxProgress = blockEntity.getMaxProgress();
 
       this.data = new ContainerData() {
         @Override
         public int get(int index) {
           if (index == ENERGY_LOW_INDEX) {
-            return clientSide
-              ? energyLow
-              : (int) blockEntity.getEnergyStoredLong();
+            return (int) blockEntity.getEnergyStoredLong();
           }
           if (index == ENERGY_HIGH_INDEX) {
-            return clientSide
-              ? energyHigh
-              : (int) (blockEntity.getEnergyStoredLong() >>> 32);
+            return (int) (blockEntity.getEnergyStoredLong() >>> 32);
           }
-          if (
-            index >= PROGRESS_START_INDEX &&
-            index < PROGRESS_START_INDEX + LINE_COUNT
-          ) {
-            int lineIndex = index - PROGRESS_START_INDEX;
-            return clientSide
-              ? progress[lineIndex]
-              : blockEntity.getProgress(lineIndex);
+          if (index == PROGRESS_INDEX) {
+            return clientSide ? progress : blockEntity.getProgress();
           }
-          int lineIndex = index - MAX_PROGRESS_START_INDEX;
           return clientSide
-            ? maxProgress[lineIndex]
-            : blockEntity.getMaxProgress(lineIndex);
+            ? maxProgress
+            : blockEntity.getMaxProgress();
         }
 
         @Override
         public void set(int index, int value) {
           if (index == ENERGY_LOW_INDEX) {
             energyLow = value;
-            if (!clientSide) {
-              blockEntity.setEnergyStored(join(energyLow, energyHigh));
-            }
+            blockEntity.setEnergyStored(join(energyLow, energyHigh));
           } else if (index == ENERGY_HIGH_INDEX) {
             energyHigh = value;
-            if (!clientSide) {
-              blockEntity.setEnergyStored(join(energyLow, energyHigh));
-            }
-          } else if (
-            index >= PROGRESS_START_INDEX &&
-            index < PROGRESS_START_INDEX + LINE_COUNT
-          ) {
-            progress[index - PROGRESS_START_INDEX] = value;
-          } else if (
-            index >= MAX_PROGRESS_START_INDEX &&
-            index < MAX_PROGRESS_START_INDEX + LINE_COUNT
-          ) {
-            maxProgress[index - MAX_PROGRESS_START_INDEX] = value;
+            blockEntity.setEnergyStored(join(energyLow, energyHigh));
+          } else if (index == PROGRESS_INDEX) {
+            progress = value;
+          } else {
+            maxProgress = value;
           }
         }
 
@@ -161,38 +136,31 @@ public class AlloyingMachineEnhancedMenu extends AbstractContainerMenu {
       this.data = new SimpleContainerData(DATA_COUNT);
     }
 
-    for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
-      int inputBase = lineIndex * 3;
-      int rowY = 19 + lineIndex * 28;
-      addSlot(new Slot(container, inputBase, 22, rowY) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return true;
-        }
-      });
-      addSlot(new Slot(container, inputBase + 1, 42, rowY) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return true;
-        }
-      });
-      addSlot(new Slot(container, inputBase + 2, 62, rowY) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return true;
-        }
-      });
-      addSlot(
-        new Slot(container, OUTPUT_SLOT_START + lineIndex, 118, rowY) {
-          @Override
-          public boolean mayPlace(ItemStack stack) {
-            return false;
-          }
-        }
-      );
-    }
-
-    addSlot(new Slot(container, DISCHARGE_SLOT, 148, 74) {
+    addSlot(new Slot(container, 0, 59, 17) {
+      @Override
+      public boolean mayPlace(ItemStack stack) {
+        return true;
+      }
+    });
+    addSlot(new Slot(container, 1, 38, 38) {
+      @Override
+      public boolean mayPlace(ItemStack stack) {
+        return true;
+      }
+    });
+    addSlot(new Slot(container, 2, 59, 59) {
+      @Override
+      public boolean mayPlace(ItemStack stack) {
+        return true;
+      }
+    });
+    addSlot(new Slot(container, OUTPUT_SLOT, 103, 38) {
+      @Override
+      public boolean mayPlace(ItemStack stack) {
+        return false;
+      }
+    });
+    addSlot(new Slot(container, DISCHARGE_SLOT, 148, 72) {
       @Override
       public boolean mayPlace(ItemStack stack) {
         return canDischarge(stack);
@@ -251,22 +219,19 @@ public class AlloyingMachineEnhancedMenu extends AbstractContainerMenu {
   }
 
   public long getEnergy() {
-    return join(
-      this.data.get(ENERGY_LOW_INDEX),
-      this.data.get(ENERGY_HIGH_INDEX)
-    );
+    return join(this.data.get(ENERGY_LOW_INDEX), this.data.get(ENERGY_HIGH_INDEX));
   }
 
   public long getCapacity() {
     return this.capacity;
   }
 
-  public int getProgress(int lineIndex) {
-    return this.data.get(PROGRESS_START_INDEX + lineIndex);
+  public int getProgress() {
+    return this.data.get(PROGRESS_INDEX);
   }
 
-  public int getMaxProgress(int lineIndex) {
-    return this.data.get(MAX_PROGRESS_START_INDEX + lineIndex);
+  public int getMaxProgress() {
+    return this.data.get(MAX_PROGRESS_INDEX);
   }
 
   @Override
@@ -292,11 +257,11 @@ public class AlloyingMachineEnhancedMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
       }
     } else {
-      boolean movedToDischarge =
+      boolean movedToCharge =
         canDischarge(stack) &&
         moveItemStackTo(stack, DISCHARGE_SLOT, DISCHARGE_SLOT + 1, false);
       if (
-        !movedToDischarge &&
+        !movedToCharge &&
         !moveItemStackTo(stack, 0, INPUT_SLOTS, false)
       ) {
         return ItemStack.EMPTY;

@@ -38,8 +38,8 @@ import net.minecraft.world.phys.HitResult;
  * 为 9 行，等级越高列数越多：
  * <ul>
  *   <li>初始：9 行 × 9 列 = 81 格；</li>
- *   <li>精善：9 行 × 18 列 = 162 格；</li>
- *   <li>强化：9 行 × 27 列 = 243 格。</li>
+ *   <li>强化：9 行 × 18 列 = 162 格；</li>
+ *   <li>跃升：9 行 × 27 列 = 243 格。</li>
  * </ul>
  *
  * <p>Item Storage Unit block shared by all tiers. The block entity type and capacity
@@ -49,8 +49,8 @@ import net.minecraft.world.phys.HitResult;
 public class ItemStorageUnitBlock extends Block implements EntityBlock {
 
   public static final int SLOTS_PRIMITIVE = 81;
-  public static final int SLOTS_REFINED = 162;
-  public static final int SLOTS_ENHANCED = 243;
+  public static final int SLOTS_ENHANCED = 162;
+  public static final int SLOTS_ASCENDANT = 243;
 
   public static final DirectionProperty FACING =
     HorizontalDirectionalBlock.FACING;

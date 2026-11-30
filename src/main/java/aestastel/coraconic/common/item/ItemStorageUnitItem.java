@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.Block;
 public class ItemStorageUnitItem extends BlockItem {
 
   /** 与物品存储界面的分级配色区分开的黄色空间条。 */
-  private static final int BAR_COLOR = 0xFFD54F;
+  private static final int BAR_COLOR = 0xCC9900;
 
   private final int totalSlots;
 

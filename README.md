@@ -23,27 +23,27 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.8b`
-- 最近版本提交：`0.0.8b_B_261120_b`
-- 最后更新：2026-11-20
+- `mod_version`：`0.0.8c`
+- 最近版本提交：`0.0.8c_A_261130_a`
+- 最后更新：2026-11-30
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**
 
 ### 最近更新
 
+- `0.0.8c_A_261130_a`：将 Tier 命名统一为 Primitive / Enhanced / Ascendant / Superior（初始 / 强化 / 跃升 / 卓越）；重命名相关方块、物品、贴图、标签与语言键；将能量存储单元与能量中心芯片对齐到四个 Tier；注册晶圆、澄澈晶圆与运算电路，补齐配方、标签和语言；黄昏羽毛加入抗火属性并补全四语；主版本号提升为 `0.0.8c`。
 - `0.0.8b_B_261120_b`：注册晶圆与澄澈晶圆；加入晶圆合成配方、澄澈晶圆熔炉/高炉配方及对应解锁进度；新增 `c:wafer`、`c:wafers`、`c:wafer/basic`、`c:wafer/clear` 标签；修正澄澈晶圆配方 ID 冲突。
-- `0.0.8b_A_261120_a`：注册运算电路 初始/精善/强化/卓越，使用现有贴图并加入主创造栏；新增 `c:circuits` 总标签与 `c:circuits/basic`、`primitive`、`advanced`、`refined`、`elite`、`enhanced`、`ultimate`、`superior` 等级标签；主版本号提升为 `0.0.8b`。
-- `0.0.8a_A_261119_d`：完成机器 Tier 迁移与语义化命名；移除机器、存储单元、语言键、纹理与配方中的 MK 命名；统一中英文为“机器名 + 等级后缀”，中文等级为初始/精善/强化/卓越，英文为 Primitive/Refined/Enhanced/Superior；物品存储单元改用 `item_storage_unit_primitive` / `refined` / `enhanced`，但不接入 Tier 系统；新增 NeoForge GameTest 覆盖 Tier、持久化、Capability 与生产线布局；主版本号提升为 `0.0.8a`。
+- `0.0.8b_A_261120_a`：注册运算电路 初始/强化/跃升/卓越，使用现有贴图并加入主创造栏；新增 `c:circuits` 总标签与 `c:circuits/basic`、`primitive`、`advanced`、`enhanced`、`elite`、`ascendant`、`ultimate`、`superior` 等级标签；主版本号提升为 `0.0.8b`。
+- `0.0.8a_A_261119_d`：完成机器 Tier 迁移与语义化命名；移除机器、存储单元、语言键、纹理与配方中的 MK 命名；统一中英文为“机器名 + 等级后缀”，中文等级为初始/强化/跃升/卓越，英文为 Primitive/Enhanced/Ascendant/Superior；物品存储单元改用 `item_storage_unit_primitive` / `enhanced` / `ascendant`，但不接入 Tier 系统；新增 NeoForge GameTest 覆盖 Tier、持久化、Capability 与生产线布局；主版本号提升为 `0.0.8a`。
 - `0.0.7i|C_261119_b`：修复器械组合仪原料竞争时的匹配与扣除逻辑，改用最大流分配；增加能耗非负校验；将 `insassemble` 配方路径更正为 `instrument_assembling`，并清理旧资源。
 - `0.0.7i'B_261119_a`：注册能量中心芯片 LV0–LV3；将扳手重命名为配置手柄，更新物品 ID、类名、网络包与纹理；新增配置手柄合成配方。
 - `0.0.7i'A_261118_c`：将公共代码移动到 `aestastel.coraconic.common` 包，保留根包入口类与 `client` 包；将数据生成器按 `recipe`、`tag`、`model`、`loot` 分类；主版本号提升为 `0.0.7i`。
 - `0.0.7h'B_261118_b`：添加烬龙金属锭、烬龙金属粒与烬龙金属块的压缩和分解配方。
 - `0.0.7h'A_261118_a`：注册硅与烬龙系列，新增硅、烬龙金属锭、烬龙金属粒、烬龙金刚晶体、烬龙金属块、烬龙元素与烬龙核心，补齐通用标签、创造栏与四语名称；所有烬龙物品与方块物品加入抗火属性；新增烬龙核心合成配方、烬龙金属锭合成与合金配方，并调整腾龙金属锭合金耗能；主版本号提升为 `0.0.7h`。
 - `0.0.7'B_261117_b`：更新 README 中的版本提交记录。
-- `0.0.7g'A_261117_a`：新增器械组合仪，提供 `256,000,000 FE` 缓存、`19,600 FE/t` 最大输入、5 个原料槽、1 个成品槽和 1 个充电槽；新增 `coraconic:instrument_assembling` 配方类型、独立原料类、JEI 分类与数据生成接入点；加入太阳能发电机 初始的器械组合配方；主版本号提升为 `0.0.7g`。
 ### 快速开始
 
-1. 在创造模式中打开 `核龙科技` 创造栏，可找到材料、晶体、矿石方块、两类存储单元、合金仪 精善 / 合金仪 强化、共振晶化仪 精善、熔炼冶金仪 精善、器械组合仪 精善、热力发电机 初始、太阳能发电机 初始至卓越、地磁发电机 初始至卓越。
+1. 在创造模式中打开 `核龙科技` 创造栏，可找到材料、晶体、矿石方块、两类存储单元、合金仪 强化 / 合金仪 跃升、共振晶化仪 强化、熔炼冶金仪 强化、器械组合仪 强化、热力发电机 初始、太阳能发电机 初始至卓越、地磁发电机 初始至卓越。
 2. `核龙科技工具` 创造栏包含四种材料的完整五件套工具。
 3. 物品存储单元支持潜影盒式内容保存；能量存储单元提供充电槽、放电槽、能量条与玩家背包。
 4. 能量单元物品既可以直接放置，也可以放入其他能量单元的槽位中充放电；悬浮物品即可查看电量。
@@ -52,15 +52,15 @@
 
 #### 材料与基础物品
 
-- 锡、铅、银、硅、晶圆、澄澈晶圆、核龙金属、腾龙金属、烬龙金属、玫瑰金、琥珀金
+- 锡、铅、银、硅、晶圆、澄澈晶圆、黄昏羽毛、核龙金属、腾龙金属、烬龙金属、玫瑰金、琥珀金
 - 对应的金属锭与金属粒；锡、铅、银的粗矿物品
 - 常金属核心、核龙金属核心、腾龙金属核心、烬龙核心、效应放大核心、空间放缩核心、相位同步核心、质能补偿核心、中枢计算核心
 - 五个特殊核心当前仅通过创造模式获取，暂未添加合成配方
-- 能量中心芯片 LV0–LV3
+- 能量中心芯片 初始–卓越
 - 运算电路 初始–卓越
 - 核龙元素、腾龙元素、烬龙元素
 - 核龙金刚晶体、腾龙金刚晶体、烬龙金刚晶体
-- 烬龙系列物品与方块物品具有抗火属性
+- 烬龙系列物品、方块物品与黄昏羽毛具有抗火属性
 - `hcv2` 自定义食物
 
 #### 工具
@@ -89,10 +89,10 @@
 | 等级 |        槽位 | 界面尺寸 | 说明         |
 | ---- | ----------: | -------- | ------------ |
 | 初始 |   81（9×9） | 176×276  | 初始物品存储 |
-| 精善 | 162（9×18） | 338×276  | 精善物品存储 |
-| 强化 | 243（9×27） | 500×276  | 强化物品存储 |
+| 强化 | 162（9×18） | 338×276  | 强化物品存储 |
+| 跃升 | 243（9×27） | 500×276  | 跃升物品存储 |
 
-- 物品存储单元的显示名沿用等级后缀形式（初始 / 精善 / 强化），但不接入机器 Tier 系统
+- 物品存储单元的显示名沿用等级后缀形式（初始 / 强化 / 跃升），但不接入机器 Tier 系统
 - 支持漏斗、管道等自动化设施通过 `Capabilities.ItemHandler.BLOCK` 访问
 - 破坏方块、创造模式破坏与中键选取时，库存写入 `minecraft:container` 组件，放置后恢复
 - 物品 tooltip 显示内容是否已保存以及非空槽位数量
@@ -104,9 +104,9 @@
 
 | 等级 |             容量 |    传输速率 |
 | ---- | ---------------: | ----------: |
-| 精善 |    32,000,000 FE |  4,000,000 FE/t |
+| 初始 |    32,000,000 FE |  4,000,000 FE/t |
 | 强化 |   320,000,000 FE | 16,000,000 FE/t |
-| 卓越 | 3,200,000,000 FE | 64,000,000 FE/t |
+| 跃升 | 3,200,000,000 FE | 64,000,000 FE/t |
 
 - 每个单元提供两个机器槽位：
     - 充电槽：把单元能量输入到物品
@@ -119,7 +119,7 @@
 - 输入面会主动从相邻能量方块抽取能量，输出面会主动向相邻能量方块发送能量；阻断面拒绝所有外部输入输出
 - 通过 `Capabilities.EnergyStorage.BLOCK` 向线缆与机器暴露经过面模式门控的能量能力
 
-#### 合金仪 精善
+#### 合金仪 强化
 
 - 内部缓存：`320,000 FE`，从所有面接收能量，最高 `10,000 FE/t`
 - 三个原料槽、一个成品槽和一个放电槽；成品槽只能取出，不能放入
@@ -131,21 +131,21 @@
 - 破坏方块时保留缓存能量、五个槽位的内容和加工进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
 
-#### 合金仪 强化
+#### 合金仪 跃升
 
 - 内部缓存：`1,040,000 FE`，从所有面接收能量，最高 `40,000 FE/t`
 - 三条独立生产线，每条拥有三个原料槽和一个成品槽，可同时加工
 - 所有生产线共用能量缓存和一个放电槽
-- 默认处理速度为合金仪 精善的 `1.2` 倍，单次配方总耗能保持不变
+- 默认处理速度为合金仪 强化的 `1.2` 倍，单次配方总耗能保持不变
 - 成品槽只能取出，不能放入
 - 放电槽只接受可提取能量的物品，每 tick 最多向缓存输入 `40,000 FE`，不会给物品充电
 - 三条生产线各自显示独立加工进度条
 - 使用现有合金配方，不需要新增配方类型
-- JEI 合金仪分类同时显示精善与强化催化剂
+- JEI 合金仪分类同时显示强化与跃升催化剂
 - 破坏方块时保留缓存能量、13 个槽位的内容和三条生产线的进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
 
-#### 共振晶化仪 精善
+#### 共振晶化仪 强化
 
 - 内部缓存：`640,000 FE`，从所有面接收能量，最高 `1,000 FE/t`
 - 两个原料槽、一个成品槽和一个能源槽；成品槽只能取出，不能放入
@@ -162,7 +162,7 @@
 - 破坏方块时保留缓存能量、四个槽位的内容和加工进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
 
-#### 熔炼冶金仪 精善
+#### 熔炼冶金仪 强化
 
 - 内部缓存：`320,000 FE`，从所有面接收能量，最高 `10,000 FE/t`
 - 一个原料槽、一个成品槽和一个电源槽；成品槽只能取出，不能放入
@@ -173,7 +173,7 @@
 - 破坏方块时保留缓存能量、三个槽位的内容和加工进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
 
-#### 器械组合仪 精善
+#### 器械组合仪 强化
 
 - 内部缓存：`256,000,000 FE`，从所有面接收能量，最高 `19,600 FE/t`
 - 五个原料槽、一个成品槽和一个充电槽；成品槽只能取出，不能放入
@@ -214,7 +214,7 @@
 - 输出面每面最高主动输出 `600 FE/t`，输入面也可主动抽取相邻能量；阻断面不接受外部输入输出
 - GUI 中央为黑底绿字 CLI 面板，输出/充电槽位于右侧，左侧保留竖直能量条、能量数值与玩家背包
 - CLI 显示 `>Power Generating System`、`>Generation <tier> - Version <mod_version>`、`>Power: <规则速率> FE/t`、`>Mode: <模式>`
-- 模式优先级为 `Radiation (卓越) > Nether > Reflection > End/Solar > Thunder > Solar/Lunar`；末地无遮挡时固定为 `Solar`，遮挡时仍为 `Reflection`；初始 / 精善白天天空光不足时模式为 `Null`；功率由模式决定，`Power` 不因缓存已满而归零
+- 模式优先级为 `Radiation (卓越) > Nether > Reflection > End/Solar > Thunder > Solar/Lunar`；末地无遮挡时固定为 `Solar`，遮挡时仍为 `Reflection`；初始 / 强化白天天空光不足时模式为 `Null`；功率由模式决定，`Power` 不因缓存已满而归零
 - 输出槽只接受可接收能量的物品；缓存优先给输出槽物品充能，剩余能量再对外开放
 - 破坏方块时，方块物品保留缓存能量与面配置；输出槽物品单独掉落
 - 通过 `Capabilities.EnergyStorage.BLOCK` 向线缆与机器暴露经过面模式门控的能量能力
@@ -224,8 +224,8 @@
 | 等级 |     缓存容量 |   每面输出 |   物品充能 | Overworld | Nether | End |
 | ---- | -----------: | ---------: | ---------: | --------: | -----: | --: |
 | 初始 |    96,000 FE |  600 FE/t |  600 FE/t |    2 FE/t | 3 FE/t | 6 FE/t |
-| 精善 |   192,000 FE | 1,200 FE/t | 1,200 FE/t |    6 FE/t | 16 FE/t | 32 FE/t |
-| 强化 |   480,000 FE | 2,400 FE/t | 2,400 FE/t |   32 FE/t | 56 FE/t | 112 FE/t |
+| 强化 |   192,000 FE | 1,200 FE/t | 1,200 FE/t |    6 FE/t | 16 FE/t | 32 FE/t |
+| 跃升 |   480,000 FE | 2,400 FE/t | 2,400 FE/t |   32 FE/t | 56 FE/t | 112 FE/t |
 | 卓越 | 1,920,000 FE | 9,600 FE/t | 9,600 FE/t |  112 FE/t | 320 FE/t | 640 FE/t |
 
 - 各等级复用对应太阳能等级的缓存、每面输出、物品充能、输出槽、面配置、GUI 与掉落保留逻辑
@@ -238,19 +238,19 @@
 - GUI 复用太阳能发电机贴图与 CLI，最后一行显示 `>Geomagnetic Energy`
 - 当前仅通过创造模式获取，尚未添加合成配方
 
-#### 太阳能发电机 精善至卓越
+#### 太阳能发电机 强化至卓越
 
 | 等级 |     缓存容量 |   每面输出 |   物品充能 |
 | ---- | -----------: | ---------: | ---------: |
-| 精善 |   192,000 FE | 1,200 FE/t | 1,200 FE/t |
-| 强化 |   480,000 FE | 2,400 FE/t | 2,400 FE/t |
+| 强化 |   192,000 FE | 1,200 FE/t | 1,200 FE/t |
+| 跃升 |   480,000 FE | 2,400 FE/t | 2,400 FE/t |
 | 卓越 | 1,920,000 FE | 9,600 FE/t | 9,600 FE/t |
 
 - 三个新等级共用太阳能发电机 初始的输出槽、面模式配置、GUI 与掉落保留逻辑
-- 精善：维度不是下界、白天、天空光大于 10、上方无完整不透明遮挡时发电 `120 FE/t`；雷暴时天空光为 10，因此不发电
-- 强化：维度不是下界且上方无完整遮挡时工作；雷暴 `120 FE/t`；白天 `240 FE/t`；黑夜 `120 FE/t`
+- 强化：维度不是下界、白天、天空光大于 10、上方无完整不透明遮挡时发电 `120 FE/t`；雷暴时天空光为 10，因此不发电
+- 跃升：维度不是下界且上方无完整遮挡时工作；雷暴 `120 FE/t`；白天 `240 FE/t`；黑夜 `120 FE/t`
 - 卓越：下界始终 `80 FE/t`；非下界有完整遮挡时 `80 FE/t`；无遮挡时雷暴 `360 FE/t`、白天 `960 FE/t`、黑夜 `240 FE/t`
-- 卓越：主世界 `Y >= 315`，下界、末地与其他模组维度 `Y >= 250` 时进入 `Radiation` 模式，优先于其他所有模式，发电 `1,440 FE/t`；初始至强化不支持该模式
+- 卓越：主世界 `Y >= 315`，下界、末地与其他模组维度 `Y >= 250` 时进入 `Radiation` 模式，优先于其他所有模式，发电 `1,440 FE/t`；初始至跃升不支持该模式
 - 当前仅通过创造模式获取，尚未添加合成配方
 
 #### 能量存储单元物品
@@ -372,27 +372,27 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.8b`
-- Latest version commit: `0.0.8b_B_261120_b`
-- Last updated: 2026-11-20
+- `mod_version`: `0.0.8c`
+- Latest version commit: `0.0.8c_A_261130_a`
+- Last updated: 2026-11-30
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves**
 
 ### Recent Changes
 
+- `0.0.8c_A_261130_a`: standardized Tier naming to Primitive / Enhanced / Ascendant / Superior (初始 / 强化 / 跃升 / 卓越); renamed the related blocks, items, textures, tags, and language keys; aligned energy storage units and energy center chips with the four tiers; registered wafers, clear wafers, and computation circuits with recipes, tags, and localization; made the Plume of Dusk fire-resistant and completed its four-language entries; raised the main mod version to `0.0.8c`.
 - `0.0.8b_B_261120_b`: registered wafer and clear wafer; added the wafer crafting recipe, clear wafer smelting/blasting recipes, and their unlock advancements; added `c:wafer`, `c:wafers`, `c:wafer/basic`, and `c:wafer/clear` tags; fixed the clear wafer recipe ID collision.
-- `0.0.8b_A_261120_a`: registered Computation Circuits Primitive/Refined/Enhanced/Superior, used the existing textures, and added them to the main creative tab; added the `c:circuits` parent tag and `c:circuits/basic`, `primitive`, `advanced`, `refined`, `elite`, `enhanced`, `ultimate`, and `superior` tier tags; raised the main mod version to `0.0.8b`.
-- `0.0.8a_A_261119_d`: completed the machine Tier migration and semantic naming; removed MK naming from machines, storage units, language keys, textures, and recipes; standardized Chinese and English names to `<machine> <tier>` with 初始/精善/强化/卓越 and Primitive/Refined/Enhanced/Superior; changed item storage IDs to `item_storage_unit_primitive` / `refined` / `enhanced` without connecting them to the Tier system; added NeoForge GameTests for tiers, persistence, capabilities, and production-line layout; raised the main mod version to `0.0.8a`.
+- `0.0.8b_A_261120_a`: registered Computation Circuits Primitive/Enhanced/Ascendant/Superior, used the existing textures, and added them to the main creative tab; added the `c:circuits` parent tag and `c:circuits/basic`, `primitive`, `advanced`, `enhanced`, `elite`, `ascendant`, `ultimate`, and `superior` tier tags; raised the main mod version to `0.0.8b`.
+- `0.0.8a_A_261119_d`: completed the machine Tier migration and semantic naming; removed MK naming from machines, storage units, language keys, textures, and recipes; standardized Chinese and English names to `<machine> <tier>` with 初始/强化/跃升/卓越 and Primitive/Enhanced/Ascendant/Superior; changed item storage IDs to `item_storage_unit_primitive` / `enhanced` / `ascendant` without connecting them to the Tier system; added NeoForge GameTests for tiers, persistence, capabilities, and production-line layout; raised the main mod version to `0.0.8a`.
 - `0.0.7i|C_261119_b`: fixed Instrument Assembling Machine ingredient matching and consumption under item competition with a max-flow assignment; added non-negative energy validation; corrected the `insassemble` recipe path to `instrument_assembling` and cleaned up old resources.
 - `0.0.7i'B_261119_a`: registered Energy Center Chips LV0–LV3; renamed the Spanner to Configurance Handle with updated item ID, classes, network payload, and texture; added a Configurance Handle crafting recipe.
 - `0.0.7i'A_261118_c`: moved common code into `aestastel.coraconic.common` while keeping the root entry classes and `client` package in place; split data generators into `recipe`, `tag`, `model`, and `loot` packages; raised the main mod version to `0.0.7i`.
 - `0.0.7h'B_261118_b`: added packing and unpacking recipes for emberaconic ingots, nuggets, and the metal block.
 - `0.0.7h'A_261118_a`: registered silicon and the emberaconic series, adding silicon, emberaconic ingot, nugget, diamond-structured crystal, metal block, element, and core with common tags, creative-tab entries, and four-language names; made every emberaconic item form fire-resistant; added emberaconic core crafting, emberaconic ingot crafting and alloying recipes, and adjusted aviraconic ingot alloying energy; raised the main mod version to `0.0.7h`.
 - `0.0.7'B_261117_b`: updated the release metadata in README.
-- `0.0.7g'A_261117_a`: added the Instrument Assembling Machine with a `256,000,000 FE` buffer, `19,600 FE/t` maximum input, five input slots, one output slot, and one charging slot; added the `coraconic:instrument_assembling` recipe type, a dedicated ingredient class, JEI category, and data-generation integration; added the Solar Generator Primitive instrument assembling recipe; raised the main mod version to `0.0.7g`.
 ### Quick Start
 
-1. Open the `Coraconic Tech` creative tab to find materials, crystals, ore blocks, both storage-unit families, Alloying Machine Refined, Alloying Machine Enhanced, Resonance Crystallizing Machine Refined, Smelting-Metallurgy Machine Refined, Instrument Assembling Machine Refined, Heat Generator Primitive, Solar Generators Primitive–Superior, and Geomagnetic Generators Primitive–Superior.
+1. Open the `Coraconic Tech` creative tab to find materials, crystals, ore blocks, both storage-unit families, Alloying Machine Enhanced, Alloying Machine Ascendant, Resonance Crystallizing Machine Enhanced, Smelting-Metallurgy Machine Enhanced, Instrument Assembling Machine Enhanced, Heat Generator Primitive, Solar Generators Primitive–Superior, and Geomagnetic Generators Primitive–Superior.
 2. The `Coraconic Tech Tools` tab contains complete five-piece tool sets for all four materials.
 3. Item storage units preserve contents like shulker boxes; energy storage units provide a charge slot, a discharge slot, an energy display, and the player inventory.
 4. Energy storage unit items can be placed as blocks or charged/discharged in another unit's slots; hover over the item to inspect its charge.
@@ -401,15 +401,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 
 #### Materials and Basic Items
 
-- Tin, lead, silver, silicon, wafer, clear wafer, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold
+- Tin, lead, silver, silicon, wafer, clear wafer, Plume of Dusk, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold
 - Matching ingots and nuggets; raw ore items for tin, lead, and silver
 - Common-metal, coraconic, aviraconic, emberaconic, effect amplification, spatial scaling, phase synchronization, mass-energy compensation, and central computation cores
 - The five special cores are currently creative-only and do not have crafting recipes yet
-- Energy Center Chips LV0–LV3
+- Energy Center Chips Primitive–Superior
 - Computation Circuits Primitive–Superior
 - Coraconic, aviraconic, and emberaconic elements
 - Coraconic, aviraconic, and emberaconic diamond-structured crystals
-- Emberaconic items and block items are fire-resistant
+- Emberaconic items, block items, and the Plume of Dusk are fire-resistant
 - `hcv2`, a custom food item
 
 #### Tools
@@ -438,8 +438,8 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 | Tier |      Slots | GUI size | Notes               |
 | ---- | ---------: | -------- | ------------------- |
 | Primitive |   81 (9×9) | 176×276  | Primitive item storage |
-| Refined   | 162 (9×18) | 338×276  | Refined item storage   |
-| Enhanced  | 243 (9×27) | 500×276  | Enhanced item storage  |
+| Enhanced   | 162 (9×18) | 338×276  | Enhanced item storage   |
+| Ascendant  | 243 (9×27) | 500×276  | Ascendant item storage  |
 
 - Item storage unit display names follow the tier suffix form, but these units are not connected to the machine Tier system
 - Hoppers, pipes, and other automation can access the inventory through `Capabilities.ItemHandler.BLOCK`
@@ -453,9 +453,9 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 
 | Tier |         Capacity | Transfer rate |
 | ---- | ---------------: | ------------: |
-| Refined  |    32,000,000 FE |    4,000,000 FE/t |
-| Enhanced |   320,000,000 FE |   16,000,000 FE/t |
-| Superior | 3,200,000,000 FE |   64,000,000 FE/t |
+| Primitive |    32,000,000 FE |    4,000,000 FE/t |
+| Enhanced  |   320,000,000 FE |   16,000,000 FE/t |
+| Ascendant | 3,200,000,000 FE |   64,000,000 FE/t |
 
 - Each unit has two machine slots:
     - Charge slot: transfers energy from the unit into an item
@@ -468,7 +468,7 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Input faces actively pull from adjacent energy blocks, output faces actively push to them, and blocked faces reject all external input/output
 - Energy is exposed to cables and machines through `Capabilities.EnergyStorage.BLOCK` with per-face mode gating
 
-#### Alloying Machine Refined
+#### Alloying Machine Enhanced
 
 - Internal buffer: `320,000 FE`, receiving energy from every side at up to `10,000 FE/t`
 - Three input slots, one output slot, and one discharge slot; the output slot only allows extraction
@@ -480,21 +480,21 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Breaking the block preserves stored energy, all five slot contents, and progress
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet
 
-#### Alloying Machine Enhanced
+#### Alloying Machine Ascendant
 
 - Internal buffer: `1,040,000 FE`, receiving energy from every side at up to `40,000 FE/t`
 - Three independent production lines, each with three input slots and one output slot; all three can work at the same time
 - All lines share the energy buffer and one discharge slot
-- Processing runs at `1.2x` Refined speed by default while preserving each recipe's total energy cost
+- Processing runs at `1.2x` Enhanced speed by default while preserving each recipe's total energy cost
 - Output slots only allow extraction
 - The discharge slot only accepts energy-extractable items and feeds up to `40,000 FE/t` into the buffer; it never charges the item
 - Each production line has its own processing progress bar
 - Reuses the existing alloying recipes without adding a new recipe type
-- The JEI Alloying Machine category lists both Refined and Enhanced tiers as catalysts
+- The JEI Alloying Machine category lists both Enhanced and Ascendant tiers as catalysts
 - Breaking the block preserves stored energy, all 13 slot contents, and all three production-line progress values
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet
 
-#### Resonance Crystallizing Machine Refined
+#### Resonance Crystallizing Machine Enhanced
 
 - Internal buffer: `640,000 FE`, receiving energy from every side at up to `1,000 FE/t`
 - Two input slots, one output slot, and one energy slot; the output slot only allows extraction
@@ -511,7 +511,7 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Breaking the block preserves stored energy, all four slot contents, and progress
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet
 
-#### Smelting-Metallurgy Machine Refined
+#### Smelting-Metallurgy Machine Enhanced
 
 - Internal buffer: `320,000 FE`, receiving energy from every side at up to `10,000 FE/t`
 - One input slot, one output slot, and one power slot; the output slot only allows extraction
@@ -522,7 +522,7 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Breaking the block preserves stored energy, all three slot contents, and progress
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet
 
-#### Instrument Assembling Machine Refined
+#### Instrument Assembling Machine Enhanced
 
 - Internal buffer: `256,000,000 FE`, receiving energy from every side at up to `19,600 FE/t`
 - Five input slots, one output slot, and one charging slot; the output slot only allows extraction
@@ -563,7 +563,7 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Output faces actively push up to `600 FE/t` per face, while input faces can also actively pull from adjacent energy blocks; blocked faces reject all external input/output
 - The GUI has a black/green CLI panel in the center, the output/charge slot on the right, and the vertical energy bar, energy text, and player inventory on the left
 - The CLI shows `>Power Generating System`, `>Generation <tier> - Version <mod_version>`, `>Power: <rule rate> FE/t`, and `>Mode: <mode>`
-- Mode priority is `Radiation (Superior) > Nether > Reflection > End/Solar > Thunder > Solar/Lunar`; the End is always in `Solar` mode when unobstructed and remains `Reflection` when obstructed; Primitive/Refined use `Null` during daytime with insufficient sky light; generation is bound to the mode, and `Power` does not drop to zero merely because the buffer is full
+- Mode priority is `Radiation (Superior) > Nether > Reflection > End/Solar > Thunder > Solar/Lunar`; the End is always in `Solar` mode when unobstructed and remains `Reflection` when obstructed; Primitive/Enhanced use `Null` during daytime with insufficient sky light; generation is bound to the mode, and `Power` does not drop to zero merely because the buffer is full
 - The output slot only accepts energy-receiving items; the buffer charges that item first, then exposes the remainder to external sides
 - Breaking the block keeps buffered energy and face configuration in the block item; output-slot contents drop separately
 - Energy is exposed to cables and machines through `Capabilities.EnergyStorage.BLOCK` with per-face mode gating
@@ -573,8 +573,8 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 | Tier |      Capacity | Per-face output | Item charge | Overworld | Nether | End |
 | ---- | ------------: | --------------: | ----------: | --------: | -----: | --: |
 | Primitive |    96,000 FE |        600 FE/t |    600 FE/t |   2 FE/t | 3 FE/t | 6 FE/t |
-| Refined   |   192,000 FE |      1,200 FE/t |  1,200 FE/t |   6 FE/t | 16 FE/t | 32 FE/t |
-| Enhanced  |   480,000 FE |      2,400 FE/t |  2,400 FE/t |  32 FE/t | 56 FE/t | 112 FE/t |
+| Enhanced   |   192,000 FE |      1,200 FE/t |  1,200 FE/t |   6 FE/t | 16 FE/t | 32 FE/t |
+| Ascendant  |   480,000 FE |      2,400 FE/t |  2,400 FE/t |  32 FE/t | 56 FE/t | 112 FE/t |
 | Superior  | 1,920,000 FE |      9,600 FE/t |  9,600 FE/t | 112 FE/t | 320 FE/t | 640 FE/t |
 
 - Each tier reuses the matching solar tier's buffer, per-face output, item charging, output slot, face configuration, GUI, and drop persistence
@@ -587,19 +587,19 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - The GUI reuses the Solar Generator Primitive texture and CLI, with `>Geomagnetic Energy` on the last line
 - Currently obtained in creative mode only; no crafting recipes yet
 
-#### Solar Generators Refined–Superior
+#### Solar Generators Enhanced–Superior
 
 | Tier |      Capacity | Per-face output | Item charge |
 | ---- | ------------: | --------------: | ----------: |
-| Refined  |   192,000 FE |    1,200 FE/t | 1,200 FE/t |
-| Enhanced |   480,000 FE |    2,400 FE/t | 2,400 FE/t |
+| Enhanced  |   192,000 FE |    1,200 FE/t | 1,200 FE/t |
+| Ascendant |   480,000 FE |    2,400 FE/t | 2,400 FE/t |
 | Superior | 1,920,000 FE |    9,600 FE/t | 9,600 FE/t |
 
-- Solar Generators Refined–Superior share the Solar Generator Primitive's output slot, face-mode configuration, GUI, and drop persistence
-- Refined: outside the Nether, during daytime, with sky light above 10 and no full opaque obstruction above, generates `120 FE/t`; thunderstorms reduce sky light to 10, so generation stops
-- Enhanced: outside the Nether with no full opaque obstruction above; thunder `120 FE/t`, daytime `240 FE/t`, night `120 FE/t`
+- Solar Generators Enhanced–Superior share the Solar Generator Primitive's output slot, face-mode configuration, GUI, and drop persistence
+- Enhanced: outside the Nether, during daytime, with sky light above 10 and no full opaque obstruction above, generates `120 FE/t`; thunderstorms reduce sky light to 10, so generation stops
+- Ascendant: outside the Nether with no full opaque obstruction above; thunder `120 FE/t`, daytime `240 FE/t`, night `120 FE/t`
 - Superior: always `80 FE/t` in the Nether; outside the Nether with obstruction `80 FE/t`; without obstruction, thunder `360 FE/t`, daytime `960 FE/t`, night `240 FE/t`
-- Superior: at `Y >= 315` in the Overworld or `Y >= 250` in the Nether, the End, and other modded dimensions, enters `Radiation` mode ahead of all other modes and generates `1,440 FE/t`; Primitive–Enhanced never use this mode
+- Superior: at `Y >= 315` in the Overworld or `Y >= 250` in the Nether, the End, and other modded dimensions, enters `Radiation` mode ahead of all other modes and generates `1,440 FE/t`; Primitive–Ascendant never use this mode
 - Currently obtained in creative mode only; no crafting recipes yet
 
 #### Energy Storage Unit Items

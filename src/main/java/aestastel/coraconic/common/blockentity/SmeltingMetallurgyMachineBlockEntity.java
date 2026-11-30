@@ -39,12 +39,12 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 熔炼冶金炉 Refined 方块实体。
+ * 熔炼冶金炉 Enhanced 方块实体。
  *
  * <p>提供一个原料槽、一个成品槽、一个电源槽和 320,000 FE 缓存。
  * 使用原版熔炼配方，每运行一个 tick 消耗 2 FE。
  *
- * <p>Smelting-Metallurgy Machine Refined block entity. It provides one input slot,
+ * <p>Smelting-Metallurgy Machine Enhanced block entity. It provides one input slot,
  * one output slot, one power slot, and a 320,000 FE buffer. It uses vanilla
  * smelting recipes and consumes 2 FE per processing tick.
  */

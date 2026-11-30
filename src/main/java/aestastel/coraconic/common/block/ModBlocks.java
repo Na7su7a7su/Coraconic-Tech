@@ -178,42 +178,42 @@ public class ModBlocks {
         ),
       ItemStorageUnitItem::new
     );
-  public static final DeferredBlock<Block> ITEM_STORAGE_UNIT_REFINED =
-    registerBlocks(
-      "item_storage_unit_refined",
-      () ->
-        new ItemStorageUnitBlock(
-          BlockBehaviour.Properties.of()
-            .strength(3.0F, 6.0F)
-            .sound(SoundType.STONE),
-          () -> ModBlockEntityType.ITEM_STORAGE_UNIT_REFINED_ENTITY.get(),
-          ItemStorageUnitBlock.SLOTS_REFINED
-        ),
-      ItemStorageUnitItem::new
-    );
   public static final DeferredBlock<Block> ITEM_STORAGE_UNIT_ENHANCED =
     registerBlocks(
       "item_storage_unit_enhanced",
       () ->
         new ItemStorageUnitBlock(
           BlockBehaviour.Properties.of()
-            .strength(3.5F, 6.0F)
+            .strength(3.0F, 6.0F)
             .sound(SoundType.STONE),
           () -> ModBlockEntityType.ITEM_STORAGE_UNIT_ENHANCED_ENTITY.get(),
           ItemStorageUnitBlock.SLOTS_ENHANCED
         ),
       ItemStorageUnitItem::new
     );
-  public static final DeferredBlock<Block> ENERGY_STORAGE_UNIT_REFINED =
+  public static final DeferredBlock<Block> ITEM_STORAGE_UNIT_ASCENDANT =
     registerBlocks(
-      "energy_storage_unit_refined",
+      "item_storage_unit_ascendant",
+      () ->
+        new ItemStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(3.5F, 6.0F)
+            .sound(SoundType.STONE),
+          () -> ModBlockEntityType.ITEM_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+          ItemStorageUnitBlock.SLOTS_ASCENDANT
+        ),
+      ItemStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> ENERGY_STORAGE_UNIT_PRIMITIVE =
+    registerBlocks(
+      "energy_storage_unit_primitive",
       () ->
         new EnergyStorageUnitBlock(
           BlockBehaviour.Properties.of()
             .strength(2.5F, 6.0F)
             .sound(SoundType.METAL),
-          () -> ModBlockEntityType.ENERGY_STORAGE_UNIT_REFINED_ENTITY.get(),
-          MachineProfiles.ENERGY_STORAGE_REFINED
+          () -> ModBlockEntityType.ENERGY_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
+          MachineProfiles.ENERGY_STORAGE_PRIMITIVE
         ),
       EnergyStorageUnitItem::new
     );
@@ -230,28 +230,18 @@ public class ModBlocks {
         ),
       EnergyStorageUnitItem::new
     );
-  public static final DeferredBlock<Block> ENERGY_STORAGE_UNIT_SUPERIOR =
+  public static final DeferredBlock<Block> ENERGY_STORAGE_UNIT_ASCENDANT =
     registerBlocks(
-      "energy_storage_unit_superior",
+      "energy_storage_unit_ascendant",
       () ->
         new EnergyStorageUnitBlock(
           BlockBehaviour.Properties.of()
             .strength(3.5F, 6.0F)
             .sound(SoundType.METAL),
-          () -> ModBlockEntityType.ENERGY_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
-          MachineProfiles.ENERGY_STORAGE_SUPERIOR
+          () -> ModBlockEntityType.ENERGY_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+          MachineProfiles.ENERGY_STORAGE_ASCENDANT
         ),
       EnergyStorageUnitItem::new
-    );
-  public static final DeferredBlock<Block> ALLOYING_MACHINE_REFINED =
-    registerBlocks("alloying_machine_refined", () ->
-      new AlloyingMachineRefinedBlock(
-        BlockBehaviour.Properties.of()
-          .strength(3.5F, 6.0F)
-          .sound(SoundType.METAL),
-        () -> ModBlockEntityType.ALLOYING_MACHINE_REFINED_ENTITY.get(),
-        MachineProfiles.ALLOYING_REFINED
-      )
     );
   public static final DeferredBlock<Block> ALLOYING_MACHINE_ENHANCED =
     registerBlocks("alloying_machine_enhanced", () ->
@@ -263,6 +253,16 @@ public class ModBlocks {
         MachineProfiles.ALLOYING_ENHANCED
       )
     );
+  public static final DeferredBlock<Block> ALLOYING_MACHINE_ASCENDANT =
+    registerBlocks("alloying_machine_ascendant", () ->
+      new AlloyingMachineAscendantBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.ALLOYING_MACHINE_ASCENDANT_ENTITY.get(),
+        MachineProfiles.ALLOYING_ASCENDANT
+      )
+    );
   public static final DeferredBlock<Block> RESONANCE_CRYSTALLIZING_MACHINE =
     registerBlocks("resonance_crystallizing_machine", () ->
       new ResonanceCrystallizingMachineBlock(
@@ -271,20 +271,20 @@ public class ModBlocks {
           .sound(SoundType.METAL),
         () ->
           ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
-        MachineProfiles.RESONANCE_CRYSTALLIZING_REFINED
+        MachineProfiles.RESONANCE_CRYSTALLIZING_ENHANCED
       )
     );
   public static final DeferredBlock<
     Block
-  > SMELTING_METALLURGY_MACHINE_REFINED =
-    registerBlocks("smelting_metallurgy_machine_refined", () ->
+  > SMELTING_METALLURGY_MACHINE_ENHANCED =
+    registerBlocks("smelting_metallurgy_machine_enhanced", () ->
       new SmeltingMetallurgyMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
           .sound(SoundType.METAL),
         () ->
-          ModBlockEntityType.SMELTING_METALLURGY_MACHINE_REFINED_ENTITY.get(),
-        MachineProfiles.SMELTING_METALLURGY_REFINED
+          ModBlockEntityType.SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY.get(),
+        MachineProfiles.SMELTING_METALLURGY_ENHANCED
       )
     );
   public static final DeferredBlock<
@@ -330,24 +330,24 @@ public class ModBlocks {
         GeomagneticGeneratorTier.PRIMITIVE
       )
     );
-  public static final DeferredBlock<Block> GEOMAGNETIC_GENERATOR_REFINED =
-    registerBlocks("geomagnetic_generator_refined", () ->
-      new GeomagneticGeneratorBlock(
-        BlockBehaviour.Properties.of()
-          .strength(3.0F, 6.0F)
-          .sound(SoundType.METAL),
-        () -> ModBlockEntityType.GEOMAGNETIC_GENERATOR_REFINED_ENTITY.get(),
-        GeomagneticGeneratorTier.REFINED
-      )
-    );
   public static final DeferredBlock<Block> GEOMAGNETIC_GENERATOR_ENHANCED =
     registerBlocks("geomagnetic_generator_enhanced", () ->
       new GeomagneticGeneratorBlock(
         BlockBehaviour.Properties.of()
-          .strength(3.5F, 6.0F)
+          .strength(3.0F, 6.0F)
           .sound(SoundType.METAL),
         () -> ModBlockEntityType.GEOMAGNETIC_GENERATOR_ENHANCED_ENTITY.get(),
         GeomagneticGeneratorTier.ENHANCED
+      )
+    );
+  public static final DeferredBlock<Block> GEOMAGNETIC_GENERATOR_ASCENDANT =
+    registerBlocks("geomagnetic_generator_ascendant", () ->
+      new GeomagneticGeneratorBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.GEOMAGNETIC_GENERATOR_ASCENDANT_ENTITY.get(),
+        GeomagneticGeneratorTier.ASCENDANT
       )
     );
   public static final DeferredBlock<Block> GEOMAGNETIC_GENERATOR_SUPERIOR =
@@ -360,26 +360,26 @@ public class ModBlocks {
         GeomagneticGeneratorTier.SUPERIOR
       )
     );
-  public static final DeferredBlock<Block> SOLAR_GENERATOR_REFINED = registerBlocks(
-    "solar_generator_refined",
-    () ->
-      new SolarGeneratorBlock(
-        BlockBehaviour.Properties.of()
-          .strength(3.0F, 6.0F)
-          .sound(SoundType.METAL),
-        () -> ModBlockEntityType.SOLAR_GENERATOR_REFINED_ENTITY.get(),
-        SolarGeneratorTier.REFINED
-      )
-  );
   public static final DeferredBlock<Block> SOLAR_GENERATOR_ENHANCED = registerBlocks(
     "solar_generator_enhanced",
     () ->
       new SolarGeneratorBlock(
         BlockBehaviour.Properties.of()
-          .strength(3.5F, 6.0F)
+          .strength(3.0F, 6.0F)
           .sound(SoundType.METAL),
         () -> ModBlockEntityType.SOLAR_GENERATOR_ENHANCED_ENTITY.get(),
         SolarGeneratorTier.ENHANCED
+      )
+  );
+  public static final DeferredBlock<Block> SOLAR_GENERATOR_ASCENDANT = registerBlocks(
+    "solar_generator_ascendant",
+    () ->
+      new SolarGeneratorBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.SOLAR_GENERATOR_ASCENDANT_ENTITY.get(),
+        SolarGeneratorTier.ASCENDANT
       )
   );
   public static final DeferredBlock<Block> SOLAR_GENERATOR_SUPERIOR = registerBlocks(

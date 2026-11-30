@@ -15,8 +15,8 @@ import java.util.Objects;
  * 等级级通用规格基准。
  *
  * <p>本记录只提供等级元数据和参考倍率，不保存任何机器的绝对容量。绝对
- * 容量由 {@link MachineProfile} 按机器家族定义，避免把 Refined Energy
- * Storage 的容量错误套用到 Alloying Machine Refined 上。
+ * 容量由 {@link MachineProfile} 按机器家族定义，避免把 Enhanced Energy
+ * Storage 的容量错误套用到 Alloying Machine Enhanced 上。
  *
  * <p>Tier-level reference profile. It holds tier metadata and reference
  * multipliers only, never absolute machine capacities. Absolute values belong
@@ -39,16 +39,16 @@ public record TierProfile(
     1.0
   );
 
-  public static final TierProfile REFINED = new TierProfile(
-    MachineTier.REFINED,
+  public static final TierProfile ENHANCED = new TierProfile(
+    MachineTier.ENHANCED,
     1.0,
     2.0,
     2.0,
     2.0
   );
 
-  public static final TierProfile ENHANCED = new TierProfile(
-    MachineTier.ENHANCED,
+  public static final TierProfile ASCENDANT = new TierProfile(
+    MachineTier.ASCENDANT,
     1.2,
     4.0,
     4.0,
@@ -78,8 +78,8 @@ public record TierProfile(
   public static TierProfile forTier(MachineTier tier) {
     return switch (tier) {
       case PRIMITIVE -> PRIMITIVE;
-      case REFINED -> REFINED;
       case ENHANCED -> ENHANCED;
+      case ASCENDANT -> ASCENDANT;
       case SUPERIOR -> SUPERIOR;
     };
   }

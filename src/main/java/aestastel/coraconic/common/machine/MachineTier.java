@@ -13,7 +13,7 @@ package aestastel.coraconic.common.machine;
  * 机器技术等级。
  *
  * <p>等级是机器的静态规格属性，不是运行时状态，也不应通过 Registry ID
- * 推断。枚举顺序即等级顺序，从低到高依次为 Primitive、Refined、Enhanced、
+ * 推断。枚举顺序即等级顺序，从低到高依次为 Primitive、Enhanced、Ascendant、
  * Superior。
  *
  * <p>Machine technology tier. A tier is a static machine specification, not a
@@ -22,8 +22,8 @@ package aestastel.coraconic.common.machine;
  */
 public enum MachineTier {
   PRIMITIVE("primitive", 0),
-  REFINED("refined", 1),
-  ENHANCED("enhanced", 2),
+  ENHANCED("enhanced", 1),
+  ASCENDANT("ascendant", 2),
   SUPERIOR("superior", 3);
 
   private final String id;

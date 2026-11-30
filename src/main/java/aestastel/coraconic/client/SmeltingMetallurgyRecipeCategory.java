@@ -50,7 +50,7 @@ public final class SmeltingMetallurgyRecipeCategory
       CoraconicJeiPlugin.SMELTING_METALLURGY_RECIPE_TYPE,
       Component.translatable("jei.coraconic.smelting_metallurgy"),
       guiHelper.createDrawableItemStack(
-        new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_REFINED.get())
+        new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get())
       ),
       WIDTH,
       HEIGHT
@@ -99,7 +99,7 @@ public final class SmeltingMetallurgyRecipeCategory
       Component.translatable(
         "jei.coraconic.smelting_metallurgy.energy",
         recipe.getCookingTime() *
-          MachineProfiles.SMELTING_METALLURGY_REFINED.energyPerTick()
+          MachineProfiles.SMELTING_METALLURGY_ENHANCED.energyPerTick()
       ).getString(),
       8,
       46,

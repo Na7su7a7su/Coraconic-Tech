@@ -32,8 +32,8 @@ import net.minecraft.world.level.LightLayer;
  */
 public enum SolarGeneratorTier implements MachineProfile {
   PRIMITIVE(MachineTier.PRIMITIVE, 96_000, 600, 600),
-  REFINED(MachineTier.REFINED, 192_000, 1_200, 1_200),
-  ENHANCED(MachineTier.ENHANCED, 480_000, 2_400, 2_400),
+  ENHANCED(MachineTier.ENHANCED, 192_000, 1_200, 1_200),
+  ASCENDANT(MachineTier.ASCENDANT, 480_000, 2_400, 2_400),
   SUPERIOR(MachineTier.SUPERIOR, 1_920_000, 9_600, 9_600);
 
   private static final int OVERWORLD_RADIATION_MIN_Y = 315;
@@ -132,19 +132,19 @@ public enum SolarGeneratorTier implements MachineProfile {
     return switch (mode) {
       case SOLAR -> switch (this) {
         case PRIMITIVE -> 30;
-        case REFINED -> 120;
-        case ENHANCED -> 240;
+        case ENHANCED -> 120;
+        case ASCENDANT -> 240;
         case SUPERIOR -> 960;
       };
       case LUNAR -> switch (this) {
-        case PRIMITIVE, REFINED -> 0;
-        case ENHANCED -> 120;
+        case PRIMITIVE, ENHANCED -> 0;
+        case ASCENDANT -> 120;
         case SUPERIOR -> 240;
       };
       case REFLECTION, NETHER -> this == SUPERIOR ? 80 : 0;
       case THUNDER -> switch (this) {
-        case PRIMITIVE, REFINED -> 0;
-        case ENHANCED -> 120;
+        case PRIMITIVE, ENHANCED -> 0;
+        case ASCENDANT -> 120;
         case SUPERIOR -> 360;
       };
       case RADIATION -> this == SUPERIOR ? 1_440 : 0;
@@ -156,12 +156,12 @@ public enum SolarGeneratorTier implements MachineProfile {
    * 根据环境条件选择运行模式。
    *
    * <p>优先级：高海拔 Radiation（仅 SUPERIOR）→ 下界 → 天空柱遮挡 → 末地 →
-   * 雷暴 → 白天/黑夜。末地在无遮挡时固定为 Solar；PRIMITIVE/REFINED 白天天空光不足
+   * 雷暴 → 白天/黑夜。末地在无遮挡时固定为 Solar；PRIMITIVE/ENHANCED 白天天空光不足
    * 时返回 Null。
    *
    * <p>Selects the runtime mode. Priority: high-altitude Radiation (SUPERIOR
    * only), Nether, obstruction, the End, thunder, then daytime/night. The End
-   * is always Solar when unobstructed; PRIMITIVE/REFINED report Null during daytime with
+   * is always Solar when unobstructed; PRIMITIVE/ENHANCED report Null during daytime with
    * insufficient sky light.
    */
   public SolarGeneratorMode determineMode(
@@ -191,7 +191,7 @@ public enum SolarGeneratorTier implements MachineProfile {
 
     if (level.isDay()) {
       if (
-        (this == PRIMITIVE || this == REFINED) &&
+        (this == PRIMITIVE || this == ENHANCED) &&
         !hasEnoughSkyLight(level, pos)
       ) {
         return SolarGeneratorMode.NULL;

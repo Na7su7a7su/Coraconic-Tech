@@ -212,16 +212,16 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       ModItems.PRIMITIVE_COMPUTATION_CIRCUIT.get()
     );
     tag(ModItemTags.CIRCUITS_ADVANCED).add(
-      ModItems.REFINED_COMPUTATION_CIRCUIT.get()
-    );
-    tag(ModItemTags.CIRCUITS_REFINED).add(
-      ModItems.REFINED_COMPUTATION_CIRCUIT.get()
-    );
-    tag(ModItemTags.CIRCUITS_ELITE).add(
       ModItems.ENHANCED_COMPUTATION_CIRCUIT.get()
     );
     tag(ModItemTags.CIRCUITS_ENHANCED).add(
       ModItems.ENHANCED_COMPUTATION_CIRCUIT.get()
+    );
+    tag(ModItemTags.CIRCUITS_ELITE).add(
+      ModItems.ASCENDANT_COMPUTATION_CIRCUIT.get()
+    );
+    tag(ModItemTags.CIRCUITS_ASCENDANT).add(
+      ModItems.ASCENDANT_COMPUTATION_CIRCUIT.get()
     );
     tag(ModItemTags.CIRCUITS_ULTIMATE).add(
       ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get()
@@ -231,8 +231,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     );
     tag(ModItemTags.CIRCUITS)
       .add(ModItems.PRIMITIVE_COMPUTATION_CIRCUIT.get())
-      .add(ModItems.REFINED_COMPUTATION_CIRCUIT.get())
       .add(ModItems.ENHANCED_COMPUTATION_CIRCUIT.get())
+      .add(ModItems.ASCENDANT_COMPUTATION_CIRCUIT.get())
       .add(ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get());
 
     // 工具：将锡、铅、核龙金属与腾龙金属四套工具挂到原版工具标签。

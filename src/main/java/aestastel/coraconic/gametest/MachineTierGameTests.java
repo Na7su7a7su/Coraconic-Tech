@@ -11,8 +11,8 @@ package aestastel.coraconic.gametest;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity;
 import aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity;
-import aestastel.coraconic.common.blockentity.AlloyingMachineRefinedBlockEntity;
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitBlockEntity;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
@@ -53,16 +53,16 @@ public final class MachineTierGameTests {
       "Primitive must be tier index 0"
     );
     helper.assertTrue(
-      MachineTier.REFINED.isAtLeast(MachineTier.PRIMITIVE),
-      "Refined must be at least Primitive"
+      MachineTier.ENHANCED.isAtLeast(MachineTier.PRIMITIVE),
+      "Enhanced must be at least Primitive"
     );
     helper.assertTrue(
-      MachineTier.SUPERIOR.isAtLeast(MachineTier.ENHANCED),
-      "Superior must be at least Enhanced"
+      MachineTier.SUPERIOR.isAtLeast(MachineTier.ASCENDANT),
+      "Superior must be at least Ascendant"
     );
     helper.assertFalse(
-      MachineTier.REFINED.isAtLeast(MachineTier.SUPERIOR),
-      "Refined must not be at least Superior"
+      MachineTier.ENHANCED.isAtLeast(MachineTier.SUPERIOR),
+      "Enhanced must not be at least Superior"
     );
     helper.succeed();
   }
@@ -74,17 +74,17 @@ public final class MachineTierGameTests {
   )
   public void profilesMatchTiers(GameTestHelper helper) {
     helper.assertTrue(
-      MachineProfiles.ALLOYING_REFINED.tier() == MachineTier.REFINED,
-      "Alloying Machine Refined profile must use REFINED"
-    );
-    helper.assertTrue(
       MachineProfiles.ALLOYING_ENHANCED.tier() == MachineTier.ENHANCED,
       "Alloying Machine Enhanced profile must use ENHANCED"
     );
     helper.assertTrue(
-      MachineProfiles.ENERGY_STORAGE_SUPERIOR.tier() ==
-        MachineTier.SUPERIOR,
-      "Energy Storage Unit Superior profile must use SUPERIOR"
+      MachineProfiles.ALLOYING_ASCENDANT.tier() == MachineTier.ASCENDANT,
+      "Alloying Machine Ascendant profile must use ASCENDANT"
+    );
+    helper.assertTrue(
+      MachineProfiles.ENERGY_STORAGE_ASCENDANT.tier() ==
+        MachineTier.ASCENDANT,
+      "Energy Storage Unit Ascendant profile must use ASCENDANT"
     );
     helper.assertTrue(
       MachineProfiles.HEAT_GENERATOR_PRIMITIVE.tier() ==
@@ -101,16 +101,16 @@ public final class MachineTierGameTests {
   )
   public void machineBlocksExposeProfiles(GameTestHelper helper) {
     helper.assertTrue(
-      ModBlocks.ALLOYING_MACHINE_REFINED.get() instanceof TieredMachine,
-      "Alloying Machine Refined must expose a profile"
-    );
-    helper.assertTrue(
       ModBlocks.ALLOYING_MACHINE_ENHANCED.get() instanceof TieredMachine,
       "Alloying Machine Enhanced must expose a profile"
     );
     helper.assertTrue(
-      ModBlocks.ENERGY_STORAGE_UNIT_REFINED.get() instanceof TieredMachine,
-      "Energy Storage Unit Refined must expose a profile"
+      ModBlocks.ALLOYING_MACHINE_ASCENDANT.get() instanceof TieredMachine,
+      "Alloying Machine Ascendant must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get() instanceof TieredMachine,
+      "Energy Storage Unit Primitive must expose a profile"
     );
     helper.assertTrue(
       ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get() instanceof TieredMachine,
@@ -135,14 +135,14 @@ public final class MachineTierGameTests {
   )
   public void energyStoragePersistsWithoutTier(GameTestHelper helper) {
     BlockPos relativePos = new BlockPos(0, 0, 0);
-    helper.setBlock(relativePos, ModBlocks.ENERGY_STORAGE_UNIT_REFINED.get());
+    helper.setBlock(relativePos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
 
     EnergyStorageUnitBlockEntity blockEntity = helper.getBlockEntity(
       relativePos
     );
     helper.assertTrue(
-      blockEntity.getProfile().tier() == MachineTier.REFINED,
-      "Energy Storage Unit Refined must recover REFINED from its block"
+      blockEntity.getProfile().tier() == MachineTier.PRIMITIVE,
+      "Energy Storage Unit Primitive must recover PRIMITIVE from its block"
     );
 
     blockEntity.setEnergyStored(123_456L);
@@ -168,7 +168,7 @@ public final class MachineTierGameTests {
       "Energy Storage Unit must restore stored energy from NBT"
     );
     helper.assertTrue(
-      blockEntity.getProfile().tier() == MachineTier.REFINED,
+      blockEntity.getProfile().tier() == MachineTier.PRIMITIVE,
       "Tier must remain supplied by the registered block profile after load"
     );
     helper.succeed();
@@ -183,7 +183,7 @@ public final class MachineTierGameTests {
     BlockPos relativePos = new BlockPos(0, 0, 0);
     helper.setBlock(
       relativePos,
-      ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get()
+      ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get()
     );
 
     IEnergyStorage storage = helper
@@ -195,7 +195,7 @@ public final class MachineTierGameTests {
       );
     helper.assertTrue(
       storage != null,
-      "Energy Storage Unit Superior must expose an energy capability"
+      "Energy Storage Unit Ascendant must expose an energy capability"
     );
     helper.assertTrue(
       storage.getMaxEnergyStored() > 0,
@@ -211,13 +211,13 @@ public final class MachineTierGameTests {
   )
   public void alloyingLineLayout(GameTestHelper helper) {
     helper.assertTrue(
-      AlloyingMachineRefinedBlockEntity.INPUT_SLOT_COUNT == 3 &&
-        AlloyingMachineEnhancedBlockEntity.LINE_COUNT == 3,
-      "Alloying machines must keep one refined line and three enhanced lines"
+      AlloyingMachineEnhancedBlockEntity.INPUT_SLOT_COUNT == 3 &&
+        AlloyingMachineAscendantBlockEntity.LINE_COUNT == 3,
+      "Alloying machines must keep one enhanced line and three ascendant lines"
     );
     helper.assertTrue(
-      AlloyingMachineEnhancedBlockEntity.OUTPUT_SLOT_COUNT == 3,
-      "Alloying Machine Enhanced must expose one output per line"
+      AlloyingMachineAscendantBlockEntity.OUTPUT_SLOT_COUNT == 3,
+      "Alloying Machine Ascendant must expose one output per line"
     );
     helper.succeed();
   }

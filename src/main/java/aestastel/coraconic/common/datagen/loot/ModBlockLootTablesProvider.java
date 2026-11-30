@@ -76,39 +76,39 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get())
     );
     add(
-      ModBlocks.ITEM_STORAGE_UNIT_REFINED.get(),
-      createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_REFINED.get())
-    );
-    add(
       ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get(),
       createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get())
+    );
+    add(
+      ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get(),
+      createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get())
     );
 
     // 能量存储单元：掉落自身并复制方块实体数据（能量与两个机器槽位）。
     // Energy storage units drop themselves and copy the block entity data
     // (stored energy and both machine slots).
     add(
-      ModBlocks.ENERGY_STORAGE_UNIT_REFINED.get(),
-      createBlockEntityDataDrop(ModBlocks.ENERGY_STORAGE_UNIT_REFINED.get())
+      ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get(),
+      createBlockEntityDataDrop(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get())
     );
     add(
       ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get(),
       createBlockEntityDataDrop(ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get())
     );
     add(
-      ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get(),
-      createBlockEntityDataDrop(ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get())
+      ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get())
     );
 
     // 合金仪：掉落自身并复制缓存能量与四个槽位。
     // Alloying machine: drops itself with buffered energy and all four slots.
     add(
-      ModBlocks.ALLOYING_MACHINE_REFINED.get(),
-      createBlockEntityDataDrop(ModBlocks.ALLOYING_MACHINE_REFINED.get())
-    );
-    add(
       ModBlocks.ALLOYING_MACHINE_ENHANCED.get(),
       createBlockEntityDataDrop(ModBlocks.ALLOYING_MACHINE_ENHANCED.get())
+    );
+    add(
+      ModBlocks.ALLOYING_MACHINE_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get())
     );
     add(
       ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE.get(),
@@ -117,9 +117,9 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       )
     );
     add(
-      ModBlocks.SMELTING_METALLURGY_MACHINE_REFINED.get(),
+      ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get(),
       createBlockEntityDataDrop(
-        ModBlocks.SMELTING_METALLURGY_MACHINE_REFINED.get()
+        ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()
       )
     );
     add(
@@ -145,24 +145,24 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE.get())
     );
     add(
-      ModBlocks.GEOMAGNETIC_GENERATOR_REFINED.get(),
-      createBlockEntityDataDrop(ModBlocks.GEOMAGNETIC_GENERATOR_REFINED.get())
-    );
-    add(
       ModBlocks.GEOMAGNETIC_GENERATOR_ENHANCED.get(),
       createBlockEntityDataDrop(ModBlocks.GEOMAGNETIC_GENERATOR_ENHANCED.get())
+    );
+    add(
+      ModBlocks.GEOMAGNETIC_GENERATOR_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.GEOMAGNETIC_GENERATOR_ASCENDANT.get())
     );
     add(
       ModBlocks.GEOMAGNETIC_GENERATOR_SUPERIOR.get(),
       createBlockEntityDataDrop(ModBlocks.GEOMAGNETIC_GENERATOR_SUPERIOR.get())
     );
     add(
-      ModBlocks.SOLAR_GENERATOR_REFINED.get(),
-      createBlockEntityDataDrop(ModBlocks.SOLAR_GENERATOR_REFINED.get())
-    );
-    add(
       ModBlocks.SOLAR_GENERATOR_ENHANCED.get(),
       createBlockEntityDataDrop(ModBlocks.SOLAR_GENERATOR_ENHANCED.get())
+    );
+    add(
+      ModBlocks.SOLAR_GENERATOR_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.SOLAR_GENERATOR_ASCENDANT.get())
     );
     add(
       ModBlocks.SOLAR_GENERATOR_SUPERIOR.get(),

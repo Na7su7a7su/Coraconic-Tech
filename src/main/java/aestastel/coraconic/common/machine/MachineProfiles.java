@@ -20,9 +20,9 @@ package aestastel.coraconic.common.machine;
  */
 public final class MachineProfiles {
 
-  public static final AlloyingMachineProfile ALLOYING_REFINED =
+  public static final AlloyingMachineProfile ALLOYING_ENHANCED =
     new AlloyingMachineProfile(
-      MachineTier.REFINED,
+      MachineTier.ENHANCED,
       320_000L,
       10_000L,
       1,
@@ -30,9 +30,9 @@ public final class MachineProfiles {
       1
     );
 
-  public static final AlloyingMachineProfile ALLOYING_ENHANCED =
+  public static final AlloyingMachineProfile ALLOYING_ASCENDANT =
     new AlloyingMachineProfile(
-      MachineTier.ENHANCED,
+      MachineTier.ASCENDANT,
       1_040_000L,
       40_000L,
       3,
@@ -40,10 +40,10 @@ public final class MachineProfiles {
       5
     );
 
-  public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_REFINED =
+  public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_ENHANCED =
     new SimpleMachineProfile(
       MachineType.RESONANCE_CRYSTALLIZING,
-      MachineTier.REFINED,
+      MachineTier.ENHANCED,
       640_000L,
       1_000L,
       0L,
@@ -52,16 +52,16 @@ public final class MachineProfiles {
     );
 
   public static final SmeltingMetallurgyMachineProfile
-    SMELTING_METALLURGY_REFINED = new SmeltingMetallurgyMachineProfile(
-      MachineTier.REFINED,
+    SMELTING_METALLURGY_ENHANCED = new SmeltingMetallurgyMachineProfile(
+      MachineTier.ENHANCED,
       320_000L,
       10_000L,
       2
     );
 
-  public static final EnergyStorageUnitProfile ENERGY_STORAGE_REFINED =
+  public static final EnergyStorageUnitProfile ENERGY_STORAGE_PRIMITIVE =
     new EnergyStorageUnitProfile(
-      MachineTier.REFINED,
+      MachineTier.PRIMITIVE,
       32_000_000L,
       4_000_000L
     );
@@ -73,9 +73,9 @@ public final class MachineProfiles {
       16_000_000L
     );
 
-  public static final EnergyStorageUnitProfile ENERGY_STORAGE_SUPERIOR =
+  public static final EnergyStorageUnitProfile ENERGY_STORAGE_ASCENDANT =
     new EnergyStorageUnitProfile(
-      MachineTier.SUPERIOR,
+      MachineTier.ASCENDANT,
       3_200_000_000L,
       64_000_000L
     );

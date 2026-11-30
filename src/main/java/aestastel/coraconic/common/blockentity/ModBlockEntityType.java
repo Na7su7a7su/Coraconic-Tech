@@ -10,8 +10,8 @@
 package aestastel.coraconic.common.blockentity;
 
 import aestastel.coraconic.CoraconicTech;
-import aestastel.coraconic.common.block.AlloyingMachineRefinedBlock;
 import aestastel.coraconic.common.block.AlloyingMachineEnhancedBlock;
+import aestastel.coraconic.common.block.AlloyingMachineAscendantBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.GeomagneticGeneratorBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
@@ -68,26 +68,9 @@ public class ModBlockEntityType {
   );
 
   /**
-   * 物品存储单元 精善：162 格（9 行 × 18 列）。
+   * 物品存储单元 强化：162 格（9 行 × 18 列）。
    *
-   * <p>Item Storage Unit Refined: 162 slots (9 rows × 18 columns).
-   */
-  public static final DeferredHolder<
-    BlockEntityType<?>,
-    BlockEntityType<ModBlockEntity>
-  > ITEM_STORAGE_UNIT_REFINED_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "item_storage_unit_refined_entity",
-    () ->
-      BlockEntityType.Builder.of(
-        ModBlockEntityType::createBlockEntity,
-        ModBlocks.ITEM_STORAGE_UNIT_REFINED.get()
-      ).build(null)
-  );
-
-  /**
-   * 物品存储单元 强化：243 格（9 行 × 27 列）。
-   *
-   * <p>Item Storage Unit Enhanced: 243 slots (9 rows × 27 columns).
+   * <p>Item Storage Unit Enhanced: 162 slots (9 rows × 18 columns).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -102,19 +85,36 @@ public class ModBlockEntityType {
   );
 
   /**
-   * 能量存储单元 精善：32,000,000 FE，4,000,000 FE/t。
+   * 物品存储单元 跃升：243 格（9 行 × 27 列）。
    *
-   * <p>Energy Storage Unit Refined: 32,000,000 FE, 4,000,000 FE/t.
+   * <p>Item Storage Unit Ascendant: 243 slots (9 rows × 27 columns).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<ModBlockEntity>
+  > ITEM_STORAGE_UNIT_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "item_storage_unit_ascendant_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createBlockEntity,
+        ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get()
+      ).build(null)
+  );
+
+  /**
+   * 能量存储单元 初始：32,000,000 FE，4,000,000 FE/t。
+   *
+   * <p>Energy Storage Unit Primitive: 32,000,000 FE, 4,000,000 FE/t.
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<EnergyStorageUnitBlockEntity>
-  > ENERGY_STORAGE_UNIT_REFINED_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "energy_storage_unit_refined_entity",
+  > ENERGY_STORAGE_UNIT_PRIMITIVE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "energy_storage_unit_primitive_entity",
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createEnergyBlockEntity,
-        ModBlocks.ENERGY_STORAGE_UNIT_REFINED.get()
+        ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get()
       ).build(null)
   );
 
@@ -136,36 +136,19 @@ public class ModBlockEntityType {
   );
 
   /**
-   * 能量存储单元 卓越：3,200,000,000 FE（3.2G），64,000,000 FE/t。
+   * 能量存储单元 跃升：3,200,000,000 FE（3.2G），64,000,000 FE/t。
    *
-   * <p>Energy Storage Unit Superior: 3,200,000,000 FE (3.2G), 64,000,000 FE/t.
+   * <p>Energy Storage Unit Ascendant: 3,200,000,000 FE (3.2G), 64,000,000 FE/t.
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<EnergyStorageUnitBlockEntity>
-  > ENERGY_STORAGE_UNIT_SUPERIOR_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "energy_storage_unit_superior_entity",
+  > ENERGY_STORAGE_UNIT_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "energy_storage_unit_ascendant_entity",
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createEnergyBlockEntity,
-        ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get()
-      ).build(null)
-  );
-
-  /**
-   * 合金仪 精善。
-   *
-   * <p>Alloying Machine Refined.
-   */
-  public static final DeferredHolder<
-    BlockEntityType<?>,
-    BlockEntityType<AlloyingMachineRefinedBlockEntity>
-  > ALLOYING_MACHINE_REFINED_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "alloying_machine_refined_entity",
-    () ->
-      BlockEntityType.Builder.of(
-        ModBlockEntityType::createAlloyingMachineRefinedBlockEntity,
-        ModBlocks.ALLOYING_MACHINE_REFINED.get()
+        ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get()
       ).build(null)
   );
 
@@ -183,6 +166,23 @@ public class ModBlockEntityType {
       BlockEntityType.Builder.of(
         ModBlockEntityType::createAlloyingMachineEnhancedBlockEntity,
         ModBlocks.ALLOYING_MACHINE_ENHANCED.get()
+      ).build(null)
+  );
+
+  /**
+   * 合金仪 跃升。
+   *
+   * <p>Alloying Machine Ascendant.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<AlloyingMachineAscendantBlockEntity>
+  > ALLOYING_MACHINE_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "alloying_machine_ascendant_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createAlloyingMachineAscendantBlockEntity,
+        ModBlocks.ALLOYING_MACHINE_ASCENDANT.get()
       ).build(null)
   );
 
@@ -223,20 +223,20 @@ public class ModBlockEntityType {
     );
 
   /**
-   * 熔炼冶金仪 精善。
+   * 熔炼冶金仪 强化。
    *
-   * <p>Smelting-Metallurgy Machine Refined.
+   * <p>Smelting-Metallurgy Machine Enhanced.
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<SmeltingMetallurgyMachineBlockEntity>
-  > SMELTING_METALLURGY_MACHINE_REFINED_ENTITY =
+  > SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY =
     BLOCK_ENTITY_TYPES.register(
-      "smelting_metallurgy_machine_refined_entity",
+      "smelting_metallurgy_machine_enhanced_entity",
       () ->
         BlockEntityType.Builder.of(
           ModBlockEntityType::createSmeltingMetallurgyMachineBlockEntity,
-          ModBlocks.SMELTING_METALLURGY_MACHINE_REFINED.get()
+          ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()
         ).build(null)
     );
 
@@ -296,24 +296,24 @@ public class ModBlockEntityType {
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<GeomagneticGeneratorBlockEntity>
-  > GEOMAGNETIC_GENERATOR_REFINED_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "geomagnetic_generator_refined_entity",
-    () ->
-      BlockEntityType.Builder.of(
-        ModBlockEntityType::createGeomagneticGeneratorBlockEntity,
-        ModBlocks.GEOMAGNETIC_GENERATOR_REFINED.get()
-      ).build(null)
-  );
-
-  public static final DeferredHolder<
-    BlockEntityType<?>,
-    BlockEntityType<GeomagneticGeneratorBlockEntity>
   > GEOMAGNETIC_GENERATOR_ENHANCED_ENTITY = BLOCK_ENTITY_TYPES.register(
     "geomagnetic_generator_enhanced_entity",
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createGeomagneticGeneratorBlockEntity,
         ModBlocks.GEOMAGNETIC_GENERATOR_ENHANCED.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<GeomagneticGeneratorBlockEntity>
+  > GEOMAGNETIC_GENERATOR_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "geomagnetic_generator_ascendant_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createGeomagneticGeneratorBlockEntity,
+        ModBlocks.GEOMAGNETIC_GENERATOR_ASCENDANT.get()
       ).build(null)
   );
 
@@ -332,24 +332,24 @@ public class ModBlockEntityType {
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<SolarGeneratorBlockEntity>
-  > SOLAR_GENERATOR_REFINED_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "solar_generator_refined_entity",
-    () ->
-      BlockEntityType.Builder.of(
-        ModBlockEntityType::createSolarGeneratorBlockEntity,
-        ModBlocks.SOLAR_GENERATOR_REFINED.get()
-      ).build(null)
-  );
-
-  public static final DeferredHolder<
-    BlockEntityType<?>,
-    BlockEntityType<SolarGeneratorBlockEntity>
   > SOLAR_GENERATOR_ENHANCED_ENTITY = BLOCK_ENTITY_TYPES.register(
     "solar_generator_enhanced_entity",
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createSolarGeneratorBlockEntity,
         ModBlocks.SOLAR_GENERATOR_ENHANCED.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<SolarGeneratorBlockEntity>
+  > SOLAR_GENERATOR_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "solar_generator_ascendant_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createSolarGeneratorBlockEntity,
+        ModBlocks.SOLAR_GENERATOR_ASCENDANT.get()
       ).build(null)
   );
 
@@ -418,30 +418,7 @@ public class ModBlockEntityType {
    *
    * <p>Alloying machine block entity factory.
    */
-  private static AlloyingMachineRefinedBlockEntity createAlloyingMachineRefinedBlockEntity(
-    BlockPos pos,
-    BlockState state
-  ) {
-    if (state.getBlock() instanceof AlloyingMachineRefinedBlock machineBlock) {
-      return new AlloyingMachineRefinedBlockEntity(
-        machineBlock.getBlockEntityType(),
-        pos,
-        state,
-        machineBlock.machineProfile()
-      );
-    }
-    throw new IllegalStateException(
-      "Unexpected block for alloying machine block entity: " + state
-    );
-  }
-
-  /**
-   * 合金仪 强化方块实体工厂。
-   *
-   * <p>Enhanced alloying machine block entity factory.
-   */
-  private static AlloyingMachineEnhancedBlockEntity
-  createAlloyingMachineEnhancedBlockEntity(
+  private static AlloyingMachineEnhancedBlockEntity createAlloyingMachineEnhancedBlockEntity(
     BlockPos pos,
     BlockState state
   ) {
@@ -454,7 +431,30 @@ public class ModBlockEntityType {
       );
     }
     throw new IllegalStateException(
-      "Unexpected block for enhanced alloying machine block entity: " + state
+      "Unexpected block for alloying machine block entity: " + state
+    );
+  }
+
+  /**
+   * 合金仪 跃升方块实体工厂。
+   *
+   * <p>Ascendant alloying machine block entity factory.
+   */
+  private static AlloyingMachineAscendantBlockEntity
+  createAlloyingMachineAscendantBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof AlloyingMachineAscendantBlock machineBlock) {
+      return new AlloyingMachineAscendantBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.machineProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for ascendant alloying machine block entity: " + state
     );
   }
 

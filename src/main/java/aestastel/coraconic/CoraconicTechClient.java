@@ -9,8 +9,8 @@
 
 package aestastel.coraconic;
 
+import aestastel.coraconic.client.AlloyingMachineAscendantScreen;
 import aestastel.coraconic.client.AlloyingMachineEnhancedScreen;
-import aestastel.coraconic.client.AlloyingMachineRefinedScreen;
 import aestastel.coraconic.client.EnergyStorageUnitScreen;
 import aestastel.coraconic.client.GeomagneticGeneratorScreen;
 import aestastel.coraconic.client.HeatGeneratorScreen;
@@ -77,11 +77,11 @@ public class CoraconicTechClient {
     );
     event.register(
       ModMenuType.ALLOYING_MACHINE.get(),
-      AlloyingMachineRefinedScreen::new
+      AlloyingMachineEnhancedScreen::new
     );
     event.register(
-      ModMenuType.ALLOYING_MACHINE_ENHANCED.get(),
-      AlloyingMachineEnhancedScreen::new
+      ModMenuType.ALLOYING_MACHINE_ASCENDANT.get(),
+      AlloyingMachineAscendantScreen::new
     );
     event.register(
       ModMenuType.RESONANCE_CRYSTALLIZING_MACHINE.get(),

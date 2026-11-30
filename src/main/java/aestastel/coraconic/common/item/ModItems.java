@@ -170,12 +170,10 @@ public class ModItems {
     ITEMS.register("aviraconic_diamond-structured_crystal", () ->
       new Item(new Item.Properties())
     );
-  public static final DeferredItem<
-    Item
-  > EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL = ITEMS.register(
-    "emberaconic_diamond-structured_crystal",
-    () -> new Item(new Item.Properties().fireResistant())
-  );
+  public static final DeferredItem<Item> EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL =
+    ITEMS.register("emberaconic_diamond-structured_crystal", () ->
+      new Item(new Item.Properties().fireResistant())
+    );
   public static final DeferredItem<Item> TIN_SWORD = ITEMS.register(
     "tin_sword",
     () ->
@@ -407,9 +405,8 @@ public class ModItems {
     () -> new Item(new Item.Properties())
   );
 
-  public static final DeferredItem<Item> WAFER = ITEMS.register(
-    "wafer",
-    () -> new Item(new Item.Properties())
+  public static final DeferredItem<Item> WAFER = ITEMS.register("wafer", () ->
+    new Item(new Item.Properties())
   );
 
   public static final DeferredItem<Item> CLEAR_WAFER = ITEMS.register(
@@ -417,20 +414,20 @@ public class ModItems {
     () -> new Item(new Item.Properties())
   );
 
-  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_LV0 =
-    ITEMS.register("energy_center_chip_lv0", () ->
+  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_PRIMITIVE =
+    ITEMS.register("energy_center_chip_primitive", () ->
       new Item(new Item.Properties())
     );
-  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_LV1 =
-    ITEMS.register("energy_center_chip_lv1", () ->
+  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_ENHANCED =
+    ITEMS.register("energy_center_chip_enhanced", () ->
       new Item(new Item.Properties())
     );
-  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_LV2 =
-    ITEMS.register("energy_center_chip_lv2", () ->
+  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_ASCENDANT =
+    ITEMS.register("energy_center_chip_ascendant", () ->
       new Item(new Item.Properties())
     );
-  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_LV3 =
-    ITEMS.register("energy_center_chip_lv3", () ->
+  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_SUPERIOR =
+    ITEMS.register("energy_center_chip_superior", () ->
       new Item(new Item.Properties())
     );
 
@@ -438,18 +435,22 @@ public class ModItems {
     ITEMS.register("primitive_computation_circuit", () ->
       new Item(new Item.Properties())
     );
-  public static final DeferredItem<Item> REFINED_COMPUTATION_CIRCUIT =
-    ITEMS.register("refined_computation_circuit", () ->
-      new Item(new Item.Properties())
-    );
   public static final DeferredItem<Item> ENHANCED_COMPUTATION_CIRCUIT =
     ITEMS.register("enhanced_computation_circuit", () ->
+      new Item(new Item.Properties())
+    );
+  public static final DeferredItem<Item> ASCENDANT_COMPUTATION_CIRCUIT =
+    ITEMS.register("ascendant_computation_circuit", () ->
       new Item(new Item.Properties())
     );
   public static final DeferredItem<Item> SUPERIOR_COMPUTATION_CIRCUIT =
     ITEMS.register("superior_computation_circuit", () ->
       new Item(new Item.Properties())
     );
+  public static final DeferredItem<Item> PLUME_OF_DUSK = ITEMS.register(
+    "plume_of_dusk",
+    () -> new Item(new Item.Properties().fireResistant())
+  );
 
   /**
    * 将物品延迟注册器挂到模组事件总线。

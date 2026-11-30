@@ -67,18 +67,18 @@ public class ModMenuType {
 
   public static final DeferredHolder<
     MenuType<?>,
-    MenuType<AlloyingMachineRefinedMenu>
+    MenuType<AlloyingMachineEnhancedMenu>
   > ALLOYING_MACHINE = MENU_TYPES.register(
     "alloying_machine",
-    () -> IMenuTypeExtension.create(AlloyingMachineRefinedMenu::fromNetwork)
+    () -> IMenuTypeExtension.create(AlloyingMachineEnhancedMenu::fromNetwork)
   );
 
   public static final DeferredHolder<
     MenuType<?>,
-    MenuType<AlloyingMachineEnhancedMenu>
-  > ALLOYING_MACHINE_ENHANCED = MENU_TYPES.register(
-    "alloying_machine_enhanced",
-    () -> IMenuTypeExtension.create(AlloyingMachineEnhancedMenu::fromNetwork)
+    MenuType<AlloyingMachineAscendantMenu>
+  > ALLOYING_MACHINE_ASCENDANT = MENU_TYPES.register(
+    "alloying_machine_ascendant",
+    () -> IMenuTypeExtension.create(AlloyingMachineAscendantMenu::fromNetwork)
   );
 
   public static final DeferredHolder<

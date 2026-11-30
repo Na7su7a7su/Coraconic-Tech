@@ -31,11 +31,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * 熔炼冶金炉 Refined 方块。
+ * 熔炼冶金炉 Enhanced 方块。
  *
  * <p>负责创建方块实体、打开界面，并在破坏时保留缓存、槽位与加工进度。
  *
- * <p>Smelting-Metallurgy Machine Refined block. It creates the block entity, opens
+ * <p>Smelting-Metallurgy Machine Enhanced block. It creates the block entity, opens
  * the GUI, and preserves the buffer, slots, and progress when broken.
  */
 public class SmeltingMetallurgyMachineBlock

@@ -11,7 +11,6 @@ package aestastel.coraconic.common.blockentity;
 
 import aestastel.coraconic.common.energy.ModEnergyStorage;
 import aestastel.coraconic.common.machine.AlloyingMachineProfile;
-import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.menu.AlloyingMachineEnhancedMenu;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import aestastel.coraconic.common.recipe.AlloyingRecipeInput;
@@ -44,29 +43,23 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 合金仪（Enhanced）方块实体。
  *
- * <p>提供三条独立生产线、一个共享放电槽和独立进度同步。每条生产线拥有
- * 三个原料槽和一个成品槽，三条生产线可以同时工作。处理速度来自机器
- * profile，单次配方总耗能保持不变。
+ * <p>提供三个原料槽、一个成品槽、一个放电槽和进度条同步。能量规格来自
+ * 机器 profile，机器从所有面接收能量。
  *
- * <p>Alloying Machine Enhanced block entity. It provides three independent
- * production lines, one shared discharge slot, and separate progress
- * synchronization. Each line has three input slots and one output slot, and all
- * three lines can work at the same time. Processing speed comes from the
- * machine profile while preserving each recipe's total energy cost.
+ * <p>Alloying Machine Enhanced block entity. It provides three input slots, one
+ * output slot, one discharge slot, and progress synchronization. Energy
+ * specifications come from the machine profile, and energy can be received
+ * from every side.
  */
 public class AlloyingMachineEnhancedBlockEntity
   extends BlockEntity
   implements Container, MenuProvider
 {
 
-  public static final int LINE_COUNT =
-    MachineProfiles.ALLOYING_ENHANCED.processingCapacity();
-  public static final int INPUTS_PER_LINE = 3;
-  public static final int INPUT_SLOT_COUNT = LINE_COUNT * INPUTS_PER_LINE;
-  public static final int OUTPUT_SLOT_START = INPUT_SLOT_COUNT;
-  public static final int OUTPUT_SLOT_COUNT = LINE_COUNT;
-  public static final int DISCHARGE_SLOT = OUTPUT_SLOT_START + OUTPUT_SLOT_COUNT;
-  public static final int SLOT_COUNT = DISCHARGE_SLOT + 1;
+  public static final int INPUT_SLOT_COUNT = 3;
+  public static final int OUTPUT_SLOT = 3;
+  public static final int DISCHARGE_SLOT = 4;
+  public static final int SLOT_COUNT = 5;
   public static final int MAX_PROGRESS = 100;
 
   private final AlloyingMachineProfile profile;
@@ -79,7 +72,10 @@ public class AlloyingMachineEnhancedBlockEntity
     }
   };
 
-  private final Line[] lines;
+  private final RecipeProcessState<
+    AlloyingRecipeInput,
+    AlloyingRecipe
+  > processState = new RecipeProcessState<>(MAX_PROGRESS);
 
   public AlloyingMachineEnhancedBlockEntity(
     BlockEntityType<?> type,
@@ -95,10 +91,6 @@ public class AlloyingMachineEnhancedBlockEntity
       0L,
       this::setChanged
     );
-    this.lines = new Line[profile.processingCapacity()];
-    for (int index = 0; index < this.lines.length; index++) {
-      this.lines[index] = new Line();
-    }
   }
 
   /** {@return 该机器的固定规格} */
@@ -107,196 +99,85 @@ public class AlloyingMachineEnhancedBlockEntity
   }
 
   /**
-   * 服务端 tick：依次推进三条独立生产线，再处理共享放电槽。
+   * 服务端 tick：先处理合金配方，再从放电槽物品提取能量。
    *
-   * <p>Server tick: advances all three independent production lines, then
-   * processes the shared discharge slot.
+   * <p>Server tick: processes the alloying recipe first, then extracts energy
+   * from the item in the discharge slot.
    */
   public void tick() {
     if (this.level == null || this.level.isClientSide) {
       return;
     }
-    for (int lineIndex = 0; lineIndex < this.lines.length; lineIndex++) {
-      processLine(lineIndex);
-    }
+    processRecipe();
     dischargeSlot();
   }
 
-  private void processLine(int lineIndex) {
-    Line line = this.lines[lineIndex];
-    RecipeProcessState<
-      AlloyingRecipeInput,
-      AlloyingRecipe
-    > state = line.state;
-    AlloyingRecipeInput input = createInput(lineIndex);
-    if (!state.hasRecipe() && state.getRecipeId() != null) {
-      state.restore(
+  private void processRecipe() {
+    AlloyingRecipeInput input = createInput();
+    if (
+      !this.processState.hasRecipe() &&
+      this.processState.getRecipeId() != null
+    ) {
+      this.processState.restore(
         this.level,
         ModRecipes.ALLOYING_TYPE.get(),
         input,
-        recipe -> recipe.time() * this.profile.speedDenominator()
+        AlloyingRecipe::time
       );
     }
 
     if (
-      state.hasRecipe() &&
-      !state.getRecipe().matches(input, this.level)
+      this.processState.hasRecipe() &&
+      !this.processState.getRecipe().matches(input, this.level)
     ) {
-      resetLine(line);
+      resetProcessing();
     }
 
-    if (!state.hasRecipe()) {
+    if (!this.processState.hasRecipe()) {
       RecipeHolder<AlloyingRecipe> holder = this.level
         .getRecipeManager()
         .getRecipeFor(ModRecipes.ALLOYING_TYPE.get(), input, this.level)
         .orElse(null);
       if (holder == null) {
-        resetLineProgressOnly(line);
+        resetProgressOnly();
         return;
       }
-      state.select(
-        holder,
-        holder.value().time() * this.profile.speedDenominator()
-      );
+      this.processState.select(holder, holder.value().time());
       setChanged();
     }
 
-    AlloyingRecipe recipe = state.getRecipe();
+    AlloyingRecipe recipe = this.processState.getRecipe();
     if (recipe == null) {
-      resetLine(line);
+      resetProcessing();
       return;
     }
-    if (!canAcceptResult(lineIndex, recipe)) {
+    if (!canAcceptResult(recipe)) {
       return;
     }
 
-    int energyPerTick = energyForTick(
-      recipe,
-      state.getProgress(),
-      state.getMaxProgress()
-    );
+    int energyPerTick = recipe.energyPerTick();
     if (this.energyStorage.getEnergyStoredLong() < energyPerTick) {
       return;
     }
 
     this.energyStorage.consumeEnergy(energyPerTick);
-    state.addProgress(this.profile.speedNumerator());
+    this.processState.addProgress(1);
     setChanged();
 
-    if (state.getProgress() >= state.getMaxProgress()) {
-      finishLine(lineIndex, line, input);
+    if (
+      this.processState.getProgress() >=
+      this.processState.getMaxProgress()
+    ) {
+      finishRecipe(input);
     }
   }
 
   /**
-   * 计算当前 tick 的能量消耗，并保持整条配方的总耗能不变。
+   * 从放电槽物品向缓存提取能量，单 tick 上限由机器 profile 的最大输入决定。
    *
-   * <p>Calculates the current tick's energy cost while preserving the recipe's
-   * total energy cost.
+   * <p>Extracts energy from the discharge-slot item into the buffer, up to the
+   * profile's maximum energy input per tick. It never charges the item.
    */
-  private int energyForTick(
-    AlloyingRecipe recipe,
-    int progress,
-    int maxProgress
-  ) {
-    int totalTicks = Math.max(
-      1,
-      (maxProgress + this.profile.speedNumerator() - 1) /
-        this.profile.speedNumerator()
-    );
-    int tickIndex = Math.min(
-      progress / this.profile.speedNumerator(),
-      totalTicks - 1
-    );
-    long totalEnergy = Math.max(0L, recipe.energy());
-    long before =
-      totalEnergy * tickIndex / totalTicks;
-    long after =
-      totalEnergy * (tickIndex + 1L) / totalTicks;
-    return (int) Math.min(
-      Integer.MAX_VALUE,
-      Math.max(0L, after - before)
-    );
-  }
-
-  private AlloyingRecipeInput createInput(int lineIndex) {
-    int firstSlot = lineIndex * INPUTS_PER_LINE;
-    return new AlloyingRecipeInput(
-      List.of(
-        this.inventory.getStackInSlot(firstSlot),
-        this.inventory.getStackInSlot(firstSlot + 1),
-        this.inventory.getStackInSlot(firstSlot + 2)
-      )
-    );
-  }
-
-  private boolean canAcceptResult(
-    int lineIndex,
-    AlloyingRecipe recipe
-  ) {
-    if (this.level == null) {
-      return false;
-    }
-    ItemStack result = recipe.getResultItem(this.level.registryAccess());
-    ItemStack output = this.inventory.getStackInSlot(
-      OUTPUT_SLOT_START + lineIndex
-    );
-    if (output.isEmpty()) {
-      return true;
-    }
-    return (
-      ItemStack.isSameItemSameComponents(output, result) &&
-      output.getCount() + result.getCount() <= output.getMaxStackSize()
-    );
-  }
-
-  private void finishLine(
-    int lineIndex,
-    Line line,
-    AlloyingRecipeInput input
-  ) {
-    AlloyingRecipe recipe = line.state.getRecipe();
-    if (recipe == null || this.level == null) {
-      return;
-    }
-    ItemStack result = recipe.assemble(
-      input,
-      this.level.registryAccess()
-    );
-    int outputSlot = OUTPUT_SLOT_START + lineIndex;
-    ItemStack output = this.inventory.getStackInSlot(outputSlot);
-    if (output.isEmpty()) {
-      this.inventory.setStackInSlot(outputSlot, result);
-    } else {
-      output.grow(result.getCount());
-      this.inventory.setStackInSlot(outputSlot, output);
-    }
-
-    recipe.consume(this, lineIndex * INPUTS_PER_LINE);
-    resetLine(line);
-  }
-
-  private void resetLine(Line line) {
-    if (
-      line.state.hasRecipe() ||
-      line.state.hasProgress() ||
-      line.state.getMaxProgress() != MAX_PROGRESS
-    ) {
-      line.state.reset();
-      setChanged();
-    }
-  }
-
-  private void resetLineProgressOnly(Line line) {
-    if (
-      line.state.hasProgress() ||
-      line.state.getMaxProgress() != MAX_PROGRESS
-    ) {
-      line.state.resetProgressOnly();
-      setChanged();
-    }
-  }
-
   private void dischargeSlot() {
     ItemStack stack = this.inventory.getStackInSlot(DISCHARGE_SLOT);
     if (stack.isEmpty()) {
@@ -358,32 +239,88 @@ public class AlloyingMachineEnhancedBlockEntity
     this.energyStorage.setEnergyStored(value);
   }
 
-  public int getProgress(int lineIndex) {
-    if (lineIndex < 0 || lineIndex >= LINE_COUNT) {
-      return 0;
-    }
-    return this.lines[lineIndex].state.getProgress();
+  public int getProgress() {
+    return this.processState.getProgress();
   }
 
-  public int getMaxProgress(int lineIndex) {
-    if (lineIndex < 0 || lineIndex >= LINE_COUNT) {
-      return MAX_PROGRESS;
-    }
-    return this.lines[lineIndex].state.getMaxProgress();
-  }
-
-  public boolean hasProgress() {
-    for (Line line : this.lines) {
-      if (line.state.hasProgress()) {
-        return true;
-      }
-    }
-    return false;
+  public int getMaxProgress() {
+    return this.processState.getMaxProgress();
   }
 
   public ItemStackHandler getInventory() {
     return this.inventory;
   }
+
+  private AlloyingRecipeInput createInput() {
+    return new AlloyingRecipeInput(
+      List.of(
+        this.inventory.getStackInSlot(0),
+        this.inventory.getStackInSlot(1),
+        this.inventory.getStackInSlot(2)
+      )
+    );
+  }
+
+  private boolean canAcceptResult(AlloyingRecipe recipe) {
+    if (this.level == null) {
+      return false;
+    }
+    ItemStack result = recipe.getResultItem(this.level.registryAccess());
+    ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
+    if (output.isEmpty()) {
+      return true;
+    }
+    return (
+      ItemStack.isSameItemSameComponents(output, result) &&
+      output.getCount() + result.getCount() <= output.getMaxStackSize()
+    );
+  }
+
+  private void finishRecipe(AlloyingRecipeInput input) {
+    AlloyingRecipe recipe = this.processState.getRecipe();
+    if (recipe == null || this.level == null) {
+      return;
+    }
+    ItemStack result = recipe.assemble(
+      input,
+      this.level.registryAccess()
+    );
+    ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
+    if (output.isEmpty()) {
+      this.inventory.setStackInSlot(OUTPUT_SLOT, result);
+    } else {
+      output.grow(result.getCount());
+      this.inventory.setStackInSlot(OUTPUT_SLOT, output);
+    }
+
+    recipe.consume(this);
+    resetProcessing();
+  }
+
+  private void resetProcessing() {
+    if (
+      this.processState.hasRecipe() ||
+      this.processState.hasProgress() ||
+      this.processState.getMaxProgress() != MAX_PROGRESS
+    ) {
+      this.processState.reset();
+      setChanged();
+    }
+  }
+
+  private void resetProgressOnly() {
+    if (
+      this.processState.hasProgress() ||
+      this.processState.getMaxProgress() != MAX_PROGRESS
+    ) {
+      this.processState.resetProgressOnly();
+      setChanged();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Container
+  // ---------------------------------------------------------------------------
 
   @Override
   public int getContainerSize() {
@@ -436,6 +373,10 @@ public class AlloyingMachineEnhancedBlockEntity
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // MenuProvider
+  // ---------------------------------------------------------------------------
+
   @Override
   public Component getDisplayName() {
     return getBlockState().getBlock().getName();
@@ -447,12 +388,12 @@ public class AlloyingMachineEnhancedBlockEntity
     Inventory playerInventory,
     Player player
   ) {
-    return new AlloyingMachineEnhancedMenu(
-      containerId,
-      playerInventory,
-      this
-    );
+    return new AlloyingMachineEnhancedMenu(containerId, playerInventory, this);
   }
+
+  // ---------------------------------------------------------------------------
+  // 物品组件 / Item components
+  // ---------------------------------------------------------------------------
 
   @Override
   protected void collectImplicitComponents(
@@ -462,7 +403,7 @@ public class AlloyingMachineEnhancedBlockEntity
     if (
       this.energyStorage.getEnergyStoredLong() <= 0L &&
       isEmpty() &&
-      !hasProgress()
+      !this.processState.hasProgress()
     ) {
       return;
     }
@@ -486,11 +427,13 @@ public class AlloyingMachineEnhancedBlockEntity
   public void removeComponentsFromTag(CompoundTag tag) {
     tag.remove("energy");
     tag.remove("inventory");
-    for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
-      tag.remove("recipe" + lineIndex);
-      tag.remove("progress" + lineIndex);
-    }
+    tag.remove("recipe");
+    tag.remove("progress");
   }
+
+  // ---------------------------------------------------------------------------
+  // 存档 / Persistence
+  // ---------------------------------------------------------------------------
 
   @Override
   public void saveAdditional(
@@ -500,13 +443,7 @@ public class AlloyingMachineEnhancedBlockEntity
     super.saveAdditional(tag, registries);
     tag.putLong("energy", this.energyStorage.getEnergyStoredLong());
     tag.put("inventory", this.inventory.serializeNBT(registries));
-    for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
-      this.lines[lineIndex].state.saveTo(
-        tag,
-        "recipe" + lineIndex,
-        "progress" + lineIndex
-      );
-    }
+    this.processState.saveTo(tag, "recipe", "progress");
   }
 
   @Override
@@ -525,20 +462,6 @@ public class AlloyingMachineEnhancedBlockEntity
       this.inventory.deserializeNBT(registries, tag.getCompound("inventory"));
     }
     MachineStateSupport.sanitizeInventory(this.inventory, SLOT_COUNT);
-    for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
-      this.lines[lineIndex].state.loadFrom(
-        tag,
-        "recipe" + lineIndex,
-        "progress" + lineIndex
-      );
-    }
-  }
-
-  private static final class Line {
-
-    private final RecipeProcessState<
-      AlloyingRecipeInput,
-      AlloyingRecipe
-    > state = new RecipeProcessState<>(MAX_PROGRESS);
+    this.processState.loadFrom(tag, "recipe", "progress");
   }
 }

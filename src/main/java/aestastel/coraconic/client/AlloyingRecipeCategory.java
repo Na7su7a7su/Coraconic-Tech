@@ -51,7 +51,7 @@ public final class AlloyingRecipeCategory
       CoraconicJeiPlugin.ALLOYING_RECIPE_TYPE,
       Component.translatable("jei.coraconic.alloying"),
       guiHelper.createDrawableItemStack(
-        new ItemStack(ModBlocks.ALLOYING_MACHINE_REFINED.get())
+        new ItemStack(ModBlocks.ALLOYING_MACHINE_ENHANCED.get())
       ),
       WIDTH,
       HEIGHT

@@ -135,14 +135,14 @@ public class ModItemTags {
   public static final TagKey<Item> CIRCUITS_ADVANCED = commonTag(
     "circuits/advanced"
   );
-  public static final TagKey<Item> CIRCUITS_REFINED = commonTag(
-    "circuits/refined"
+  public static final TagKey<Item> CIRCUITS_ENHANCED = commonTag(
+    "circuits/enhanced"
   );
   public static final TagKey<Item> CIRCUITS_ELITE = commonTag(
     "circuits/elite"
   );
-  public static final TagKey<Item> CIRCUITS_ENHANCED = commonTag(
-    "circuits/enhanced"
+  public static final TagKey<Item> CIRCUITS_ASCENDANT = commonTag(
+    "circuits/ascendant"
   );
   public static final TagKey<Item> CIRCUITS_ULTIMATE = commonTag(
     "circuits/ultimate"

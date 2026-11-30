@@ -64,13 +64,13 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.PHASE_SYNCHRONIZATION_CORE);
           output.accept(ModItems.MASS_ENERGY_COMPENSATION_CORE);
           output.accept(ModItems.CENTRAL_COMPUTATION_CORE);
-          output.accept(ModItems.ENERGY_CENTER_CHIP_LV0);
-          output.accept(ModItems.ENERGY_CENTER_CHIP_LV1);
-          output.accept(ModItems.ENERGY_CENTER_CHIP_LV2);
-          output.accept(ModItems.ENERGY_CENTER_CHIP_LV3);
+          output.accept(ModItems.ENERGY_CENTER_CHIP_PRIMITIVE);
+          output.accept(ModItems.ENERGY_CENTER_CHIP_ENHANCED);
+          output.accept(ModItems.ENERGY_CENTER_CHIP_ASCENDANT);
+          output.accept(ModItems.ENERGY_CENTER_CHIP_SUPERIOR);
           output.accept(ModItems.PRIMITIVE_COMPUTATION_CIRCUIT);
-          output.accept(ModItems.REFINED_COMPUTATION_CIRCUIT);
           output.accept(ModItems.ENHANCED_COMPUTATION_CIRCUIT);
+          output.accept(ModItems.ASCENDANT_COMPUTATION_CIRCUIT);
           output.accept(ModItems.SUPERIOR_COMPUTATION_CIRCUIT);
           output.accept(ModItems.RAW_LEAD);
           output.accept(ModItems.RAW_TIN);
@@ -83,9 +83,8 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.CLEAR_WAFER);
           output.accept(ModItems.CORACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.AVIRACONIC_DIAMOND_STRUCTURED_CRYSTAL);
-          output.accept(
-            ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL
-          );
+          output.accept(ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL);
+          output.accept(ModItems.PLUME_OF_DUSK);
           output.accept(ModBlocks.TIN_BLOCK.get());
           output.accept(ModBlocks.LEAD_BLOCK.get());
           output.accept(ModBlocks.SILVER_BLOCK.get());
@@ -101,30 +100,24 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.DEEPSLAT_LEAD_ORE.get());
           output.accept(ModBlocks.DEEPSLATE_SILVER_ORE.get());
           output.accept(ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get());
-          output.accept(ModBlocks.ITEM_STORAGE_UNIT_REFINED.get());
           output.accept(ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get());
-          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_REFINED.get());
+          output.accept(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get());
+          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
-          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
-          output.accept(ModBlocks.ALLOYING_MACHINE_REFINED.get());
+          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
           output.accept(ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
-          output.accept(
-            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE.get()
-          );
-          output.accept(
-            ModBlocks.SMELTING_METALLURGY_MACHINE_REFINED.get()
-          );
-          output.accept(
-            ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE.get()
-          );
+          output.accept(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get());
+          output.accept(ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE.get());
+          output.accept(ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get());
+          output.accept(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE.get());
           output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE.get());
-          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_REFINED.get());
           output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_ENHANCED.get());
+          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_ASCENDANT.get());
           output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_SUPERIOR.get());
-          output.accept(ModBlocks.SOLAR_GENERATOR_REFINED.get());
           output.accept(ModBlocks.SOLAR_GENERATOR_ENHANCED.get());
+          output.accept(ModBlocks.SOLAR_GENERATOR_ASCENDANT.get());
           output.accept(ModBlocks.SOLAR_GENERATOR_SUPERIOR.get());
         })
         .build()

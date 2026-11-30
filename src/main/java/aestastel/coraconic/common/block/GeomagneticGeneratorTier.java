@@ -25,8 +25,8 @@ import aestastel.coraconic.common.machine.MachineType;
  */
 public enum GeomagneticGeneratorTier implements MachineProfile {
   PRIMITIVE(SolarGeneratorTier.PRIMITIVE, 2, 3, 6),
-  REFINED(SolarGeneratorTier.REFINED, 6, 16, 32),
-  ENHANCED(SolarGeneratorTier.ENHANCED, 32, 56, 112),
+  ENHANCED(SolarGeneratorTier.ENHANCED, 6, 16, 32),
+  ASCENDANT(SolarGeneratorTier.ASCENDANT, 32, 56, 112),
   SUPERIOR(SolarGeneratorTier.SUPERIOR, 112, 320, 640);
 
   private final SolarGeneratorTier solarTier;

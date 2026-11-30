@@ -25,9 +25,9 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * 熔炼冶金炉 Refined 菜单：一个原料槽、一个成品槽、一个电源槽和玩家背包。
+ * 熔炼冶金炉 Enhanced 菜单：一个原料槽、一个成品槽、一个电源槽和玩家背包。
  *
- * <p>Smelting-Metallurgy Machine Refined menu with one input slot, one output slot,
+ * <p>Smelting-Metallurgy Machine Enhanced menu with one input slot, one output slot,
  * one power slot, and the player inventory.
  */
 public class SmeltingMetallurgyMachineMenu extends AbstractContainerMenu {
