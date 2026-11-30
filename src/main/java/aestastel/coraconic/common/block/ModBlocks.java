@@ -347,6 +347,30 @@ public class ModBlocks {
         MachineProfiles.INSTRUMENT_ASSEMBLING_ENHANCED
       )
     );
+  public static final DeferredBlock<
+    Block
+  > CIRCUIT_ETCHING_MACHINE_PRIMITIVE =
+    registerBlocks("circuit_etching_machine_primitive", () ->
+      new CircuitEtchingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.CIRCUIT_ETCHING_MACHINE_ENTITY.get(),
+        MachineProfiles.CIRCUIT_ETCHING_PRIMITIVE
+      )
+    );
+  public static final DeferredBlock<
+    Block
+  > CIRCUIT_ETCHING_MACHINE_ENHANCED =
+    registerBlocks("circuit_etching_machine_enhanced", () ->
+      new CircuitEtchingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.CIRCUIT_ETCHING_MACHINE_ENTITY.get(),
+        MachineProfiles.CIRCUIT_ETCHING_ENHANCED
+      )
+    );
   public static final DeferredBlock<Block> HEAT_GENERATOR_PRIMITIVE =
     registerBlocks("heat_generator_primitive", () ->
       new HeatGeneratorBlock(

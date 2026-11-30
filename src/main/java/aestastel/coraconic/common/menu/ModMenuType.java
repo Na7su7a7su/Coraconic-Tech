@@ -122,6 +122,17 @@ public class ModMenuType {
       )
   );
 
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<CircuitEtchingMachineMenu>
+  > CIRCUIT_ETCHING_MACHINE = MENU_TYPES.register(
+    "circuit_etching_machine",
+    () ->
+      IMenuTypeExtension.create(
+        CircuitEtchingMachineMenu::fromNetwork
+      )
+  );
+
   /**
    * 将菜单类型注册器挂到模组事件总线。
    *

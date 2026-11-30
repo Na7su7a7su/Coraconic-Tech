@@ -12,6 +12,7 @@ package aestastel.coraconic.common.blockentity;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.AlloyingMachineEnhancedBlock;
 import aestastel.coraconic.common.block.AlloyingMachineAscendantBlock;
+import aestastel.coraconic.common.block.CircuitEtchingMachineBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.GeomagneticGeneratorBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
@@ -222,6 +223,25 @@ public class ModBlockEntityType {
           ModBlockEntityType::createInstrumentAssemblingMachineBlockEntity,
           ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get(),
           ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
+        ).build(null)
+    );
+
+  /**
+   * 电路蚀刻仪（初始 / 强化）。
+   *
+   * <p>Circuit Etching Machine (Primitive / Enhanced).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<CircuitEtchingMachineBlockEntity>
+  > CIRCUIT_ETCHING_MACHINE_ENTITY =
+    BLOCK_ENTITY_TYPES.register(
+      "circuit_etching_machine_entity",
+      () ->
+        BlockEntityType.Builder.of(
+          ModBlockEntityType::createCircuitEtchingMachineBlockEntity,
+          ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get(),
+          ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get()
         ).build(null)
     );
 
@@ -513,6 +533,32 @@ public class ModBlockEntityType {
     throw new IllegalStateException(
       "Unexpected block for instrument assembling machine block entity: " +
       state
+    );
+  }
+
+  /**
+   * 电路蚀刻仪方块实体工厂。
+   *
+   * <p>Circuit etching machine block entity factory.
+   */
+  private static CircuitEtchingMachineBlockEntity
+  createCircuitEtchingMachineBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (
+      state.getBlock() instanceof
+        CircuitEtchingMachineBlock machineBlock
+    ) {
+      return new CircuitEtchingMachineBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.machineProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for circuit etching machine block entity: " + state
     );
   }
 

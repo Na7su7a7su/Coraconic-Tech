@@ -11,6 +11,7 @@ package aestastel.coraconic;
 
 import aestastel.coraconic.client.AlloyingMachineAscendantScreen;
 import aestastel.coraconic.client.AlloyingMachineEnhancedScreen;
+import aestastel.coraconic.client.CircuitEtchingMachineScreen;
 import aestastel.coraconic.client.EnergyStorageUnitScreen;
 import aestastel.coraconic.client.GeomagneticGeneratorScreen;
 import aestastel.coraconic.client.HeatGeneratorScreen;
@@ -90,6 +91,10 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.INSTRUMENT_ASSEMBLING_MACHINE.get(),
       InstrumentAssemblingMachineScreen::new
+    );
+    event.register(
+      ModMenuType.CIRCUIT_ETCHING_MACHINE.get(),
+      CircuitEtchingMachineScreen::new
     );
     event.register(
       ModMenuType.SMELTING_METALLURGY_MACHINE.get(),

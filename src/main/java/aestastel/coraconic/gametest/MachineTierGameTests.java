@@ -97,6 +97,11 @@ public final class MachineTierGameTests {
       "Instrument Assembling Machine Primitive profile must use PRIMITIVE"
     );
     helper.assertTrue(
+      MachineProfiles.CIRCUIT_ETCHING_PRIMITIVE.tier() ==
+        MachineTier.PRIMITIVE,
+      "Circuit Etching Machine Primitive profile must use PRIMITIVE"
+    );
+    helper.assertTrue(
       MachineProfiles.ALLOYING_ASCENDANT.tier() == MachineTier.ASCENDANT,
       "Alloying Machine Ascendant profile must use ASCENDANT"
     );
@@ -141,6 +146,11 @@ public final class MachineTierGameTests {
       ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get() instanceof
         TieredMachine,
       "Instrument Assembling Machine Primitive must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get() instanceof
+        TieredMachine,
+      "Circuit Etching Machine Primitive must expose a profile"
     );
     helper.assertTrue(
       ModBlocks.ALLOYING_MACHINE_ASCENDANT.get() instanceof TieredMachine,

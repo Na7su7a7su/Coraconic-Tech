@@ -110,6 +110,28 @@ public final class MachineProfiles {
       1
     );
 
+  public static final SimpleMachineProfile CIRCUIT_ETCHING_PRIMITIVE =
+    new SimpleMachineProfile(
+      MachineType.CIRCUIT_ETCHING,
+      MachineTier.PRIMITIVE,
+      128_000_000L,
+      9_800L,
+      0L,
+      1.0D,
+      1
+    );
+
+  public static final SimpleMachineProfile CIRCUIT_ETCHING_ENHANCED =
+    new SimpleMachineProfile(
+      MachineType.CIRCUIT_ETCHING,
+      MachineTier.ENHANCED,
+      256_000_000L,
+      19_600L,
+      0L,
+      1.0D,
+      1
+    );
+
   public static final EnergyStorageUnitProfile ENERGY_STORAGE_PRIMITIVE =
     new EnergyStorageUnitProfile(
       MachineTier.PRIMITIVE,

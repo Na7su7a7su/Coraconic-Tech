@@ -102,6 +102,28 @@ public final class ModRecipes {
       InstrumentAssemblingRecipeSerializer::new
     );
 
+  public static final DeferredHolder<
+    RecipeType<?>,
+    RecipeType<InstrumentAssemblingRecipe>
+  > CIRCUIT_ETCHING_TYPE = RECIPE_TYPES.register(
+    "circuit_etching",
+    () ->
+      RecipeType.simple(
+        ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "circuit_etching"
+        )
+      )
+  );
+
+  public static final DeferredHolder<
+    RecipeSerializer<?>,
+    RecipeSerializer<InstrumentAssemblingRecipe>
+  > CIRCUIT_ETCHING_SERIALIZER = RECIPE_SERIALIZERS.register(
+    "circuit_etching",
+    InstrumentAssemblingRecipeSerializer::new
+  );
+
   private ModRecipes() {}
 
   public static void register(IEventBus eventBus) {

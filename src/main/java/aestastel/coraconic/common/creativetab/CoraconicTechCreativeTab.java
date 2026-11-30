@@ -126,6 +126,12 @@ public final class CoraconicTechCreativeTab {
           output.accept(
             ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
           );
+          output.accept(
+            ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()
+          );
+          output.accept(
+            ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get()
+          );
           output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE.get());
