@@ -74,8 +74,27 @@ public final class MachineTierGameTests {
   )
   public void profilesMatchTiers(GameTestHelper helper) {
     helper.assertTrue(
+      MachineProfiles.ALLOYING_PRIMITIVE.tier() == MachineTier.PRIMITIVE,
+      "Alloying Machine Primitive profile must use PRIMITIVE"
+    );
+    helper.assertTrue(
       MachineProfiles.ALLOYING_ENHANCED.tier() == MachineTier.ENHANCED,
       "Alloying Machine Enhanced profile must use ENHANCED"
+    );
+    helper.assertTrue(
+      MachineProfiles.RESONANCE_CRYSTALLIZING_PRIMITIVE.tier() ==
+        MachineTier.PRIMITIVE,
+      "Resonance Crystallizing Machine Primitive profile must use PRIMITIVE"
+    );
+    helper.assertTrue(
+      MachineProfiles.SMELTING_METALLURGY_PRIMITIVE.tier() ==
+        MachineTier.PRIMITIVE,
+      "Smelting-Metallurgy Machine Primitive profile must use PRIMITIVE"
+    );
+    helper.assertTrue(
+      MachineProfiles.INSTRUMENT_ASSEMBLING_PRIMITIVE.tier() ==
+        MachineTier.PRIMITIVE,
+      "Instrument Assembling Machine Primitive profile must use PRIMITIVE"
     );
     helper.assertTrue(
       MachineProfiles.ALLOYING_ASCENDANT.tier() == MachineTier.ASCENDANT,
@@ -101,8 +120,27 @@ public final class MachineTierGameTests {
   )
   public void machineBlocksExposeProfiles(GameTestHelper helper) {
     helper.assertTrue(
+      ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get() instanceof TieredMachine,
+      "Alloying Machine Primitive must expose a profile"
+    );
+    helper.assertTrue(
       ModBlocks.ALLOYING_MACHINE_ENHANCED.get() instanceof TieredMachine,
       "Alloying Machine Enhanced must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get() instanceof
+        TieredMachine,
+      "Resonance Crystallizing Machine Primitive must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get() instanceof
+        TieredMachine,
+      "Smelting-Metallurgy Machine Primitive must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get() instanceof
+        TieredMachine,
+      "Instrument Assembling Machine Primitive must expose a profile"
     );
     helper.assertTrue(
       ModBlocks.ALLOYING_MACHINE_ASCENDANT.get() instanceof TieredMachine,

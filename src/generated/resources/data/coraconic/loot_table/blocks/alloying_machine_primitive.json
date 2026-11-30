@@ -21,11 +21,11 @@
               "source": "block_entity"
             }
           ],
-          "name": "coraconic:instrument_assembling_machine"
+          "name": "coraconic:alloying_machine_primitive"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "coraconic:blocks/instrument_assembling_machine"
+  "random_sequence": "coraconic:blocks/alloying_machine_primitive"
 }

@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.8c`
-- 最近版本提交：`0.0.8c_A_261130_a`
+- `mod_version`：`0.0.9a`
+- 最近版本提交：`0.0.9a_A_261130_b`
 - 最后更新：2026-11-30
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**
 
 ### 最近更新
 
+- `0.0.9a_A_261130_b`：实现合金仪、共振晶化仪、熔炼冶金仪与器械组合仪的初始版本；将共振晶化仪与器械组合仪的 Registry ID 调整为 `_enhanced` 并新增 `_primitive`；器械组合仪改为 Profile 驱动；补齐方块、方块实体、菜单、界面、创造栏、JEI、掉落表、四语名称、模型与贴图；主版本号提升为 `0.0.9a`。
 - `0.0.8c_A_261130_a`：将 Tier 命名统一为 Primitive / Enhanced / Ascendant / Superior（初始 / 强化 / 跃升 / 卓越）；重命名相关方块、物品、贴图、标签与语言键；将能量存储单元与能量中心芯片对齐到四个 Tier；注册晶圆、澄澈晶圆与运算电路，补齐配方、标签和语言；黄昏羽毛加入抗火属性并补全四语；主版本号提升为 `0.0.8c`。
 - `0.0.8b_B_261120_b`：注册晶圆与澄澈晶圆；加入晶圆合成配方、澄澈晶圆熔炉/高炉配方及对应解锁进度；新增 `c:wafer`、`c:wafers`、`c:wafer/basic`、`c:wafer/clear` 标签；修正澄澈晶圆配方 ID 冲突。
 - `0.0.8b_A_261120_a`：注册运算电路 初始/强化/跃升/卓越，使用现有贴图并加入主创造栏；新增 `c:circuits` 总标签与 `c:circuits/basic`、`primitive`、`advanced`、`enhanced`、`elite`、`ascendant`、`ultimate`、`superior` 等级标签；主版本号提升为 `0.0.8b`。
@@ -40,10 +41,9 @@
 - `0.0.7i'A_261118_c`：将公共代码移动到 `aestastel.coraconic.common` 包，保留根包入口类与 `client` 包；将数据生成器按 `recipe`、`tag`、`model`、`loot` 分类；主版本号提升为 `0.0.7i`。
 - `0.0.7h'B_261118_b`：添加烬龙金属锭、烬龙金属粒与烬龙金属块的压缩和分解配方。
 - `0.0.7h'A_261118_a`：注册硅与烬龙系列，新增硅、烬龙金属锭、烬龙金属粒、烬龙金刚晶体、烬龙金属块、烬龙元素与烬龙核心，补齐通用标签、创造栏与四语名称；所有烬龙物品与方块物品加入抗火属性；新增烬龙核心合成配方、烬龙金属锭合成与合金配方，并调整腾龙金属锭合金耗能；主版本号提升为 `0.0.7h`。
-- `0.0.7'B_261117_b`：更新 README 中的版本提交记录。
 ### 快速开始
 
-1. 在创造模式中打开 `核龙科技` 创造栏，可找到材料、晶体、矿石方块、两类存储单元、合金仪 强化 / 合金仪 跃升、共振晶化仪 强化、熔炼冶金仪 强化、器械组合仪 强化、热力发电机 初始、太阳能发电机 初始至卓越、地磁发电机 初始至卓越。
+1. 在创造模式中打开 `核龙科技` 创造栏，可找到材料、晶体、矿石方块、两类存储单元、合金仪 初始 / 合金仪 强化 / 合金仪 跃升、共振晶化仪 初始 / 强化、熔炼冶金仪 初始 / 强化、器械组合仪 初始 / 强化、热力发电机 初始、太阳能发电机 初始至卓越、地磁发电机 初始至卓越。
 2. `核龙科技工具` 创造栏包含四种材料的完整五件套工具。
 3. 物品存储单元支持潜影盒式内容保存；能量存储单元提供充电槽、放电槽、能量条与玩家背包。
 4. 能量单元物品既可以直接放置，也可以放入其他能量单元的槽位中充放电；悬浮物品即可查看电量。
@@ -119,6 +119,17 @@
 - 输入面会主动从相邻能量方块抽取能量，输出面会主动向相邻能量方块发送能量；阻断面拒绝所有外部输入输出
 - 通过 `Capabilities.EnergyStorage.BLOCK` 向线缆与机器暴露经过面模式门控的能量能力
 
+#### 合金仪 初始
+
+- 内部缓存：`160,000 FE`，从所有面接收能量，最高 `5,000 FE/t`
+- 三个原料槽、一个成品槽和一个放电槽；成品槽只能取出，不能放入
+- 放电槽只接受可提取能量的物品，每 tick 最多向缓存输入 `5,000 FE`，不会给物品充电
+- GUI 中央提供加工进度条
+- 使用现有合金配方，不需要新增配方类型
+- JEI 提供独立的合金仪配方分类、带数量的原料槽、加工箭头、成品槽与耗能/时间信息
+- 破坏方块时保留缓存能量、五个槽位的内容和加工进度
+- 当前仅通过创造模式获取，机器本体尚未添加合成配方
+
 #### 合金仪 强化
 
 - 内部缓存：`320,000 FE`，从所有面接收能量，最高 `10,000 FE/t`
@@ -145,6 +156,17 @@
 - 破坏方块时保留缓存能量、13 个槽位的内容和三条生产线的进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
 
+#### 共振晶化仪 初始
+
+- 内部缓存：`320,000 FE`，从所有面接收能量，最高 `500 FE/t`
+- 两个原料槽、一个成品槽和一个能源槽；成品槽只能取出，不能放入
+- 能源槽只接受可接收能量的物品，每 tick 最多从缓存充能 `500 FE`
+- GUI 中央提供加工进度条
+- 使用现有共振晶化配方，不需要新增配方类型
+- JEI 提供独立的共振晶化仪配方分类、带数量的原料槽、加工箭头、成品槽与耗能/时间信息
+- 破坏方块时保留缓存能量、四个槽位的内容和加工进度
+- 当前仅通过创造模式获取，机器本体尚未添加合成配方
+
 #### 共振晶化仪 强化
 
 - 内部缓存：`640,000 FE`，从所有面接收能量，最高 `1,000 FE/t`
@@ -162,6 +184,17 @@
 - 破坏方块时保留缓存能量、四个槽位的内容和加工进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
 
+#### 熔炼冶金仪 初始
+
+- 内部缓存：`160,000 FE`，从所有面接收能量，最高 `5,000 FE/t`
+- 一个原料槽、一个成品槽和一个电源槽；成品槽只能取出，不能放入
+- 电源槽只接受可提取能量的物品，每 tick 最多向缓存输入 `5,000 FE`，不会给物品充电
+- 使用全部原版熔炼配方，不使用燃料，也不产生经验
+- 每运行一个 tick 消耗 `2 FE`，能量不足或成品槽已满时暂停
+- GUI 中央提供加工进度条
+- 破坏方块时保留缓存能量、三个槽位的内容和加工进度
+- 当前仅通过创造模式获取，机器本体尚未添加合成配方
+
 #### 熔炼冶金仪 强化
 
 - 内部缓存：`320,000 FE`，从所有面接收能量，最高 `10,000 FE/t`
@@ -171,6 +204,17 @@
 - 每运行一个 tick 消耗 `2 FE`，能量不足或成品槽已满时暂停
 - GUI 中央提供加工进度条
 - 破坏方块时保留缓存能量、三个槽位的内容和加工进度
+- 当前仅通过创造模式获取，机器本体尚未添加合成配方
+
+#### 器械组合仪 初始
+
+- 内部缓存：`128,000,000 FE`，从所有面接收能量，最高 `9,800 FE/t`
+- 五个原料槽、一个成品槽和一个充电槽；成品槽只能取出，不能放入
+- 充电槽只接受可接收能量的物品，每 tick 最多从缓存充能 `9,800 FE`
+- GUI 中央提供加工进度条
+- 使用现有器械组合配方，不需要新增配方类型
+- JEI 提供独立的器械组合仪配方分类、带数量的原料槽、加工箭头、成品槽与耗能/时间信息
+- 破坏方块时保留缓存能量、七个槽位的内容和加工进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
 
 #### 器械组合仪 强化
@@ -372,14 +416,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.8c`
-- Latest version commit: `0.0.8c_A_261130_a`
+- `mod_version`: `0.0.9a`
+- Latest version commit: `0.0.9a_A_261130_b`
 - Last updated: 2026-11-30
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves**
 
 ### Recent Changes
 
+- `0.0.9a_A_261130_b`: implemented the Primitive versions of the Alloying Machine, Resonance Crystallizing Machine, Smelting-Metallurgy Machine, and Instrument Assembling Machine; changed the Resonance Crystallizing Machine and Instrument Assembling Machine registry IDs to `_enhanced` and added `_primitive` variants; moved the Instrument Assembling Machine to profile-driven parameters; added the corresponding blocks, block entities, menus, screens, creative-tab entries, JEI catalysts, loot tables, four-language names, models, and textures; raised the main mod version to `0.0.9a`.
 - `0.0.8c_A_261130_a`: standardized Tier naming to Primitive / Enhanced / Ascendant / Superior (初始 / 强化 / 跃升 / 卓越); renamed the related blocks, items, textures, tags, and language keys; aligned energy storage units and energy center chips with the four tiers; registered wafers, clear wafers, and computation circuits with recipes, tags, and localization; made the Plume of Dusk fire-resistant and completed its four-language entries; raised the main mod version to `0.0.8c`.
 - `0.0.8b_B_261120_b`: registered wafer and clear wafer; added the wafer crafting recipe, clear wafer smelting/blasting recipes, and their unlock advancements; added `c:wafer`, `c:wafers`, `c:wafer/basic`, and `c:wafer/clear` tags; fixed the clear wafer recipe ID collision.
 - `0.0.8b_A_261120_a`: registered Computation Circuits Primitive/Enhanced/Ascendant/Superior, used the existing textures, and added them to the main creative tab; added the `c:circuits` parent tag and `c:circuits/basic`, `primitive`, `advanced`, `enhanced`, `elite`, `ascendant`, `ultimate`, and `superior` tier tags; raised the main mod version to `0.0.8b`.
@@ -389,10 +434,9 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 - `0.0.7i'A_261118_c`: moved common code into `aestastel.coraconic.common` while keeping the root entry classes and `client` package in place; split data generators into `recipe`, `tag`, `model`, and `loot` packages; raised the main mod version to `0.0.7i`.
 - `0.0.7h'B_261118_b`: added packing and unpacking recipes for emberaconic ingots, nuggets, and the metal block.
 - `0.0.7h'A_261118_a`: registered silicon and the emberaconic series, adding silicon, emberaconic ingot, nugget, diamond-structured crystal, metal block, element, and core with common tags, creative-tab entries, and four-language names; made every emberaconic item form fire-resistant; added emberaconic core crafting, emberaconic ingot crafting and alloying recipes, and adjusted aviraconic ingot alloying energy; raised the main mod version to `0.0.7h`.
-- `0.0.7'B_261117_b`: updated the release metadata in README.
 ### Quick Start
 
-1. Open the `Coraconic Tech` creative tab to find materials, crystals, ore blocks, both storage-unit families, Alloying Machine Enhanced, Alloying Machine Ascendant, Resonance Crystallizing Machine Enhanced, Smelting-Metallurgy Machine Enhanced, Instrument Assembling Machine Enhanced, Heat Generator Primitive, Solar Generators Primitive–Superior, and Geomagnetic Generators Primitive–Superior.
+1. Open the `Coraconic Tech` creative tab to find materials, crystals, ore blocks, both storage-unit families, Alloying Machine Primitive, Alloying Machine Enhanced, Alloying Machine Ascendant, Resonance Crystallizing Machine Primitive, Resonance Crystallizing Machine Enhanced, Smelting-Metallurgy Machine Primitive, Smelting-Metallurgy Machine Enhanced, Instrument Assembling Machine Primitive, Instrument Assembling Machine Enhanced, Heat Generator Primitive, Solar Generators Primitive–Superior, and Geomagnetic Generators Primitive–Superior.
 2. The `Coraconic Tech Tools` tab contains complete five-piece tool sets for all four materials.
 3. Item storage units preserve contents like shulker boxes; energy storage units provide a charge slot, a discharge slot, an energy display, and the player inventory.
 4. Energy storage unit items can be placed as blocks or charged/discharged in another unit's slots; hover over the item to inspect its charge.
@@ -468,6 +512,17 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Input faces actively pull from adjacent energy blocks, output faces actively push to them, and blocked faces reject all external input/output
 - Energy is exposed to cables and machines through `Capabilities.EnergyStorage.BLOCK` with per-face mode gating
 
+#### Alloying Machine Primitive
+
+- Internal buffer: `160,000 FE`, receiving energy from every side at up to `5,000 FE/t`
+- Three input slots, one output slot, and one discharge slot; the output slot only allows extraction
+- The discharge slot only accepts energy-extractable items and feeds up to `5,000 FE/t` into the buffer; it never charges the item
+- A central processing progress bar is present
+- Reuses the existing alloying recipes without adding a new recipe type
+- JEI provides a dedicated Alloying Machine category with counted inputs, a progress arrow, output, energy, and time information
+- Breaking the block preserves stored energy, all five slot contents, and progress
+- Currently obtained in creative mode only; the machine itself has no crafting recipe yet
+
 #### Alloying Machine Enhanced
 
 - Internal buffer: `320,000 FE`, receiving energy from every side at up to `10,000 FE/t`
@@ -494,6 +549,17 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Breaking the block preserves stored energy, all 13 slot contents, and all three production-line progress values
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet
 
+#### Resonance Crystallizing Machine Primitive
+
+- Internal buffer: `320,000 FE`, receiving energy from every side at up to `500 FE/t`
+- Two input slots, one output slot, and one energy slot; the output slot only allows extraction
+- The energy slot only accepts energy-receiving items and charges them from the buffer at up to `500 FE/t`
+- A central processing progress bar is present
+- Reuses the existing resonance crystallizing recipes without adding a new recipe type
+- JEI provides a dedicated Resonance Crystallizing Machine category with counted inputs, a progress arrow, output, energy, and time information
+- Breaking the block preserves stored energy, all four slot contents, and progress
+- Currently obtained in creative mode only; the machine itself has no crafting recipe yet
+
 #### Resonance Crystallizing Machine Enhanced
 
 - Internal buffer: `640,000 FE`, receiving energy from every side at up to `1,000 FE/t`
@@ -511,6 +577,17 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Breaking the block preserves stored energy, all four slot contents, and progress
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet
 
+#### Smelting-Metallurgy Machine Primitive
+
+- Internal buffer: `160,000 FE`, receiving energy from every side at up to `5,000 FE/t`
+- One input slot, one output slot, and one power slot; the output slot only allows extraction
+- The power slot only accepts energy-extractable items and feeds up to `5,000 FE/t` into the buffer; it never charges the item
+- Uses all vanilla smelting recipes, consumes no fuel, and produces no experience
+- Consumes `2 FE` per processing tick; pauses when energy is insufficient or the output slot is full
+- A central processing progress bar is present
+- Breaking the block preserves stored energy, all three slot contents, and progress
+- Currently obtained in creative mode only; the machine itself has no crafting recipe yet
+
 #### Smelting-Metallurgy Machine Enhanced
 
 - Internal buffer: `320,000 FE`, receiving energy from every side at up to `10,000 FE/t`
@@ -520,6 +597,17 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Consumes `2 FE` per processing tick; pauses when energy is insufficient or the output slot is full
 - A central processing progress bar is present
 - Breaking the block preserves stored energy, all three slot contents, and progress
+- Currently obtained in creative mode only; the machine itself has no crafting recipe yet
+
+#### Instrument Assembling Machine Primitive
+
+- Internal buffer: `128,000,000 FE`, receiving energy from every side at up to `9,800 FE/t`
+- Five input slots, one output slot, and one charging slot; the output slot only allows extraction
+- The charging slot only accepts energy-receiving items and charges them from the buffer at up to `9,800 FE/t`
+- A central processing progress bar is present
+- Reuses the existing instrument assembling recipes without adding a new recipe type
+- JEI provides a dedicated Instrument Assembling Machine category with counted inputs, a progress arrow, output, energy, and time information
+- Breaking the block preserves stored energy, all seven slot contents, and progress
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet
 
 #### Instrument Assembling Machine Enhanced

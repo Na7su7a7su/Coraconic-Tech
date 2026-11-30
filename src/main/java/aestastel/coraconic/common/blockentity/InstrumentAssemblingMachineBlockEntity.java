@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.blockentity;
 
 import aestastel.coraconic.common.energy.ModEnergyStorage;
+import aestastel.coraconic.common.machine.SimpleMachineProfile;
 import aestastel.coraconic.common.menu.InstrumentAssemblingMachineMenu;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput;
@@ -59,15 +60,9 @@ public class InstrumentAssemblingMachineBlockEntity
   public static final int OUTPUT_SLOT = 5;
   public static final int CHARGE_SLOT = 6;
   public static final int SLOT_COUNT = 7;
-  public static final long CAPACITY = 256_000_000L;
-  public static final long MAX_RECEIVE = 19_600L;
 
-  private final ModEnergyStorage energyStorage = new ModEnergyStorage(
-    CAPACITY,
-    MAX_RECEIVE,
-    0L,
-    this::setChanged
-  );
+  private final SimpleMachineProfile profile;
+  private final ModEnergyStorage energyStorage;
 
   private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
     @Override
@@ -84,9 +79,17 @@ public class InstrumentAssemblingMachineBlockEntity
   public InstrumentAssemblingMachineBlockEntity(
     BlockEntityType<?> type,
     BlockPos pos,
-    BlockState state
+    BlockState state,
+    SimpleMachineProfile profile
   ) {
     super(type, pos, state);
+    this.profile = profile;
+    this.energyStorage = new ModEnergyStorage(
+      profile.energyCapacity(),
+      profile.maxEnergyInput(),
+      0L,
+      this::setChanged
+    );
   }
 
   /**
@@ -262,7 +265,7 @@ public class InstrumentAssemblingMachineBlockEntity
     }
 
     int request = (int) Math.min(
-      Math.min(stored, MAX_RECEIVE),
+      Math.min(stored, this.profile.maxEnergyInput()),
       Integer.MAX_VALUE
     );
     int accepted = itemEnergy.receiveEnergy(request, true);
@@ -295,7 +298,7 @@ public class InstrumentAssemblingMachineBlockEntity
   }
 
   public long getCapacity() {
-    return CAPACITY;
+    return this.profile.energyCapacity();
   }
 
   public void setEnergyStored(long value) {
@@ -437,7 +440,10 @@ public class InstrumentAssemblingMachineBlockEntity
   ) {
     super.loadAdditional(tag, registries);
     this.energyStorage.setEnergyStored(
-      MachineStateSupport.clampEnergy(tag.getLong("energy"), CAPACITY)
+      MachineStateSupport.clampEnergy(
+        tag.getLong("energy"),
+        this.profile.energyCapacity()
+      )
     );
     if (tag.contains("inventory")) {
       this.inventory.deserializeNBT(registries, tag.getCompound("inventory"));

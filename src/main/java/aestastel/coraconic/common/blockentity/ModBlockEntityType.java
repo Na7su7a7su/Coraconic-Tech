@@ -153,9 +153,9 @@ public class ModBlockEntityType {
   );
 
   /**
-   * 合金仪 强化。
+   * 合金仪（初始 / 强化）。
    *
-   * <p>Alloying Machine Enhanced.
+   * <p>Alloying Machine (Primitive / Enhanced).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -165,6 +165,7 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createAlloyingMachineEnhancedBlockEntity,
+        ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get(),
         ModBlocks.ALLOYING_MACHINE_ENHANCED.get()
       ).build(null)
   );
@@ -187,9 +188,9 @@ public class ModBlockEntityType {
   );
 
   /**
-   * 共振晶化仪。
+   * 共振晶化仪（初始 / 强化）。
    *
-   * <p>Resonance Crystallizing Machine.
+   * <p>Resonance Crystallizing Machine (Primitive / Enhanced).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -200,14 +201,15 @@ public class ModBlockEntityType {
       () ->
         BlockEntityType.Builder.of(
           ModBlockEntityType::createResonanceCrystallizingMachineBlockEntity,
-          ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE.get()
+          ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
+          ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
         ).build(null)
     );
 
   /**
-   * 器械组合仪。
+   * 器械组合仪（初始 / 强化）。
    *
-   * <p>Instrument Assembling Machine.
+   * <p>Instrument Assembling Machine (Primitive / Enhanced).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -218,14 +220,15 @@ public class ModBlockEntityType {
       () ->
         BlockEntityType.Builder.of(
           ModBlockEntityType::createInstrumentAssemblingMachineBlockEntity,
-          ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE.get()
+          ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get(),
+          ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
         ).build(null)
     );
 
   /**
-   * 熔炼冶金仪 强化。
+   * 熔炼冶金仪（初始 / 强化）。
    *
-   * <p>Smelting-Metallurgy Machine Enhanced.
+   * <p>Smelting-Metallurgy Machine (Primitive / Enhanced).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -236,6 +239,7 @@ public class ModBlockEntityType {
       () ->
         BlockEntityType.Builder.of(
           ModBlockEntityType::createSmeltingMetallurgyMachineBlockEntity,
+          ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get(),
           ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()
         ).build(null)
     );
@@ -502,7 +506,8 @@ public class ModBlockEntityType {
       return new InstrumentAssemblingMachineBlockEntity(
         machineBlock.getBlockEntityType(),
         pos,
-        state
+        state,
+        machineBlock.machineProfile()
       );
     }
     throw new IllegalStateException(

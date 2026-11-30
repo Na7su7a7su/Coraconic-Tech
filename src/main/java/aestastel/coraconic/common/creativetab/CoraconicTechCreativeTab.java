@@ -105,11 +105,27 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
+          output.accept(ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get());
           output.accept(ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
           output.accept(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get());
-          output.accept(ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE.get());
-          output.accept(ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get());
-          output.accept(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE.get());
+          output.accept(
+            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+          );
+          output.accept(
+            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
+          );
+          output.accept(
+            ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get()
+          );
+          output.accept(
+            ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()
+          );
+          output.accept(
+            ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
+          );
+          output.accept(
+            ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
+          );
           output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE.get());

@@ -69,7 +69,7 @@ public class InstrumentAssemblingMachineMenu
       playerInventory,
       blockEntity,
       blockEntity,
-      InstrumentAssemblingMachineBlockEntity.CAPACITY
+      blockEntity.getCapacity()
     );
   }
 
@@ -194,7 +194,7 @@ public class InstrumentAssemblingMachineMenu
       playerInventory,
       container,
       blockEntity,
-      InstrumentAssemblingMachineBlockEntity.CAPACITY
+      blockEntity != null ? blockEntity.getCapacity() : 0L
     );
   }
 

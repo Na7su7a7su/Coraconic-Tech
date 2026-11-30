@@ -51,7 +51,7 @@ public final class InstrumentAssemblingRecipeCategory
       CoraconicJeiPlugin.INSTRUMENT_ASSEMBLING_RECIPE_TYPE,
       Component.translatable("jei.coraconic.instrument_assembling"),
       guiHelper.createDrawableItemStack(
-        new ItemStack(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE.get())
+        new ItemStack(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get())
       ),
       WIDTH,
       HEIGHT

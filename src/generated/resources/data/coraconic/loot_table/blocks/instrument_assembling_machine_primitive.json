@@ -21,11 +21,11 @@
               "source": "block_entity"
             }
           ],
-          "name": "coraconic:resonance_crystallizing_machine"
+          "name": "coraconic:instrument_assembling_machine_primitive"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "coraconic:blocks/resonance_crystallizing_machine"
+  "random_sequence": "coraconic:blocks/instrument_assembling_machine_primitive"
 }

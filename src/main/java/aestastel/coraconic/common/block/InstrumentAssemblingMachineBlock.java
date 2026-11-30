@@ -10,6 +10,8 @@
 package aestastel.coraconic.common.block;
 
 import aestastel.coraconic.common.blockentity.InstrumentAssemblingMachineBlockEntity;
+import aestastel.coraconic.common.machine.SimpleMachineProfile;
+import aestastel.coraconic.common.machine.TieredMachine;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -37,17 +39,20 @@ import net.minecraft.world.phys.HitResult;
  */
 public class InstrumentAssemblingMachineBlock
   extends Block
-  implements EntityBlock
+  implements EntityBlock, TieredMachine
 {
 
   private final Supplier<BlockEntityType<?>> typeSupplier;
+  private final SimpleMachineProfile profile;
 
   public InstrumentAssemblingMachineBlock(
     Properties properties,
-    Supplier<BlockEntityType<?>> typeSupplier
+    Supplier<BlockEntityType<?>> typeSupplier,
+    SimpleMachineProfile profile
   ) {
     super(properties);
     this.typeSupplier = typeSupplier;
+    this.profile = profile;
   }
 
   @Override
@@ -55,8 +60,14 @@ public class InstrumentAssemblingMachineBlock
     return new InstrumentAssemblingMachineBlockEntity(
       this.typeSupplier.get(),
       pos,
-      state
+      state,
+      this.profile
     );
+  }
+
+  @Override
+  public SimpleMachineProfile machineProfile() {
+    return this.profile;
   }
 
   public BlockEntityType<?> getBlockEntityType() {

@@ -103,6 +103,10 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     // 合金仪：掉落自身并复制缓存能量与四个槽位。
     // Alloying machine: drops itself with buffered energy and all four slots.
     add(
+      ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get(),
+      createBlockEntityDataDrop(ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get())
+    );
+    add(
       ModBlocks.ALLOYING_MACHINE_ENHANCED.get(),
       createBlockEntityDataDrop(ModBlocks.ALLOYING_MACHINE_ENHANCED.get())
     );
@@ -111,9 +115,21 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get())
     );
     add(
-      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE.get(),
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
       createBlockEntityDataDrop(
-        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE.get()
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+      )
+    );
+    add(
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
+      )
+    );
+    add(
+      ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get()
       )
     );
     add(
@@ -123,9 +139,15 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       )
     );
     add(
-      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE.get(),
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get(),
       createBlockEntityDataDrop(
-        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE.get()
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
+      )
+    );
+    add(
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
       )
     );
     add(

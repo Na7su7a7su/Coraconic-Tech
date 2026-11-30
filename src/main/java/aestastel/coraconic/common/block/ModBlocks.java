@@ -243,6 +243,16 @@ public class ModBlocks {
         ),
       EnergyStorageUnitItem::new
     );
+  public static final DeferredBlock<Block> ALLOYING_MACHINE_PRIMITIVE =
+    registerBlocks("alloying_machine_primitive", () ->
+      new AlloyingMachineEnhancedBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.ALLOYING_MACHINE_ENHANCED_ENTITY.get(),
+        MachineProfiles.ALLOYING_PRIMITIVE
+      )
+    );
   public static final DeferredBlock<Block> ALLOYING_MACHINE_ENHANCED =
     registerBlocks("alloying_machine_enhanced", () ->
       new AlloyingMachineEnhancedBlock(
@@ -263,8 +273,19 @@ public class ModBlocks {
         MachineProfiles.ALLOYING_ASCENDANT
       )
     );
-  public static final DeferredBlock<Block> RESONANCE_CRYSTALLIZING_MACHINE =
-    registerBlocks("resonance_crystallizing_machine", () ->
+  public static final DeferredBlock<Block> RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE =
+    registerBlocks("resonance_crystallizing_machine_primitive", () ->
+      new ResonanceCrystallizingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () ->
+          ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
+        MachineProfiles.RESONANCE_CRYSTALLIZING_PRIMITIVE
+      )
+    );
+  public static final DeferredBlock<Block> RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED =
+    registerBlocks("resonance_crystallizing_machine_enhanced", () ->
       new ResonanceCrystallizingMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -272,6 +293,19 @@ public class ModBlocks {
         () ->
           ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
         MachineProfiles.RESONANCE_CRYSTALLIZING_ENHANCED
+      )
+    );
+  public static final DeferredBlock<
+    Block
+  > SMELTING_METALLURGY_MACHINE_PRIMITIVE =
+    registerBlocks("smelting_metallurgy_machine_primitive", () ->
+      new SmeltingMetallurgyMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () ->
+          ModBlockEntityType.SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY.get(),
+        MachineProfiles.SMELTING_METALLURGY_PRIMITIVE
       )
     );
   public static final DeferredBlock<
@@ -289,14 +323,28 @@ public class ModBlocks {
     );
   public static final DeferredBlock<
     Block
-  > INSTRUMENT_ASSEMBLING_MACHINE =
-    registerBlocks("instrument_assembling_machine", () ->
+  > INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE =
+    registerBlocks("instrument_assembling_machine_primitive", () ->
       new InstrumentAssemblingMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
           .sound(SoundType.METAL),
         () ->
-          ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get()
+          ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
+        MachineProfiles.INSTRUMENT_ASSEMBLING_PRIMITIVE
+      )
+    );
+  public static final DeferredBlock<
+    Block
+  > INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED =
+    registerBlocks("instrument_assembling_machine_enhanced", () ->
+      new InstrumentAssemblingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () ->
+          ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
+        MachineProfiles.INSTRUMENT_ASSEMBLING_ENHANCED
       )
     );
   public static final DeferredBlock<Block> HEAT_GENERATOR_PRIMITIVE =

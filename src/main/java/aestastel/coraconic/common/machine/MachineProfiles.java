@@ -20,6 +20,16 @@ package aestastel.coraconic.common.machine;
  */
 public final class MachineProfiles {
 
+  public static final AlloyingMachineProfile ALLOYING_PRIMITIVE =
+    new AlloyingMachineProfile(
+      MachineTier.PRIMITIVE,
+      160_000L,
+      5_000L,
+      1,
+      1,
+      1
+    );
+
   public static final AlloyingMachineProfile ALLOYING_ENHANCED =
     new AlloyingMachineProfile(
       MachineTier.ENHANCED,
@@ -40,6 +50,17 @@ public final class MachineProfiles {
       5
     );
 
+  public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_PRIMITIVE =
+    new SimpleMachineProfile(
+      MachineType.RESONANCE_CRYSTALLIZING,
+      MachineTier.PRIMITIVE,
+      320_000L,
+      500L,
+      0L,
+      1.0D,
+      1
+    );
+
   public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_ENHANCED =
     new SimpleMachineProfile(
       MachineType.RESONANCE_CRYSTALLIZING,
@@ -52,11 +73,41 @@ public final class MachineProfiles {
     );
 
   public static final SmeltingMetallurgyMachineProfile
+    SMELTING_METALLURGY_PRIMITIVE = new SmeltingMetallurgyMachineProfile(
+      MachineTier.PRIMITIVE,
+      160_000L,
+      5_000L,
+      2
+    );
+
+  public static final SmeltingMetallurgyMachineProfile
     SMELTING_METALLURGY_ENHANCED = new SmeltingMetallurgyMachineProfile(
       MachineTier.ENHANCED,
       320_000L,
       10_000L,
       2
+    );
+
+  public static final SimpleMachineProfile INSTRUMENT_ASSEMBLING_PRIMITIVE =
+    new SimpleMachineProfile(
+      MachineType.INSTRUMENT_ASSEMBLING,
+      MachineTier.PRIMITIVE,
+      128_000_000L,
+      9_800L,
+      0L,
+      1.0D,
+      1
+    );
+
+  public static final SimpleMachineProfile INSTRUMENT_ASSEMBLING_ENHANCED =
+    new SimpleMachineProfile(
+      MachineType.INSTRUMENT_ASSEMBLING,
+      MachineTier.ENHANCED,
+      256_000_000L,
+      19_600L,
+      0L,
+      1.0D,
+      1
     );
 
   public static final EnergyStorageUnitProfile ENERGY_STORAGE_PRIMITIVE =
