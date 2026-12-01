@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "coraconic:steel_nugget"
+    },
+    {
+      "item": "coraconic:steel_nugget"
+    },
+    {
+      "item": "coraconic:steel_nugget"
+    },
+    {
+      "item": "coraconic:steel_nugget"
+    },
+    {
+      "item": "coraconic:steel_nugget"
+    },
+    {
+      "item": "coraconic:steel_nugget"
+    },
+    {
+      "item": "coraconic:steel_nugget"
+    },
+    {
+      "item": "coraconic:steel_nugget"
+    },
+    {
+      "item": "coraconic:steel_nugget"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:steel_ingot"
+  }
+}

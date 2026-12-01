@@ -70,6 +70,10 @@ public class ModItems {
     "silver_ingot",
     () -> new Item(new Item.Properties())
   );
+  public static final DeferredItem<Item> STEEL_INGOT = ITEMS.register(
+    "steel_ingot",
+    () -> new Item(new Item.Properties())
+  );
   public static final DeferredItem<Item> COMMONMETAL_CORE = ITEMS.register(
     "commonmetal_core",
     () -> new Item(new Item.Properties())
@@ -104,6 +108,10 @@ public class ModItems {
   );
   public static final DeferredItem<Item> SILVER_NUGGET = ITEMS.register(
     "silver_nugget",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> STEEL_NUGGET = ITEMS.register(
+    "steel_nugget",
     () -> new Item(new Item.Properties())
   );
   public static final DeferredItem<Item> CORACONIC_NUGGET = ITEMS.register(

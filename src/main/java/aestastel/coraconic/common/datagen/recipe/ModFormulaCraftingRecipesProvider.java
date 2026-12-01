@@ -148,6 +148,39 @@ public class ModFormulaCraftingRecipesProvider extends RecipeProvider {
     packingRecipe(
       recipeOutput,
       RecipeCategory.BUILDING_BLOCKS,
+      ModBlocks.STEEL_BLOCK.get(),
+      ModItems.STEEL_INGOT.get(),
+      "steel_block",
+      "has_steel_ingot"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.STEEL_INGOT.get(),
+      ModBlocks.STEEL_BLOCK.get(),
+      "steel_ingot_from_steel_block",
+      "has_steel_block"
+    );
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.STEEL_INGOT.get(),
+      ModItems.STEEL_NUGGET.get(),
+      "steel_ingot_from_steel_nuggets",
+      "has_steel_nugget"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.STEEL_NUGGET.get(),
+      ModItems.STEEL_INGOT.get(),
+      "steel_nugget_from_steel_ingot",
+      "has_steel_ingot"
+    );
+
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.BUILDING_BLOCKS,
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
       ModItems.CORACONIC_METAL_INGOT.get(),
       "coraconic_metal_block",

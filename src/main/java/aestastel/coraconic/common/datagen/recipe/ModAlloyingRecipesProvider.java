@@ -192,5 +192,37 @@ public class ModAlloyingRecipesProvider extends RecipeProvider {
       ),
       null
     );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "alloying/steel_ingot_from_charcoal"
+      ),
+      new AlloyingRecipe(
+        List.of(
+          new AlloyingIngredient(Ingredient.of(Items.IRON_INGOT), 3),
+          new AlloyingIngredient(Ingredient.of(Items.CHARCOAL), 1)
+        ),
+        new ItemStack(ModItems.STEEL_INGOT.get(), 4),
+        6400,
+        50
+      ),
+      null
+    );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "alloying/steel_ingot_from_coal"
+      ),
+      new AlloyingRecipe(
+        List.of(
+          new AlloyingIngredient(Ingredient.of(Items.IRON_INGOT), 8),
+          new AlloyingIngredient(Ingredient.of(Items.COAL), 1)
+        ),
+        new ItemStack(ModItems.STEEL_INGOT.get(), 9),
+        51400,
+        50
+      ),
+      null
+    );
   }
 }

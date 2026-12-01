@@ -93,6 +93,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(ModBlockTags.STORAGE_BLOCKS_SILVER).add(
       ModBlocks.SILVER_BLOCK.get()
     );
+    tag(ModBlockTags.STORAGE_BLOCKS_STEEL).add(
+      ModBlocks.STEEL_BLOCK.get()
+    );
     tag(ModBlockTags.STORAGE_BLOCKS_CORACONIC).add(
       ModBlocks.CORACONIC_METAL_BLOCK.get()
     );
@@ -112,6 +115,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       .addTag(ModBlockTags.STORAGE_BLOCKS_TIN)
       .addTag(ModBlockTags.STORAGE_BLOCKS_LEAD)
       .addTag(ModBlockTags.STORAGE_BLOCKS_SILVER)
+      .addTag(ModBlockTags.STORAGE_BLOCKS_STEEL)
       .addTag(ModBlockTags.STORAGE_BLOCKS_CORACONIC)
       .addTag(ModBlockTags.STORAGE_BLOCKS_AVIRACONIC)
       .addTag(ModBlockTags.STORAGE_BLOCKS_EMBERACONIC)
@@ -123,6 +127,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(BlockTags.BEACON_BASE_BLOCKS).add(
       ModBlocks.TIN_BLOCK.get(),
       ModBlocks.LEAD_BLOCK.get(),
+      ModBlocks.STEEL_BLOCK.get(),
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
       ModBlocks.AVIRACONIC_METAL_BLOCK.get()
     );
@@ -133,6 +138,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.TIN_BLOCK.get(),
       ModBlocks.LEAD_BLOCK.get(),
       ModBlocks.SILVER_BLOCK.get(),
+      ModBlocks.STEEL_BLOCK.get(),
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
       ModBlocks.AVIRACONIC_METAL_BLOCK.get(),
       ModBlocks.EMBERACONIC_METAL_BLOCK.get(),
@@ -165,6 +171,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.TIN_BLOCK.get(),
       ModBlocks.LEAD_BLOCK.get(),
       ModBlocks.SILVER_BLOCK.get(),
+      ModBlocks.STEEL_BLOCK.get(),
       ModBlocks.ROSE_GOLD_BLOCK.get(),
       ModBlocks.AMBER_GOLD_BLOCK.get()
     );

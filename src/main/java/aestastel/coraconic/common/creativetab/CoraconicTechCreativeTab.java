@@ -47,9 +47,11 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.EMBERACONIC_METAL_INGOT);
           output.accept(ModItems.ROSE_GOLD_INGOT);
           output.accept(ModItems.AMBER_GOLD_INGOT);
+          output.accept(ModItems.STEEL_INGOT);
           output.accept(ModItems.TIN_NUGGET);
           output.accept(ModItems.LEAD_NUGGET);
           output.accept(ModItems.SILVER_NUGGET);
+          output.accept(ModItems.STEEL_NUGGET);
           output.accept(ModItems.CORACONIC_NUGGET);
           output.accept(ModItems.AVIRACONIC_NUGGET);
           output.accept(ModItems.EMBERACONIC_METAL_NUGGET);
@@ -88,6 +90,7 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.TIN_BLOCK.get());
           output.accept(ModBlocks.LEAD_BLOCK.get());
           output.accept(ModBlocks.SILVER_BLOCK.get());
+          output.accept(ModBlocks.STEEL_BLOCK.get());
           output.accept(ModBlocks.CORACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.AVIRACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.EMBERACONIC_METAL_BLOCK.get());

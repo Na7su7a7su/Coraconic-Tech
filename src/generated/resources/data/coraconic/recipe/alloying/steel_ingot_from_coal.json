@@ -1,0 +1,23 @@
+{
+  "type": "coraconic:alloying",
+  "energy": 51400,
+  "ingredients": [
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:coal"
+      }
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "coraconic:steel_ingot"
+  },
+  "time": 50
+}

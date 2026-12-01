@@ -90,6 +90,16 @@ public class ModBlocks {
           .requiresCorrectToolForDrops()
       )
   );
+  public static final DeferredBlock<Block> STEEL_BLOCK = registerBlocks(
+    "steel_block",
+    () ->
+      new Block(
+        BlockBehaviour.Properties.of()
+          .strength(5.0F, 6.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
+      )
+  );
   public static final DeferredBlock<Block> CORACONIC_METAL_BLOCK = registerBlocks(
     "coraconic_metal_block",
     () ->
