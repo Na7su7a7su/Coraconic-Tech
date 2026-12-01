@@ -7,9 +7,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.jei;
 
-import aestastel.coraconic.CoraconicJeiPlugin;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import java.util.Arrays;

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.screen.storage;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.menu.ItemStorageUnitMenu;

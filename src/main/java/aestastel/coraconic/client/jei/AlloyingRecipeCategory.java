@@ -7,12 +7,11 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.jei;
 
-import aestastel.coraconic.CoraconicJeiPlugin;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.recipe.AlloyingIngredient;
-import aestastel.coraconic.common.recipe.ResonanceCrystallizingRecipe;
+import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import java.util.Arrays;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -28,30 +27,30 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
- * JEI 共振晶化仪配方分类。
+ * JEI 合金仪配方分类。
  *
- * <p>显示两个带数量的原料槽、加工箭头、成品槽以及总耗能和加工时间。
+ * <p>显示最多三个带数量的原料槽、加工箭头、成品槽以及总耗能和加工时间。
  *
- * <p>JEI recipe category for the resonance crystallizing machine. It displays
- * two counted input slots, a progress arrow, the output, total energy, and
+ * <p>JEI recipe category for the alloying machine. It displays up to three
+ * counted input slots, a progress arrow, the output, total energy, and
  * processing time.
  */
-public final class ResonanceCrystallizingRecipeCategory
-  extends AbstractRecipeCategory<RecipeHolder<ResonanceCrystallizingRecipe>>
+public final class AlloyingRecipeCategory
+  extends AbstractRecipeCategory<RecipeHolder<AlloyingRecipe>>
 {
 
   private static final int WIDTH = 128;
   private static final int HEIGHT = 64;
   private static final int INPUT_Y = 20;
-  private static final int[] INPUT_X = { 8, 30 };
+  private static final int[] INPUT_X = { 8, 30, 52 };
   private static final int OUTPUT_X = 102;
 
-  public ResonanceCrystallizingRecipeCategory(IGuiHelper guiHelper) {
+  public AlloyingRecipeCategory(IGuiHelper guiHelper) {
     super(
-      CoraconicJeiPlugin.RESONANCE_CRYSTALLIZING_RECIPE_TYPE,
-      Component.translatable("jei.coraconic.resonance_crystallizing"),
+      CoraconicJeiPlugin.ALLOYING_RECIPE_TYPE,
+      Component.translatable("jei.coraconic.alloying"),
       guiHelper.createDrawableItemStack(
-        new ItemStack(ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get())
+        new ItemStack(ModBlocks.ALLOYING_MACHINE_ENHANCED.get())
       ),
       WIDTH,
       HEIGHT
@@ -61,10 +60,10 @@ public final class ResonanceCrystallizingRecipeCategory
   @Override
   public void setRecipe(
     IRecipeLayoutBuilder builder,
-    RecipeHolder<ResonanceCrystallizingRecipe> holder,
+    RecipeHolder<AlloyingRecipe> holder,
     IFocusGroup focuses
   ) {
-    ResonanceCrystallizingRecipe recipe = holder.value();
+    AlloyingRecipe recipe = holder.value();
     builder.setShapeless();
 
     for (
@@ -81,13 +80,13 @@ public final class ResonanceCrystallizingRecipeCategory
 
     builder
       .addOutputSlot(OUTPUT_X, INPUT_Y)
-      .addItemStack(recipe.result().copy())
+      .addItemStack(recipe.result().resolve())
       .setOutputSlotBackground();
   }
 
   @Override
   public void draw(
-    RecipeHolder<ResonanceCrystallizingRecipe> holder,
+    RecipeHolder<AlloyingRecipe> holder,
     IRecipeSlotsView recipeSlots,
     GuiGraphics graphics,
     double mouseX,
@@ -97,12 +96,12 @@ public final class ResonanceCrystallizingRecipeCategory
     graphics.fill(72, arrowY + 3, 91, arrowY + 5, 0xFF555555);
     graphics.fill(89, arrowY, 91, arrowY + 8, 0xFF555555);
 
-    ResonanceCrystallizingRecipe recipe = holder.value();
+    AlloyingRecipe recipe = holder.value();
     var font = Minecraft.getInstance().font;
     graphics.drawString(
       font,
       Component.translatable(
-        "jei.coraconic.resonance_crystallizing.energy",
+        "jei.coraconic.alloying.energy",
         recipe.energy()
       ).getString(),
       8,
@@ -113,7 +112,7 @@ public final class ResonanceCrystallizingRecipeCategory
     graphics.drawString(
       font,
       Component.translatable(
-        "jei.coraconic.resonance_crystallizing.time",
+        "jei.coraconic.alloying.time",
         recipe.time()
       ).getString(),
       8,

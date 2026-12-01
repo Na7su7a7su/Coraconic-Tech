@@ -7,12 +7,11 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.jei;
 
-import aestastel.coraconic.CoraconicJeiPlugin;
 import aestastel.coraconic.common.block.ModBlocks;
-import aestastel.coraconic.common.recipe.AlloyingIngredient;
-import aestastel.coraconic.common.recipe.AlloyingRecipe;
+import aestastel.coraconic.common.recipe.InstrumentAssemblingIngredient;
+import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import java.util.Arrays;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -28,30 +27,30 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
- * JEI 合金仪配方分类。
+ * JEI 器械组合仪配方分类。
  *
- * <p>显示最多三个带数量的原料槽、加工箭头、成品槽以及总耗能和加工时间。
+ * <p>显示最多五个带数量的原料槽、加工箭头、成品槽以及总耗能和加工时间。
  *
- * <p>JEI recipe category for the alloying machine. It displays up to three
- * counted input slots, a progress arrow, the output, total energy, and
+ * <p>JEI recipe category for the instrument assembling machine. It displays up
+ * to five counted input slots, a progress arrow, the output, total energy, and
  * processing time.
  */
-public final class AlloyingRecipeCategory
-  extends AbstractRecipeCategory<RecipeHolder<AlloyingRecipe>>
+public final class InstrumentAssemblingRecipeCategory
+  extends AbstractRecipeCategory<RecipeHolder<InstrumentAssemblingRecipe>>
 {
 
-  private static final int WIDTH = 128;
+  private static final int WIDTH = 160;
   private static final int HEIGHT = 64;
   private static final int INPUT_Y = 20;
-  private static final int[] INPUT_X = { 8, 30, 52 };
-  private static final int OUTPUT_X = 102;
+  private static final int[] INPUT_X = { 8, 30, 52, 74, 96 };
+  private static final int OUTPUT_X = 138;
 
-  public AlloyingRecipeCategory(IGuiHelper guiHelper) {
+  public InstrumentAssemblingRecipeCategory(IGuiHelper guiHelper) {
     super(
-      CoraconicJeiPlugin.ALLOYING_RECIPE_TYPE,
-      Component.translatable("jei.coraconic.alloying"),
+      CoraconicJeiPlugin.INSTRUMENT_ASSEMBLING_RECIPE_TYPE,
+      Component.translatable("jei.coraconic.instrument_assembling"),
       guiHelper.createDrawableItemStack(
-        new ItemStack(ModBlocks.ALLOYING_MACHINE_ENHANCED.get())
+        new ItemStack(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get())
       ),
       WIDTH,
       HEIGHT
@@ -61,10 +60,10 @@ public final class AlloyingRecipeCategory
   @Override
   public void setRecipe(
     IRecipeLayoutBuilder builder,
-    RecipeHolder<AlloyingRecipe> holder,
+    RecipeHolder<InstrumentAssemblingRecipe> holder,
     IFocusGroup focuses
   ) {
-    AlloyingRecipe recipe = holder.value();
+    InstrumentAssemblingRecipe recipe = holder.value();
     builder.setShapeless();
 
     for (
@@ -72,7 +71,9 @@ public final class AlloyingRecipeCategory
       index < recipe.ingredients().size() && index < INPUT_X.length;
       index++
     ) {
-      AlloyingIngredient ingredient = recipe.ingredients().get(index);
+      InstrumentAssemblingIngredient ingredient = recipe
+        .ingredients()
+        .get(index);
       builder
         .addInputSlot(INPUT_X[index], INPUT_Y)
         .addItemStacks(displayStacks(ingredient))
@@ -81,28 +82,28 @@ public final class AlloyingRecipeCategory
 
     builder
       .addOutputSlot(OUTPUT_X, INPUT_Y)
-      .addItemStack(recipe.result().resolve())
+      .addItemStack(recipe.result().copy())
       .setOutputSlotBackground();
   }
 
   @Override
   public void draw(
-    RecipeHolder<AlloyingRecipe> holder,
+    RecipeHolder<InstrumentAssemblingRecipe> holder,
     IRecipeSlotsView recipeSlots,
     GuiGraphics graphics,
     double mouseX,
     double mouseY
   ) {
     int arrowY = INPUT_Y + 6;
-    graphics.fill(72, arrowY + 3, 91, arrowY + 5, 0xFF555555);
-    graphics.fill(89, arrowY, 91, arrowY + 8, 0xFF555555);
+    graphics.fill(116, arrowY + 3, 135, arrowY + 5, 0xFF555555);
+    graphics.fill(133, arrowY, 135, arrowY + 8, 0xFF555555);
 
-    AlloyingRecipe recipe = holder.value();
+    InstrumentAssemblingRecipe recipe = holder.value();
     var font = Minecraft.getInstance().font;
     graphics.drawString(
       font,
       Component.translatable(
-        "jei.coraconic.alloying.energy",
+        "jei.coraconic.instrument_assembling.energy",
         recipe.energy()
       ).getString(),
       8,
@@ -113,7 +114,7 @@ public final class AlloyingRecipeCategory
     graphics.drawString(
       font,
       Component.translatable(
-        "jei.coraconic.alloying.time",
+        "jei.coraconic.instrument_assembling.time",
         recipe.time()
       ).getString(),
       8,
@@ -124,7 +125,7 @@ public final class AlloyingRecipeCategory
   }
 
   private static List<ItemStack> displayStacks(
-    AlloyingIngredient ingredient
+    InstrumentAssemblingIngredient ingredient
   ) {
     return Arrays
       .stream(ingredient.ingredient().getItems())

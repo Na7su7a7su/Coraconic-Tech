@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.screen.machine;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.energy.EnergyFormat;

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.screen.widget;
 
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.menu.EnergyFaceMenu;

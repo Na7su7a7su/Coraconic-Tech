@@ -7,12 +7,11 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.jei;
 
-import aestastel.coraconic.CoraconicJeiPlugin;
 import aestastel.coraconic.common.block.ModBlocks;
-import aestastel.coraconic.common.recipe.InstrumentAssemblingIngredient;
-import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
+import aestastel.coraconic.common.recipe.CircuitEtchingIngredient;
+import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import java.util.Arrays;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -28,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
- * JEI 器械组合仪配方分类。
+ * JEI 电路蚀刻仪配方分类。
  *
  * <p>显示最多五个带数量的原料槽、加工箭头、成品槽以及总耗能和加工时间。
  *
@@ -36,8 +35,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
  * to five counted input slots, a progress arrow, the output, total energy, and
  * processing time.
  */
-public final class InstrumentAssemblingRecipeCategory
-  extends AbstractRecipeCategory<RecipeHolder<InstrumentAssemblingRecipe>>
+public final class CircuitEtchingRecipeCategory
+  extends AbstractRecipeCategory<RecipeHolder<CircuitEtchingRecipe>>
 {
 
   private static final int WIDTH = 160;
@@ -46,12 +45,12 @@ public final class InstrumentAssemblingRecipeCategory
   private static final int[] INPUT_X = { 8, 30, 52, 74, 96 };
   private static final int OUTPUT_X = 138;
 
-  public InstrumentAssemblingRecipeCategory(IGuiHelper guiHelper) {
+  public CircuitEtchingRecipeCategory(IGuiHelper guiHelper) {
     super(
-      CoraconicJeiPlugin.INSTRUMENT_ASSEMBLING_RECIPE_TYPE,
-      Component.translatable("jei.coraconic.instrument_assembling"),
+      CoraconicJeiPlugin.CIRCUIT_ETCHING_RECIPE_TYPE,
+      Component.translatable("jei.coraconic.circuit_etching"),
       guiHelper.createDrawableItemStack(
-        new ItemStack(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get())
+        new ItemStack(ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get())
       ),
       WIDTH,
       HEIGHT
@@ -61,10 +60,10 @@ public final class InstrumentAssemblingRecipeCategory
   @Override
   public void setRecipe(
     IRecipeLayoutBuilder builder,
-    RecipeHolder<InstrumentAssemblingRecipe> holder,
+    RecipeHolder<CircuitEtchingRecipe> holder,
     IFocusGroup focuses
   ) {
-    InstrumentAssemblingRecipe recipe = holder.value();
+    CircuitEtchingRecipe recipe = holder.value();
     builder.setShapeless();
 
     for (
@@ -72,7 +71,7 @@ public final class InstrumentAssemblingRecipeCategory
       index < recipe.ingredients().size() && index < INPUT_X.length;
       index++
     ) {
-      InstrumentAssemblingIngredient ingredient = recipe
+      CircuitEtchingIngredient ingredient = recipe
         .ingredients()
         .get(index);
       builder
@@ -83,13 +82,13 @@ public final class InstrumentAssemblingRecipeCategory
 
     builder
       .addOutputSlot(OUTPUT_X, INPUT_Y)
-      .addItemStack(recipe.result().copy())
+      .addItemStack(recipe.result().resolve())
       .setOutputSlotBackground();
   }
 
   @Override
   public void draw(
-    RecipeHolder<InstrumentAssemblingRecipe> holder,
+    RecipeHolder<CircuitEtchingRecipe> holder,
     IRecipeSlotsView recipeSlots,
     GuiGraphics graphics,
     double mouseX,
@@ -99,12 +98,12 @@ public final class InstrumentAssemblingRecipeCategory
     graphics.fill(116, arrowY + 3, 135, arrowY + 5, 0xFF555555);
     graphics.fill(133, arrowY, 135, arrowY + 8, 0xFF555555);
 
-    InstrumentAssemblingRecipe recipe = holder.value();
+    CircuitEtchingRecipe recipe = holder.value();
     var font = Minecraft.getInstance().font;
     graphics.drawString(
       font,
       Component.translatable(
-        "jei.coraconic.instrument_assembling.energy",
+        "jei.coraconic.circuit_etching.energy",
         recipe.energy()
       ).getString(),
       8,
@@ -115,7 +114,7 @@ public final class InstrumentAssemblingRecipeCategory
     graphics.drawString(
       font,
       Component.translatable(
-        "jei.coraconic.instrument_assembling.time",
+        "jei.coraconic.circuit_etching.time",
         recipe.time()
       ).getString(),
       8,
@@ -126,7 +125,7 @@ public final class InstrumentAssemblingRecipeCategory
   }
 
   private static List<ItemStack> displayStacks(
-    InstrumentAssemblingIngredient ingredient
+    CircuitEtchingIngredient ingredient
   ) {
     return Arrays
       .stream(ingredient.ingredient().getItems())

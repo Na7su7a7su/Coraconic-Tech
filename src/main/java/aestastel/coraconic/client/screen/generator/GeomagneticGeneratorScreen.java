@@ -2,16 +2,17 @@
  * Copyright (c) 2026 Aestastel
  *
  * This file is part of Coraconic Tech and is licensed under the MIT License.
- * See the LICENSE file in the project root for full license text.
+ * See the LICENSE file in the project root for the full license text.
  *
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.screen.generator;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.client.screen.widget.EnergyFaceConfigPanel;
 import aestastel.coraconic.common.energy.EnergyFormat;
-import aestastel.coraconic.common.menu.SolarGeneratorMenu;
+import aestastel.coraconic.common.menu.GeomagneticGeneratorMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,15 +24,17 @@ import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.fml.ModList;
 
 /**
- * 太阳能发电机 Primitive–Superior 的共用客户端界面。
+ * 地磁发电机 Primitive–Superior 的专用客户端界面。
  *
- * <p>显示输出槽、缓存能量条、当前/最大能量和玩家背包。
+ * <p>复用太阳能发电机的布局、能量条、面配置与渲染逻辑，但使用独立菜单和
+ * 地磁 CLI。
  *
- * <p>Shared client screen for Solar Generator Primitive–Superior. It shows the output slot,
- * buffered energy bar, current/max energy, and the player inventory.
+ * <p>Dedicated client screen for Geomagnetic Generators Primitive–Superior. It reuses the
+ * solar layout, energy bar, face configuration, and rendering logic while using
+ * its own menu and geomagnetic CLI.
  */
-public class SolarGeneratorScreen
-  extends AbstractContainerScreen<SolarGeneratorMenu>
+public class GeomagneticGeneratorScreen
+  extends AbstractContainerScreen<GeomagneticGeneratorMenu>
 {
 
   private static final ResourceLocation TEXTURE =
@@ -54,8 +57,8 @@ public class SolarGeneratorScreen
 
   private final EnergyFaceConfigPanel faceConfigPanel;
 
-  public SolarGeneratorScreen(
-    SolarGeneratorMenu menu,
+  public GeomagneticGeneratorScreen(
+    GeomagneticGeneratorMenu menu,
     Inventory playerInventory,
     Component title
   ) {
@@ -185,7 +188,21 @@ public class SolarGeneratorScreen
   }
 
   private void renderCli(GuiGraphics graphics) {
-    String[] lines = cliLines();
+    String[] lines = {
+      ">Geomagnetic Energy Generating System",
+      ">Generation " +
+        this.menu.getTier().name() +
+        " - Version " +
+        modVersion(),
+      ">Power: " + this.menu.getCurrentRate() + " FE/t",
+      ">Mode: " + this.menu.getMode().displayName(),
+      ">Y " +
+        this.menu.getBlockY() +
+        " | " +
+        (Minecraft.getInstance().level == null
+          ? "unknown"
+          : Minecraft.getInstance().level.dimension().location().toString()),
+    };
 
     graphics.pose().pushPose();
     graphics
@@ -209,31 +226,7 @@ public class SolarGeneratorScreen
     graphics.pose().popPose();
   }
 
-  protected String[] cliLines() {
-    long dayTime =
-      Minecraft.getInstance().level == null
-        ? 0L
-        : Minecraft.getInstance().level.getDayTime();
-    String dimension =
-      Minecraft.getInstance().level == null
-        ? "unknown"
-        : Minecraft.getInstance().level.dimension().location().toString();
-
-    long showDayTime = Math.floorMod(dayTime, 24000);
-
-    return new String[] {
-      ">Solar Energy Generating System",
-      ">Generation " +
-        this.menu.getTier().name() +
-        " - Version " +
-        modVersion(),
-      ">Power: " + this.menu.getCurrentRate() + " FE/t",
-      ">Mode: " + this.menu.getMode().displayName(),
-      ">Time " + showDayTime + " | " + dimension,
-    };
-  }
-
-  protected static String modVersion() {
+  private static String modVersion() {
     return ModList.get()
       .getModContainerById(CoraconicTech.MODID)
       .map(container -> container.getModInfo().getVersion().toString())

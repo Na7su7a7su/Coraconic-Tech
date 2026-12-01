@@ -9,17 +9,17 @@
 
 package aestastel.coraconic;
 
-import aestastel.coraconic.client.AlloyingMachineAscendantScreen;
-import aestastel.coraconic.client.AlloyingMachineEnhancedScreen;
-import aestastel.coraconic.client.CircuitEtchingMachineScreen;
-import aestastel.coraconic.client.EnergyStorageUnitScreen;
-import aestastel.coraconic.client.GeomagneticGeneratorScreen;
-import aestastel.coraconic.client.HeatGeneratorScreen;
-import aestastel.coraconic.client.InstrumentAssemblingMachineScreen;
-import aestastel.coraconic.client.ItemStorageUnitScreen;
-import aestastel.coraconic.client.ResonanceCrystallizingMachineScreen;
-import aestastel.coraconic.client.SmeltingMetallurgyMachineScreen;
-import aestastel.coraconic.client.SolarGeneratorScreen;
+import aestastel.coraconic.client.screen.generator.GeomagneticGeneratorScreen;
+import aestastel.coraconic.client.screen.generator.HeatGeneratorScreen;
+import aestastel.coraconic.client.screen.generator.SolarGeneratorScreen;
+import aestastel.coraconic.client.screen.machine.AlloyingMachineAscendantScreen;
+import aestastel.coraconic.client.screen.machine.AlloyingMachineEnhancedScreen;
+import aestastel.coraconic.client.screen.machine.CircuitEtchingMachineScreen;
+import aestastel.coraconic.client.screen.machine.InstrumentAssemblingMachineScreen;
+import aestastel.coraconic.client.screen.machine.ResonanceCrystallizingMachineScreen;
+import aestastel.coraconic.client.screen.machine.SmeltingMetallurgyMachineScreen;
+import aestastel.coraconic.client.screen.storage.EnergyStorageUnitScreen;
+import aestastel.coraconic.client.screen.storage.ItemStorageUnitScreen;
 import aestastel.coraconic.common.menu.ModMenuType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.event;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.item.ConfiguranceHandleItem;

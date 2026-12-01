@@ -7,12 +7,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.screen.storage;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.client.screen.widget.EnergyFaceConfigPanel;
 import aestastel.coraconic.common.energy.EnergyFormat;
-import aestastel.coraconic.common.menu.GeomagneticGeneratorMenu;
-import net.minecraft.client.Minecraft;
+import aestastel.coraconic.common.menu.EnergyStorageUnitMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -20,52 +20,52 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.fml.ModList;
 
 /**
- * 地磁发电机 Primitive–Superior 的专用客户端界面。
+ * 能量存储单元的客户端界面。
  *
- * <p>复用太阳能发电机的布局、能量条、面配置与渲染逻辑，但使用独立菜单和
- * 地磁 CLI。
+ * <p>显示两个物品槽位（充电/放电）、竖直能量条、当前/最大能量以及玩家背包。
+ * 悬停物品槽位时显示物品 tooltip，悬停能量条时显示能量 tooltip。
  *
- * <p>Dedicated client screen for Geomagnetic Generators Primitive–Superior. It reuses the
- * solar layout, energy bar, face configuration, and rendering logic while using
- * its own menu and geomagnetic CLI.
+ * <p>Client screen for the energy storage units. It shows the charge/discharge
+ * slots, a vertical energy bar, the current/max energy and the player inventory.
  */
-public class GeomagneticGeneratorScreen
-  extends AbstractContainerScreen<GeomagneticGeneratorMenu>
+public class EnergyStorageUnitScreen
+  extends AbstractContainerScreen<EnergyStorageUnitMenu>
 {
 
   private static final ResourceLocation TEXTURE =
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
-      "textures/gui/solar_generator.png"
+      "textures/gui/energy_storage_unit.png"
     );
 
-  private static final int BAR_X = 9;
+  private static final int BAR_X = 80;
   private static final int BAR_Y = 20;
-  private static final int BAR_WIDTH = 14;
+  private static final int BAR_WIDTH = 68;
   private static final int BAR_HEIGHT = 54;
+  /** #4FD784，alpha 154（0x9A）。 */
   private static final int ENERGY_COLOR = 0x9A4FD784;
-  private static final int ENERGY_TEXT_Y = 78;
 
-  private static final int CLI_TEXT_X = 36;
-  private static final int CLI_TEXT_Y = 24;
-  private static final int CLI_TEXT_COLOR = 0xFF55FF55;
-  private static final float CLI_SCALE = 0.5F;
+  private static final int ENERGY_TEXT_Y = 78;
 
   private final EnergyFaceConfigPanel faceConfigPanel;
 
-  public GeomagneticGeneratorScreen(
-    GeomagneticGeneratorMenu menu,
+  public EnergyStorageUnitScreen(
+    EnergyStorageUnitMenu menu,
     Inventory playerInventory,
     Component title
   ) {
     super(menu, playerInventory, title);
     this.imageWidth = 176;
     this.imageHeight = 184;
+    // 父类按默认高度计算了背包标题位置，这里按实际高度重新定位。
+    // The super constructor used the default height, so re-position the label.
     this.inventoryLabelY = this.imageHeight - 94;
-    this.faceConfigPanel = new EnergyFaceConfigPanel(menu, menu.containerId);
+    this.faceConfigPanel = new EnergyFaceConfigPanel(
+      menu,
+      menu.containerId
+    );
   }
 
   @Override
@@ -77,11 +77,13 @@ public class GeomagneticGeneratorScreen
   ) {
     super.render(graphics, mouseX, mouseY, partialTick);
 
-    renderCli(graphics);
-
+    // 物品槽位 tooltip（AbstractContainerScreen 不会自动绘制）。
+    // Item slot tooltips; the superclass does not draw them automatically.
     this.renderTooltip(graphics, mouseX, mouseY);
 
-    if (isHovering(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)) {
+    if (
+      isHovering(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)
+    ) {
       graphics.renderTooltip(
         this.font,
         Component.literal(energyText()),
@@ -101,7 +103,11 @@ public class GeomagneticGeneratorScreen
   }
 
   @Override
-  public boolean mouseClicked(double mouseX, double mouseY, int button) {
+  public boolean mouseClicked(
+    double mouseX,
+    double mouseY,
+    int button
+  ) {
     if (
       this.faceConfigPanel.mouseClicked(
         mouseX,
@@ -117,7 +123,11 @@ public class GeomagneticGeneratorScreen
   }
 
   @Override
-  public boolean mouseReleased(double mouseX, double mouseY, int button) {
+  public boolean mouseReleased(
+    double mouseX,
+    double mouseY,
+    int button
+  ) {
     if (this.faceConfigPanel.mouseReleased()) {
       return true;
     }
@@ -125,7 +135,11 @@ public class GeomagneticGeneratorScreen
   }
 
   @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+  public boolean keyPressed(
+    int keyCode,
+    int scanCode,
+    int modifiers
+  ) {
     if (this.faceConfigPanel.keyPressed(keyCode)) {
       return true;
     }
@@ -154,11 +168,10 @@ public class GeomagneticGeneratorScreen
     int x = this.leftPos + BAR_X;
     int y = this.topPos + BAR_Y;
 
-    int capacity = menu.getCapacity();
-    double ratio =
-      capacity <= 0
-        ? 0.0D
-        : Mth.clamp((double) menu.getEnergy() / (double) capacity, 0.0D, 1.0D);
+    long capacity = menu.getCapacity();
+    double ratio = capacity <= 0L
+      ? 0.0D
+      : Mth.clamp((double) menu.getEnergy() / (double) capacity, 0.0D, 1.0D);
     int filled = (int) Math.round((BAR_HEIGHT - 2) * ratio);
     if (filled > 0) {
       graphics.fill(
@@ -172,7 +185,12 @@ public class GeomagneticGeneratorScreen
   }
 
   @Override
-  protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+  protected void renderLabels(
+    GuiGraphics graphics,
+    int mouseX,
+    int mouseY
+  ) {
+    // 标题与玩家背包标题。
     super.renderLabels(graphics, mouseX, mouseY);
 
     String energy = energyText();
@@ -186,69 +204,19 @@ public class GeomagneticGeneratorScreen
     );
   }
 
-  private void renderCli(GuiGraphics graphics) {
-    String[] lines = {
-      ">Geomagnetic Energy Generating System",
-      ">Generation " +
-        this.menu.getTier().name() +
-        " - Version " +
-        modVersion(),
-      ">Power: " + this.menu.getCurrentRate() + " FE/t",
-      ">Mode: " + this.menu.getMode().displayName(),
-      ">Y " +
-        this.menu.getBlockY() +
-        " | " +
-        (Minecraft.getInstance().level == null
-          ? "unknown"
-          : Minecraft.getInstance().level.dimension().location().toString()),
-    };
-
-    graphics.pose().pushPose();
-    graphics
-      .pose()
-      .translate(
-        (float) (this.leftPos + CLI_TEXT_X),
-        (float) (this.topPos + CLI_TEXT_Y),
-        0.0F
-      );
-    graphics.pose().scale(CLI_SCALE, CLI_SCALE, 1.0F);
-    for (int index = 0; index < lines.length; index++) {
-      graphics.drawString(
-        this.font,
-        lines[index],
-        0,
-        index * 20,
-        CLI_TEXT_COLOR,
-        false
-      );
-    }
-    graphics.pose().popPose();
-  }
-
-  private static String modVersion() {
-    return ModList.get()
-      .getModContainerById(CoraconicTech.MODID)
-      .map(container -> container.getModInfo().getVersion().toString())
-      .orElse("unknown");
-  }
-
   private String energyText() {
-    int energy = menu.getEnergy();
-    int capacity = menu.getCapacity();
+    long energy = menu.getEnergy();
+    long capacity = menu.getCapacity();
 
     if (Screen.hasShiftDown()) {
-      return (
-        EnergyFormat.detail(energy) +
+      return EnergyFormat.detail(energy) +
         " / " +
         EnergyFormat.detail(capacity) +
-        " FE"
-      );
+        " FE";
     }
-    return (
-      EnergyFormat.abbreviate(energy) +
+    return EnergyFormat.abbreviate(energy) +
       " / " +
       EnergyFormat.abbreviate(capacity) +
-      " FE"
-    );
+      " FE";
   }
 }

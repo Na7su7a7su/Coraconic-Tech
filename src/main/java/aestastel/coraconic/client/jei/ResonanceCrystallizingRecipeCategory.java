@@ -7,12 +7,11 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.jei;
 
-import aestastel.coraconic.CoraconicJeiPlugin;
 import aestastel.coraconic.common.block.ModBlocks;
-import aestastel.coraconic.common.recipe.CircuitEtchingIngredient;
-import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
+import aestastel.coraconic.common.recipe.AlloyingIngredient;
+import aestastel.coraconic.common.recipe.ResonanceCrystallizingRecipe;
 import java.util.Arrays;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -28,30 +27,30 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
- * JEI 电路蚀刻仪配方分类。
+ * JEI 共振晶化仪配方分类。
  *
- * <p>显示最多五个带数量的原料槽、加工箭头、成品槽以及总耗能和加工时间。
+ * <p>显示两个带数量的原料槽、加工箭头、成品槽以及总耗能和加工时间。
  *
- * <p>JEI recipe category for the instrument assembling machine. It displays up
- * to five counted input slots, a progress arrow, the output, total energy, and
+ * <p>JEI recipe category for the resonance crystallizing machine. It displays
+ * two counted input slots, a progress arrow, the output, total energy, and
  * processing time.
  */
-public final class CircuitEtchingRecipeCategory
-  extends AbstractRecipeCategory<RecipeHolder<CircuitEtchingRecipe>>
+public final class ResonanceCrystallizingRecipeCategory
+  extends AbstractRecipeCategory<RecipeHolder<ResonanceCrystallizingRecipe>>
 {
 
-  private static final int WIDTH = 160;
+  private static final int WIDTH = 128;
   private static final int HEIGHT = 64;
   private static final int INPUT_Y = 20;
-  private static final int[] INPUT_X = { 8, 30, 52, 74, 96 };
-  private static final int OUTPUT_X = 138;
+  private static final int[] INPUT_X = { 8, 30 };
+  private static final int OUTPUT_X = 102;
 
-  public CircuitEtchingRecipeCategory(IGuiHelper guiHelper) {
+  public ResonanceCrystallizingRecipeCategory(IGuiHelper guiHelper) {
     super(
-      CoraconicJeiPlugin.CIRCUIT_ETCHING_RECIPE_TYPE,
-      Component.translatable("jei.coraconic.circuit_etching"),
+      CoraconicJeiPlugin.RESONANCE_CRYSTALLIZING_RECIPE_TYPE,
+      Component.translatable("jei.coraconic.resonance_crystallizing"),
       guiHelper.createDrawableItemStack(
-        new ItemStack(ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get())
+        new ItemStack(ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get())
       ),
       WIDTH,
       HEIGHT
@@ -61,10 +60,10 @@ public final class CircuitEtchingRecipeCategory
   @Override
   public void setRecipe(
     IRecipeLayoutBuilder builder,
-    RecipeHolder<CircuitEtchingRecipe> holder,
+    RecipeHolder<ResonanceCrystallizingRecipe> holder,
     IFocusGroup focuses
   ) {
-    CircuitEtchingRecipe recipe = holder.value();
+    ResonanceCrystallizingRecipe recipe = holder.value();
     builder.setShapeless();
 
     for (
@@ -72,9 +71,7 @@ public final class CircuitEtchingRecipeCategory
       index < recipe.ingredients().size() && index < INPUT_X.length;
       index++
     ) {
-      CircuitEtchingIngredient ingredient = recipe
-        .ingredients()
-        .get(index);
+      AlloyingIngredient ingredient = recipe.ingredients().get(index);
       builder
         .addInputSlot(INPUT_X[index], INPUT_Y)
         .addItemStacks(displayStacks(ingredient))
@@ -83,28 +80,28 @@ public final class CircuitEtchingRecipeCategory
 
     builder
       .addOutputSlot(OUTPUT_X, INPUT_Y)
-      .addItemStack(recipe.result().resolve())
+      .addItemStack(recipe.result().copy())
       .setOutputSlotBackground();
   }
 
   @Override
   public void draw(
-    RecipeHolder<CircuitEtchingRecipe> holder,
+    RecipeHolder<ResonanceCrystallizingRecipe> holder,
     IRecipeSlotsView recipeSlots,
     GuiGraphics graphics,
     double mouseX,
     double mouseY
   ) {
     int arrowY = INPUT_Y + 6;
-    graphics.fill(116, arrowY + 3, 135, arrowY + 5, 0xFF555555);
-    graphics.fill(133, arrowY, 135, arrowY + 8, 0xFF555555);
+    graphics.fill(72, arrowY + 3, 91, arrowY + 5, 0xFF555555);
+    graphics.fill(89, arrowY, 91, arrowY + 8, 0xFF555555);
 
-    CircuitEtchingRecipe recipe = holder.value();
+    ResonanceCrystallizingRecipe recipe = holder.value();
     var font = Minecraft.getInstance().font;
     graphics.drawString(
       font,
       Component.translatable(
-        "jei.coraconic.circuit_etching.energy",
+        "jei.coraconic.resonance_crystallizing.energy",
         recipe.energy()
       ).getString(),
       8,
@@ -115,7 +112,7 @@ public final class CircuitEtchingRecipeCategory
     graphics.drawString(
       font,
       Component.translatable(
-        "jei.coraconic.circuit_etching.time",
+        "jei.coraconic.resonance_crystallizing.time",
         recipe.time()
       ).getString(),
       8,
@@ -126,7 +123,7 @@ public final class CircuitEtchingRecipeCategory
   }
 
   private static List<ItemStack> displayStacks(
-    CircuitEtchingIngredient ingredient
+    AlloyingIngredient ingredient
   ) {
     return Arrays
       .stream(ingredient.ingredient().getItems())

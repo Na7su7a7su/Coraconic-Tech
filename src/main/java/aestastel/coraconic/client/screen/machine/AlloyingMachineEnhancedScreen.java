@@ -7,11 +7,11 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.client;
+package aestastel.coraconic.client.screen.machine;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.energy.EnergyFormat;
-import aestastel.coraconic.common.menu.CircuitEtchingMachineMenu;
+import aestastel.coraconic.common.menu.AlloyingMachineEnhancedMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -21,23 +21,23 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * 电路蚀刻仪 的客户端界面。
+ * 合金仪 Enhanced 的客户端界面。
  *
- * <p>显示五个原料槽、一个成品槽、一个充电槽、能量缓存和玩家背包。
- * 当前没有配方，进度条保持为空。
+ * <p>显示三个原料槽、一个成品槽、一个充电槽、能量缓存、中央进度条和
+ * 玩家背包。
  *
- * <p>Client screen for Circuit Etching Machine. It shows five input
- * slots, one output slot, one charging slot, the energy buffer, and the player
- * inventory. The progress bar stays empty until recipes are implemented.
+ * <p>Client screen for Alloying Machine Enhanced. It shows three input slots, one
+ * output slot, one charging slot, the energy buffer, a central progress bar,
+ * and the player inventory.
  */
-public class CircuitEtchingMachineScreen
-  extends AbstractContainerScreen<CircuitEtchingMachineMenu>
+public class AlloyingMachineEnhancedScreen
+  extends AbstractContainerScreen<AlloyingMachineEnhancedMenu>
 {
 
   private static final ResourceLocation TEXTURE =
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
-      "textures/gui/circuit_etching_machine.png"
+      "textures/gui/alloying_machine_enhanced.png"
     );
 
   private static final int BAR_X = 149;
@@ -52,8 +52,8 @@ public class CircuitEtchingMachineScreen
   private static final int PROGRESS_HEIGHT = 8;
   private static final int PROGRESS_COLOR = 0xFF4FD784;
 
-  public CircuitEtchingMachineScreen(
-    CircuitEtchingMachineMenu menu,
+  public AlloyingMachineEnhancedScreen(
+    AlloyingMachineEnhancedMenu menu,
     Inventory playerInventory,
     Component title
   ) {

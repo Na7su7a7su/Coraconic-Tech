@@ -7,14 +7,10 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic;
+package aestastel.coraconic.client.jei;
 
+import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
-import aestastel.coraconic.client.AlloyingRecipeCategory;
-import aestastel.coraconic.client.CircuitEtchingRecipeCategory;
-import aestastel.coraconic.client.InstrumentAssemblingRecipeCategory;
-import aestastel.coraconic.client.ResonanceCrystallizingRecipeCategory;
-import aestastel.coraconic.client.SmeltingMetallurgyRecipeCategory;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
