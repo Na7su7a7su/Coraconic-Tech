@@ -24,13 +24,14 @@
 ### 当前版本与状态
 
 - `mod_version`：`0.0.9b`
-- 最近版本提交：`0.0.9b_A_261130_e`
-- 最后更新：2026-11-30
+- 最近版本提交：`0.0.9b_B_261201_a`
+- 最后更新：2026-12-01
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**
 
 ### 最近更新
 
+- `0.0.9b_B_261201_a`：新增电路蚀刻仪配方：晶圆与澄澈晶圆蚀刻为运算电路 初始，四阶运算电路升级链，以及四阶能量中心芯片升级链；新增独立 `CircuitEtchingRecipe` 与序列化器；补齐 JEI 与文档。
 - `0.0.9b_A_261130_e`：实现电路蚀刻仪 初始/强化；新增 `coraconic:circuit_etching` 配方类型、JEI 分类与催化剂；补齐方块、方块实体、菜单、界面、能量能力、掉落表、创造栏、四语名称、模型与贴图；修正 GUI 贴图拼写；主版本号提升为 `0.0.9b`。
 - `0.0.9a_A_261130_b`：实现合金仪、共振晶化仪、熔炼冶金仪与器械组合仪的初始版本；将共振晶化仪与器械组合仪的 Registry ID 调整为 `_enhanced` 并新增 `_primitive`；器械组合仪改为 Profile 驱动；补齐方块、方块实体、菜单、界面、创造栏、JEI、掉落表、四语名称、模型与贴图；主版本号提升为 `0.0.9a`。
 - `0.0.8c_A_261130_a`：将 Tier 命名统一为 Primitive / Enhanced / Ascendant / Superior（初始 / 强化 / 跃升 / 卓越）；重命名相关方块、物品、贴图、标签与语言键；将能量存储单元与能量中心芯片对齐到四个 Tier；注册晶圆、澄澈晶圆与运算电路，补齐配方、标签和语言；黄昏羽毛加入抗火属性并补全四语；主版本号提升为 `0.0.8c`。
@@ -40,7 +41,6 @@
 - `0.0.7i|C_261119_b`：修复器械组合仪原料竞争时的匹配与扣除逻辑，改用最大流分配；增加能耗非负校验；将 `insassemble` 配方路径更正为 `instrument_assembling`，并清理旧资源。
 - `0.0.7i'B_261119_a`：注册能量中心芯片 LV0–LV3；将扳手重命名为配置手柄，更新物品 ID、类名、网络包与纹理；新增配置手柄合成配方。
 - `0.0.7i'A_261118_c`：将公共代码移动到 `aestastel.coraconic.common` 包，保留根包入口类与 `client` 包；将数据生成器按 `recipe`、`tag`、`model`、`loot` 分类；主版本号提升为 `0.0.7i`。
-- `0.0.7h'B_261118_b`：添加烬龙金属锭、烬龙金属粒与烬龙金属块的压缩和分解配方。
 ### 快速开始
 
 1. 在创造模式中打开 `核龙科技` 创造栏，可找到材料、晶体、矿石方块、两类存储单元、合金仪 初始 / 合金仪 强化 / 合金仪 跃升、共振晶化仪 初始 / 强化、熔炼冶金仪 初始 / 强化、器械组合仪 初始 / 强化、电路蚀刻仪 初始 / 强化、热力发电机 初始、太阳能发电机 初始至卓越、地磁发电机 初始至卓越。
@@ -236,6 +236,16 @@
 - 充电槽只接受可接收能量的物品，每 tick 最多从缓存充能 `9,800 FE`
 - GUI 中央提供加工进度条
 - 使用 `coraconic:circuit_etching` 配方类型
+- 当前配方：
+  - 1 晶圆 + 1 金锭 + 1 红石 → 2 运算电路 初始（`1,280 FE`，`40 ticks`）
+  - 1 澄澈晶圆 + 1 金锭 + 1 红石 → 4 运算电路 初始（`2,560 FE`，`40 ticks`）
+  - 4 运算电路 初始 + 1 核龙金属锭 + 1 核龙元素 → 4 运算电路 强化（`5,120 FE`，`60 ticks`）
+  - 4 运算电路 强化 + 1 腾龙金属锭 + 1 腾龙元素 → 4 运算电路 跃升（`10,240 FE`，`80 ticks`）
+  - 4 运算电路 跃升 + 1 烬龙金属锭 + 1 烬龙元素 → 4 运算电路 卓越（`20,480 FE`，`100 ticks`）
+  - 1 铜块 + 1 红石 + 1 锡锭 + 1 铅锭 → 4 能量中心芯片 初始（`2,560 FE`，`40 ticks`）
+  - 4 能量中心芯片 初始 + 1 红石 + 1 核龙金属锭 + 1 金锭 → 4 能量中心芯片 强化（`5,120 FE`，`60 ticks`）
+  - 4 能量中心芯片 强化 + 1 红石 + 1 腾龙金属锭 + 1 钻石 → 4 能量中心芯片 跃升（`10,240 FE`，`80 ticks`）
+  - 4 能量中心芯片 跃升 + 1 红石 + 1 烬龙金属锭 + 1 下界合金碎片 → 4 能量中心芯片 卓越（`20,480 FE`，`100 ticks`）
 - JEI 提供独立的电路蚀刻仪配方分类
 - 破坏方块时保留缓存能量、七个槽位的内容和加工进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
@@ -247,6 +257,16 @@
 - 充电槽只接受可接收能量的物品，每 tick 最多从缓存充能 `19,600 FE`
 - GUI 中央提供加工进度条
 - 使用 `coraconic:circuit_etching` 配方类型
+- 当前配方：
+  - 1 晶圆 + 1 金锭 + 1 红石 → 2 运算电路 初始（`1,280 FE`，`40 ticks`）
+  - 1 澄澈晶圆 + 1 金锭 + 1 红石 → 4 运算电路 初始（`2,560 FE`，`40 ticks`）
+  - 4 运算电路 初始 + 1 核龙金属锭 + 1 核龙元素 → 4 运算电路 强化（`5,120 FE`，`60 ticks`）
+  - 4 运算电路 强化 + 1 腾龙金属锭 + 1 腾龙元素 → 4 运算电路 跃升（`10,240 FE`，`80 ticks`）
+  - 4 运算电路 跃升 + 1 烬龙金属锭 + 1 烬龙元素 → 4 运算电路 卓越（`20,480 FE`，`100 ticks`）
+  - 1 铜块 + 1 红石 + 1 锡锭 + 1 铅锭 → 4 能量中心芯片 初始（`2,560 FE`，`40 ticks`）
+  - 4 能量中心芯片 初始 + 1 红石 + 1 核龙金属锭 + 1 金锭 → 4 能量中心芯片 强化（`5,120 FE`，`60 ticks`）
+  - 4 能量中心芯片 强化 + 1 红石 + 1 腾龙金属锭 + 1 钻石 → 4 能量中心芯片 跃升（`10,240 FE`，`80 ticks`）
+  - 4 能量中心芯片 跃升 + 1 红石 + 1 烬龙金属锭 + 1 下界合金碎片 → 4 能量中心芯片 卓越（`20,480 FE`，`100 ticks`）
 - JEI 提供独立的电路蚀刻仪配方分类
 - 破坏方块时保留缓存能量、七个槽位的内容和加工进度
 - 当前仅通过创造模式获取，机器本体尚未添加合成配方
@@ -439,13 +459,14 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 ### Current Version and Status
 
 - `mod_version`: `0.0.9b`
-- Latest version commit: `0.0.9b_A_261130_e`
-- Last updated: 2026-11-30
+- Latest version commit: `0.0.9b_B_261201_a`
+- Last updated: 2026-12-01
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves**
 
 ### Recent Changes
 
+- `0.0.9b_B_261201_a`: added circuit etching recipes for wafer and clear wafer to Computation Circuit Primitive, plus the four-tier Computation Circuit and Energy Center Chip upgrade chains; added the dedicated `CircuitEtchingRecipe` and serializer; completed JEI and documentation updates.
 - `0.0.9b_A_261130_e`: implemented the Circuit Etching Machine Primitive and Enhanced; added the `coraconic:circuit_etching` recipe type, JEI category, and catalysts; added blocks, block entities, menus, screens, energy capability, loot tables, creative-tab entries, four-language names, models, and textures; fixed the GUI texture spelling; raised the main mod version to `0.0.9b`.
 - `0.0.9a_A_261130_b`: implemented the Primitive versions of the Alloying Machine, Resonance Crystallizing Machine, Smelting-Metallurgy Machine, and Instrument Assembling Machine; changed the Resonance Crystallizing Machine and Instrument Assembling Machine registry IDs to `_enhanced` and added `_primitive` variants; moved the Instrument Assembling Machine to profile-driven parameters; added the corresponding blocks, block entities, menus, screens, creative-tab entries, JEI catalysts, loot tables, four-language names, models, and textures; raised the main mod version to `0.0.9a`.
 - `0.0.8c_A_261130_a`: standardized Tier naming to Primitive / Enhanced / Ascendant / Superior (初始 / 强化 / 跃升 / 卓越); renamed the related blocks, items, textures, tags, and language keys; aligned energy storage units and energy center chips with the four tiers; registered wafers, clear wafers, and computation circuits with recipes, tags, and localization; made the Plume of Dusk fire-resistant and completed its four-language entries; raised the main mod version to `0.0.8c`.
@@ -455,7 +476,6 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 - `0.0.7i|C_261119_b`: fixed Instrument Assembling Machine ingredient matching and consumption under item competition with a max-flow assignment; added non-negative energy validation; corrected the `insassemble` recipe path to `instrument_assembling` and cleaned up old resources.
 - `0.0.7i'B_261119_a`: registered Energy Center Chips LV0–LV3; renamed the Spanner to Configurance Handle with updated item ID, classes, network payload, and texture; added a Configurance Handle crafting recipe.
 - `0.0.7i'A_261118_c`: moved common code into `aestastel.coraconic.common` while keeping the root entry classes and `client` package in place; split data generators into `recipe`, `tag`, `model`, and `loot` packages; raised the main mod version to `0.0.7i`.
-- `0.0.7h'B_261118_b`: added packing and unpacking recipes for emberaconic ingots, nuggets, and the metal block.
 ### Quick Start
 
 1. Open the `Coraconic Tech` creative tab to find materials, crystals, ore blocks, both storage-unit families, Alloying Machine Primitive, Alloying Machine Enhanced, Alloying Machine Ascendant, Resonance Crystallizing Machine Primitive, Resonance Crystallizing Machine Enhanced, Smelting-Metallurgy Machine Primitive, Smelting-Metallurgy Machine Enhanced, Instrument Assembling Machine Primitive, Instrument Assembling Machine Enhanced, Circuit Etching Machine Primitive, Circuit Etching Machine Enhanced, Heat Generator Primitive, Solar Generators Primitive–Superior, and Geomagnetic Generators Primitive–Superior.
@@ -651,6 +671,16 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - The charging slot only accepts energy-receiving items and charges them from the buffer at up to `9,800 FE/t`
 - A central processing progress bar is present
 - Uses the `coraconic:circuit_etching` recipe type
+- Current recipes:
+  - 1 Wafer + 1 Gold Ingot + 1 Redstone → 2 Computation Circuit Primitive (`1,280 FE`, `40 ticks`)
+  - 1 Clear Wafer + 1 Gold Ingot + 1 Redstone → 4 Computation Circuit Primitive (`2,560 FE`, `40 ticks`)
+  - 4 Computation Circuit Primitive + 1 Coraconic Ingot + 1 Coraconic Element → 4 Computation Circuit Enhanced (`5,120 FE`, `60 ticks`)
+  - 4 Computation Circuit Enhanced + 1 Aviraconic Ingot + 1 Aviraconic Element → 4 Computation Circuit Ascendant (`10,240 FE`, `80 ticks`)
+  - 4 Computation Circuit Ascendant + 1 Emberaconic Ingot + 1 Emberaconic Element → 4 Computation Circuit Superior (`20,480 FE`, `100 ticks`)
+  - 1 Copper Block + 1 Redstone + 1 Tin Ingot + 1 Lead Ingot → 4 Energy Center Chip Primitive (`2,560 FE`, `40 ticks`)
+  - 4 Energy Center Chip Primitive + 1 Redstone + 1 Coraconic Ingot + 1 Gold Ingot → 4 Energy Center Chip Enhanced (`5,120 FE`, `60 ticks`)
+  - 4 Energy Center Chip Enhanced + 1 Redstone + 1 Aviraconic Ingot + 1 Diamond → 4 Energy Center Chip Ascendant (`10,240 FE`, `80 ticks`)
+  - 4 Energy Center Chip Ascendant + 1 Redstone + 1 Emberaconic Ingot + 1 Netherite Scrap → 4 Energy Center Chip Superior (`20,480 FE`, `100 ticks`)
 - JEI provides a dedicated Circuit Etching Machine category
 - Breaking the block preserves stored energy, all seven slot contents, and progress
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet
@@ -662,6 +692,16 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - The charging slot only accepts energy-receiving items and charges them from the buffer at up to `19,600 FE/t`
 - A central processing progress bar is present
 - Uses the `coraconic:circuit_etching` recipe type
+- Current recipes:
+  - 1 Wafer + 1 Gold Ingot + 1 Redstone → 2 Computation Circuit Primitive (`1,280 FE`, `40 ticks`)
+  - 1 Clear Wafer + 1 Gold Ingot + 1 Redstone → 4 Computation Circuit Primitive (`2,560 FE`, `40 ticks`)
+  - 4 Computation Circuit Primitive + 1 Coraconic Ingot + 1 Coraconic Element → 4 Computation Circuit Enhanced (`5,120 FE`, `60 ticks`)
+  - 4 Computation Circuit Enhanced + 1 Aviraconic Ingot + 1 Aviraconic Element → 4 Computation Circuit Ascendant (`10,240 FE`, `80 ticks`)
+  - 4 Computation Circuit Ascendant + 1 Emberaconic Ingot + 1 Emberaconic Element → 4 Computation Circuit Superior (`20,480 FE`, `100 ticks`)
+  - 1 Copper Block + 1 Redstone + 1 Tin Ingot + 1 Lead Ingot → 4 Energy Center Chip Primitive (`2,560 FE`, `40 ticks`)
+  - 4 Energy Center Chip Primitive + 1 Redstone + 1 Coraconic Ingot + 1 Gold Ingot → 4 Energy Center Chip Enhanced (`5,120 FE`, `60 ticks`)
+  - 4 Energy Center Chip Enhanced + 1 Redstone + 1 Aviraconic Ingot + 1 Diamond → 4 Energy Center Chip Ascendant (`10,240 FE`, `80 ticks`)
+  - 4 Energy Center Chip Ascendant + 1 Redstone + 1 Emberaconic Ingot + 1 Netherite Scrap → 4 Energy Center Chip Superior (`20,480 FE`, `100 ticks`)
 - JEI provides a dedicated Circuit Etching Machine category
 - Breaking the block preserves stored energy, all seven slot contents, and progress
 - Currently obtained in creative mode only; the machine itself has no crafting recipe yet

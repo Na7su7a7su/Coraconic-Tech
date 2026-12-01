@@ -12,7 +12,7 @@ package aestastel.coraconic.common.blockentity;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
 import aestastel.coraconic.common.machine.SimpleMachineProfile;
 import aestastel.coraconic.common.menu.CircuitEtchingMachineMenu;
-import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
+import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput;
 import aestastel.coraconic.common.recipe.ModRecipes;
 import aestastel.coraconic.common.recipe.RecipeProcessState;
@@ -73,7 +73,7 @@ public class CircuitEtchingMachineBlockEntity
 
   private final RecipeProcessState<
     InstrumentAssemblingRecipeInput,
-    InstrumentAssemblingRecipe
+    CircuitEtchingRecipe
   > processState = new RecipeProcessState<>(0);
 
   public CircuitEtchingMachineBlockEntity(
@@ -116,7 +116,7 @@ public class CircuitEtchingMachineBlockEntity
         this.level,
         ModRecipes.CIRCUIT_ETCHING_TYPE.get(),
         input,
-        InstrumentAssemblingRecipe::time
+        CircuitEtchingRecipe::time
       );
     }
 
@@ -128,7 +128,7 @@ public class CircuitEtchingMachineBlockEntity
     }
 
     if (!this.processState.hasRecipe()) {
-      RecipeHolder<InstrumentAssemblingRecipe> holder = this.level
+      RecipeHolder<CircuitEtchingRecipe> holder = this.level
         .getRecipeManager()
         .getRecipeFor(
           ModRecipes.CIRCUIT_ETCHING_TYPE.get(),
@@ -144,7 +144,7 @@ public class CircuitEtchingMachineBlockEntity
       setChanged();
     }
 
-    InstrumentAssemblingRecipe recipe = this.processState.getRecipe();
+    CircuitEtchingRecipe recipe = this.processState.getRecipe();
     if (recipe == null) {
       resetProcessing();
       return;
@@ -189,7 +189,7 @@ public class CircuitEtchingMachineBlockEntity
     );
   }
 
-  private boolean canAcceptResult(InstrumentAssemblingRecipe recipe) {
+  private boolean canAcceptResult(CircuitEtchingRecipe recipe) {
     if (this.level == null) {
       return false;
     }
@@ -205,7 +205,7 @@ public class CircuitEtchingMachineBlockEntity
   }
 
   private void finishRecipe(InstrumentAssemblingRecipeInput input) {
-    InstrumentAssemblingRecipe recipe = this.processState.getRecipe();
+    CircuitEtchingRecipe recipe = this.processState.getRecipe();
     if (recipe == null || this.level == null) {
       return;
     }

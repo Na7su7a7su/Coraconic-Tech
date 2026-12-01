@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 10240,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:circuits/enhanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:elements/aviraconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:ascendant_computation_circuit"
+  },
+  "time": 80
+}

@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 5120,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:circuits/primitive"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:elements/coraconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:enhanced_computation_circuit"
+  },
+  "time": 60
+}

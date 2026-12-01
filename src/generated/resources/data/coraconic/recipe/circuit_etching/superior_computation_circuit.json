@@ -1,0 +1,28 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 20480,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:circuits/ascendant"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:elements/emberaconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:superior_computation_circuit"
+  }
+}

@@ -104,7 +104,7 @@ public final class ModRecipes {
 
   public static final DeferredHolder<
     RecipeType<?>,
-    RecipeType<InstrumentAssemblingRecipe>
+    RecipeType<CircuitEtchingRecipe>
   > CIRCUIT_ETCHING_TYPE = RECIPE_TYPES.register(
     "circuit_etching",
     () ->
@@ -118,10 +118,10 @@ public final class ModRecipes {
 
   public static final DeferredHolder<
     RecipeSerializer<?>,
-    RecipeSerializer<InstrumentAssemblingRecipe>
+    RecipeSerializer<CircuitEtchingRecipe>
   > CIRCUIT_ETCHING_SERIALIZER = RECIPE_SERIALIZERS.register(
     "circuit_etching",
-    InstrumentAssemblingRecipeSerializer::new
+    CircuitEtchingRecipeSerializer::new
   );
 
   private ModRecipes() {}

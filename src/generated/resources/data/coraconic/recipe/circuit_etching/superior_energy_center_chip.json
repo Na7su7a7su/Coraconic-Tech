@@ -1,0 +1,34 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 20480,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_ascendant"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:redstone"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:netherite_scrap"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:energy_center_chip_superior"
+  }
+}

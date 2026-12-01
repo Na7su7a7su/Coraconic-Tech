@@ -16,6 +16,7 @@ import aestastel.coraconic.client.InstrumentAssemblingRecipeCategory;
 import aestastel.coraconic.client.ResonanceCrystallizingRecipeCategory;
 import aestastel.coraconic.client.SmeltingMetallurgyRecipeCategory;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
+import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.ModRecipes;
 import aestastel.coraconic.common.recipe.ResonanceCrystallizingRecipe;
@@ -66,7 +67,7 @@ public class CoraconicJeiPlugin implements IModPlugin {
     );
 
   public static final RecipeType<
-    RecipeHolder<InstrumentAssemblingRecipe>
+    RecipeHolder<CircuitEtchingRecipe>
   > CIRCUIT_ETCHING_RECIPE_TYPE = RecipeType.createRecipeHolderType(
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
@@ -146,7 +147,7 @@ public class CoraconicJeiPlugin implements IModPlugin {
       instrumentRecipes
     );
 
-    List<RecipeHolder<InstrumentAssemblingRecipe>> etchingRecipes = level
+    List<RecipeHolder<CircuitEtchingRecipe>> etchingRecipes = level
       .getRecipeManager()
       .getAllRecipesFor(ModRecipes.CIRCUIT_ETCHING_TYPE.get());
     registration.addRecipes(CIRCUIT_ETCHING_RECIPE_TYPE, etchingRecipes);

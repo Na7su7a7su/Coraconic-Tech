@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 5120,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_primitive"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:redstone"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/gold"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:energy_center_chip_enhanced"
+  },
+  "time": 60
+}

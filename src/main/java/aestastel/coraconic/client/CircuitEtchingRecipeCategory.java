@@ -12,7 +12,7 @@ package aestastel.coraconic.client;
 import aestastel.coraconic.CoraconicJeiPlugin;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingIngredient;
-import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
+import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import java.util.Arrays;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -37,7 +37,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
  * processing time.
  */
 public final class CircuitEtchingRecipeCategory
-  extends AbstractRecipeCategory<RecipeHolder<InstrumentAssemblingRecipe>>
+  extends AbstractRecipeCategory<RecipeHolder<CircuitEtchingRecipe>>
 {
 
   private static final int WIDTH = 160;
@@ -61,10 +61,10 @@ public final class CircuitEtchingRecipeCategory
   @Override
   public void setRecipe(
     IRecipeLayoutBuilder builder,
-    RecipeHolder<InstrumentAssemblingRecipe> holder,
+    RecipeHolder<CircuitEtchingRecipe> holder,
     IFocusGroup focuses
   ) {
-    InstrumentAssemblingRecipe recipe = holder.value();
+    CircuitEtchingRecipe recipe = holder.value();
     builder.setShapeless();
 
     for (
@@ -89,7 +89,7 @@ public final class CircuitEtchingRecipeCategory
 
   @Override
   public void draw(
-    RecipeHolder<InstrumentAssemblingRecipe> holder,
+    RecipeHolder<CircuitEtchingRecipe> holder,
     IRecipeSlotsView recipeSlots,
     GuiGraphics graphics,
     double mouseX,
@@ -99,7 +99,7 @@ public final class CircuitEtchingRecipeCategory
     graphics.fill(116, arrowY + 3, 135, arrowY + 5, 0xFF555555);
     graphics.fill(133, arrowY, 135, arrowY + 8, 0xFF555555);
 
-    InstrumentAssemblingRecipe recipe = holder.value();
+    CircuitEtchingRecipe recipe = holder.value();
     var font = Minecraft.getInstance().font;
     graphics.drawString(
       font,

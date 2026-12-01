@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 1280,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:wafer/basic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/gold"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:redstone"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "coraconic:primitive_computation_circuit"
+  },
+  "time": 40
+}
