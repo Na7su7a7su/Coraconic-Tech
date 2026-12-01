@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.9d`
-- 最近版本提交：`0.0.9d_A_261201_c`
+- `mod_version`：`0.0.9c`
+- 最近版本提交：`0.0.9c_B_261201_d`
 - 最后更新：2026-12-01
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**
 
 ### 最近更新
 
+- `0.0.9c_B_261201_d`：分离电路蚀刻原料与器械组合原料，新增 `CircuitEtchingIngredient`；电路蚀刻配方结果改为 `ItemStackReference`，支持无目标模组依赖的跨模组输出；新增 Mekanism 电路蚀刻兼容配方（1 锇锭 + 1 红石 → 1 基础控制电路）；版本标记为 `0.0.9c_B_261201_d`。
 - `0.0.9d_A_261201_c`：改造跨模组兼容配方 Datagen，使用 ResourceLocation 表示跨模组输入与输出，支持未安装目标模组时生成完整配方；新增 Mekanism 灌注合金与强化合金兼容配方，并保留 `mod_loaded` 运行时条件；主版本号提升为 `0.0.9d`。
 - `0.0.9c_A_261201_b`：注册钢锭、钢粒与钢块；加入钢块/钢锭/钢粒的压缩与分解配方，以及合金仪炼钢配方；钢块接入信标底座、镐挖掘与铁工具等级标签；补齐四语名称、创造栏、模型、掉落表与文档；主版本号提升为 `0.0.9c`。
 - `0.0.9b_B_261201_a`：新增电路蚀刻仪配方：晶圆与澄澈晶圆蚀刻为运算电路 初始，四阶运算电路升级链，以及四阶能量中心芯片升级链；新增独立 `CircuitEtchingRecipe` 与序列化器；补齐 JEI 与文档。
@@ -459,14 +460,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.9d`
-- Latest version commit: `0.0.9d_A_261201_c`
+- `mod_version`: `0.0.9c`
+- Latest version commit: `0.0.9c_B_261201_d`
 - Last updated: 2026-12-01
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves**
 
 ### Recent Changes
 
+- `0.0.9c_B_261201_d`: separated the circuit etching ingredient from the instrument assembling ingredient by adding `CircuitEtchingIngredient`; changed the circuit etching recipe result to `ItemStackReference` so compatibility outputs work without the target mod installed; added a Mekanism circuit etching compatibility recipe (1 Osmium Ingot + 1 Redstone → 1 Basic Control Circuit); version marked as `0.0.9c_B_261201_d`.
 - `0.0.9d_A_261201_c`: reworked cross-mod compatibility recipe datagen to represent modded inputs and outputs as ResourceLocations, allowing complete recipe generation without the target mod installed; added Mekanism infused-alloy and reinforced-alloy compatibility recipes with runtime `mod_loaded` conditions; raised the main mod version to `0.0.9d`.
 - `0.0.9c_A_261201_b`: registered Steel Ingot, Steel Nugget, and Steel Block; added steel block/ingot/nugget packing and unpacking recipes plus alloying steel recipes; added the Steel Block to beacon bases, pickaxe mining, and iron-tool tags; completed four-language names, creative entries, models, loot tables, and documentation; raised the main mod version to `0.0.9c`.
 - `0.0.9b_B_261201_a`: added circuit etching recipes for wafer and clear wafer to Computation Circuit Primitive, plus the four-tier Computation Circuit and Energy Center Chip upgrade chains; added the dedicated `CircuitEtchingRecipe` and serializer; completed JEI and documentation updates.

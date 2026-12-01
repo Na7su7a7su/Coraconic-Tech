@@ -11,8 +11,8 @@ package aestastel.coraconic.common.datagen.recipe;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.item.ModItems;
+import aestastel.coraconic.common.recipe.CircuitEtchingIngredient;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
-import aestastel.coraconic.common.recipe.InstrumentAssemblingIngredient;
 import aestastel.coraconic.common.tag.ModItemTags;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -50,15 +50,15 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.WAFER_BASIC),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(Tags.Items.INGOTS_GOLD),
             1
           ),
-          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 1)
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1)
         ),
         new ItemStack(ModItems.PRIMITIVE_COMPUTATION_CIRCUIT.get(), 2),
         1_280,
@@ -74,15 +74,15 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.WAFER_CLEAR),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(Tags.Items.INGOTS_GOLD),
             1
           ),
-          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 1)
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1)
         ),
         new ItemStack(ModItems.PRIMITIVE_COMPUTATION_CIRCUIT.get(), 4),
         2_560,
@@ -98,15 +98,15 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.CIRCUITS_PRIMITIVE),
             4
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.INGOTS_CORACONIC),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.ELEMENTS_CORACONIC),
             1
           )
@@ -125,15 +125,15 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.CIRCUITS_ENHANCED),
             4
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.INGOTS_AVIRACONIC),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.ELEMENTS_AVIRACONIC),
             1
           )
@@ -152,15 +152,15 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.CIRCUITS_ASCENDANT),
             4
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.ELEMENTS_EMBERACONIC),
             1
           )
@@ -179,16 +179,16 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(Blocks.COPPER_BLOCK),
             1
           ),
-          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 1),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1),
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.INGOTS_TIN),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.INGOTS_LEAD),
             1
           )
@@ -207,16 +207,16 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get()),
             4
           ),
-          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 1),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1),
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.INGOTS_CORACONIC),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(Tags.Items.INGOTS_GOLD),
             1
           )
@@ -235,16 +235,16 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItems.ENERGY_CENTER_CHIP_ENHANCED.get()),
             4
           ),
-          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 1),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1),
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.INGOTS_AVIRACONIC),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(Items.DIAMOND),
             1
           )
@@ -263,16 +263,16 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       new CircuitEtchingRecipe(
         List.of(
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItems.ENERGY_CENTER_CHIP_ASCENDANT.get()),
             4
           ),
-          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 1),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1),
+          new CircuitEtchingIngredient(
             Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
             1
           ),
-          new InstrumentAssemblingIngredient(
+          new CircuitEtchingIngredient(
             Ingredient.of(Items.NETHERITE_SCRAP),
             1
           )

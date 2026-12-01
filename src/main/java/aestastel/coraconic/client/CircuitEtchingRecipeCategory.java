@@ -11,7 +11,7 @@ package aestastel.coraconic.client;
 
 import aestastel.coraconic.CoraconicJeiPlugin;
 import aestastel.coraconic.common.block.ModBlocks;
-import aestastel.coraconic.common.recipe.InstrumentAssemblingIngredient;
+import aestastel.coraconic.common.recipe.CircuitEtchingIngredient;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import java.util.Arrays;
 import java.util.List;
@@ -72,7 +72,7 @@ public final class CircuitEtchingRecipeCategory
       index < recipe.ingredients().size() && index < INPUT_X.length;
       index++
     ) {
-      InstrumentAssemblingIngredient ingredient = recipe
+      CircuitEtchingIngredient ingredient = recipe
         .ingredients()
         .get(index);
       builder
@@ -83,7 +83,7 @@ public final class CircuitEtchingRecipeCategory
 
     builder
       .addOutputSlot(OUTPUT_X, INPUT_Y)
-      .addItemStack(recipe.result().copy())
+      .addItemStack(recipe.result().resolve())
       .setOutputSlotBackground();
   }
 
@@ -126,7 +126,7 @@ public final class CircuitEtchingRecipeCategory
   }
 
   private static List<ItemStack> displayStacks(
-    InstrumentAssemblingIngredient ingredient
+    CircuitEtchingIngredient ingredient
   ) {
     return Arrays
       .stream(ingredient.ingredient().getItems())

@@ -39,21 +39,30 @@ import net.minecraft.world.level.Level;
  * the total cost of the process and time is the number of ticks.
  */
 public record CircuitEtchingRecipe(
-  List<InstrumentAssemblingIngredient> ingredients,
-  ItemStack result,
+  List<CircuitEtchingIngredient> ingredients,
+  ItemStackReference result,
   int energy,
   int time
 ) implements Recipe<InstrumentAssemblingRecipeInput> {
+
+  public CircuitEtchingRecipe(
+    List<CircuitEtchingIngredient> ingredients,
+    ItemStack result,
+    int energy,
+    int time
+  ) {
+    this(ingredients, ItemStackReference.of(result), energy, time);
+  }
 
   public static final MapCodec<CircuitEtchingRecipe> CODEC =
     RecordCodecBuilder.mapCodec(instance ->
       instance
         .group(
-          InstrumentAssemblingIngredient.CODEC
+          CircuitEtchingIngredient.CODEC
             .listOf()
             .fieldOf("ingredients")
             .forGetter(CircuitEtchingRecipe::ingredients),
-          ItemStack.STRICT_CODEC
+          ItemStackReference.CODEC
             .fieldOf("result")
             .forGetter(CircuitEtchingRecipe::result),
           Codec.intRange(0, Integer.MAX_VALUE)
@@ -137,7 +146,7 @@ public record CircuitEtchingRecipe(
 
       capacity[source][slotBase + slot] = count;
       for (int index = 0; index < ingredientCount; index++) {
-        InstrumentAssemblingIngredient required = this.ingredients.get(
+        CircuitEtchingIngredient required = this.ingredients.get(
           index
         );
         if (!required.test(stack)) {
@@ -244,7 +253,7 @@ public record CircuitEtchingRecipe(
     InstrumentAssemblingRecipeInput input,
     HolderLookup.Provider registries
   ) {
-    return this.result.copy();
+    return this.result.resolve();
   }
 
   @Override
@@ -254,13 +263,13 @@ public record CircuitEtchingRecipe(
 
   @Override
   public ItemStack getResultItem(HolderLookup.Provider registries) {
-    return this.result.copy();
+    return this.result.resolve();
   }
 
   @Override
   public NonNullList<Ingredient> getIngredients() {
     NonNullList<Ingredient> list = NonNullList.create();
-    for (InstrumentAssemblingIngredient ingredient : this.ingredients) {
+    for (CircuitEtchingIngredient ingredient : this.ingredients) {
       list.add(ingredient.ingredient());
     }
     return list;
@@ -309,10 +318,10 @@ public record CircuitEtchingRecipe(
     CircuitEtchingRecipe recipe
   ) {
     buffer.writeVarInt(recipe.ingredients.size());
-    for (InstrumentAssemblingIngredient ingredient : recipe.ingredients) {
-      InstrumentAssemblingIngredient.STREAM_CODEC.encode(buffer, ingredient);
+    for (CircuitEtchingIngredient ingredient : recipe.ingredients) {
+      CircuitEtchingIngredient.STREAM_CODEC.encode(buffer, ingredient);
     }
-    ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
+    ItemStackReference.STREAM_CODEC.encode(buffer, recipe.result);
     buffer.writeVarInt(recipe.energy);
     buffer.writeVarInt(recipe.time);
   }
@@ -321,13 +330,13 @@ public record CircuitEtchingRecipe(
     RegistryFriendlyByteBuf buffer
   ) {
     int size = buffer.readVarInt();
-    List<InstrumentAssemblingIngredient> ingredients = new ArrayList<>(size);
+    List<CircuitEtchingIngredient> ingredients = new ArrayList<>(size);
     for (int index = 0; index < size; index++) {
       ingredients.add(
-        InstrumentAssemblingIngredient.STREAM_CODEC.decode(buffer)
+        CircuitEtchingIngredient.STREAM_CODEC.decode(buffer)
       );
     }
-    ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
+    ItemStackReference result = ItemStackReference.STREAM_CODEC.decode(buffer);
     int energy = buffer.readVarInt();
     int time = buffer.readVarInt();
     return new CircuitEtchingRecipe(

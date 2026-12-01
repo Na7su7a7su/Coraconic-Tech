@@ -12,6 +12,8 @@ package aestastel.coraconic.common.datagen.recipe.mekanismCompat;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.recipe.AlloyingIngredient;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
+import aestastel.coraconic.common.recipe.CircuitEtchingIngredient;
+import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.ItemStackReference;
 import aestastel.coraconic.common.recipe.ResourceLocationIngredient;
 import java.util.List;
@@ -28,13 +30,12 @@ import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 /**
  * Mekanism 兼容配方生成器。
  *
- * <p>仅在 Mekanism 已加载时生成配方，并在运行时通过 mod_loaded 条件再次
- * 限制加载。输出物品只通过 Registry ID 获取，不依赖 Mekanism 编译类。
+ * <p>数据生成阶段无条件输出配方，跨模组物品只用 ResourceLocation 表示；
+ * 运行时通过 mod_loaded 条件限制加载，不依赖 Mekanism 编译类。
  *
- * <p>Mekanism compatibility recipe provider. Recipes are generated only when
- * Mekanism is loaded and are guarded again at runtime with a mod_loaded
- * condition. Output items are resolved by registry ID without a compile-time
- * Mekanism dependency.
+ * <p>Mekanism compatibility recipe provider. Recipes are always generated and
+ * modded items are referenced by ResourceLocation only; a runtime mod_loaded
+ * condition guards loading without a compile-time Mekanism dependency.
  */
 public class MekanismCompatRecipesProvider extends RecipeProvider {
 
@@ -125,6 +126,33 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
         ),
         6_400,
         60
+      ),
+      null
+    );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/basic_control_circuit"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath("mekanism", "ingot_osmium")
+            ),
+            1
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1)
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath(
+            "mekanism",
+            "basic_control_circuit"
+          ),
+          1
+        ),
+        6_400,
+        50
       ),
       null
     );
