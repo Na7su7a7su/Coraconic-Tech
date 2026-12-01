@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.9c`
-- 最近版本提交：`0.0.9c_A_261201_b`
+- `mod_version`：`0.0.9d`
+- 最近版本提交：`0.0.9d_A_261201_c`
 - 最后更新：2026-12-01
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**
 
 ### 最近更新
 
+- `0.0.9d_A_261201_c`：改造跨模组兼容配方 Datagen，使用 ResourceLocation 表示跨模组输入与输出，支持未安装目标模组时生成完整配方；新增 Mekanism 灌注合金与强化合金兼容配方，并保留 `mod_loaded` 运行时条件；主版本号提升为 `0.0.9d`。
 - `0.0.9c_A_261201_b`：注册钢锭、钢粒与钢块；加入钢块/钢锭/钢粒的压缩与分解配方，以及合金仪炼钢配方；钢块接入信标底座、镐挖掘与铁工具等级标签；补齐四语名称、创造栏、模型、掉落表与文档；主版本号提升为 `0.0.9c`。
 - `0.0.9b_B_261201_a`：新增电路蚀刻仪配方：晶圆与澄澈晶圆蚀刻为运算电路 初始，四阶运算电路升级链，以及四阶能量中心芯片升级链；新增独立 `CircuitEtchingRecipe` 与序列化器；补齐 JEI 与文档。
 - `0.0.9b_A_261130_e`：实现电路蚀刻仪 初始/强化；新增 `coraconic:circuit_etching` 配方类型、JEI 分类与催化剂；补齐方块、方块实体、菜单、界面、能量能力、掉落表、创造栏、四语名称、模型与贴图；修正 GUI 贴图拼写；主版本号提升为 `0.0.9b`。
@@ -40,7 +41,6 @@
 - `0.0.8b_A_261120_a`：注册运算电路 初始/强化/跃升/卓越，使用现有贴图并加入主创造栏；新增 `c:circuits` 总标签与 `c:circuits/basic`、`primitive`、`advanced`、`enhanced`、`elite`、`ascendant`、`ultimate`、`superior` 等级标签；主版本号提升为 `0.0.8b`。
 - `0.0.8a_A_261119_d`：完成机器 Tier 迁移与语义化命名；移除机器、存储单元、语言键、纹理与配方中的 MK 命名；统一中英文为“机器名 + 等级后缀”，中文等级为初始/强化/跃升/卓越，英文为 Primitive/Enhanced/Ascendant/Superior；物品存储单元改用 `item_storage_unit_primitive` / `enhanced` / `ascendant`，但不接入 Tier 系统；新增 NeoForge GameTest 覆盖 Tier、持久化、Capability 与生产线布局；主版本号提升为 `0.0.8a`。
 - `0.0.7i|C_261119_b`：修复器械组合仪原料竞争时的匹配与扣除逻辑，改用最大流分配；增加能耗非负校验；将 `insassemble` 配方路径更正为 `instrument_assembling`，并清理旧资源。
-- `0.0.7i'B_261119_a`：注册能量中心芯片 LV0–LV3；将扳手重命名为配置手柄，更新物品 ID、类名、网络包与纹理；新增配置手柄合成配方。
 ### 快速开始
 
 1. 在创造模式中打开 `核龙科技` 创造栏，可找到材料、晶体、矿石方块、两类存储单元、合金仪 初始 / 合金仪 强化 / 合金仪 跃升、共振晶化仪 初始 / 强化、熔炼冶金仪 初始 / 强化、器械组合仪 初始 / 强化、电路蚀刻仪 初始 / 强化、热力发电机 初始、太阳能发电机 初始至卓越、地磁发电机 初始至卓越。
@@ -459,14 +459,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.9c`
-- Latest version commit: `0.0.9c_A_261201_b`
+- `mod_version`: `0.0.9d`
+- Latest version commit: `0.0.9d_A_261201_c`
 - Last updated: 2026-12-01
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves**
 
 ### Recent Changes
 
+- `0.0.9d_A_261201_c`: reworked cross-mod compatibility recipe datagen to represent modded inputs and outputs as ResourceLocations, allowing complete recipe generation without the target mod installed; added Mekanism infused-alloy and reinforced-alloy compatibility recipes with runtime `mod_loaded` conditions; raised the main mod version to `0.0.9d`.
 - `0.0.9c_A_261201_b`: registered Steel Ingot, Steel Nugget, and Steel Block; added steel block/ingot/nugget packing and unpacking recipes plus alloying steel recipes; added the Steel Block to beacon bases, pickaxe mining, and iron-tool tags; completed four-language names, creative entries, models, loot tables, and documentation; raised the main mod version to `0.0.9c`.
 - `0.0.9b_B_261201_a`: added circuit etching recipes for wafer and clear wafer to Computation Circuit Primitive, plus the four-tier Computation Circuit and Energy Center Chip upgrade chains; added the dedicated `CircuitEtchingRecipe` and serializer; completed JEI and documentation updates.
 - `0.0.9b_A_261130_e`: implemented the Circuit Etching Machine Primitive and Enhanced; added the `coraconic:circuit_etching` recipe type, JEI category, and catalysts; added blocks, block entities, menus, screens, energy capability, loot tables, creative-tab entries, four-language names, models, and textures; fixed the GUI texture spelling; raised the main mod version to `0.0.9b`.
@@ -476,7 +477,6 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 - `0.0.8b_A_261120_a`: registered Computation Circuits Primitive/Enhanced/Ascendant/Superior, used the existing textures, and added them to the main creative tab; added the `c:circuits` parent tag and `c:circuits/basic`, `primitive`, `advanced`, `enhanced`, `elite`, `ascendant`, `ultimate`, and `superior` tier tags; raised the main mod version to `0.0.8b`.
 - `0.0.8a_A_261119_d`: completed the machine Tier migration and semantic naming; removed MK naming from machines, storage units, language keys, textures, and recipes; standardized Chinese and English names to `<machine> <tier>` with 初始/强化/跃升/卓越 and Primitive/Enhanced/Ascendant/Superior; changed item storage IDs to `item_storage_unit_primitive` / `enhanced` / `ascendant` without connecting them to the Tier system; added NeoForge GameTests for tiers, persistence, capabilities, and production-line layout; raised the main mod version to `0.0.8a`.
 - `0.0.7i|C_261119_b`: fixed Instrument Assembling Machine ingredient matching and consumption under item competition with a max-flow assignment; added non-negative energy validation; corrected the `insassemble` recipe path to `instrument_assembling` and cleaned up old resources.
-- `0.0.7i'B_261119_a`: registered Energy Center Chips LV0–LV3; renamed the Spanner to Configurance Handle with updated item ID, classes, network payload, and texture; added a Configurance Handle crafting recipe.
 ### Quick Start
 
 1. Open the `Coraconic Tech` creative tab to find materials, crystals, ore blocks, both storage-unit families, Alloying Machine Primitive, Alloying Machine Enhanced, Alloying Machine Ascendant, Resonance Crystallizing Machine Primitive, Resonance Crystallizing Machine Enhanced, Smelting-Metallurgy Machine Primitive, Smelting-Metallurgy Machine Enhanced, Instrument Assembling Machine Primitive, Instrument Assembling Machine Enhanced, Circuit Etching Machine Primitive, Circuit Etching Machine Enhanced, Heat Generator Primitive, Solar Generators Primitive–Superior, and Geomagnetic Generators Primitive–Superior.

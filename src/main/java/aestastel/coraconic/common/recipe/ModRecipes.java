@@ -15,8 +15,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * 模组配方类型与序列化器注册器。
@@ -33,6 +35,24 @@ public final class ModRecipes {
       Registries.RECIPE_SERIALIZER,
       CoraconicTech.MODID
     );
+
+  public static final DeferredRegister<IngredientType<?>>
+    INGREDIENT_TYPES = DeferredRegister.create(
+      NeoForgeRegistries.Keys.INGREDIENT_TYPES,
+      CoraconicTech.MODID
+    );
+
+  public static final DeferredHolder<
+    IngredientType<?>,
+    IngredientType<ResourceLocationIngredient>
+  > RESOURCE_LOCATION_INGREDIENT = INGREDIENT_TYPES.register(
+    "resource_location",
+    () ->
+      new IngredientType<>(
+        ResourceLocationIngredient.CODEC,
+        ResourceLocationIngredient.STREAM_CODEC
+      )
+  );
 
   public static final DeferredHolder<
     RecipeType<?>,
@@ -129,5 +149,6 @@ public final class ModRecipes {
   public static void register(IEventBus eventBus) {
     RECIPE_TYPES.register(eventBus);
     RECIPE_SERIALIZERS.register(eventBus);
+    INGREDIENT_TYPES.register(eventBus);
   }
 }

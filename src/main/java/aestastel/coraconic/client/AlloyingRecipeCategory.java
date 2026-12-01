@@ -81,7 +81,7 @@ public final class AlloyingRecipeCategory
 
     builder
       .addOutputSlot(OUTPUT_X, INPUT_Y)
-      .addItemStack(recipe.result().copy())
+      .addItemStack(recipe.result().resolve())
       .setOutputSlotBackground();
   }
 

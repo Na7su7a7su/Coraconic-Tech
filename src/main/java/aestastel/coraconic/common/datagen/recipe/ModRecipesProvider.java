@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.common.datagen.recipe;
 
+import aestastel.coraconic.common.datagen.recipe.mekanismCompat.MekanismCompatRecipesProvider;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -43,6 +44,7 @@ public class ModRecipesProvider implements DataProvider {
       new ModResonanceCrystallizingRecipesProvider(output, registries),
       new ModInstrumentAssemblingRecipesProvider(output, registries),
       new ModCircuitEtchingRecipesProvider(output, registries),
+      new MekanismCompatRecipesProvider(output, registries),
       new ModSmeltingRecipesProvider(output, registries)
     );
   }

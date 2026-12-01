@@ -38,10 +38,19 @@ import net.minecraft.world.level.Level;
  */
 public record AlloyingRecipe(
   List<AlloyingIngredient> ingredients,
-  ItemStack result,
+  ItemStackReference result,
   int energy,
   int time
 ) implements Recipe<AlloyingRecipeInput> {
+
+  public AlloyingRecipe(
+    List<AlloyingIngredient> ingredients,
+    ItemStack result,
+    int energy,
+    int time
+  ) {
+    this(ingredients, ItemStackReference.of(result), energy, time);
+  }
 
   public static final MapCodec<AlloyingRecipe> CODEC =
     RecordCodecBuilder.mapCodec(instance ->
@@ -51,7 +60,7 @@ public record AlloyingRecipe(
             .listOf()
             .fieldOf("ingredients")
             .forGetter(AlloyingRecipe::ingredients),
-          ItemStack.STRICT_CODEC
+          ItemStackReference.CODEC
             .fieldOf("result")
             .forGetter(AlloyingRecipe::result),
           Codec.INT
@@ -141,7 +150,7 @@ public record AlloyingRecipe(
     AlloyingRecipeInput input,
     HolderLookup.Provider registries
   ) {
-    return this.result.copy();
+    return this.result.resolve();
   }
 
   @Override
@@ -151,7 +160,7 @@ public record AlloyingRecipe(
 
   @Override
   public ItemStack getResultItem(HolderLookup.Provider registries) {
-    return this.result.copy();
+    return this.result.resolve();
   }
 
   @Override
@@ -186,7 +195,7 @@ public record AlloyingRecipe(
     for (AlloyingIngredient ingredient : recipe.ingredients) {
       AlloyingIngredient.STREAM_CODEC.encode(buffer, ingredient);
     }
-    ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
+    ItemStackReference.STREAM_CODEC.encode(buffer, recipe.result);
     buffer.writeVarInt(recipe.energy);
     buffer.writeVarInt(recipe.time);
   }
@@ -197,7 +206,7 @@ public record AlloyingRecipe(
     for (int index = 0; index < size; index++) {
       ingredients.add(AlloyingIngredient.STREAM_CODEC.decode(buffer));
     }
-    ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
+    ItemStackReference result = ItemStackReference.STREAM_CODEC.decode(buffer);
     int energy = buffer.readVarInt();
     int time = buffer.readVarInt();
     return new AlloyingRecipe(ingredients, result, energy, time);
