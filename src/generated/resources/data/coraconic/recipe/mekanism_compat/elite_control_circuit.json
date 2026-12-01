@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "coraconic:circuit_etching",
+  "energy": 6400,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "type": "coraconic:resource_location",
+        "id": "mekanism:advanced_control_circuit"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:diamond"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mekanism:elite_control_circuit"
+  },
+  "time": 50
+}

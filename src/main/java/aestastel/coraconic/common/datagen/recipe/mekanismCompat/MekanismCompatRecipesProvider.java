@@ -156,5 +156,103 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
       ),
       null
     );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/advanced_control_circuit"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath(
+                "mekanism",
+                "basic_control_circuit"
+              )
+            ),
+            1
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1)
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath(
+            "mekanism",
+            "advanced_control_circuit"
+          ),
+          1
+        ),
+        6_400,
+        50
+      ),
+      null
+    );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/elite_control_circuit"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath(
+                "mekanism",
+                "advanced_control_circuit"
+              )
+            ),
+            1
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.DIAMOND), 1)
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath(
+            "mekanism",
+            "elite_control_circuit"
+          ),
+          1
+        ),
+        6_400,
+        50
+      ),
+      null
+    );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/ultimate_control_circuit"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath(
+                "mekanism",
+                "elite_control_circuit"
+              )
+            ),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath(
+                "mekanism",
+                "dust_refined_obsidian"
+              )
+            ),
+            1
+          )
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath(
+            "mekanism",
+            "ultimate_control_circuit"
+          ),
+          1
+        ),
+        6_400,
+        50
+      ),
+      null
+    );
   }
 }

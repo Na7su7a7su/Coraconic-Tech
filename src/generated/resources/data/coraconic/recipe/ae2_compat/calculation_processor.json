@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "coraconic:circuit_etching",
+  "energy": 6400,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "type": "coraconic:resource_location",
+        "id": "ae2:printed_calculation_processor"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:redstone"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "type": "coraconic:resource_location",
+        "id": "ae2:printed_silicon"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ae2:calculation_processor"
+  },
+  "time": 50
+}
