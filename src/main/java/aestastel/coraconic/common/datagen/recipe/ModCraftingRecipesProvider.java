@@ -20,12 +20,15 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 
 /**
- * 独立合成配方生成器：只负责直接编写的合成配方。
+ * 独立合成配方生成器：负责直接编写的物品、方块与机器合成配方。
  *
- * <p>Standalone crafting recipe provider for directly authored recipes.
+ * <p>Standalone crafting recipe provider for directly authored item, block,
+ * and machine recipes.
  */
 public class ModCraftingRecipesProvider extends RecipeProvider {
 
@@ -92,6 +95,9 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       )
       .save(recipeOutput);
 
+    // 烬龙核心：烬龙锭、琥珀金锭、红石与回响碎片合成两个。
+    // Emberaconic core: two cores from emberaconic ingots, amber gold,
+    // redstone, and echo shards.
     ShapedRecipeBuilder.shaped(
       RecipeCategory.MISC,
       ModItems.EMBERACONIC_CORE.get(),
@@ -144,6 +150,8 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       )
       .save(recipeOutput);
 
+    // 配置手柄：银锭、金锭与铁锭按固定图案合成。
+    // Configurance Handle: shaped from silver ingots, gold, and iron.
     ShapedRecipeBuilder.shaped(
       RecipeCategory.TOOLS,
       ModItems.CONFIGURANCE_HANDLE.get(),
@@ -156,6 +164,103 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .pattern(" AU")
       .pattern("A  ")
       .unlockedBy("has_silver_ingot", has(ModItemTags.INGOTS_SILVER))
+      .save(recipeOutput);
+
+    // 能量中心芯片 初始：红石、金锭与铜锭合成两个。
+    // Energy Center Chip Primitive: two chips from redstone, gold, and copper.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.TOOLS,
+      ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get(),
+      2
+    )
+      .define('R', Items.REDSTONE)
+      .define('A', Items.GOLD_INGOT)
+      .define('C', Items.COPPER_INGOT)
+      .pattern("CR ")
+      .pattern("ARA")
+      .pattern(" RC")
+      .unlockedBy("has_redstone", has(Items.REDSTONE))
+      .save(recipeOutput);
+
+    // 热力发电机 初始：铜锭、铁锭、熔炉、红石与铁桶合成。
+    // Heat Generator Primitive: copper, iron, a furnace, redstone, and a
+    // bucket.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.HEAT_GENERATOR_PRIMITIVE,
+      1
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('I', Items.IRON_INGOT)
+      .define('F', Blocks.FURNACE)
+      .define('R', Items.REDSTONE)
+      .define('B', Items.BUCKET)
+      .pattern("CIC")
+      .pattern("IFI")
+      .pattern("RBR")
+      .unlockedBy("has_furnace", has(Blocks.FURNACE))
+      .save(recipeOutput);
+
+    // 合金仪 初始：铜锭、锡锭、熔炉、铁锭、常金属核心与能量中心芯片 初始。
+    // Alloying Machine Primitive: copper, tin, a furnace, iron, a common
+    // metal core, and a Primitive Energy Center Chip.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.ALLOYING_MACHINE_PRIMITIVE,
+      1
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('F', Blocks.FURNACE)
+      .define('I', Items.IRON_INGOT)
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CIC")
+      .pattern("IFI")
+      .pattern("ETO")
+      .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
+      .save(recipeOutput);
+
+    // 器械组合仪 初始：铜锭、锡锭、合成器、铁锭、钢锭、常金属核心与
+    // 能量中心芯片 初始。
+    // Instrument Assembling Machine Primitive: copper, tin, a crafter, iron,
+    // steel, a common metal core, and a Primitive Energy Center Chip.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('F', Blocks.CRAFTER)
+      .define('I', Items.IRON_INGOT)
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CSC")
+      .pattern("IFI")
+      .pattern("ETO")
+      .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
+      .save(recipeOutput);
+
+    // 电路蚀刻仪 初始：铜锭、锡锭、切石机、金锭、钢锭、常金属核心与
+    // 能量中心芯片 初始。
+    // Circuit Etching Machine Primitive: copper, tin, a stonecutter, gold,
+    // steel, a common metal core, and a Primitive Energy Center Chip.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('F', Blocks.STONECUTTER)
+      .define('G', Items.GOLD_INGOT)
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CSC")
+      .pattern("GFG")
+      .pattern("ETO")
+      .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
       .save(recipeOutput);
 
     // 腾龙金属锭：两个钻石、绿宝石、核龙锭与四个腾龙元素无序合成。
@@ -173,6 +278,9 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
         has(ModItems.AVIRACONIC_ELEMENT.get())
       )
       .save(recipeOutput);
+    // 烬龙金属锭：腾龙金属锭、金锭、下界合金锭与四个烬龙元素无序合成。
+    // Emberaconic ingot: shapeless from an aviraconic ingot, gold, netherite,
+    // and four emberaconic elements.
     ShapelessRecipeBuilder.shapeless(
       RecipeCategory.MISC,
       ModItems.EMBERACONIC_METAL_INGOT.get()
@@ -186,6 +294,8 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
         has(ModItems.EMBERACONIC_ELEMENT.get())
       )
       .save(recipeOutput);
+    // 晶圆：两个硅无序合成四个。
+    // Wafer: four wafers from two silicon.
     ShapelessRecipeBuilder.shapeless(
       RecipeCategory.MISC,
       ModItems.WAFER.get(),

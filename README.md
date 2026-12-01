@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.9e`
-- 最近版本提交：`0.0.9e_A_261201_f`
+- `mod_version`：`0.0.10a`
+- 最近版本提交：`0.0.10a_A_261201_g`
 - 最后更新：2026-12-01
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**
 
 ### 最近更新
 
+- `0.0.10a_A_261201_g`：新增能量中心芯片 初始、热力发电机 初始、合金仪 初始、器械组合仪 初始与电路蚀刻仪 初始的合成配方；补充合成配方生成器注释；主版本号提升为 `0.0.10a`。
 - `0.0.9e_A_261201_f`：重构客户端包结构，将界面按机器、存储、发电机与组件归入 `client.screen.machine`、`client.screen.storage`、`client.screen.generator`、`client.screen.widget`，JEI 分类与 `CoraconicJeiPlugin` 归入 `client.jei`，客户端事件归入 `client.event`；主版本号提升为 `0.0.9e`。
 - `0.0.9c_C_261201_e`：新增 AE2 兼容配方生成器，提供逻辑、计算与工程处理器电路蚀刻配方；扩展 Mekanism 电路蚀刻兼容链为基础 → 高级 → 精英 → 终极控制电路；补齐 AE2 生成器注释；版本标记为 `0.0.9c_C_261201_e`。
 - `0.0.9c_B_261201_d`：分离电路蚀刻原料与器械组合原料，新增 `CircuitEtchingIngredient`；电路蚀刻配方结果改为 `ItemStackReference`，支持无目标模组依赖的跨模组输出；新增 Mekanism 电路蚀刻兼容配方（1 锇锭 + 1 红石 → 1 基础控制电路）；版本标记为 `0.0.9c_B_261201_d`。
@@ -462,14 +463,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. I
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.9e`
-- Latest version commit: `0.0.9e_A_261201_f`
+- `mod_version`: `0.0.10a`
+- Latest version commit: `0.0.10a_A_261201_g`
 - Last updated: 2026-12-01
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves**
 
 ### Recent Changes
 
+- `0.0.10a_A_261201_g`: added crafting recipes for the Primitive Energy Center Chip, Heat Generator, Alloying Machine, Instrument Assembling Machine, and Circuit Etching Machine; documented the crafting recipe provider; raised the main mod version to `0.0.10a`.
 - `0.0.9e_A_261201_f`: reorganized the client package, grouping screens under `client.screen.machine`, `client.screen.storage`, `client.screen.generator`, and `client.screen.widget`, moving the JEI categories and `CoraconicJeiPlugin` to `client.jei`, and moving client events to `client.event`; raised the main mod version to `0.0.9e`.
 - `0.0.9c_C_261201_e`: added the AE2 compatibility recipe provider with logic, calculation, and engineering processor circuit etching recipes; extended the Mekanism circuit etching compatibility chain from basic through advanced, elite, and ultimate control circuits; documented the AE2 provider; version marked as `0.0.9c_C_261201_e`.
 - `0.0.9c_B_261201_d`: separated the circuit etching ingredient from the instrument assembling ingredient by adding `CircuitEtchingIngredient`; changed the circuit etching recipe result to `ItemStackReference` so compatibility outputs work without the target mod installed; added a Mekanism circuit etching compatibility recipe (1 Osmium Ingot + 1 Redstone → 1 Basic Control Circuit); version marked as `0.0.9c_B_261201_d`.
