@@ -102,6 +102,10 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.DEEPSLAT_TIN_ORE.get());
           output.accept(ModBlocks.DEEPSLAT_LEAD_ORE.get());
           output.accept(ModBlocks.DEEPSLATE_SILVER_ORE.get());
+          output.accept(ModBlocks.DUSK_ORE.get());
+          output.accept(ModBlocks.DEEPSLATE_DUSK_ORE.get());
+          output.accept(ModBlocks.NETHER_DUSK_ORE.get());
+          output.accept(ModBlocks.END_DUSK_ORE.get());
           output.accept(ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get());
           output.accept(ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get());
           output.accept(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get());

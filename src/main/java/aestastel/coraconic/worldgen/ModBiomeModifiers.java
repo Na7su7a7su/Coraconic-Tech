@@ -36,6 +36,29 @@ public class ModBiomeModifiers {
     "add_tin_ore"
   );
 
+  /** 向主世界群系添加铅矿石生成的修饰器键。 / Biome modifier key adding lead ore to overworld biomes. */
+  public static final ResourceKey<BiomeModifier> ADD_LEAD_ORE = registerKey(
+    "add_lead_ore"
+  );
+
+  /** 向主世界群系添加银矿石生成的修饰器键。 / Biome modifier key adding silver ore to overworld biomes. */
+  public static final ResourceKey<BiomeModifier> ADD_SILVER_ORE = registerKey(
+    "add_silver_ore"
+  );
+
+  /** 向主世界群系添加黄昏矿石生成的修饰器键。 / Biome modifier key adding dusk ore to overworld biomes. */
+  public static final ResourceKey<BiomeModifier> ADD_DUSK_ORE = registerKey(
+    "add_dusk_ore"
+  );
+
+  /** 向下界群系添加黄昏矿石生成的修饰器键。 / Biome modifier key adding dusk ore to nether biomes. */
+  public static final ResourceKey<BiomeModifier> ADD_NETHER_DUSK_ORE =
+    registerKey("add_nether_dusk_ore");
+
+  /** 向末地群系添加黄昏矿石生成的修饰器键。 / Biome modifier key adding dusk ore to end biomes. */
+  public static final ResourceKey<BiomeModifier> ADD_END_DUSK_ORE =
+    registerKey("add_end_dusk_ore");
+
   /**
    * 引导注册所有群系修饰器。
    *
@@ -55,6 +78,79 @@ public class ModBiomeModifiers {
         biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
         HolderSet.direct(
           placedFeatures.getOrThrow(ModPlacementFeature.TIN_ORE_PLACED_KEY)
+        ),
+        GenerationStep.Decoration.UNDERGROUND_ORES
+      )
+    );
+
+    // 在所有主世界群系的地下矿石生成阶段注入铅矿放置特征。
+    // Inject lead ore placement into all overworld biomes during the UNDERGROUND_ORES step.
+    context.register(
+      ADD_LEAD_ORE,
+      new BiomeModifiers.AddFeaturesBiomeModifier(
+        biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
+        HolderSet.direct(
+          placedFeatures.getOrThrow(ModPlacementFeature.LEAD_ORE_PLACED_KEY)
+        ),
+        GenerationStep.Decoration.UNDERGROUND_ORES
+      )
+    );
+
+    // 在所有主世界群系的地下矿石生成阶段注入银矿放置特征。
+    // Inject silver ore placement into all overworld biomes during the UNDERGROUND_ORES step.
+    context.register(
+      ADD_SILVER_ORE,
+      new BiomeModifiers.AddFeaturesBiomeModifier(
+        biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
+        HolderSet.direct(
+          placedFeatures.getOrThrow(ModPlacementFeature.SILVER_ORE_PLACED_KEY)
+        ),
+        GenerationStep.Decoration.UNDERGROUND_ORES
+      )
+    );
+
+    // 在所有主世界群系的地下矿石生成阶段注入黄昏矿的普通与稀有放置特征。
+    // Inject both normal and rare dusk ore placements into all overworld
+    // biomes during the UNDERGROUND_ORES step.
+    context.register(
+      ADD_DUSK_ORE,
+      new BiomeModifiers.AddFeaturesBiomeModifier(
+        biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
+        HolderSet.direct(
+          placedFeatures.getOrThrow(ModPlacementFeature.DUSK_ORE_PLACED_KEY),
+          placedFeatures.getOrThrow(
+            ModPlacementFeature.DUSK_ORE_RARE_PLACED_KEY
+          )
+        ),
+        GenerationStep.Decoration.UNDERGROUND_ORES
+      )
+    );
+
+    // 在所有下界群系的地下矿石生成阶段注入下界黄昏矿。
+    // Inject nether dusk ore into all nether biomes during UNDERGROUND_ORES.
+    context.register(
+      ADD_NETHER_DUSK_ORE,
+      new BiomeModifiers.AddFeaturesBiomeModifier(
+        biomes.getOrThrow(BiomeTags.IS_NETHER),
+        HolderSet.direct(
+          placedFeatures.getOrThrow(
+            ModPlacementFeature.NETHER_DUSK_ORE_PLACED_KEY
+          )
+        ),
+        GenerationStep.Decoration.UNDERGROUND_ORES
+      )
+    );
+
+    // 在所有末地群系的地下矿石生成阶段注入末地黄昏矿。
+    // Inject end dusk ore into all end biomes during UNDERGROUND_ORES.
+    context.register(
+      ADD_END_DUSK_ORE,
+      new BiomeModifiers.AddFeaturesBiomeModifier(
+        biomes.getOrThrow(BiomeTags.IS_END),
+        HolderSet.direct(
+          placedFeatures.getOrThrow(
+            ModPlacementFeature.END_DUSK_ORE_PLACED_KEY
+          )
         ),
         GenerationStep.Decoration.UNDERGROUND_ORES
       )

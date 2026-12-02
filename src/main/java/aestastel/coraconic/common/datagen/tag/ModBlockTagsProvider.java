@@ -62,19 +62,31 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.SILVER_ORE.get(),
       ModBlocks.DEEPSLATE_SILVER_ORE.get()
     );
+    tag(ModBlockTags.ORES_DUSK).add(
+      ModBlocks.DUSK_ORE.get(),
+      ModBlocks.DEEPSLATE_DUSK_ORE.get(),
+      ModBlocks.NETHER_DUSK_ORE.get(),
+      ModBlocks.END_DUSK_ORE.get()
+    );
     tag(Tags.Blocks.ORES)
       .addTag(ModBlockTags.ORES_TIN)
       .addTag(ModBlockTags.ORES_LEAD)
-      .addTag(ModBlockTags.ORES_SILVER);
+      .addTag(ModBlockTags.ORES_SILVER)
+      .addTag(ModBlockTags.ORES_DUSK);
     tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(
       ModBlocks.TIN_ORE.get(),
       ModBlocks.LEAD_ORE.get(),
-      ModBlocks.SILVER_ORE.get()
+      ModBlocks.SILVER_ORE.get(),
+      ModBlocks.DUSK_ORE.get()
     );
     tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(
       ModBlocks.DEEPSLAT_TIN_ORE.get(),
       ModBlocks.DEEPSLAT_LEAD_ORE.get(),
-      ModBlocks.DEEPSLATE_SILVER_ORE.get()
+      ModBlocks.DEEPSLATE_SILVER_ORE.get(),
+      ModBlocks.DEEPSLATE_DUSK_ORE.get()
+    );
+    tag(Tags.Blocks.ORES_IN_GROUND_NETHERRACK).add(
+      ModBlocks.NETHER_DUSK_ORE.get()
     );
 
     // 核龙元素的额外掉落来源：石头、深板岩、下界岩、末地石。
@@ -132,8 +144,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.AVIRACONIC_METAL_BLOCK.get()
     );
 
-    // 四种金属块与四种矿石可由镐加速挖掘。
-    // All four metal blocks and all four ores can be mined faster with a pickaxe.
+    // 金属块与矿石可由镐加速挖掘。
+    // Metal blocks and ores can be mined faster with a pickaxe.
     tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
       ModBlocks.TIN_BLOCK.get(),
       ModBlocks.LEAD_BLOCK.get(),
@@ -149,7 +161,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.LEAD_ORE.get(),
       ModBlocks.DEEPSLAT_LEAD_ORE.get(),
       ModBlocks.SILVER_ORE.get(),
-      ModBlocks.DEEPSLATE_SILVER_ORE.get()
+      ModBlocks.DEEPSLATE_SILVER_ORE.get(),
+      ModBlocks.DUSK_ORE.get(),
+      ModBlocks.DEEPSLATE_DUSK_ORE.get(),
+      ModBlocks.NETHER_DUSK_ORE.get(),
+      ModBlocks.END_DUSK_ORE.get()
     );
 
     // 锡块、铅块和四种矿石至少需要石镐。
@@ -165,15 +181,19 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.DEEPSLATE_SILVER_ORE.get()
     );
 
-    // 锡块和铅块需要铁镐或更高级工具。
-    // Tin and lead blocks require an iron pickaxe or better.
+    // 锡块、铅块与黄昏矿石需要铁镐或更高级工具。
+    // Tin/lead blocks and dusk ores require an iron pickaxe or better.
     tag(BlockTags.NEEDS_IRON_TOOL).add(
       ModBlocks.TIN_BLOCK.get(),
       ModBlocks.LEAD_BLOCK.get(),
       ModBlocks.SILVER_BLOCK.get(),
       ModBlocks.STEEL_BLOCK.get(),
       ModBlocks.ROSE_GOLD_BLOCK.get(),
-      ModBlocks.AMBER_GOLD_BLOCK.get()
+      ModBlocks.AMBER_GOLD_BLOCK.get(),
+      ModBlocks.DUSK_ORE.get(),
+      ModBlocks.DEEPSLATE_DUSK_ORE.get(),
+      ModBlocks.NETHER_DUSK_ORE.get(),
+      ModBlocks.END_DUSK_ORE.get()
     );
 
     // 核龙金属块和腾龙金属块需要钻石镐或更高级工具。

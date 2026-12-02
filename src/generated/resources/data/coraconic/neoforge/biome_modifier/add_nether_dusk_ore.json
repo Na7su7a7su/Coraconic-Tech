@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_nether",
+  "features": "coraconic:nether_dusk_ore_placed_key",
+  "step": "underground_ores"
+}

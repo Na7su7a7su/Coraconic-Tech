@@ -14,6 +14,10 @@
     "coraconic:lead_ore",
     "coraconic:deepslate_lead_ore",
     "coraconic:silver_ore",
-    "coraconic:deepslate_silver_ore"
+    "coraconic:deepslate_silver_ore",
+    "coraconic:dusk_ore",
+    "coraconic:deepslate_dusk_ore",
+    "coraconic:nether_dusk_ore",
+    "coraconic:end_dusk_ore"
   ]
 }

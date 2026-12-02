@@ -76,6 +76,7 @@ public class ModItemTags {
   public static final TagKey<Item> ORES_TIN = commonTag("ores/tin");
   public static final TagKey<Item> ORES_LEAD = commonTag("ores/lead");
   public static final TagKey<Item> ORES_SILVER = commonTag("ores/silver");
+  public static final TagKey<Item> ORES_DUSK = commonTag("ores/dusk");
 
   public static final TagKey<Item> STORAGE_BLOCKS_TIN = commonTag(
     "storage_blocks/tin"

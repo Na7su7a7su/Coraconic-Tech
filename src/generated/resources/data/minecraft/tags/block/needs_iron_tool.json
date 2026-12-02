@@ -5,6 +5,10 @@
     "coraconic:silver_block",
     "coraconic:steel_block",
     "coraconic:rose_gold_block",
-    "coraconic:amber_gold_block"
+    "coraconic:amber_gold_block",
+    "coraconic:dusk_ore",
+    "coraconic:deepslate_dusk_ore",
+    "coraconic:nether_dusk_ore",
+    "coraconic:end_dusk_ore"
   ]
 }

@@ -123,14 +123,20 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     copy(ModBlockTags.ORES_TIN, ModItemTags.ORES_TIN);
     copy(ModBlockTags.ORES_LEAD, ModItemTags.ORES_LEAD);
     copy(ModBlockTags.ORES_SILVER, ModItemTags.ORES_SILVER);
+    copy(ModBlockTags.ORES_DUSK, ModItemTags.ORES_DUSK);
     tag(Tags.Items.ORES)
       .addTag(ModItemTags.ORES_TIN)
       .addTag(ModItemTags.ORES_LEAD)
-      .addTag(ModItemTags.ORES_SILVER);
+      .addTag(ModItemTags.ORES_SILVER)
+      .addTag(ModItemTags.ORES_DUSK);
     copy(Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE);
     copy(
       Tags.Blocks.ORES_IN_GROUND_DEEPSLATE,
       Tags.Items.ORES_IN_GROUND_DEEPSLATE
+    );
+    copy(
+      Tags.Blocks.ORES_IN_GROUND_NETHERRACK,
+      Tags.Items.ORES_IN_GROUND_NETHERRACK
     );
 
     // 存储块：从方块标签复制并挂到 c:storage_blocks 父标签。

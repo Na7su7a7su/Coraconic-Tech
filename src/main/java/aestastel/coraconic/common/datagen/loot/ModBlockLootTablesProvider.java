@@ -227,6 +227,14 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     // variant shares the same rule.
     add(ModBlocks.SILVER_ORE.get(), this::createSilverOreDrops);
     add(ModBlocks.DEEPSLATE_SILVER_ORE.get(), this::createSilverOreDrops);
+
+    // 黄昏矿石：精准采集掉落矿石本身，否则掉落 1 个黄昏羽毛并应用时运加成。
+    // Dusk ores: silk touch drops the ore itself; otherwise one Plume of Dusk
+    // with fortune bonus applied. All four host-stone variants share the rule.
+    add(ModBlocks.DUSK_ORE.get(), this::createDuskOreDrops);
+    add(ModBlocks.DEEPSLATE_DUSK_ORE.get(), this::createDuskOreDrops);
+    add(ModBlocks.NETHER_DUSK_ORE.get(), this::createDuskOreDrops);
+    add(ModBlocks.END_DUSK_ORE.get(), this::createDuskOreDrops);
   }
 
   /**
@@ -340,6 +348,30 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
           .apply(
             SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))
           )
+          .apply(
+            ApplyBonusCount.addOreBonusCount(
+              enchantments.getOrThrow(Enchantments.FORTUNE)
+            )
+          )
+      )
+    );
+  }
+
+  /**
+   * 构建黄昏矿石掉落表：精准采集时掉落矿石本身，否则掉落 1 个黄昏羽毛，
+   * 并应用时运加成与爆炸衰减。
+   *
+   * <p>Builds the dusk ore loot table: silk touch drops the ore itself;
+   * otherwise one Plume of Dusk with fortune bonus and explosion decay applied.
+   */
+  private LootTable.Builder createDuskOreDrops(Block block) {
+    HolderLookup.RegistryLookup<Enchantment> enchantments =
+      this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+    return this.createSilkTouchDispatchTable(
+      block,
+      (LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(
+        block,
+        LootItem.lootTableItem(ModItems.PLUME_OF_DUSK.get())
           .apply(
             ApplyBonusCount.addOreBonusCount(
               enchantments.getOrThrow(Enchantments.FORTUNE)

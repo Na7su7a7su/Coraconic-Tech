@@ -175,6 +175,30 @@ public class ModBlocks {
     () ->
       new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE))
   );
+  public static final DeferredBlock<Block> DUSK_ORE = registerBlocks(
+    "dusk_ore",
+    () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE))
+  );
+  public static final DeferredBlock<Block> DEEPSLATE_DUSK_ORE = registerBlocks(
+    "deepslate_dusk_ore",
+    () ->
+      new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE))
+  );
+  public static final DeferredBlock<Block> NETHER_DUSK_ORE = registerBlocks(
+    "nether_dusk_ore",
+    () ->
+      new Block(
+        BlockBehaviour.Properties.ofFullCopy(Blocks.NETHER_QUARTZ_ORE)
+      )
+  );
+  public static final DeferredBlock<Block> END_DUSK_ORE = registerBlocks(
+    "end_dusk_ore",
+    () ->
+      new Block(
+        BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE)
+          .requiresCorrectToolForDrops()
+      )
+  );
   public static final DeferredBlock<Block> ITEM_STORAGE_UNIT_PRIMITIVE =
     registerBlocks(
       "item_storage_unit_primitive",
