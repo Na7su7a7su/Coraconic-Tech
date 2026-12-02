@@ -18,6 +18,7 @@ import aestastel.coraconic.common.datagen.recipe.ModRecipesProvider;
 import aestastel.coraconic.common.datagen.tag.ModBlockTagsProvider;
 import aestastel.coraconic.common.datagen.tag.ModEntityTypeTagsProvider;
 import aestastel.coraconic.common.datagen.tag.ModItemTagsProvider;
+import aestastel.coraconic.common.datagen.worldgen.ModWorldgenProvider;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.data.DataGenerator;
@@ -118,6 +119,13 @@ public class DataGenerators {
         event.getLookupProvider(),
         existingFileHelper
       )
+    );
+
+    // 服务端生成器：世界生成数据包条目（配置特征、放置特征与群系修饰器）。
+    // Server provider: worldgen datapack entries (configured/placed features and biome modifiers).
+    generator.addProvider(
+      event.includeServer(),
+      new ModWorldgenProvider(output, event.getLookupProvider())
     );
   }
 }

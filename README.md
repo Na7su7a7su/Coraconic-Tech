@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.10b`
-- 最近版本提交：`0.0.10b_A_261202_a`
+- `mod_version`：`0.0.11a`
+- 最近版本提交：`0.0.11a_A_261202_b`
 - 最后更新：2026-12-02
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
-- **本版本不兼容过去存档**（包括本次将机器面配置迁移至相对面存储，不提供旧存档 NBT 迁移）
+- **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.11a_A_261202_b`：新增主世界锡矿石（含深板岩锡矿石）自然生成系统，完成 `ModConfiguredFeatures`、`ModPlacementFeature`、`ModBiomeModifiers` 与 `ModWorldgenProvider` Datagen 接入（矿脉大小 `12`、每区块 `12` 次、`Y = -64 ~ 128` 均匀分布），生成世界生成与群系修饰器 JSON 并补全双语注释；主版本号提升为 `0.0.11a`。
 - `0.0.10b_A_261202_a`：实现粉碎仪 初始（方块、方块实体、菜单、界面、合成配方、`coraconic:crushing` 配方类型与 JEI 分类）；为全部加工机器与发电机补全水平朝向（`FACING`）及初始级分面占位贴图；将能量输入/输出调控重构为基于相对面（上/下/左/右/前/后）的通用系统并接入全部加工机器、热力发电机与配置手柄；同步更新 GameTest 与文档；主版本号提升为 `0.0.10b`。
 - `0.0.10a_A_261201_g`：新增能量中心芯片 初始、热力发电机 初始、合金仪 初始、器械组合仪 初始与电路蚀刻仪 初始的合成配方；补充合成配方生成器注释；主版本号提升为 `0.0.10a`。
 - `0.0.9e_A_261201_f`：重构客户端包结构，将界面按机器、存储、发电机与组件归入 `client.screen.machine`、`client.screen.storage`、`client.screen.generator`、`client.screen.widget`，JEI 分类与 `CoraconicJeiPlugin` 归入 `client.jei`，客户端事件归入 `client.event`；主版本号提升为 `0.0.9e`。
@@ -75,7 +76,7 @@
 #### 方块、朝向与世界
 
 - 金属块：锡块、铅块、银块、钢块、核龙金属块、腾龙金属块、烬龙金属块、玫瑰金块、琥珀金块（其中钢块可作为信标底座）
-- 矿石方块：锡矿石、铅矿石、银矿石及其深板岩变种（掉落与标签已完成，**尚未实现自然生成**）
+- 矿石方块：锡矿石、铅矿石、银矿石及其深板岩变种（掉落与标签已完成；**锡矿石与深板岩锡矿石已实现主世界自然生成**，矿脉大小 12、每区块 12 次尝试、`Y = -64 ~ 128` 均匀分布；铅矿石、银矿石暂未实现自然生成）
 - **方块朝向与贴图**：
   - 全部加工机器、发电机与两类存储单元均支持水平朝向（`FACING`），放置时正面朝向玩家
   - 全部加工机器与发电机当前统一使用初始级分面占位贴图（`primitive_machine_{bottom,top,back,side}`），尚未绘制专属正面的机器暂以 `primitive_smelting_metallurgy_machine_front` 作为正面占位
@@ -184,14 +185,14 @@
 #### 本地化与数据生成
 
 - 本地化支持：`en_us`、`zh_cn`、`zh_hk`、`zh_tw`
-- 数据生成器（[DataGenerators.java](src/main/java/aestastel/coraconic/common/datagen/DataGenerators.java)）覆盖：方块状态与模型（手写物品存储模型除外）、物品模型、方块/物品/实体标签、合成/冶炼/机器/跨模组兼容配方及解锁进度、方块战利品表与全局战利品修饰器
+- 数据生成器（[DataGenerators.java](src/main/java/aestastel/coraconic/common/datagen/DataGenerators.java)）覆盖：方块状态与模型（手写物品存储模型除外）、物品模型、方块/物品/实体标签、合成/冶炼/机器/跨模组兼容配方及解锁进度、方块战利品表、全局战利品修饰器与世界生成数据包条目（配置特征、放置特征与群系修饰器）
 
 ### 开发进度
 
 | 模块       | 状态       | 说明                                                               |
 | ---------- | ---------- | ------------------------------------------------------------------ |
 | 金属与基础材料 | 完成       | 9 种金属/合金、硅/晶圆、元素、核心、芯片、电路与金刚晶体           |
-| 矿石方块   | 部分完成   | 锡/铅/银矿石（含深板岩变种）方块、掉落与标签完成；无自然世界生成   |
+| 矿石方块   | 部分完成   | 锡矿石（含深板岩）已接入自然生成；铅/银矿石方块、掉落与标签完成    |
 | 工具与手柄 | 完成       | 20 种工具与配置手柄（旋转/扳手/配置模式）；工具数值待平衡          |
 | 物品存储   | 完成       | 三级容量、GUI、组件保存、自动化能力与自定义 Blockbench 模型        |
 | 能量存储   | 完成       | 三级容量、GUI、多段能量、相对面 I/O、线缆能力与物品充放电          |
@@ -200,12 +201,12 @@
 | 配方与兼容 | 大部分完成 | 各类机器、基础合成与 AE2/Mekanism 兼容就绪；部分机器/存储缺生存配方 |
 | JEI 支持   | 完成       | 6 个独立配方分类、耗时/耗能展示与催化剂注册                        |
 | 本地化与生成 | 完成       | 四语本地化、`runData` 全量生成与 NeoForge GameTest 校验            |
-| 世界生成   | 未开始     | 锡矿、铅矿、银矿的自然生成                                         |
+| 世界生成   | 部分完成   | 主世界锡矿（含深板岩）已实现自然生成；铅矿、银矿待实现             |
 | 盔甲       | 未开始     |                                                                    |
 
 ### 已知问题
 
-- 锡矿、铅矿与银矿尚未自然生成，只能通过创造模式或调试手段获取。
+- 铅矿与银矿尚未自然生成（锡矿石已可在主世界自然生成），铅、银矿石目前只能通过创造模式或调试手段获取。
 - 两类存储单元、五个特殊核心、共振晶化仪、熔炼冶金仪、地磁发电机及强化/跃升/卓越等级机器与发电机尚未补齐生存模式合成配方。
 - 加工机器与发电机当前使用初始级分面占位贴图，部分专属正面与高等级贴图尚未绘制；粉碎仪 GUI 贴图暂复用熔炼冶金仪布局。
 - 工具攻击力、攻击速度、等级与耐久仍处于早期平衡阶段。
@@ -214,7 +215,8 @@
 
 ### 后续计划
 
-- [ ] 实现锡矿、铅矿与银矿的自然生成
+- [x] 实现锡矿石（含深板岩变种）的主世界自然生成
+- [ ] 实现铅矿与银矿的自然生成
 - [ ] 扩展粗矿粉碎处理与自动化加工链配方
 - [ ] 补齐存储单元、特殊核心及高阶机器/发电机的生存模式合成配方
 - [ ] 绘制各机器与各等级专属方块贴图及粉碎仪专用 GUI 贴图
@@ -255,14 +257,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.10b`
-- Latest version commit: `0.0.10b_A_261202_a`
+- `mod_version`: `0.0.11a`
+- Latest version commit: `0.0.11a_A_261202_b`
 - Last updated: 2026-12-02
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.11a_A_261202_b`: added natural overworld generation for Tin Ore and Deepslate Tin Ore (`ModConfiguredFeatures`, `ModPlacementFeature`, `ModBiomeModifiers`, and `ModWorldgenProvider` datagen integration; vein size `12`, `12` attempts per chunk, uniform `Y = -64..128`), generated worldgen and biome modifier JSONs, and completed bilingual documentation comments; raised the main mod version to `0.0.11a`.
 - `0.0.10b_A_261202_a`: implemented Crushing Machine Primitive (block, block entity, menu, screen, crafting recipe, `coraconic:crushing` recipe type, and JEI category); added horizontal `FACING` and primitive multi-face placeholder textures across all processing machines and generators; migrated energy face I/O configuration to relative faces (`Top/Bottom/Left/Right/Front/Back`) across all processing machines, generators, energy storage units, and the Configurance Handle; added GameTests and refreshed documentation; raised the main mod version to `0.0.10b`.
 - `0.0.10a_A_261201_g`: added crafting recipes for the Primitive Energy Center Chip, Heat Generator, Alloying Machine, Instrument Assembling Machine, and Circuit Etching Machine; documented the crafting recipe provider; raised the main mod version to `0.0.10a`.
 - `0.0.9e_A_261201_f`: reorganized the client package, grouping screens under `client.screen.machine`, `client.screen.storage`, `client.screen.generator`, and `client.screen.widget`, moving JEI categories and `CoraconicJeiPlugin` to `client.jei`, and moving client events to `client.event`; raised the main mod version to `0.0.9e`.
@@ -307,7 +310,7 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 #### Blocks, Facing, and World
 
 - Storage blocks: tin, lead, silver, steel, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold blocks (`steel_block` can be used as a beacon base)
-- Ore blocks: tin, lead, and silver ores plus deepslate variants (drops and tags are implemented; **natural world generation is not implemented yet**)
+- Ore blocks: tin, lead, and silver ores plus deepslate variants (drops and tags are implemented; **natural overworld generation is implemented for tin and deepslate tin ores**, vein size 12, 12 attempts/chunk, uniform `Y = -64..128`; lead and silver worldgen are not implemented yet)
 - **Block Facing and Placeholder Textures**:
   - All processing machines, generators, and storage units support horizontal `FACING`, placing with their front toward the player
   - All processing machines and generators currently reuse the primitive multi-face placeholder textures (`primitive_machine_{bottom,top,back,side}`), with `primitive_smelting_metallurgy_machine_front` serving as placeholder front for machines without a dedicated front texture yet
@@ -412,14 +415,14 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 #### Localization and Data Generation
 
 - Localizations: `en_us`, `zh_cn`, `zh_hk`, `zh_tw`
-- Data generators ([DataGenerators.java](src/main/java/aestastel/coraconic/common/datagen/DataGenerators.java)): block states and block models (excluding hand-authored item storage models), item models, block/item/entity tags, crafting/smelting/machine/compat recipes and advancements, block loot tables, and global loot modifiers
+- Data generators ([DataGenerators.java](src/main/java/aestastel/coraconic/common/datagen/DataGenerators.java)): block states and block models (excluding hand-authored item storage models), item models, block/item/entity tags, crafting/smelting/machine/compat recipes and advancements, block loot tables, global loot modifiers, and worldgen datapack entries (configured/placed features and biome modifiers)
 
 ### Progress
 
 | Module               | Status          | Notes                                                                             |
 | -------------------- | --------------- | --------------------------------------------------------------------------------- |
 | Materials & cores    | Complete        | 9 metals/alloys, silicon/wafers, elements, cores, chips, circuits, and crystals   |
-| Ore blocks           | Partial         | Tin/lead/silver ores (with deepslate variants), drops, and tags; no worldgen      |
+| Ore blocks           | Partial         | Tin/deepslate tin ores generate naturally; lead/silver blocks, drops, tags ready  |
 | Tools & handle       | Complete        | 20 tools + Configurance Handle (rotate/wrench/configure); stats pending balance   |
 | Item storage         | Complete        | Three tiers, GUI, component persistence, automation capability, custom models     |
 | Energy storage       | Complete        | Three tiers, GUI, multi-bank storage, relative-face I/O, cable/item capabilities  |
@@ -428,12 +431,12 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 | Recipes & compat     | Mostly complete | Core, machine, AE2/Mekanism compat ready; higher-tier & storage recipes pending   |
 | JEI support          | Complete        | Six dedicated categories, energy/time display, and recipe catalysts               |
 | Localization & data  | Complete        | Four-language localization, full `runData` coverage, and NeoForge GameTests       |
-| World generation     | Not started     | Natural tin, lead, and silver ore generation                                      |
+| World generation     | Partial         | Overworld tin & deepslate tin ore generation ready; lead and silver pending       |
 | Armor                | Not started     |                                                                                   |
 
 ### Known Issues
 
-- Tin, lead, and silver ores do not generate naturally yet; they are only obtainable via creative mode or debugging.
+- Lead and silver ores do not generate naturally yet (tin ore now generates in the overworld); lead and silver ores are only obtainable via creative mode or debugging.
 - Item storage units, energy storage units, the five special cores, Resonance Crystallizing, Smelting-Metallurgy, Geomagnetic Generators, and Enhanced/Ascendant/Superior machines/generators do not have survival crafting recipes yet.
 - Processing machines and generators currently use primitive multi-face placeholder textures; dedicated machine fronts/higher-tier textures and a dedicated Crushing Machine GUI texture are pending.
 - Tool attack damage, attack speed, tier, and durability values are still being balanced.
@@ -442,7 +445,8 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 
 ### Roadmap
 
-- [ ] Implement natural tin, lead, and silver ore generation
+- [x] Implement natural overworld tin ore (and deepslate variant) generation
+- [ ] Implement natural lead and silver ore generation
 - [ ] Expand ore crushing and automated processing chains
 - [ ] Add survival crafting recipes for storage units, special cores, and higher-tier machines/generators
 - [ ] Author dedicated block textures per machine/tier and a dedicated Crushing Machine GUI texture
