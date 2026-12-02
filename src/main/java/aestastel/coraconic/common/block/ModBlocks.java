@@ -177,18 +177,26 @@ public class ModBlocks {
   );
   public static final DeferredBlock<Block> DUSK_ORE = registerBlocks(
     "dusk_ore",
-    () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE))
+    () ->
+      new Block(
+        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)
+          .lightLevel(state -> 14)
+      )
   );
   public static final DeferredBlock<Block> DEEPSLATE_DUSK_ORE = registerBlocks(
     "deepslate_dusk_ore",
     () ->
-      new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE))
+      new Block(
+        BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE)
+          .lightLevel(state -> 14)
+      )
   );
   public static final DeferredBlock<Block> NETHER_DUSK_ORE = registerBlocks(
     "nether_dusk_ore",
     () ->
       new Block(
         BlockBehaviour.Properties.ofFullCopy(Blocks.NETHER_QUARTZ_ORE)
+          .lightLevel(state -> 14)
       )
   );
   public static final DeferredBlock<Block> END_DUSK_ORE = registerBlocks(
@@ -197,6 +205,7 @@ public class ModBlocks {
       new Block(
         BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE)
           .requiresCorrectToolForDrops()
+          .lightLevel(state -> 14)
       )
   );
   public static final DeferredBlock<Block> ITEM_STORAGE_UNIT_PRIMITIVE =
