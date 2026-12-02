@@ -18,12 +18,13 @@ import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
-import net.neoforged.neoforge.common.Tags.Blocks;
 
 /**
  * 世界生成配置特征定义：声明模组矿石等世界生成地物的配置特征与引导方法。
@@ -69,7 +70,7 @@ public class ModConfiguredFeatures {
       BlockTags.DEEPSLATE_ORE_REPLACEABLES
     );
     RuleTest netherReplace = new TagMatchTest(BlockTags.BASE_STONE_NETHER);
-    RuleTest endReplace = new TagMatchTest(Blocks.END_STONES);
+    RuleTest endReplace = new BlockMatchTest(Blocks.END_STONE);
 
     List<OreConfiguration.TargetBlockState> overworldTargetsTin = List.of(
       OreConfiguration.target(

@@ -24,13 +24,14 @@
 ### 当前版本与状态
 
 - `mod_version`：`0.0.11a`
-- 最近版本提交：`0.0.11a_B_261202_c`
+- 最近版本提交：`0.0.11a_C_261202_d`
 - 最后更新：2026-12-02
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.11a_C_261202_d`：调整末地黄昏矿生成：替换目标改为精确匹配末地石，每区块尝试次数提升为 `12`，生成高度收紧为 `Y = 20 ~ 72`。
 - `0.0.11a_B_261202_c`：注册并实现主世界、深板岩、下界、末地四种黄昏矿石；掉落黄昏羽毛，受时运影响，精准采集掉落矿石本身；补齐 `c:ores/dusk`、岩层、镐挖掘与铁镐等级标签及四语名称；接入主世界普通/稀有、下界与末地黄昏矿世界生成与群系修饰器；修复放置特征重复注册并补齐双语注释。
 - `0.0.11a_A_261202_b`：新增主世界锡矿石（含深板岩锡矿石）自然生成系统，完成 `ModConfiguredFeatures`、`ModPlacementFeature`、`ModBiomeModifiers` 与 `ModWorldgenProvider` Datagen 接入（矿脉大小 `12`、每区块 `12` 次、`Y = -64 ~ 128` 均匀分布），生成世界生成与群系修饰器 JSON 并补全双语注释；主版本号提升为 `0.0.11a`。
 - `0.0.10b_A_261202_a`：实现粉碎仪 初始（方块、方块实体、菜单、界面、合成配方、`coraconic:crushing` 配方类型与 JEI 分类）；为全部加工机器与发电机补全水平朝向（`FACING`）及初始级分面占位贴图；将能量输入/输出调控重构为基于相对面（上/下/左/右/前/后）的通用系统并接入全部加工机器、热力发电机与配置手柄；同步更新 GameTest 与文档；主版本号提升为 `0.0.10b`。
@@ -259,13 +260,14 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 ### Current Version and Status
 
 - `mod_version`: `0.0.11a`
-- Latest version commit: `0.0.11a_B_261202_c`
+- Latest version commit: `0.0.11a_C_261202_d`
 - Last updated: 2026-12-02
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.11a_C_261202_d`: tuned end dusk ore generation to match End Stone exactly, raised the attempt count to `12` per chunk, and narrowed the height range to `Y = 20..72`.
 - `0.0.11a_B_261202_c`: registered the overworld, deepslate, nether, and end Dusk Ore variants; they drop a Plume of Dusk with fortune bonus, or the ore itself with silk touch; added `c:ores/dusk`, host-stone, pickaxe, and iron-tool tags plus four-language names; added overworld normal/rare, nether, and end dusk ore world generation and biome modifiers; fixed duplicate placed-feature registration and completed bilingual comments.
 - `0.0.11a_A_261202_b`: added natural overworld generation for Tin Ore and Deepslate Tin Ore (`ModConfiguredFeatures`, `ModPlacementFeature`, `ModBiomeModifiers`, and `ModWorldgenProvider` datagen integration; vein size `12`, `12` attempts per chunk, uniform `Y = -64..128`), generated worldgen and biome modifier JSONs, and completed bilingual documentation comments; raised the main mod version to `0.0.11a`.
 - `0.0.10b_A_261202_a`: implemented Crushing Machine Primitive (block, block entity, menu, screen, crafting recipe, `coraconic:crushing` recipe type, and JEI category); added horizontal `FACING` and primitive multi-face placeholder textures across all processing machines and generators; migrated energy face I/O configuration to relative faces (`Top/Bottom/Left/Right/Front/Back`) across all processing machines, generators, energy storage units, and the Configurance Handle; added GameTests and refreshed documentation; raised the main mod version to `0.0.10b`.

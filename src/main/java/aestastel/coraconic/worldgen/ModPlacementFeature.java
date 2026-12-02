@@ -163,17 +163,17 @@ public class ModPlacementFeature {
         )
       )
     );
-    // 末地黄昏矿：每区块 4 次尝试，覆盖末地可建造高度。
-    // End dusk ore: 4 attempts per chunk across the end build height.
+    // 末地黄昏矿：每区块 12 次尝试，在 Y = 20 至 72 区间内均匀分布。
+    // End dusk ore: 12 attempts per chunk, uniformly distributed from Y = 20 to 72.
     PlacementUtils.register(
       context,
       END_DUSK_ORE_PLACED_KEY,
       holderGetter.getOrThrow(ModConfiguredFeatures.END_DUSK_ORE_FEATURE),
       commonOrePlacement(
-        4,
+        12,
         HeightRangePlacement.uniform(
-          VerticalAnchor.absolute(0),
-          VerticalAnchor.absolute(256)
+          VerticalAnchor.absolute(20),
+          VerticalAnchor.absolute(72)
         )
       )
     );

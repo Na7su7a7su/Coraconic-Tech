@@ -9,8 +9,8 @@
           "Name": "coraconic:end_dusk_ore"
         },
         "target": {
-          "predicate_type": "minecraft:tag_match",
-          "tag": "c:end_stones"
+          "block": "minecraft:end_stone",
+          "predicate_type": "minecraft:block_match"
         }
       }
     ]
