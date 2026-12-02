@@ -11,8 +11,9 @@ package aestastel.coraconic.common.blockentity;
 
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
-import aestastel.coraconic.common.energy.EnergyFaceStorage;
+import aestastel.coraconic.common.energy.EnergyFaceModeHolder;
 import aestastel.coraconic.common.energy.EnergyFaceTransfer;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
 import aestastel.coraconic.common.machine.EnergyStorageUnitProfile;
 import aestastel.coraconic.common.menu.EnergyStorageUnitMenu;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -78,9 +80,7 @@ public class EnergyStorageUnitBlockEntity
   private final ModEnergyStorage[] banks;
   private final long totalCapacity;
   private final long transfer;
-  private final EnergyFaceMode[] faceModes = new EnergyFaceMode[6];
-  private final IEnergyStorage[] sideStorages = new IEnergyStorage[6];
-  private final IEnergyStorage nullSideStorage;
+  private final EnergyFaceModeHolder faceModes;
 
   private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
     @Override
@@ -120,16 +120,14 @@ public class EnergyStorageUnitBlockEntity
       );
     }
 
-    for (Direction direction : Direction.values()) {
-      this.faceModes[direction.get3DDataValue()] = EnergyFaceMode.INPUT_OUTPUT;
-      this.sideStorages[direction.get3DDataValue()] =
-        new EnergyFaceStorage(
-          getBankForSide(direction),
-          this,
-          direction
-        );
-    }
-    this.nullSideStorage = new EnergyFaceStorage(banks[0], this, null);
+    this.faceModes = new EnergyFaceModeHolder(
+      this,
+      EnergyFaceMode.INPUT_OUTPUT,
+      mode -> true,
+      this::getBankForSide,
+      this.banks[0],
+      this::setChanged
+    );
   }
 
   /**
@@ -255,9 +253,7 @@ public class EnergyStorageUnitBlockEntity
    * @param side 查询面；{@code null} 表示不区分面 / queried side, null for side-agnostic
    */
   public IEnergyStorage getEnergyStorageForSide(@Nullable Direction side) {
-    return side == null
-      ? nullSideStorage
-      : sideStorages[side.get3DDataValue()];
+    return this.faceModes.getStorageForSide(side);
   }
 
   private ModEnergyStorage getBankForSide(Direction side) {
@@ -268,23 +264,28 @@ public class EnergyStorageUnitBlockEntity
   }
 
   @Override
-  public EnergyFaceMode getFaceMode(@Nullable Direction side) {
-    if (side == null) {
-      return getDefaultFaceMode();
-    }
-    EnergyFaceMode mode = faceModes[side.get3DDataValue()];
-    return mode == null ? getDefaultFaceMode() : mode;
+  public Direction getFacing() {
+    return getBlockState()
+      .getOptionalValue(HorizontalDirectionalBlock.FACING)
+      .orElse(Direction.NORTH);
   }
 
   @Override
-  public void setFaceMode(Direction side, EnergyFaceMode mode) {
-    faceModes[side.get3DDataValue()] = mode;
-    setChanged();
+  public EnergyFaceMode getRelativeFaceMode(EnergyRelativeFace face) {
+    return this.faceModes.get(face);
+  }
+
+  @Override
+  public void setRelativeFaceMode(
+    EnergyRelativeFace face,
+    EnergyFaceMode mode
+  ) {
+    this.faceModes.set(face, mode);
   }
 
   @Override
   public EnergyFaceMode getDefaultFaceMode() {
-    return EnergyFaceMode.INPUT_OUTPUT;
+    return this.faceModes.getDefaultMode();
   }
 
   /**
@@ -644,29 +645,7 @@ public class EnergyStorageUnitBlockEntity
     }
     tag.putLongArray("energy", energies);
     tag.put("inventory", inventory.serializeNBT(registries));
-    tag.putIntArray("face_modes", serializeFaceModes());
-  }
-
-  private int[] serializeFaceModes() {
-    int[] modes = new int[6];
-    for (Direction direction : Direction.values()) {
-      modes[direction.get3DDataValue()] =
-        getFaceMode(direction).ordinal();
-    }
-    return modes;
-  }
-
-  private void loadFaceModes(int[] modes) {
-    if (modes.length != 6) {
-      return;
-    }
-    EnergyFaceMode[] values = EnergyFaceMode.values();
-    for (Direction direction : Direction.values()) {
-      int ordinal = modes[direction.get3DDataValue()];
-      if (ordinal >= 0 && ordinal < values.length) {
-        faceModes[direction.get3DDataValue()] = values[ordinal];
-      }
-    }
+    this.faceModes.save(tag);
   }
 
   @Override
@@ -693,6 +672,6 @@ public class EnergyStorageUnitBlockEntity
       inventory.deserializeNBT(registries, tag.getCompound("inventory"));
     }
 
-    loadFaceModes(tag.getIntArray("face_modes"));
+    this.faceModes.load(tag);
   }
 }

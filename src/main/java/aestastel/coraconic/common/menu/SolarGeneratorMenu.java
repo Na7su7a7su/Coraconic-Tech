@@ -15,11 +15,9 @@ import aestastel.coraconic.common.blockentity.SolarGeneratorBlockEntity;
 import aestastel.coraconic.common.block.SolarGeneratorMode;
 import aestastel.coraconic.common.block.SolarGeneratorTier;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -63,8 +61,7 @@ public class SolarGeneratorMenu
   private final ContainerData data;
   private final boolean clientSide;
   private final boolean geomagnetic;
-  private final EnergyFaceMode[] syncedFaceModes =
-    new EnergyFaceMode[FACE_MODE_COUNT];
+  private final EnergyFaceMenuHelper faceMenuHelper;
   private int currentRate;
   private GeneratorMode currentMode = SolarGeneratorMode.SOLAR;
 
@@ -155,17 +152,15 @@ public class SolarGeneratorMenu
     this.tier = tier;
     this.clientSide = playerInventory.player.level().isClientSide;
     this.geomagnetic = geomagnetic;
+    this.faceMenuHelper = new EnergyFaceMenuHelper(
+      blockEntity,
+      EnergyFaceMode.OUTPUT
+    );
     if (blockEntity != null) {
       this.currentRate = blockEntity.getCurrentGeneration();
       this.currentMode = blockEntity.getCurrentMode();
     } else if (geomagnetic) {
       this.currentMode = GeomagneticGeneratorMode.NULL;
-    }
-    for (Direction direction : Direction.values()) {
-      this.syncedFaceModes[direction.get3DDataValue()] =
-        blockEntity != null
-          ? blockEntity.getFaceMode(direction)
-          : EnergyFaceMode.OUTPUT;
     }
 
     if (blockEntity != null) {
@@ -183,13 +178,11 @@ public class SolarGeneratorMenu
             ).ordinal();
           }
           if (index >= FACE_MODE_DATA_START) {
-            Direction side = Direction.from3DDataValue(
-              index - FACE_MODE_DATA_START
+            return faceMenuHelper.getData(
+              index - FACE_MODE_DATA_START,
+              clientSide,
+              blockEntity
             );
-            if (!clientSide) {
-              return blockEntity.getFaceMode(side).ordinal();
-            }
-            return syncedFaceModes[side.get3DDataValue()].ordinal();
           }
 
           return blockEntity.getEnergyStored();
@@ -208,11 +201,7 @@ public class SolarGeneratorMenu
             return;
           }
           if (index >= FACE_MODE_DATA_START) {
-            Direction side = Direction.from3DDataValue(
-              index - FACE_MODE_DATA_START
-            );
-            syncedFaceModes[side.get3DDataValue()] =
-              EnergyFaceMode.byOrdinal(value);
+            faceMenuHelper.setData(index - FACE_MODE_DATA_START, value);
             return;
           }
 
@@ -337,38 +326,24 @@ public class SolarGeneratorMenu
   }
 
   @Override
-  public EnergyFaceMode getFaceMode(Direction side) {
-    return EnergyFaceMode.byOrdinal(
-      data.get(FACE_MODE_DATA_START + side.get3DDataValue())
+  public EnergyFaceMode getFaceMode(EnergyRelativeFace face) {
+    return this.faceMenuHelper.getFaceMode(
+      this.data,
+      FACE_MODE_DATA_START,
+      face
     );
   }
 
   @Override
   public boolean clickMenuButton(Player player, int id) {
-    if (
-      id < 0 ||
-      id >= FACE_MODE_COUNT * 2 ||
-      blockEntity == null ||
-      !stillValid(player)
-    ) {
-      return false;
-    }
-
-    Direction side = Direction.from3DDataValue(id % FACE_MODE_COUNT);
-    boolean reverse = id >= FACE_MODE_COUNT;
-    EnergyFaceMode mode = blockEntity.cycleFaceMode(side, reverse);
-    syncedFaceModes[side.get3DDataValue()] = mode;
-
-    player.level().playSound(
-      null,
-      blockEntity.getBlockPos(),
-      SoundEvents.LEVER_CLICK,
-      SoundSource.BLOCKS,
-      0.4F,
-      1.0F
+    return this.faceMenuHelper.handleButtonClick(
+      player,
+      id,
+      this.blockEntity,
+      this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,
+      stillValid(player),
+      this::broadcastChanges
     );
-    broadcastChanges();
-    return true;
   }
 
   @Override

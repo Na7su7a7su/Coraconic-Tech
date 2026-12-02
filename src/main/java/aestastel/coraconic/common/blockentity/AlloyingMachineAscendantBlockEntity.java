@@ -9,6 +9,10 @@
 
 package aestastel.coraconic.common.blockentity;
 
+import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
+import aestastel.coraconic.common.energy.EnergyFaceMode;
+import aestastel.coraconic.common.energy.EnergyFaceModeHolder;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
 import aestastel.coraconic.common.machine.AlloyingMachineProfile;
 import aestastel.coraconic.common.machine.MachineProfiles;
@@ -33,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -56,7 +61,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class AlloyingMachineAscendantBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider
+  implements Container, MenuProvider, EnergyFaceConfigurable
 {
 
   public static final int LINE_COUNT =
@@ -71,6 +76,7 @@ public class AlloyingMachineAscendantBlockEntity
 
   private final AlloyingMachineProfile profile;
   private final ModEnergyStorage energyStorage;
+  private final EnergyFaceModeHolder faceModes;
 
   private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
     @Override
@@ -93,6 +99,11 @@ public class AlloyingMachineAscendantBlockEntity
       profile.energyCapacity(),
       profile.maxEnergyInput(),
       0L,
+      this::setChanged
+    );
+    this.faceModes = EnergyFaceModeHolder.inputOnly(
+      this,
+      this.energyStorage,
       this::setChanged
     );
     this.lines = new Line[profile.processingCapacity()];
@@ -341,9 +352,39 @@ public class AlloyingMachineAscendantBlockEntity
     }
   }
 
-  /** {@return 暴露给能量能力的缓存} */
+  /** {@return 面向指定面的带模式门控的能量缓存} */
   public IEnergyStorage getEnergyStorageForSide(@Nullable Direction side) {
-    return this.energyStorage;
+    return this.faceModes.getStorageForSide(side);
+  }
+
+  @Override
+  public Direction getFacing() {
+    return getBlockState()
+      .getOptionalValue(HorizontalDirectionalBlock.FACING)
+      .orElse(Direction.NORTH);
+  }
+
+  @Override
+  public EnergyFaceMode getRelativeFaceMode(EnergyRelativeFace face) {
+    return this.faceModes.get(face);
+  }
+
+  @Override
+  public void setRelativeFaceMode(
+    EnergyRelativeFace face,
+    EnergyFaceMode mode
+  ) {
+    this.faceModes.set(face, mode);
+  }
+
+  @Override
+  public EnergyFaceMode getDefaultFaceMode() {
+    return this.faceModes.getDefaultMode();
+  }
+
+  @Override
+  public boolean allowsMode(EnergyFaceMode mode) {
+    return this.faceModes.allowsMode(mode);
   }
 
   public long getEnergyStoredLong() {
@@ -462,7 +503,8 @@ public class AlloyingMachineAscendantBlockEntity
     if (
       this.energyStorage.getEnergyStoredLong() <= 0L &&
       isEmpty() &&
-      !hasProgress()
+      !hasProgress() &&
+      !hasNonDefaultFaceModes()
     ) {
       return;
     }
@@ -490,6 +532,7 @@ public class AlloyingMachineAscendantBlockEntity
       tag.remove("recipe" + lineIndex);
       tag.remove("progress" + lineIndex);
     }
+    tag.remove(EnergyFaceModeHolder.TAG_KEY);
   }
 
   @Override
@@ -507,6 +550,7 @@ public class AlloyingMachineAscendantBlockEntity
         "progress" + lineIndex
       );
     }
+    this.faceModes.save(tag);
   }
 
   @Override
@@ -532,6 +576,7 @@ public class AlloyingMachineAscendantBlockEntity
         "progress" + lineIndex
       );
     }
+    this.faceModes.load(tag);
   }
 
   private static final class Line {

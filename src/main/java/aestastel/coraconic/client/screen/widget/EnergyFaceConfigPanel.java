@@ -10,25 +10,25 @@
 package aestastel.coraconic.client.screen.widget;
 
 import aestastel.coraconic.common.energy.EnergyFaceMode;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.menu.EnergyFaceMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * 能量方块 GUI 共用的面输入/输出配置弹窗。
+ * 能量方块 GUI 共用的相对面输入/输出配置弹窗（上、下、左、右、前、后）。
  *
  * <p>按钮位于 GUI 左侧外部上方，展开后的面板也完全位于 GUI 左侧，不会
  * 遮挡物品栏或界面主体。左键点击面模式向前循环，右键向后循环；模式变化
  * 通过容器菜单按钮包同步到服务端。
  *
- * <p>Shared face I/O configuration popup for energy block screens. The toggle
- * button and expanded panel sit outside the GUI on the upper-left, never
- * covering the inventory or main UI. Left-click cycles a face forward and
- * right-click cycles backward.
+ * <p>Shared relative-face I/O configuration popup (up, down, left, right,
+ * front, back) for energy block screens. The toggle button and expanded panel
+ * sit outside the GUI on the upper-left, never covering the inventory or main
+ * UI. Left-click cycles a face forward and right-click cycles backward.
  */
 public final class EnergyFaceConfigPanel {
 
@@ -37,13 +37,13 @@ public final class EnergyFaceConfigPanel {
   private static final int BUTTON_WIDTH = 19;
   private static final int BUTTON_HEIGHT = 14;
 
-  private static final Direction[] FACE_ORDER = {
-    Direction.UP,
-    Direction.DOWN,
-    Direction.NORTH,
-    Direction.SOUTH,
-    Direction.WEST,
-    Direction.EAST,
+  private static final EnergyRelativeFace[] FACE_ORDER = {
+    EnergyRelativeFace.UP,
+    EnergyRelativeFace.DOWN,
+    EnergyRelativeFace.LEFT,
+    EnergyRelativeFace.RIGHT,
+    EnergyRelativeFace.FRONT,
+    EnergyRelativeFace.BACK,
   };
   private static final int PANEL_Y = 20;
   private static final int PANEL_GAP = 4;
@@ -126,9 +126,9 @@ public final class EnergyFaceConfigPanel {
     );
 
     int rowStart = panelY + HEADER_HEIGHT;
-    Direction hoveredFace = null;
+    EnergyRelativeFace hoveredFace = null;
     for (int index = 0; index < FACE_ORDER.length; index++) {
-      Direction face = FACE_ORDER[index];
+      EnergyRelativeFace face = FACE_ORDER[index];
       int rowY = rowStart + index * ROW_HEIGHT;
       boolean hovered = isHovering(
         panelX + 2,
@@ -151,7 +151,7 @@ public final class EnergyFaceConfigPanel {
 
       EnergyFaceMode mode = this.menu.getFaceMode(face);
       String faceName = Component.translatable(
-        compact ? shortFaceKey(face) : "direction.coraconic." + face.getName()
+        compact ? face.shortTranslationKey() : face.translationKey()
       ).getString();
       String modeName = Component.translatable(shortModeKey(mode)).getString();
       int modeColor = colorFor(mode);
@@ -175,9 +175,7 @@ public final class EnergyFaceConfigPanel {
         font,
         Component.translatable(
           "gui.coraconic.face_config.row_hint",
-          Component.translatable(
-            "direction.coraconic." + hoveredFace.getName()
-          ),
+          Component.translatable(hoveredFace.translationKey()),
           Component.translatable(mode.translationKey())
         ),
         mouseX,
@@ -365,10 +363,6 @@ public final class EnergyFaceConfigPanel {
     return (
       mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height
     );
-  }
-
-  private static String shortFaceKey(Direction face) {
-    return "gui.coraconic.face_config.face." + face.getName();
   }
 
   private static String shortModeKey(EnergyFaceMode mode) {

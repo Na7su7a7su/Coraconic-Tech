@@ -10,11 +10,11 @@
 package aestastel.coraconic.client.screen.machine;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.client.screen.widget.EnergyConfigurableScreen;
 import aestastel.coraconic.common.energy.EnergyFormat;
 import aestastel.coraconic.common.menu.SmeltingMetallurgyMachineMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -29,7 +29,7 @@ import net.minecraft.world.entity.player.Inventory;
  * one output slot, one power slot, the energy buffer, and processing progress.
  */
 public class SmeltingMetallurgyMachineScreen
-  extends AbstractContainerScreen<SmeltingMetallurgyMachineMenu>
+  extends EnergyConfigurableScreen<SmeltingMetallurgyMachineMenu>
 {
 
   private static final ResourceLocation TEXTURE =
@@ -80,6 +80,8 @@ public class SmeltingMetallurgyMachineScreen
         mouseY
       );
     }
+
+    renderFaceConfigPanel(graphics, mouseX, mouseY);
   }
 
   @Override

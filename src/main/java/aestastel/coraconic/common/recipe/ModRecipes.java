@@ -144,6 +144,28 @@ public final class ModRecipes {
     CircuitEtchingRecipeSerializer::new
   );
 
+  public static final DeferredHolder<
+    RecipeType<?>,
+    RecipeType<CrushingRecipe>
+  > CRUSHING_TYPE = RECIPE_TYPES.register(
+    "crushing",
+    () ->
+      RecipeType.simple(
+        ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "crushing"
+        )
+      )
+  );
+
+  public static final DeferredHolder<
+    RecipeSerializer<?>,
+    RecipeSerializer<CrushingRecipe>
+  > CRUSHING_SERIALIZER = RECIPE_SERIALIZERS.register(
+    "crushing",
+    CrushingRecipeSerializer::new
+  );
+
   private ModRecipes() {}
 
   public static void register(IEventBus eventBus) {

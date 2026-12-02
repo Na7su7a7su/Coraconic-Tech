@@ -13,6 +13,7 @@ import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
+import aestastel.coraconic.common.recipe.CrushingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.ModRecipes;
 import aestastel.coraconic.common.recipe.ResonanceCrystallizingRecipe;
@@ -72,6 +73,15 @@ public class CoraconicJeiPlugin implements IModPlugin {
   );
 
   public static final RecipeType<
+    RecipeHolder<CrushingRecipe>
+  > CRUSHING_RECIPE_TYPE = RecipeType.createRecipeHolderType(
+    ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "crushing"
+    )
+  );
+
+  public static final RecipeType<
     RecipeHolder<SmeltingRecipe>
   > SMELTING_METALLURGY_RECIPE_TYPE = RecipeType.createRecipeHolderType(
     ResourceLocation.fromNamespaceAndPath(
@@ -103,6 +113,9 @@ public class CoraconicJeiPlugin implements IModPlugin {
         registration.getJeiHelpers().getGuiHelper()
       ),
       new CircuitEtchingRecipeCategory(
+        registration.getJeiHelpers().getGuiHelper()
+      ),
+      new CrushingRecipeCategory(
         registration.getJeiHelpers().getGuiHelper()
       ),
       new SmeltingMetallurgyRecipeCategory(
@@ -147,6 +160,11 @@ public class CoraconicJeiPlugin implements IModPlugin {
       .getRecipeManager()
       .getAllRecipesFor(ModRecipes.CIRCUIT_ETCHING_TYPE.get());
     registration.addRecipes(CIRCUIT_ETCHING_RECIPE_TYPE, etchingRecipes);
+
+    List<RecipeHolder<CrushingRecipe>> crushingRecipes = level
+      .getRecipeManager()
+      .getAllRecipesFor(ModRecipes.CRUSHING_TYPE.get());
+    registration.addRecipes(CRUSHING_RECIPE_TYPE, crushingRecipes);
 
     List<RecipeHolder<SmeltingRecipe>> smeltingRecipes = level
       .getRecipeManager()
@@ -200,6 +218,10 @@ public class CoraconicJeiPlugin implements IModPlugin {
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get()),
       CIRCUIT_ETCHING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get()),
+      CRUSHING_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get()),

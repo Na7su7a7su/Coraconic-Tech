@@ -10,13 +10,12 @@
 package aestastel.coraconic.client.screen.generator;
 
 import aestastel.coraconic.CoraconicTech;
-import aestastel.coraconic.client.screen.widget.EnergyFaceConfigPanel;
+import aestastel.coraconic.client.screen.widget.EnergyConfigurableScreen;
 import aestastel.coraconic.common.energy.EnergyFormat;
 import aestastel.coraconic.common.menu.GeomagneticGeneratorMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -34,7 +33,7 @@ import net.neoforged.fml.ModList;
  * its own menu and geomagnetic CLI.
  */
 public class GeomagneticGeneratorScreen
-  extends AbstractContainerScreen<GeomagneticGeneratorMenu>
+  extends EnergyConfigurableScreen<GeomagneticGeneratorMenu>
 {
 
   private static final ResourceLocation TEXTURE =
@@ -55,8 +54,6 @@ public class GeomagneticGeneratorScreen
   private static final int CLI_TEXT_COLOR = 0xFF55FF55;
   private static final float CLI_SCALE = 0.5F;
 
-  private final EnergyFaceConfigPanel faceConfigPanel;
-
   public GeomagneticGeneratorScreen(
     GeomagneticGeneratorMenu menu,
     Inventory playerInventory,
@@ -66,7 +63,6 @@ public class GeomagneticGeneratorScreen
     this.imageWidth = 176;
     this.imageHeight = 184;
     this.inventoryLabelY = this.imageHeight - 94;
-    this.faceConfigPanel = new EnergyFaceConfigPanel(menu, menu.containerId);
   }
 
   @Override
@@ -91,46 +87,7 @@ public class GeomagneticGeneratorScreen
       );
     }
 
-    this.faceConfigPanel.render(
-      graphics,
-      this.leftPos,
-      this.topPos,
-      mouseX,
-      mouseY,
-      this.font
-    );
-  }
-
-  @Override
-  public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    if (
-      this.faceConfigPanel.mouseClicked(
-        mouseX,
-        mouseY,
-        button,
-        this.leftPos,
-        this.topPos
-      )
-    ) {
-      return true;
-    }
-    return super.mouseClicked(mouseX, mouseY, button);
-  }
-
-  @Override
-  public boolean mouseReleased(double mouseX, double mouseY, int button) {
-    if (this.faceConfigPanel.mouseReleased()) {
-      return true;
-    }
-    return super.mouseReleased(mouseX, mouseY, button);
-  }
-
-  @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    if (this.faceConfigPanel.keyPressed(keyCode)) {
-      return true;
-    }
-    return super.keyPressed(keyCode, scanCode, modifiers);
+    renderFaceConfigPanel(graphics, mouseX, mouseY);
   }
 
   @Override

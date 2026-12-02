@@ -10,6 +10,8 @@
 package aestastel.coraconic.common.menu;
 
 import aestastel.coraconic.common.blockentity.SmeltingMetallurgyMachineBlockEntity;
+import aestastel.coraconic.common.energy.EnergyFaceMode;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -30,7 +32,10 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * <p>Smelting-Metallurgy Machine Enhanced menu with one input slot, one output slot,
  * one power slot, and the player inventory.
  */
-public class SmeltingMetallurgyMachineMenu extends AbstractContainerMenu {
+public class SmeltingMetallurgyMachineMenu
+  extends AbstractContainerMenu
+  implements EnergyFaceMenu
+{
 
   public static final int MACHINE_SLOTS =
     SmeltingMetallurgyMachineBlockEntity.SLOT_COUNT;
@@ -47,12 +52,15 @@ public class SmeltingMetallurgyMachineMenu extends AbstractContainerMenu {
   private static final int ENERGY_HIGH_INDEX = 1;
   private static final int PROGRESS_INDEX = 2;
   private static final int MAX_PROGRESS_INDEX = 3;
-  private static final int DATA_COUNT = 4;
+  private static final int FACE_MODE_DATA_START = 4;
+  private static final int DATA_COUNT =
+    FACE_MODE_DATA_START + FACE_MODE_COUNT;
 
   private final SmeltingMetallurgyMachineBlockEntity blockEntity;
   private final long capacity;
   private final ContainerData data;
   private final boolean clientSide;
+  private final EnergyFaceMenuHelper faceMenuHelper;
   private int energyLow;
   private int energyHigh;
   private int progress;
@@ -85,6 +93,10 @@ public class SmeltingMetallurgyMachineMenu extends AbstractContainerMenu {
     this.blockEntity = blockEntity;
     this.capacity = capacity;
     this.clientSide = playerInventory.player.level().isClientSide;
+    this.faceMenuHelper = new EnergyFaceMenuHelper(
+      blockEntity,
+      EnergyFaceMode.INPUT
+    );
 
     if (blockEntity != null) {
       long stored = blockEntity.getEnergyStoredLong();
@@ -109,6 +121,13 @@ public class SmeltingMetallurgyMachineMenu extends AbstractContainerMenu {
           if (index == PROGRESS_INDEX) {
             return clientSide ? progress : blockEntity.getProgress();
           }
+          if (index >= FACE_MODE_DATA_START) {
+            return faceMenuHelper.getData(
+              index - FACE_MODE_DATA_START,
+              clientSide,
+              blockEntity
+            );
+          }
           return clientSide
             ? maxProgress
             : blockEntity.getMaxProgress();
@@ -128,6 +147,8 @@ public class SmeltingMetallurgyMachineMenu extends AbstractContainerMenu {
             }
           } else if (index == PROGRESS_INDEX) {
             progress = value;
+          } else if (index >= FACE_MODE_DATA_START) {
+            faceMenuHelper.setData(index - FACE_MODE_DATA_START, value);
           } else {
             maxProgress = value;
           }
@@ -229,6 +250,27 @@ public class SmeltingMetallurgyMachineMenu extends AbstractContainerMenu {
 
   public int getMaxProgress() {
     return this.data.get(MAX_PROGRESS_INDEX);
+  }
+
+  @Override
+  public EnergyFaceMode getFaceMode(EnergyRelativeFace face) {
+    return this.faceMenuHelper.getFaceMode(
+      this.data,
+      FACE_MODE_DATA_START,
+      face
+    );
+  }
+
+  @Override
+  public boolean clickMenuButton(Player player, int id) {
+    return this.faceMenuHelper.handleButtonClick(
+      player,
+      id,
+      this.blockEntity,
+      this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,
+      stillValid(player),
+      this::broadcastChanges
+    );
   }
 
   @Override

@@ -15,8 +15,9 @@ import aestastel.coraconic.common.block.SolarGeneratorStatus;
 import aestastel.coraconic.common.block.SolarGeneratorTier;
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
-import aestastel.coraconic.common.energy.EnergyFaceStorage;
+import aestastel.coraconic.common.energy.EnergyFaceModeHolder;
 import aestastel.coraconic.common.energy.EnergyFaceTransfer;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.menu.SolarGeneratorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -78,9 +80,7 @@ public class SolarGeneratorBlockEntity
     }
   };
 
-  private final EnergyFaceMode[] faceModes = new EnergyFaceMode[6];
-  private final IEnergyStorage[] sideStorages = new IEnergyStorage[6];
-  private final IEnergyStorage nullSideStorage;
+  private final EnergyFaceModeHolder faceModes;
   private final IEnergyStorage bufferStorage = new SolarBufferEnergyStorage();
 
   public SolarGeneratorBlockEntity(
@@ -95,19 +95,12 @@ public class SolarGeneratorBlockEntity
     this.outputPerSide = tier.getOutputPerSide();
     this.itemChargeRate = tier.getItemChargeRate();
     this.itemChargeThisTick = this.itemChargeRate;
-
-    for (Direction direction : Direction.values()) {
-      this.faceModes[direction.get3DDataValue()] = EnergyFaceMode.OUTPUT;
-      this.sideStorages[direction.get3DDataValue()] = new EnergyFaceStorage(
-        this.bufferStorage,
-        this,
-        direction
-      );
-    }
-    this.nullSideStorage = new EnergyFaceStorage(
-      this.bufferStorage,
+    this.faceModes = new EnergyFaceModeHolder(
       this,
-      null
+      EnergyFaceMode.OUTPUT,
+      mode -> true,
+      this.bufferStorage,
+      this::setChanged
     );
   }
 
@@ -243,154 +236,46 @@ public class SolarGeneratorBlockEntity
 
   /** {@return 面向指定面的能力视图} */
   public IEnergyStorage getEnergyStorageForSide(@Nullable Direction side) {
-    return side == null ? nullSideStorage : sideStorages[side.get3DDataValue()];
+    return this.faceModes.getStorageForSide(side);
   }
 
   @Override
-  public EnergyFaceMode getFaceMode(@Nullable Direction side) {
-    if (side == null) {
-      return getDefaultFaceMode();
-    }
-    EnergyFaceMode mode = faceModes[side.get3DDataValue()];
-    return mode == null ? getDefaultFaceMode() : mode;
+  public Direction getFacing() {
+    return getBlockState()
+      .getOptionalValue(HorizontalDirectionalBlock.FACING)
+      .orElse(Direction.NORTH);
   }
 
   @Override
-  public void setFaceMode(Direction side, EnergyFaceMode mode) {
-    faceModes[side.get3DDataValue()] = mode;
-    setChanged();
+  public EnergyFaceMode getRelativeFaceMode(EnergyRelativeFace face) {
+    return this.faceModes.get(face);
+  }
+
+  @Override
+  public void setRelativeFaceMode(
+    EnergyRelativeFace face,
+    EnergyFaceMode mode
+  ) {
+    this.faceModes.set(face, mode);
   }
 
   @Override
   public EnergyFaceMode getDefaultFaceMode() {
-    return EnergyFaceMode.OUTPUT;
+    return this.faceModes.getDefaultMode();
   }
 
   private void transferFaces() {
-    if (this.level == null) {
-      return;
-    }
-
-    for (Direction side : Direction.values()) {
-      if (
-        !EnergyFaceTransfer.ownsTransfer(this.level, this.worldPosition, side)
-      ) {
-        continue;
+    EnergyFaceTransfer.transferFaces(
+      this.level,
+      this.worldPosition,
+      this,
+      this.outputPerSide,
+      this::getEnergyStorageForSide,
+      this::getEnergyStored,
+      leftover -> {
+        this.energy = Math.min(this.capacity, this.energy + leftover);
+        setChanged();
       }
-
-      EnergyFaceMode mode = getFaceMode(side);
-      if (mode == EnergyFaceMode.BLOCKED) {
-        continue;
-      }
-
-      if (mode == EnergyFaceMode.INPUT) {
-        pullFrom(side, this.outputPerSide);
-        continue;
-      }
-      if (mode == EnergyFaceMode.OUTPUT) {
-        pushTo(side, this.outputPerSide);
-        continue;
-      }
-
-      IEnergyStorage neighbour = getNeighbourStorage(side);
-      if (neighbour == null) {
-        continue;
-      }
-      int ownEnergy = getEnergyStored();
-      int neighbourEnergy = neighbour.getEnergyStored();
-      if (ownEnergy < neighbourEnergy) {
-        int limit = Math.min(
-          this.outputPerSide,
-          (neighbourEnergy - ownEnergy) / 2
-        );
-        if (limit > 0) {
-          pullFrom(side, limit);
-        }
-      } else if (ownEnergy > neighbourEnergy) {
-        int limit = Math.min(
-          this.outputPerSide,
-          (ownEnergy - neighbourEnergy) / 2
-        );
-        if (limit > 0) {
-          pushTo(side, limit);
-        }
-      }
-    }
-  }
-
-  private int pushTo(Direction side, int limit) {
-    IEnergyStorage self = getEnergyStorageForSide(side);
-    if (!self.canExtract()) {
-      return 0;
-    }
-    IEnergyStorage neighbour = getNeighbourStorage(side);
-    if (neighbour == null || !neighbour.canReceive()) {
-      return 0;
-    }
-
-    int available = self.extractEnergy(limit, true);
-    if (available <= 0) {
-      return 0;
-    }
-    int accepted = neighbour.receiveEnergy(available, true);
-    if (accepted <= 0) {
-      return 0;
-    }
-
-    int extracted = self.extractEnergy(accepted, false);
-    if (extracted <= 0) {
-      return 0;
-    }
-    int inserted = neighbour.receiveEnergy(extracted, false);
-    if (inserted < extracted) {
-      this.energy = Math.min(
-        this.capacity,
-        this.energy + (extracted - inserted)
-      );
-      setChanged();
-    }
-    return inserted;
-  }
-
-  private int pullFrom(Direction side, int limit) {
-    IEnergyStorage self = getEnergyStorageForSide(side);
-    if (!self.canReceive()) {
-      return 0;
-    }
-    IEnergyStorage neighbour = getNeighbourStorage(side);
-    if (neighbour == null || !neighbour.canExtract()) {
-      return 0;
-    }
-
-    int offered = neighbour.extractEnergy(limit, true);
-    if (offered <= 0) {
-      return 0;
-    }
-    int accepted = self.receiveEnergy(offered, true);
-    if (accepted <= 0) {
-      return 0;
-    }
-
-    int extracted = neighbour.extractEnergy(accepted, false);
-    if (extracted <= 0) {
-      return 0;
-    }
-    int inserted = self.receiveEnergy(extracted, false);
-    if (inserted < extracted) {
-      neighbour.receiveEnergy(extracted - inserted, false);
-    }
-    return inserted;
-  }
-
-  @Nullable
-  private IEnergyStorage getNeighbourStorage(Direction side) {
-    if (this.level == null) {
-      return null;
-    }
-    return this.level.getCapability(
-      Capabilities.EnergyStorage.BLOCK,
-      this.worldPosition.relative(side),
-      side.getOpposite()
     );
   }
 
@@ -528,7 +413,7 @@ public class SolarGeneratorBlockEntity
 
     CompoundTag tag = new CompoundTag();
     tag.putInt("energy", this.energy);
-    tag.putIntArray("face_modes", serializeFaceModes());
+    this.faceModes.save(tag);
     BlockEntity.addEntityType(tag, this.getType());
     components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
   }
@@ -544,7 +429,7 @@ public class SolarGeneratorBlockEntity
   public void removeComponentsFromTag(CompoundTag tag) {
     tag.remove("energy");
     tag.remove("inventory");
-    tag.remove("face_modes");
+    tag.remove(EnergyFaceModeHolder.TAG_KEY);
   }
 
   // ---------------------------------------------------------------------------
@@ -559,28 +444,7 @@ public class SolarGeneratorBlockEntity
     super.saveAdditional(tag, registries);
     tag.putInt("energy", this.energy);
     tag.put("inventory", this.inventory.serializeNBT(registries));
-    tag.putIntArray("face_modes", serializeFaceModes());
-  }
-
-  private int[] serializeFaceModes() {
-    int[] modes = new int[6];
-    for (Direction direction : Direction.values()) {
-      modes[direction.get3DDataValue()] = getFaceMode(direction).ordinal();
-    }
-    return modes;
-  }
-
-  private void loadFaceModes(int[] modes) {
-    if (modes.length != 6) {
-      return;
-    }
-    EnergyFaceMode[] values = EnergyFaceMode.values();
-    for (Direction direction : Direction.values()) {
-      int ordinal = modes[direction.get3DDataValue()];
-      if (ordinal >= 0 && ordinal < values.length) {
-        faceModes[direction.get3DDataValue()] = values[ordinal];
-      }
-    }
+    this.faceModes.save(tag);
   }
 
   @Override
@@ -594,7 +458,7 @@ public class SolarGeneratorBlockEntity
       this.inventory.deserializeNBT(registries, tag.getCompound("inventory"));
     }
 
-    loadFaceModes(tag.getIntArray("face_modes"));
+    this.faceModes.load(tag);
   }
 
   /**

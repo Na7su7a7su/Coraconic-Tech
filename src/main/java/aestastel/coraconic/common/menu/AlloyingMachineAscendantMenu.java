@@ -10,6 +10,8 @@
 package aestastel.coraconic.common.menu;
 
 import aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity;
+import aestastel.coraconic.common.energy.EnergyFaceMode;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -33,7 +35,10 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * shared discharge slot, and the player inventory. Energy and all three
  * production-line progress values are synchronized through data slots.
  */
-public class AlloyingMachineAscendantMenu extends AbstractContainerMenu {
+public class AlloyingMachineAscendantMenu
+  extends AbstractContainerMenu
+  implements EnergyFaceMenu
+{
 
   public static final int LINE_COUNT =
     AlloyingMachineAscendantBlockEntity.LINE_COUNT;
@@ -52,12 +57,15 @@ public class AlloyingMachineAscendantMenu extends AbstractContainerMenu {
   private static final int ENERGY_HIGH_INDEX = 1;
   private static final int PROGRESS_START_INDEX = 2;
   private static final int MAX_PROGRESS_START_INDEX = 5;
-  private static final int DATA_COUNT = 8;
+  private static final int FACE_MODE_DATA_START = 8;
+  private static final int DATA_COUNT =
+    FACE_MODE_DATA_START + FACE_MODE_COUNT;
 
   private final AlloyingMachineAscendantBlockEntity blockEntity;
   private final long capacity;
   private final ContainerData data;
   private final boolean clientSide;
+  private final EnergyFaceMenuHelper faceMenuHelper;
   private final int[] progress = new int[LINE_COUNT];
   private final int[] maxProgress = new int[LINE_COUNT];
   private int energyLow;
@@ -89,6 +97,10 @@ public class AlloyingMachineAscendantMenu extends AbstractContainerMenu {
     this.blockEntity = blockEntity;
     this.capacity = capacity;
     this.clientSide = playerInventory.player.level().isClientSide;
+    this.faceMenuHelper = new EnergyFaceMenuHelper(
+      blockEntity,
+      EnergyFaceMode.INPUT
+    );
 
     if (blockEntity != null) {
       long stored = blockEntity.getEnergyStoredLong();
@@ -121,6 +133,13 @@ public class AlloyingMachineAscendantMenu extends AbstractContainerMenu {
               ? progress[lineIndex]
               : blockEntity.getProgress(lineIndex);
           }
+          if (index >= FACE_MODE_DATA_START) {
+            return faceMenuHelper.getData(
+              index - FACE_MODE_DATA_START,
+              clientSide,
+              blockEntity
+            );
+          }
           int lineIndex = index - MAX_PROGRESS_START_INDEX;
           return clientSide
             ? maxProgress[lineIndex]
@@ -149,6 +168,8 @@ public class AlloyingMachineAscendantMenu extends AbstractContainerMenu {
             index < MAX_PROGRESS_START_INDEX + LINE_COUNT
           ) {
             maxProgress[index - MAX_PROGRESS_START_INDEX] = value;
+          } else if (index >= FACE_MODE_DATA_START) {
+            faceMenuHelper.setData(index - FACE_MODE_DATA_START, value);
           }
         }
 
@@ -267,6 +288,27 @@ public class AlloyingMachineAscendantMenu extends AbstractContainerMenu {
 
   public int getMaxProgress(int lineIndex) {
     return this.data.get(MAX_PROGRESS_START_INDEX + lineIndex);
+  }
+
+  @Override
+  public EnergyFaceMode getFaceMode(EnergyRelativeFace face) {
+    return this.faceMenuHelper.getFaceMode(
+      this.data,
+      FACE_MODE_DATA_START,
+      face
+    );
+  }
+
+  @Override
+  public boolean clickMenuButton(Player player, int id) {
+    return this.faceMenuHelper.handleButtonClick(
+      player,
+      id,
+      this.blockEntity,
+      this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,
+      stillValid(player),
+      this::broadcastChanges
+    );
   }
 
   @Override

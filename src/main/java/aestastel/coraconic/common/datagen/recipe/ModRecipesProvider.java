@@ -45,6 +45,7 @@ public class ModRecipesProvider implements DataProvider {
       new ModResonanceCrystallizingRecipesProvider(output, registries),
       new ModInstrumentAssemblingRecipesProvider(output, registries),
       new ModCircuitEtchingRecipesProvider(output, registries),
+      new ModCrushingRecipesProvider(output, registries),
       new ModSmeltingRecipesProvider(output, registries),
       new MekanismCompatRecipesProvider(output, registries),
       new AE2CompatRecipesProvider(output, registries)

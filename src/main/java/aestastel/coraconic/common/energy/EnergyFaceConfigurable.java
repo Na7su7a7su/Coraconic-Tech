@@ -13,49 +13,90 @@ import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 支持逐面配置能量输入/输出模式的方块实体。
+ * 支持按相对面（上下左右前后）配置能量输入/输出模式的方块实体。
  *
- * <p>当前由能量存储单元与太阳能发电机实现。配置手柄的配置模式通过本接口读取和
- * 切换模式；能力接口通过 {@link EnergyFaceStorage} 按面门控。
+ * <p>模式按 {@link EnergyRelativeFace} 存储，并结合方块的水平朝向映射到世界方向。
+ * 配置手柄与 GUI 弹窗通过本接口读取和切换模式；能力接口通过
+ * {@link EnergyFaceStorage} 按世界面动态门控。
  *
- * <p>Implemented by energy-capable block entities. The Configurance Handle's
- * mode reads and cycles modes through this interface, while capabilities gate
- * each physical side through {@link EnergyFaceStorage}.
+ * <p>Implemented by energy-capable block entities supporting per-relative-face
+ * I/O configuration (up, down, front, back, left, right).
  */
 public interface EnergyFaceConfigurable {
 
-  /** {@return 指定面的模式；{@code null} 表示不区分面} */
-  EnergyFaceMode getFaceMode(@Nullable Direction side);
+  /** {@return 当前方块的水平朝向，默认朝北} */
+  Direction getFacing();
 
-  /** 设置指定面的模式。 */
-  void setFaceMode(Direction side, EnergyFaceMode mode);
+  /** {@return 指定相对面的模式} */
+  EnergyFaceMode getRelativeFaceMode(EnergyRelativeFace face);
+
+  /** 设置指定相对面的模式。 */
+  void setRelativeFaceMode(EnergyRelativeFace face, EnergyFaceMode mode);
 
   /** {@return 新方块或缺失 NBT 时使用的默认模式} */
   EnergyFaceMode getDefaultFaceMode();
 
-  /** 按配置顺序切换指定面的模式，并返回新模式。 */
+  /** {@return 该机器是否允许切换到指定模式} */
+  default boolean allowsMode(EnergyFaceMode mode) {
+    return true;
+  }
+
+  /** {@return 指定世界坐标方向的模式；{@code null} 表示不区分面} */
+  default EnergyFaceMode getFaceMode(@Nullable Direction side) {
+    if (side == null) {
+      return getDefaultFaceMode();
+    }
+    return getRelativeFaceMode(
+      EnergyRelativeFace.fromWorldDirection(side, getFacing())
+    );
+  }
+
+  /** 设置指定世界坐标方向的模式（自动映射为相对面）。 */
+  default void setFaceMode(Direction side, EnergyFaceMode mode) {
+    setRelativeFaceMode(
+      EnergyRelativeFace.fromWorldDirection(side, getFacing()),
+      mode
+    );
+  }
+
+  /** 按允许的模式顺序切换指定相对面，并返回新模式。 */
+  default EnergyFaceMode cycleRelativeFaceMode(
+    EnergyRelativeFace face,
+    boolean reverse
+  ) {
+    EnergyFaceMode candidate = getRelativeFaceMode(face);
+    for (int step = 0; step < EnergyFaceMode.values().length; step++) {
+      candidate = reverse ? candidate.previous() : candidate.next();
+      if (allowsMode(candidate)) {
+        setRelativeFaceMode(face, candidate);
+        return candidate;
+      }
+    }
+    return getRelativeFaceMode(face);
+  }
+
+  /** 按配置顺序切换指定世界面的模式，并返回新模式。 */
   default EnergyFaceMode cycleFaceMode(Direction side) {
     return cycleFaceMode(side, false);
   }
 
   /**
-   * 按配置顺序切换指定面的模式；{@code reverse} 为 true 时反向切换。
+   * 按配置顺序切换指定世界面的模式；{@code reverse} 为 true 时反向切换。
    *
    * <p>Cycles the face mode in either direction and returns the new mode.
    */
   default EnergyFaceMode cycleFaceMode(Direction side, boolean reverse) {
-    EnergyFaceMode next = reverse
-      ? getFaceMode(side).previous()
-      : getFaceMode(side).next();
-    setFaceMode(side, next);
-    return next;
+    return cycleRelativeFaceMode(
+      EnergyRelativeFace.fromWorldDirection(side, getFacing()),
+      reverse
+    );
   }
 
-  /** {@return 是否至少有一个面的模式不是默认值} */
+  /** {@return 是否至少有一个相对面的模式不是默认值} */
   default boolean hasNonDefaultFaceModes() {
     EnergyFaceMode fallback = getDefaultFaceMode();
-    for (Direction side : Direction.values()) {
-      if (getFaceMode(side) != fallback) {
+    for (EnergyRelativeFace face : EnergyRelativeFace.values()) {
+      if (getRelativeFaceMode(face) != fallback) {
         return true;
       }
     }

@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 20,
+  "ingredient": {
+    "item": "minecraft:cobblestone"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:gravel"
+  },
+  "time": 10
+}

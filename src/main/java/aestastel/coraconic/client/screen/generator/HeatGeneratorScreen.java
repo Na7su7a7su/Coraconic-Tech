@@ -10,11 +10,11 @@
 package aestastel.coraconic.client.screen.generator;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.client.screen.widget.EnergyConfigurableScreen;
 import aestastel.coraconic.common.energy.EnergyFormat;
 import aestastel.coraconic.common.menu.HeatGeneratorMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -30,7 +30,7 @@ import net.neoforged.fml.ModList;
  * energy bar, horizontal heat bar, and CLI status.
  */
 public class HeatGeneratorScreen
-  extends AbstractContainerScreen<HeatGeneratorMenu>
+  extends EnergyConfigurableScreen<HeatGeneratorMenu>
 {
 
   private static final ResourceLocation TEXTURE =
@@ -95,6 +95,8 @@ public class HeatGeneratorScreen
         mouseY
       );
     }
+
+    renderFaceConfigPanel(graphics, mouseX, mouseY);
   }
 
   @Override

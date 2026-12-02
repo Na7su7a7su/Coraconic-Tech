@@ -10,12 +10,11 @@
 package aestastel.coraconic.client.screen.storage;
 
 import aestastel.coraconic.CoraconicTech;
-import aestastel.coraconic.client.screen.widget.EnergyFaceConfigPanel;
+import aestastel.coraconic.client.screen.widget.EnergyConfigurableScreen;
 import aestastel.coraconic.common.energy.EnergyFormat;
 import aestastel.coraconic.common.menu.EnergyStorageUnitMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -31,7 +30,7 @@ import net.minecraft.world.entity.player.Inventory;
  * slots, a vertical energy bar, the current/max energy and the player inventory.
  */
 public class EnergyStorageUnitScreen
-  extends AbstractContainerScreen<EnergyStorageUnitMenu>
+  extends EnergyConfigurableScreen<EnergyStorageUnitMenu>
 {
 
   private static final ResourceLocation TEXTURE =
@@ -49,8 +48,6 @@ public class EnergyStorageUnitScreen
 
   private static final int ENERGY_TEXT_Y = 78;
 
-  private final EnergyFaceConfigPanel faceConfigPanel;
-
   public EnergyStorageUnitScreen(
     EnergyStorageUnitMenu menu,
     Inventory playerInventory,
@@ -62,10 +59,6 @@ public class EnergyStorageUnitScreen
     // 父类按默认高度计算了背包标题位置，这里按实际高度重新定位。
     // The super constructor used the default height, so re-position the label.
     this.inventoryLabelY = this.imageHeight - 94;
-    this.faceConfigPanel = new EnergyFaceConfigPanel(
-      menu,
-      menu.containerId
-    );
   }
 
   @Override
@@ -92,58 +85,7 @@ public class EnergyStorageUnitScreen
       );
     }
 
-    this.faceConfigPanel.render(
-      graphics,
-      this.leftPos,
-      this.topPos,
-      mouseX,
-      mouseY,
-      this.font
-    );
-  }
-
-  @Override
-  public boolean mouseClicked(
-    double mouseX,
-    double mouseY,
-    int button
-  ) {
-    if (
-      this.faceConfigPanel.mouseClicked(
-        mouseX,
-        mouseY,
-        button,
-        this.leftPos,
-        this.topPos
-      )
-    ) {
-      return true;
-    }
-    return super.mouseClicked(mouseX, mouseY, button);
-  }
-
-  @Override
-  public boolean mouseReleased(
-    double mouseX,
-    double mouseY,
-    int button
-  ) {
-    if (this.faceConfigPanel.mouseReleased()) {
-      return true;
-    }
-    return super.mouseReleased(mouseX, mouseY, button);
-  }
-
-  @Override
-  public boolean keyPressed(
-    int keyCode,
-    int scanCode,
-    int modifiers
-  ) {
-    if (this.faceConfigPanel.keyPressed(keyCode)) {
-      return true;
-    }
-    return super.keyPressed(keyCode, scanCode, modifiers);
+    renderFaceConfigPanel(graphics, mouseX, mouseY);
   }
 
   @Override

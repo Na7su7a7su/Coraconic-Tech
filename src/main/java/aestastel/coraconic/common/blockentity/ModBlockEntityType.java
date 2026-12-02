@@ -13,6 +13,7 @@ import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.AlloyingMachineEnhancedBlock;
 import aestastel.coraconic.common.block.AlloyingMachineAscendantBlock;
 import aestastel.coraconic.common.block.CircuitEtchingMachineBlock;
+import aestastel.coraconic.common.block.CrushingMachineBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.GeomagneticGeneratorBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
@@ -244,6 +245,23 @@ public class ModBlockEntityType {
           ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get()
         ).build(null)
     );
+
+  /**
+   * 粉碎仪 初始。
+   *
+   * <p>Crushing Machine Primitive.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<CrushingMachineBlockEntity>
+  > CRUSHING_MACHINE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "crushing_machine_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCrushingMachineBlockEntity,
+        ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get()
+      ).build(null)
+  );
 
   /**
    * 熔炼冶金仪（初始 / 强化）。
@@ -559,6 +577,31 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for circuit etching machine block entity: " + state
+    );
+  }
+
+  /**
+   * 粉碎仪方块实体工厂。
+   *
+   * <p>Crushing machine block entity factory.
+   */
+  private static CrushingMachineBlockEntity
+  createCrushingMachineBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (
+      state.getBlock() instanceof CrushingMachineBlock machineBlock
+    ) {
+      return new CrushingMachineBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.machineProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for crushing machine block entity: " + state
     );
   }
 

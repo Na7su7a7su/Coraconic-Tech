@@ -12,6 +12,8 @@ package aestastel.coraconic.common.menu;
 import aestastel.coraconic.common.block.HeatGeneratorMode;
 import aestastel.coraconic.common.blockentity.FuelFluidHelper;
 import aestastel.coraconic.common.blockentity.HeatGeneratorBlockEntity;
+import aestastel.coraconic.common.energy.EnergyFaceMode;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -36,7 +38,10 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * <p>Heat Generator Primitive menu. The output slot only accepts energy-receiving
  * items, and the fuel slot only accepts furnace fuel.
  */
-public class HeatGeneratorMenu extends AbstractContainerMenu {
+public class HeatGeneratorMenu
+  extends AbstractContainerMenu
+  implements EnergyFaceMenu
+{
 
   public static final int MACHINE_SLOTS =
     HeatGeneratorBlockEntity.SLOT_COUNT;
@@ -51,11 +56,14 @@ public class HeatGeneratorMenu extends AbstractContainerMenu {
   private static final int GENERATION_INDEX = 2;
   private static final int MODE_INDEX = 3;
   private static final int LAVA_COUNT_INDEX = 4;
-  private static final int DATA_COUNT = 5;
+  private static final int FACE_MODE_DATA_START = 5;
+  private static final int DATA_COUNT =
+    FACE_MODE_DATA_START + FACE_MODE_COUNT;
 
   private final HeatGeneratorBlockEntity blockEntity;
   private final ContainerData data;
   private final boolean clientSide;
+  private final EnergyFaceMenuHelper faceMenuHelper;
   private int energy;
   private int heat;
   private int currentGeneration;
@@ -85,6 +93,10 @@ public class HeatGeneratorMenu extends AbstractContainerMenu {
     checkContainerSize(container, MACHINE_SLOTS);
     this.blockEntity = blockEntity;
     this.clientSide = playerInventory.player.level().isClientSide;
+    this.faceMenuHelper = new EnergyFaceMenuHelper(
+      blockEntity,
+      EnergyFaceMode.OUTPUT
+    );
 
     if (blockEntity != null) {
       this.energy = (int) blockEntity.getEnergyStoredLong();
@@ -114,6 +126,13 @@ public class HeatGeneratorMenu extends AbstractContainerMenu {
               clientSide ? currentMode : blockEntity.getCurrentMode()
             ).ordinal();
           }
+          if (index >= FACE_MODE_DATA_START) {
+            return faceMenuHelper.getData(
+              index - FACE_MODE_DATA_START,
+              clientSide,
+              blockEntity
+            );
+          }
           return clientSide
             ? adjacentLavaCount
             : blockEntity.getAdjacentLavaCount();
@@ -132,6 +151,8 @@ public class HeatGeneratorMenu extends AbstractContainerMenu {
             currentGeneration = value;
           } else if (index == MODE_INDEX) {
             currentMode = HeatGeneratorMode.byOrdinal(value);
+          } else if (index >= FACE_MODE_DATA_START) {
+            faceMenuHelper.setData(index - FACE_MODE_DATA_START, value);
           } else {
             adjacentLavaCount = value;
           }
@@ -238,6 +259,27 @@ public class HeatGeneratorMenu extends AbstractContainerMenu {
 
   public int getAdjacentLavaCount() {
     return this.data.get(LAVA_COUNT_INDEX);
+  }
+
+  @Override
+  public EnergyFaceMode getFaceMode(EnergyRelativeFace face) {
+    return this.faceMenuHelper.getFaceMode(
+      this.data,
+      FACE_MODE_DATA_START,
+      face
+    );
+  }
+
+  @Override
+  public boolean clickMenuButton(Player player, int id) {
+    return this.faceMenuHelper.handleButtonClick(
+      player,
+      id,
+      this.blockEntity,
+      this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,
+      stillValid(player),
+      this::broadcastChanges
+    );
   }
 
   @Override

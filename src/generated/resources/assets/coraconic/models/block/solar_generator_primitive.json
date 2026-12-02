@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "coraconic:block/solar_generator_primitive"
+    "down": "coraconic:block/primitive_machine_bottom",
+    "east": "coraconic:block/primitive_machine_side",
+    "north": "coraconic:block/primitive_smelting_metallurgy_machine_front",
+    "particle": "coraconic:block/primitive_smelting_metallurgy_machine_front",
+    "south": "coraconic:block/primitive_machine_back",
+    "up": "coraconic:block/primitive_machine_top",
+    "west": "coraconic:block/primitive_machine_side"
   }
 }

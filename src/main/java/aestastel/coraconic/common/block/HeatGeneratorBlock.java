@@ -14,18 +14,23 @@ import aestastel.coraconic.common.machine.HeatGeneratorProfile;
 import aestastel.coraconic.common.machine.TieredMachine;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -40,6 +45,9 @@ public class HeatGeneratorBlock
   implements EntityBlock, TieredMachine
 {
 
+  public static final DirectionProperty FACING =
+    HorizontalDirectionalBlock.FACING;
+
   private final Supplier<BlockEntityType<?>> typeSupplier;
   private final HeatGeneratorProfile profile;
 
@@ -51,6 +59,24 @@ public class HeatGeneratorBlock
     super(properties);
     this.typeSupplier = typeSupplier;
     this.profile = profile;
+    registerDefaultState(
+      this.stateDefinition.any().setValue(FACING, Direction.NORTH)
+    );
+  }
+
+  @Override
+  protected void createBlockStateDefinition(
+    StateDefinition.Builder<Block, BlockState> builder
+  ) {
+    builder.add(FACING);
+  }
+
+  @Override
+  public BlockState getStateForPlacement(BlockPlaceContext context) {
+    return defaultBlockState().setValue(
+      FACING,
+      context.getHorizontalDirection().getOpposite()
+    );
   }
 
   @Override
@@ -120,7 +146,8 @@ public class HeatGeneratorBlock
       level.getBlockEntity(pos) instanceof HeatGeneratorBlockEntity blockEntity &&
       (blockEntity.getEnergyStoredLong() > 0L ||
         blockEntity.getHeat() > 0 ||
-        !blockEntity.isEmpty())
+        !blockEntity.isEmpty() ||
+        blockEntity.hasNonDefaultFaceModes())
     ) {
       ItemStack stack = new ItemStack(this);
       blockEntity.saveToItem(stack, level.registryAccess());

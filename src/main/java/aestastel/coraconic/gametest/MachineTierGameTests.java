@@ -14,17 +14,25 @@ import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity;
 import aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity;
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitBlockEntity;
+import aestastel.coraconic.common.blockentity.HeatGeneratorBlockEntity;
+import aestastel.coraconic.common.energy.EnergyFaceMode;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.TieredMachine;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Tier 与机器规格的 GameTest。
@@ -102,6 +110,11 @@ public final class MachineTierGameTests {
       "Circuit Etching Machine Primitive profile must use PRIMITIVE"
     );
     helper.assertTrue(
+      MachineProfiles.CRUSHING_PRIMITIVE.tier() ==
+        MachineTier.PRIMITIVE,
+      "Crushing Machine Primitive profile must use PRIMITIVE"
+    );
+    helper.assertTrue(
       MachineProfiles.ALLOYING_ASCENDANT.tier() == MachineTier.ASCENDANT,
       "Alloying Machine Ascendant profile must use ASCENDANT"
     );
@@ -151,6 +164,10 @@ public final class MachineTierGameTests {
       ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get() instanceof
         TieredMachine,
       "Circuit Etching Machine Primitive must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get() instanceof TieredMachine,
+      "Crushing Machine Primitive must expose a profile"
     );
     helper.assertTrue(
       ModBlocks.ALLOYING_MACHINE_ASCENDANT.get() instanceof TieredMachine,
@@ -266,6 +283,186 @@ public final class MachineTierGameTests {
     helper.assertTrue(
       AlloyingMachineAscendantBlockEntity.OUTPUT_SLOT_COUNT == 3,
       "Alloying Machine Ascendant must expose one output per line"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void allMachinesHaveHorizontalFacing(GameTestHelper helper) {
+    for (DeferredHolder<Block, ? extends Block> entry : ModBlocks.BLOCK.getEntries()) {
+      Block block = entry.get();
+      if (block instanceof TieredMachine) {
+        helper.assertTrue(
+          block.defaultBlockState().hasProperty(HorizontalDirectionalBlock.FACING),
+          "TieredMachine block " + entry.getId() + " must expose FACING"
+        );
+      }
+    }
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void relativeFaceMappingAndRotation(GameTestHelper helper) {
+    helper.assertTrue(
+      EnergyRelativeFace.FRONT.toWorldDirection(Direction.NORTH) ==
+        Direction.NORTH,
+      "NORTH facing FRONT must be NORTH"
+    );
+    helper.assertTrue(
+      EnergyRelativeFace.LEFT.toWorldDirection(Direction.NORTH) ==
+        Direction.EAST,
+      "NORTH facing observer LEFT must be EAST"
+    );
+    helper.assertTrue(
+      EnergyRelativeFace.RIGHT.toWorldDirection(Direction.NORTH) ==
+        Direction.WEST,
+      "NORTH facing observer RIGHT must be WEST"
+    );
+
+    BlockPos relativePos = new BlockPos(0, 0, 0);
+    BlockState northState = ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get()
+      .defaultBlockState()
+      .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH);
+    helper.setBlock(relativePos, northState);
+
+    AlloyingMachineEnhancedBlockEntity machine = helper.getBlockEntity(
+      relativePos
+    );
+    helper.assertTrue(
+      machine.getRelativeFaceMode(EnergyRelativeFace.LEFT) ==
+        EnergyFaceMode.INPUT,
+      "Processing machine must default relative faces to INPUT"
+    );
+
+    EnergyFaceMode cycled = machine.cycleRelativeFaceMode(
+      EnergyRelativeFace.LEFT,
+      false
+    );
+    helper.assertTrue(
+      cycled == EnergyFaceMode.BLOCKED,
+      "Processing machine must cycle INPUT to BLOCKED"
+    );
+    helper.assertTrue(
+      machine.cycleRelativeFaceMode(EnergyRelativeFace.LEFT, false) ==
+        EnergyFaceMode.INPUT,
+      "Processing machine must cycle BLOCKED back to INPUT"
+    );
+    machine.setRelativeFaceMode(
+      EnergyRelativeFace.LEFT,
+      EnergyFaceMode.BLOCKED
+    );
+
+    // Facing NORTH -> LEFT is EAST.
+    IEnergyStorage eastNorth = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.EnergyStorage.BLOCK,
+        helper.absolutePos(relativePos),
+        Direction.EAST
+      );
+    IEnergyStorage southNorth = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.EnergyStorage.BLOCK,
+        helper.absolutePos(relativePos),
+        Direction.SOUTH
+      );
+    helper.assertTrue(
+      eastNorth != null && !eastNorth.canReceive(),
+      "Blocked relative LEFT (EAST when facing NORTH) must reject receive"
+    );
+    helper.assertTrue(
+      southNorth != null && southNorth.canReceive(),
+      "Unblocked relative BACK (SOUTH when facing NORTH) must accept receive"
+    );
+
+    // Rotate to EAST -> LEFT becomes SOUTH, BACK becomes WEST.
+    helper
+      .getLevel()
+      .setBlockAndUpdate(
+        helper.absolutePos(relativePos),
+        northState.setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)
+      );
+    IEnergyStorage eastAfter = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.EnergyStorage.BLOCK,
+        helper.absolutePos(relativePos),
+        Direction.EAST
+      );
+    IEnergyStorage southAfter = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.EnergyStorage.BLOCK,
+        helper.absolutePos(relativePos),
+        Direction.SOUTH
+      );
+    helper.assertTrue(
+      southAfter != null && !southAfter.canReceive(),
+      "After rotating EAST, relative LEFT (SOUTH) must reject receive"
+    );
+    helper.assertTrue(
+      eastAfter != null && eastAfter.canReceive(),
+      "After rotating EAST, relative FRONT (EAST) must accept receive"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void heatGeneratorFaceModesAndCapability(GameTestHelper helper) {
+    BlockPos relativePos = new BlockPos(0, 0, 0);
+    helper.setBlock(
+      relativePos,
+      ModBlocks.HEAT_GENERATOR_PRIMITIVE.get()
+        .defaultBlockState()
+        .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
+    );
+
+    HeatGeneratorBlockEntity generator = helper.getBlockEntity(relativePos);
+    helper.assertTrue(
+      generator.getDefaultFaceMode() == EnergyFaceMode.OUTPUT,
+      "Heat generator must default to OUTPUT"
+    );
+    generator.setRelativeFaceMode(
+      EnergyRelativeFace.FRONT,
+      EnergyFaceMode.BLOCKED
+    );
+
+    IEnergyStorage frontStorage = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.EnergyStorage.BLOCK,
+        helper.absolutePos(relativePos),
+        Direction.SOUTH
+      );
+    IEnergyStorage backStorage = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.EnergyStorage.BLOCK,
+        helper.absolutePos(relativePos),
+        Direction.NORTH
+      );
+    helper.assertTrue(
+      frontStorage != null &&
+        !frontStorage.canExtract() &&
+        !frontStorage.canReceive(),
+      "Blocked FRONT face on heat generator must reject input and output"
+    );
+    helper.assertTrue(
+      backStorage != null && backStorage.canExtract(),
+      "Default OUTPUT BACK face on heat generator must allow extraction"
     );
     helper.succeed();
   }

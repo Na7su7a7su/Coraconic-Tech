@@ -9,11 +9,11 @@
 
 package aestastel.coraconic.common.item;
 
-import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.ItemStorageUnitBlock;
-import aestastel.coraconic.common.block.SolarGeneratorBlock;
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
+import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.machine.TieredMachine;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -159,9 +159,14 @@ public class ConfiguranceHandleItem extends Item {
     }
 
     Direction face = context.getClickedFace();
-    Component faceName = Component.translatable(
-      "direction.coraconic." + face.getName()
+    Direction blockFacing = state
+      .getOptionalValue(HorizontalDirectionalBlock.FACING)
+      .orElse(Direction.NORTH);
+    EnergyRelativeFace relativeFace = EnergyRelativeFace.fromWorldDirection(
+      face,
+      blockFacing
     );
+    Component faceName = Component.translatable(relativeFace.translationKey());
 
     if (player.isShiftKeyDown()) {
       EnergyFaceMode nextMode = config.cycleFaceMode(face);
@@ -264,9 +269,7 @@ public class ConfiguranceHandleItem extends Item {
 
   private static boolean isSupported(Block block) {
     return (
-      block instanceof ItemStorageUnitBlock ||
-      block instanceof EnergyStorageUnitBlock ||
-      block instanceof SolarGeneratorBlock
+      block instanceof ItemStorageUnitBlock || block instanceof TieredMachine
     );
   }
 }

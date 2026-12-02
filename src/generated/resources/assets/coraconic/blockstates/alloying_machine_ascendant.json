@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "coraconic:block/alloying_machine_ascendant",
+      "y": 90
+    },
+    "facing=north": {
       "model": "coraconic:block/alloying_machine_ascendant"
+    },
+    "facing=south": {
+      "model": "coraconic:block/alloying_machine_ascendant",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/alloying_machine_ascendant",
+      "y": 270
     }
   }
 }

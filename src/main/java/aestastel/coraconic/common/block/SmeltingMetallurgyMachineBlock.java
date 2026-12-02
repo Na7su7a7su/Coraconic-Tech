@@ -14,34 +14,43 @@ import aestastel.coraconic.common.machine.SmeltingMetallurgyMachineProfile;
 import aestastel.coraconic.common.machine.TieredMachine;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * 熔炼冶金炉 Enhanced 方块。
+ * 熔炼冶金仪方块（初始与强化共用）。
  *
- * <p>负责创建方块实体、打开界面，并在破坏时保留缓存、槽位与加工进度。
+ * <p>负责创建方块实体、水平朝向放置、打开界面，并在破坏时保留缓存、槽位与加工进度。
  *
- * <p>Smelting-Metallurgy Machine Enhanced block. It creates the block entity, opens
- * the GUI, and preserves the buffer, slots, and progress when broken.
+ * <p>Smelting-Metallurgy Machine block shared by Primitive and Enhanced tiers.
+ * It creates the block entity, handles horizontal placement facing, opens the GUI,
+ * and preserves the buffer, slots, and progress when broken.
  */
 public class SmeltingMetallurgyMachineBlock
   extends Block
   implements EntityBlock, TieredMachine
 {
+
+  public static final DirectionProperty FACING =
+    HorizontalDirectionalBlock.FACING;
 
   private final Supplier<BlockEntityType<?>> typeSupplier;
   private final SmeltingMetallurgyMachineProfile profile;
@@ -54,6 +63,24 @@ public class SmeltingMetallurgyMachineBlock
     super(properties);
     this.typeSupplier = typeSupplier;
     this.profile = profile;
+    registerDefaultState(
+      this.stateDefinition.any().setValue(FACING, Direction.NORTH)
+    );
+  }
+
+  @Override
+  protected void createBlockStateDefinition(
+    StateDefinition.Builder<Block, BlockState> builder
+  ) {
+    builder.add(FACING);
+  }
+
+  @Override
+  public BlockState getStateForPlacement(BlockPlaceContext context) {
+    return defaultBlockState().setValue(
+      FACING,
+      context.getHorizontalDirection().getOpposite()
+    );
   }
 
   @Override
@@ -131,7 +158,8 @@ public class SmeltingMetallurgyMachineBlock
         SmeltingMetallurgyMachineBlockEntity blockEntity &&
       (blockEntity.getEnergyStoredLong() > 0L ||
         !blockEntity.isEmpty() ||
-        blockEntity.hasProgress())
+        blockEntity.hasProgress() ||
+        blockEntity.hasNonDefaultFaceModes())
     ) {
       ItemStack stack = new ItemStack(this);
       blockEntity.saveToItem(stack, level.registryAccess());

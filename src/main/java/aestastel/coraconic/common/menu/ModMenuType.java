@@ -133,6 +133,17 @@ public class ModMenuType {
       )
   );
 
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<CrushingMachineMenu>
+  > CRUSHING_MACHINE = MENU_TYPES.register(
+    "crushing_machine",
+    () ->
+      IMenuTypeExtension.create(
+        CrushingMachineMenu::fromNetwork
+      )
+  );
+
   /**
    * 将菜单类型注册器挂到模组事件总线。
    *

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "coraconic:block/resonance_crystallizing_machine_primitive",
+      "y": 90
+    },
+    "facing=north": {
       "model": "coraconic:block/resonance_crystallizing_machine_primitive"
+    },
+    "facing=south": {
+      "model": "coraconic:block/resonance_crystallizing_machine_primitive",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/resonance_crystallizing_machine_primitive",
+      "y": 270
     }
   }
 }

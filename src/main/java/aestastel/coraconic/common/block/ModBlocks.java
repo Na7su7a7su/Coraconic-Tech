@@ -381,6 +381,16 @@ public class ModBlocks {
         MachineProfiles.CIRCUIT_ETCHING_ENHANCED
       )
     );
+  public static final DeferredBlock<Block> CRUSHING_MACHINE_PRIMITIVE =
+    registerBlocks("crushing_machine_primitive", () ->
+      new CrushingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.CRUSHING_MACHINE_ENTITY.get(),
+        MachineProfiles.CRUSHING_PRIMITIVE
+      )
+    );
   public static final DeferredBlock<Block> HEAT_GENERATOR_PRIMITIVE =
     registerBlocks("heat_generator_primitive", () ->
       new HeatGeneratorBlock(

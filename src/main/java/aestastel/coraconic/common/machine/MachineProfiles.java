@@ -132,6 +132,17 @@ public final class MachineProfiles {
       1
     );
 
+  public static final SimpleMachineProfile CRUSHING_PRIMITIVE =
+    new SimpleMachineProfile(
+      MachineType.CRUSHING,
+      MachineTier.PRIMITIVE,
+      160_000L,
+      5_000L,
+      0L,
+      1.0D,
+      1
+    );
+
   public static final EnergyStorageUnitProfile ENERGY_STORAGE_PRIMITIVE =
     new EnergyStorageUnitProfile(
       MachineTier.PRIMITIVE,

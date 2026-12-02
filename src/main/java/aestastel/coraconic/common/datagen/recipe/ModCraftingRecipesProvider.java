@@ -263,6 +263,23 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
       .save(recipeOutput);
 
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.CRUSHING_MACHINE_PRIMITIVE
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('F', Blocks.GRINDSTONE)
+      .define('G', Items.IRON_INGOT)
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CSC")
+      .pattern("GFG")
+      .pattern("ETO")
+      .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
+      .save(recipeOutput);
+
     // 腾龙金属锭：两个钻石、绿宝石、核龙锭与四个腾龙元素无序合成。
     // Aviraconic ingot: shapeless recipe from diamonds, emerald, coraconic ingot, and four aviraconic elements.
     ShapelessRecipeBuilder.shapeless(
