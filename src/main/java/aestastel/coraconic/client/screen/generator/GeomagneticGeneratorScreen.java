@@ -148,7 +148,7 @@ public class GeomagneticGeneratorScreen
     String[] lines = {
       ">Geomagnetic Energy Generating System",
       ">Generation " +
-        this.menu.getTier().name() +
+        this.menu.getTier().tier().displayName() +
         " - Version " +
         modVersion(),
       ">Power: " + this.menu.getCurrentRate() + " FE/t",

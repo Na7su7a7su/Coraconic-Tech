@@ -116,6 +116,21 @@ public final class ModCapabilities {
     );
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_ENHANCED_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_ASCENDANT_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.SOLAR_GENERATOR_PRIMITIVE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );

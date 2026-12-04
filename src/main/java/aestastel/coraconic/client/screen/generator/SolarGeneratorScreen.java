@@ -182,7 +182,7 @@ public class SolarGeneratorScreen
     return new String[] {
       ">Solar Energy Generating System",
       ">Generation " +
-        this.menu.getTier().name() +
+        this.menu.getTier().tier().displayName() +
         " - Version " +
         modVersion(),
       ">Power: " + this.menu.getCurrentRate() + " FE/t",

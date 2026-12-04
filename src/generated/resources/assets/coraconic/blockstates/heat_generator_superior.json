@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "coraconic:block/heat_generator_superior",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "coraconic:block/heat_generator_superior_on",
+      "y": 90
+    },
+    "facing=north,lit=false": {
+      "model": "coraconic:block/heat_generator_superior"
+    },
+    "facing=north,lit=true": {
+      "model": "coraconic:block/heat_generator_superior_on"
+    },
+    "facing=south,lit=false": {
+      "model": "coraconic:block/heat_generator_superior",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "coraconic:block/heat_generator_superior_on",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "coraconic:block/heat_generator_superior",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "coraconic:block/heat_generator_superior_on",
+      "y": 270
+    }
+  }
+}

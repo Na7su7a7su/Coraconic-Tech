@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "coraconic:ascendant_computation_circuit"
+    },
+    "E": {
+      "item": "coraconic:energy_center_chip_ascendant"
+    },
+    "H": {
+      "item": "coraconic:heat_generator_enhanced"
+    },
+    "M": {
+      "tag": "c:ingots/coraconic"
+    },
+    "O": {
+      "item": "coraconic:aviraconic_core"
+    },
+    "R": {
+      "tag": "c:ingots/rose_gold"
+    }
+  },
+  "pattern": [
+    "RCR",
+    "MHM",
+    "OEO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:heat_generator_ascendant"
+  }
+}

@@ -120,6 +120,8 @@
     "block.coraconic.deepslate_dusk_ore":"深板岩黄昏矿石",
     "block.coraconic.nether_dusk_ore":"下界黄昏矿石",
     "block.coraconic.end_dusk_ore":"末地黄昏矿石",
+    "block.coraconic.dusk_flower":"黄昏花",
+    "block.coraconic.potted_dusk_flower":"黄昏花盆栽",
     "block.coraconic.item_storage_unit_primitive":"物品存储单元 初始",
     "block.coraconic.item_storage_unit_enhanced":"物品存储单元 强化",
     "block.coraconic.item_storage_unit_ascendant":"物品存储单元 跃升",
@@ -140,6 +142,9 @@
     "block.coraconic.circuit_etching_machine_enhanced":"电路蚀刻仪 强化",
     "block.coraconic.crushing_machine_primitive":"粉碎仪 初始",
     "block.coraconic.heat_generator_primitive":"热力发电机 初始",
+    "block.coraconic.heat_generator_enhanced":"热力发电机 强化",
+    "block.coraconic.heat_generator_ascendant":"热力发电机 跃升",
+    "block.coraconic.heat_generator_superior":"热力发电机 卓越",
     "jei.coraconic.alloying":"合金仪",
     "jei.coraconic.alloying.energy":"能量：%s FE",
     "jei.coraconic.alloying.time":"时间：%s ticks",
@@ -175,5 +180,6 @@
     "machine_tier.coraconic.ascendant":"跃升",
     "machine_tier.coraconic.superior":"卓越",
     "itemGroup.coraconic_tech":"核龙科技",
+    "itemGroup.coraconic_tech_machine":"核龙科技 机器",
     "itemGroup.coraconic_tech_tool":"核龙科技工具"
 }

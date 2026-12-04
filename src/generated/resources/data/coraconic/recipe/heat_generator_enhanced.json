@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:ingots/amber_gold"
+    },
+    "C": {
+      "item": "coraconic:enhanced_computation_circuit"
+    },
+    "E": {
+      "item": "coraconic:energy_center_chip_enhanced"
+    },
+    "H": {
+      "item": "coraconic:heat_generator_primitive"
+    },
+    "O": {
+      "item": "coraconic:coraconic_core"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "pattern": [
+    "ACA",
+    "SHS",
+    "OEO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:heat_generator_enhanced"
+  }
+}

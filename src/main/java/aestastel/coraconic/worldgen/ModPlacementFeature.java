@@ -69,6 +69,10 @@ public class ModPlacementFeature {
   public static final ResourceKey<PlacedFeature> END_DUSK_ORE_PLACED_KEY =
     createKey("end_dusk_ore_placed_key");
 
+  /** 黄昏花放置特征键。 / Placed feature key for rare dusk flower patches. */
+  public static final ResourceKey<PlacedFeature> DUSK_FLOWER_PLACED_KEY =
+    createKey("dusk_flower_placed_key");
+
   /**
    * 引导注册所有放置特征。
    *
@@ -176,6 +180,17 @@ public class ModPlacementFeature {
           VerticalAnchor.absolute(72)
         )
       )
+    );
+    // 黄昏花：平均每 48 个有效区块在地表尝试生成 1 簇稀疏花丛。
+    // Dusk flower: spawns a sparse surface flower patch on average once every 48 valid chunks.
+    PlacementUtils.register(
+      context,
+      DUSK_FLOWER_PLACED_KEY,
+      holderGetter.getOrThrow(ModConfiguredFeatures.DUSK_FLOWER_FEATURE),
+      RarityFilter.onAverageOnceEvery(48),
+      InSquarePlacement.spread(),
+      PlacementUtils.HEIGHTMAP,
+      BiomeFilter.biome()
     );
   }
 

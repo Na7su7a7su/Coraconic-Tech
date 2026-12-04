@@ -1,0 +1,92 @@
+/*
+ * Copyright (c) 2026 Aestastel
+ *
+ * This file is part of Coraconic Tech and is licensed under the MIT License.
+ * See the LICENSE file in the project root for the full license text.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+package aestastel.coraconic.common.creativetab;
+
+import aestastel.coraconic.common.block.ModBlocks;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * 核龙科技机器创造物品栏。
+ *
+ * <p>按机器类型分组、各类型内按等级顺序展示全部加工机器与发电机。
+ *
+ * <p>Coraconic Tech machines creative tab. Groups all processing machines and
+ * generators by machine family and orders each family by tier.
+ */
+public final class CoraconicTechMachineCreativeTab {
+
+  private static final String NAME = "coraconic_tech_machine";
+
+  private CoraconicTechMachineCreativeTab() {}
+
+  public static Supplier<CreativeModeTab> register(
+    DeferredRegister<CreativeModeTab> tabs
+  ) {
+    return tabs.register(NAME, () ->
+      CreativeModeTab.builder()
+        .icon(() -> new ItemStack(ModBlocks.SOLAR_GENERATOR_SUPERIOR.get()))
+        .title(Component.translatable("itemGroup.coraconic_tech_machine"))
+        .displayItems((parameter, output) -> {
+          // 熔炼冶金仪 / Smelting-Metallurgy Machines
+          output.accept(ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get());
+          output.accept(ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get());
+
+          // 合金仪 / Alloying Machines
+          output.accept(ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get());
+          output.accept(ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
+          output.accept(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get());
+
+          // 共振晶化仪 / Resonance Crystallizing Machines
+          output.accept(
+            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+          );
+          output.accept(
+            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
+          );
+
+          // 器械组合仪 / Instrument Assembling Machines
+          output.accept(
+            ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
+          );
+          output.accept(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get());
+
+          // 电路蚀刻仪 / Circuit Etching Machines
+          output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get());
+          output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get());
+
+          // 粉碎仪 / Crushing Machines
+          output.accept(ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get());
+
+          // 热力发电机 / Heat Generators
+          output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
+          output.accept(ModBlocks.HEAT_GENERATOR_ENHANCED.get());
+          output.accept(ModBlocks.HEAT_GENERATOR_ASCENDANT.get());
+          output.accept(ModBlocks.HEAT_GENERATOR_SUPERIOR.get());
+
+          // 太阳能发电机 / Solar Generators
+          output.accept(ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get());
+          output.accept(ModBlocks.SOLAR_GENERATOR_ENHANCED.get());
+          output.accept(ModBlocks.SOLAR_GENERATOR_ASCENDANT.get());
+          output.accept(ModBlocks.SOLAR_GENERATOR_SUPERIOR.get());
+
+          // 地磁发电机 / Geomagnetic Generators
+          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE.get());
+          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_ENHANCED.get());
+          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_ASCENDANT.get());
+          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_SUPERIOR.get());
+        })
+        .build()
+    );
+  }
+}

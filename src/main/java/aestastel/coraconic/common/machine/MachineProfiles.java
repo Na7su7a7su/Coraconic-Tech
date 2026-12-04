@@ -174,7 +174,50 @@ public final class MachineProfiles {
       40,
       2,
       10,
-      5
+      5,
+      false
+    );
+
+  public static final HeatGeneratorProfile HEAT_GENERATOR_ENHANCED =
+    new HeatGeneratorProfile(
+      MachineTier.ENHANCED,
+      192_000L,
+      1_200L,
+      1_200,
+      1_280_000,
+      80,
+      3,
+      25,
+      15,
+      false
+    );
+
+  public static final HeatGeneratorProfile HEAT_GENERATOR_ASCENDANT =
+    new HeatGeneratorProfile(
+      MachineTier.ASCENDANT,
+      480_000L,
+      2_400L,
+      2_400,
+      2_560_000,
+      160,
+      4,
+      60,
+      40,
+      true
+    );
+
+  public static final HeatGeneratorProfile HEAT_GENERATOR_SUPERIOR =
+    new HeatGeneratorProfile(
+      MachineTier.SUPERIOR,
+      1_920_000L,
+      9_600L,
+      9_600,
+      5_120_000,
+      320,
+      6,
+      160,
+      120,
+      true
     );
 
   private MachineProfiles() {}

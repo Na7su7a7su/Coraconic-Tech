@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.datagen.tag;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.tag.ModBlockTags;
 import aestastel.coraconic.common.tag.ModItemTags;
@@ -298,5 +299,9 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     // 食物：将 HCV2 标记为可食用物品。
     // Foods: mark HCV2 as a food item.
     tag(Tags.Items.FOODS).add(ModItems.HCV2.get());
+
+    // 花朵：使黄昏花可参与迷之炖菜合成与棕色哞菇交互。
+    // Flowers: allow Dusk Flower in suspicious stew crafting and brown mooshroom feeding.
+    tag(ItemTags.SMALL_FLOWERS).add(ModBlocks.DUSK_FLOWER.asItem());
   }
 }

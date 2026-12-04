@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.common.blockentity;
 
+import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.HeatGeneratorMode;
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
@@ -33,6 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -119,9 +122,31 @@ public class HeatGeneratorBlockEntity
     }
     convertFuel();
     generateEnergy();
+    updateLitState();
     chargeOutputItem();
     transferFaces();
     setChanged();
+  }
+
+  /**
+   * 同步热力发电机的运行/空闲方块状态（{@link HeatGeneratorBlock#LIT}）。
+   *
+   * <p>Synchronizes the running/idle {@link HeatGeneratorBlock#LIT} blockstate
+   * whenever generation starts or stops.
+   */
+  private void updateLitState() {
+    boolean running = this.currentGeneration > 0;
+    BlockState state = getBlockState();
+    if (
+      state.hasProperty(HeatGeneratorBlock.LIT) &&
+      state.getValue(HeatGeneratorBlock.LIT) != running
+    ) {
+      this.level.setBlock(
+        this.worldPosition,
+        state.setValue(HeatGeneratorBlock.LIT, running),
+        Block.UPDATE_ALL
+      );
+    }
   }
 
   private void transferFaces() {
@@ -218,18 +243,29 @@ public class HeatGeneratorBlockEntity
   private void generateEnergy() {
     this.currentGeneration = 0;
     int lavaCount = getAdjacentLavaCount();
+    int magmaCount = this.profile.supportsExtendedHeatSources()
+      ? getAdjacentMagmaCount()
+      : 0;
+    boolean hotDimension =
+      this.profile.supportsExtendedHeatSources() &&
+      this.level.dimensionType().ultraWarm();
+    int mixBonus =
+      this.profile.mixBonusPerLava() * lavaCount +
+      (this.profile.mixBonusPerLava() / 2) * magmaCount +
+      (hotDimension ? this.profile.mixBonusPerLava() : 0);
+    int passiveGeneration =
+      this.profile.passiveGenerationPerLava() * lavaCount +
+      (this.profile.passiveGenerationPerLava() / 2) * magmaCount +
+      (hotDimension ? this.profile.passiveGenerationPerLava() : 0);
 
     if (this.heat > 0) {
       int consumed = Math.min(this.profile.heatPerTick(), this.heat);
       int generation;
       HeatGeneratorMode mode;
-      if (lavaCount > 0) {
+      if (mixBonus > 0) {
         generation =
           consumed *
-          (
-            this.profile.generationPerTick() +
-            this.profile.mixBonusPerLava() * lavaCount
-          ) /
+          (this.profile.generationPerTick() + mixBonus) /
           this.profile.heatPerTick();
         mode = HeatGeneratorMode.MIX;
       } else {
@@ -251,14 +287,13 @@ public class HeatGeneratorBlockEntity
       return;
     }
 
-    if (lavaCount > 0) {
-      int generation = this.profile.passiveGenerationPerLava() * lavaCount;
+    if (passiveGeneration > 0) {
       if (
         this.energyStorage.getEnergyStoredLong() <=
-        this.profile.energyCapacity() - generation
+        this.profile.energyCapacity() - passiveGeneration
       ) {
-        this.energyStorage.receiveEnergy(generation, false);
-        this.currentGeneration = generation;
+        this.energyStorage.receiveEnergy(passiveGeneration, false);
+        this.currentGeneration = passiveGeneration;
         this.currentMode = HeatGeneratorMode.PASSIVE;
       } else {
         this.currentMode = HeatGeneratorMode.NULL;
@@ -278,6 +313,33 @@ public class HeatGeneratorBlockEntity
           .getFluidState()
           .is(FluidTags.LAVA)
       ) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /** {@return 相邻岩浆块数量（供跃升及以上热力发电机使用）} */
+  public int getAdjacentMagmaCount() {
+    int count = 0;
+    for (Direction direction : Direction.values()) {
+      if (
+        this.level
+          .getBlockState(this.worldPosition.relative(direction))
+          .is(Blocks.MAGMA_BLOCK)
+      ) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /** {@return 当前生效的外部热源计数（熔岩 + 扩展热源）} */
+  public int getPassiveHeatSourceCount() {
+    int count = getAdjacentLavaCount();
+    if (this.profile.supportsExtendedHeatSources() && this.level != null) {
+      count += getAdjacentMagmaCount();
+      if (this.level.dimensionType().ultraWarm()) {
         count++;
       }
     }

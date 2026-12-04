@@ -120,6 +120,8 @@
     "block.coraconic.deepslate_dusk_ore":"Deepslate Dusk Ore",
     "block.coraconic.nether_dusk_ore":"Nether Dusk Ore",
     "block.coraconic.end_dusk_ore":"End Dusk Ore",
+    "block.coraconic.dusk_flower":"Dusk Flower",
+    "block.coraconic.potted_dusk_flower":"Potted Dusk Flower",
     "block.coraconic.item_storage_unit_primitive":"Item Storage Unit Primitive",
     "block.coraconic.item_storage_unit_enhanced":"Item Storage Unit Enhanced",
     "block.coraconic.item_storage_unit_ascendant":"Item Storage Unit Ascendant",
@@ -140,6 +142,9 @@
     "block.coraconic.circuit_etching_machine_enhanced":"Circuit Etching Machine Enhanced",
     "block.coraconic.crushing_machine_primitive":"Crushing Machine Primitive",
     "block.coraconic.heat_generator_primitive":"Heat Generator Primitive",
+    "block.coraconic.heat_generator_enhanced":"Heat Generator Enhanced",
+    "block.coraconic.heat_generator_ascendant":"Heat Generator Ascendant",
+    "block.coraconic.heat_generator_superior":"Heat Generator Superior",
     "jei.coraconic.alloying":"Alloying Machine",
     "jei.coraconic.alloying.energy":"Energy: %s FE",
     "jei.coraconic.alloying.time":"Time: %s ticks",
@@ -175,5 +180,6 @@
     "machine_tier.coraconic.ascendant":"Ascendant",
     "machine_tier.coraconic.superior":"Superior",
     "itemGroup.coraconic_tech":"Coraconic Tech",
+    "itemGroup.coraconic_tech_machine":"Coraconic Tech Machines",
   "itemGroup.coraconic_tech_tool":"Coraconic Tech Tools"
 }

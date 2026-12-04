@@ -15,6 +15,7 @@ import aestastel.coraconic.common.blockentity.HeatGeneratorBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.machine.MachineProfiles;
+import aestastel.coraconic.common.machine.MachineTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -103,7 +104,7 @@ public class HeatGeneratorMenu
       this.heat = blockEntity.getHeat();
       this.currentGeneration = blockEntity.getCurrentGeneration();
       this.currentMode = blockEntity.getCurrentMode();
-      this.adjacentLavaCount = blockEntity.getAdjacentLavaCount();
+      this.adjacentLavaCount = blockEntity.getPassiveHeatSourceCount();
 
       this.data = new ContainerData() {
         @Override
@@ -135,7 +136,7 @@ public class HeatGeneratorMenu
           }
           return clientSide
             ? adjacentLavaCount
-            : blockEntity.getAdjacentLavaCount();
+            : blockEntity.getPassiveHeatSourceCount();
         }
 
         @Override
@@ -259,6 +260,19 @@ public class HeatGeneratorMenu
 
   public int getAdjacentLavaCount() {
     return this.data.get(LAVA_COUNT_INDEX);
+  }
+
+  public MachineTier getTier() {
+    return this.blockEntity != null
+      ? this.blockEntity.getProfile().tier()
+      : MachineTier.PRIMITIVE;
+  }
+
+  public boolean supportsExtendedHeatSources() {
+    return (
+      this.blockEntity != null &&
+      this.blockEntity.getProfile().supportsExtendedHeatSources()
+    );
   }
 
   @Override

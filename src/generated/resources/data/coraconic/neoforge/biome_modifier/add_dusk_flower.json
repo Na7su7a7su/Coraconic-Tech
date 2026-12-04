@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:forest",
+    "minecraft:jungle",
+    "minecraft:flower_forest"
+  ],
+  "features": "coraconic:dusk_flower_placed_key",
+  "step": "vegetal_decoration"
+}

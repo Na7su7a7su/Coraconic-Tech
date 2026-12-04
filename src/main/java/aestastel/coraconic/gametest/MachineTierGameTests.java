@@ -10,6 +10,7 @@
 package aestastel.coraconic.gametest;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity;
 import aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity;
@@ -26,6 +27,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -463,6 +465,49 @@ public final class MachineTierGameTests {
     helper.assertTrue(
       backStorage != null && backStorage.canExtract(),
       "Default OUTPUT BACK face on heat generator must allow extraction"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void heatGeneratorTiersAndExtendedPassiveHeat(GameTestHelper helper) {
+    helper.assertTrue(
+      ((TieredMachine) ModBlocks.HEAT_GENERATOR_ENHANCED.get()).tier() ==
+        MachineTier.ENHANCED &&
+        ((TieredMachine) ModBlocks.HEAT_GENERATOR_ASCENDANT.get()).tier() ==
+        MachineTier.ASCENDANT &&
+        ((TieredMachine) ModBlocks.HEAT_GENERATOR_SUPERIOR.get()).tier() ==
+        MachineTier.SUPERIOR,
+      "Heat generator higher tiers must declare matching MachineTier"
+    );
+
+    BlockPos enhancedPos = new BlockPos(0, 0, 0);
+    BlockPos ascendantPos = new BlockPos(2, 0, 0);
+    helper.setBlock(enhancedPos, ModBlocks.HEAT_GENERATOR_ENHANCED.get());
+    helper.setBlock(enhancedPos.above(), Blocks.MAGMA_BLOCK);
+    helper.setBlock(ascendantPos, ModBlocks.HEAT_GENERATOR_ASCENDANT.get());
+    helper.setBlock(ascendantPos.above(), Blocks.MAGMA_BLOCK);
+
+    HeatGeneratorBlockEntity enhanced = helper.getBlockEntity(enhancedPos);
+    HeatGeneratorBlockEntity ascendant = helper.getBlockEntity(ascendantPos);
+    enhanced.tick();
+    ascendant.tick();
+
+    helper.assertTrue(
+      enhanced.getCurrentGeneration() == 0 &&
+        !helper.getBlockState(enhancedPos).getValue(HeatGeneratorBlock.LIT),
+      "Enhanced heat generator must not generate passively from magma block"
+    );
+    helper.assertTrue(
+      ascendant.getCurrentGeneration() ==
+        MachineProfiles.HEAT_GENERATOR_ASCENDANT.passiveGenerationPerLava() /
+        2 &&
+        helper.getBlockState(ascendantPos).getValue(HeatGeneratorBlock.LIT),
+      "Ascendant heat generator must generate passively from magma block and set LIT=true"
     );
     helper.succeed();
   }

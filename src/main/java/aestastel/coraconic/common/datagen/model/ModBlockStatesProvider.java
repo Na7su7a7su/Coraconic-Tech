@@ -11,13 +11,18 @@ package aestastel.coraconic.common.datagen.model;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
+import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.TieredMachine;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -43,14 +48,6 @@ public class ModBlockStatesProvider extends BlockStateProvider {
    */
   @Override
   protected void registerStatesAndModels() {
-    ResourceLocation placeholderFront = modLoc(
-      "block/primitive_smelting_metallurgy_machine_front"
-    );
-    ResourceLocation machineTop = modLoc("block/primitive_machine_top");
-    ResourceLocation machineBottom = modLoc("block/primitive_machine_bottom");
-    ResourceLocation machineBack = modLoc("block/primitive_machine_back");
-    ResourceLocation machineSide = modLoc("block/primitive_machine_side");
-
     for (DeferredHolder<Block, ? extends Block> block : ModBlocks.BLOCK.getEntries()) {
       // 三个物品存储单元使用手写模型，跳过自动生成以免覆盖。
       // All three item storage units use hand-authored models; skip datagen.
@@ -67,39 +64,247 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         .getKey(blockObject)
         .getPath();
 
-      // 能量存储单元保留现有贴图，并支持水平朝向。
-      // Energy storage units keep their dedicated cube_all textures and horizontal facing.
+      // 能量存储单元使用与物品存储单元同构的凹槽立体框架手写模型，并支持水平朝向。
+      // Energy storage units reference their hand-authored recessed-frame models with horizontal facing.
       if (blockObject instanceof EnergyStorageUnitBlock) {
         horizontalBlock(
           blockObject,
-          models().cubeAll(path, modLoc("block/" + path))
+          models().getExistingFile(modLoc("block/" + path))
         );
         continue;
       }
 
-      // 所有加工机器与发电机支持水平朝向，当前统一复用初始级分面占位贴图；
-      // 尚未绘制专属正面的机器暂以初始熔炼冶金仪正面占位。
-      // All processing machines and generators use horizontal facing and the
-      // primitive multi-face placeholder textures until dedicated fronts exist.
-      if (blockObject instanceof TieredMachine) {
+      // 加工机器与发电机支持水平朝向：初始与强化等级使用对应等级贴图，
+      // 跃升/卓越暂复用初始级占位。加工机器共用等级五面 + 专属正面；
+      // 发电机拥有各自专属立面（热力保留公共 top/bottom；太阳能差分 top；地磁差分 bottom）。
+      // Processing machines and generators use horizontal facing with primitive/enhanced
+      // tier textures (ascendant/superior fall back to primitive). Processing machines
+      // share tier chassis faces + dedicated front; generators use dedicated side faces
+      // plus solar top and geomagnetic bottom variants.
+      if (blockObject instanceof TieredMachine tieredMachine) {
+        String tierPrefix = resolveTierTexturePrefix(
+          path,
+          tieredMachine.tier()
+        );
+        ResourceLocation top = resolveMachineTopTexture(path, tierPrefix);
+        ResourceLocation bottom = resolveMachineBottomTexture(path, tierPrefix);
+        ResourceLocation front = resolveMachineFrontTexture(path, tierPrefix);
+        ResourceLocation back = resolveMachineSideTexture(
+          path,
+          tierPrefix,
+          "back"
+        );
+        ResourceLocation left = resolveMachineSideTexture(
+          path,
+          tierPrefix,
+          "left"
+        );
+        ResourceLocation right = resolveMachineSideTexture(
+          path,
+          tierPrefix,
+          "right"
+        );
+        if (blockObject instanceof HeatGeneratorBlock) {
+          ModelFile idleModel = models()
+            .cube(path, bottom, top, front, back, left, right)
+            .texture("particle", front);
+          ResourceLocation topOn = modLoc(
+            "block/" + tierPrefix + "_heat_generator_top_on"
+          );
+          ResourceLocation frontOn = modLoc(
+            "block/" + tierPrefix + "_heat_generator_front_on"
+          );
+          ResourceLocation backOn = modLoc(
+            "block/" + tierPrefix + "_heat_generator_back_on"
+          );
+          ResourceLocation leftOn = modLoc(
+            "block/" + tierPrefix + "_heat_generator_left_on"
+          );
+          ResourceLocation rightOn = modLoc(
+            "block/" + tierPrefix + "_heat_generator_right_on"
+          );
+          ModelFile litModel = models()
+            .cube(
+              path + "_on",
+              bottom,
+              topOn,
+              frontOn,
+              backOn,
+              leftOn,
+              rightOn
+            )
+            .texture("particle", frontOn);
+          getVariantBuilder(blockObject).forAllStates(state -> {
+            Direction facing = state.getValue(HeatGeneratorBlock.FACING);
+            boolean lit = state.getValue(HeatGeneratorBlock.LIT);
+            return ConfiguredModel.builder()
+              .modelFile(lit ? litModel : idleModel)
+              .rotationY(((int) facing.toYRot() + 180) % 360)
+              .build();
+          });
+          continue;
+        }
         horizontalBlock(
           blockObject,
           models()
-            .cube(
-              path,
-              machineBottom,
-              machineTop,
-              placeholderFront,
-              machineBack,
-              machineSide,
-              machineSide
-            )
-            .texture("particle", placeholderFront)
+            .cube(path, bottom, top, front, back, left, right)
+            .texture("particle", front)
+        );
+        continue;
+      }
+
+      // 黄昏花使用交叉模型与 cutout 透明通道渲染；盆栽变体复用花朵贴图。
+      // Dusk flower uses a cutout cross model; its potted variant reuses the flower texture.
+      if (blockObject == ModBlocks.DUSK_FLOWER.get()) {
+        simpleBlock(
+          blockObject,
+          models().cross(path, modLoc("block/" + path)).renderType("cutout")
+        );
+        continue;
+      }
+      if (blockObject == ModBlocks.POTTED_DUSK_FLOWER.get()) {
+        simpleBlock(
+          blockObject,
+          models()
+            .flowerPotCross(path, modLoc("block/dusk_flower"))
+            .renderType("cutout")
         );
         continue;
       }
 
       simpleBlock(blockObject);
     }
+  }
+
+  /**
+   * 解析机器或发电机等级对应的贴图前缀：
+   * 太阳能与地磁发电机已实装全部四档（{@code primitive/enhanced/ascendant/superior}）；
+   * 加工机器与热力发电机当前实装 {@code primitive/enhanced}，更高档暂回退至 {@code primitive}。
+   *
+   * <p>Resolves the texture tier prefix: solar and geomagnetic generators support all four
+   * tiers ({@code primitive/enhanced/ascendant/superior}); processing machines and heat
+   * generators currently support {@code primitive/enhanced} with higher tiers falling back.
+   */
+  private String resolveTierTexturePrefix(String path, MachineTier tier) {
+    if (
+      path.startsWith("heat_generator_") ||
+      path.startsWith("solar_generator_") ||
+      path.startsWith("geomagnetic_generator_")
+    ) {
+      return switch (tier) {
+        case PRIMITIVE -> "primitive";
+        case ENHANCED -> "enhanced";
+        case ASCENDANT -> "ascendant";
+        case SUPERIOR -> "superior";
+      };
+    }
+    return tier == MachineTier.ENHANCED ? "enhanced" : "primitive";
+  }
+
+  /**
+   * 解析顶面贴图：太阳能发电机使用专属光伏顶面，地磁发电机使用专属磁感应线圈顶面，
+   * 其余机器与热力发电机共用等级顶面。
+   *
+   * <p>Resolves the top face texture: solar generators use a dedicated panel top,
+   * geomagnetic generators use a dedicated coil top, and all others share the tier top.
+   */
+  private ResourceLocation resolveMachineTopTexture(
+    String path,
+    String tierPrefix
+  ) {
+    if (path.startsWith("heat_generator_")) {
+      return modLoc("block/" + tierPrefix + "_heat_generator_top");
+    }
+    if (path.startsWith("solar_generator_")) {
+      return modLoc("block/" + tierPrefix + "_solar_generator_top");
+    }
+    if (path.startsWith("geomagnetic_generator_")) {
+      return modLoc("block/" + tierPrefix + "_geomagnetic_generator_top");
+    }
+    return modLoc("block/" + tierPrefix + "_machine_top");
+  }
+
+  /**
+   * 解析底面贴图：地磁发电机使用专属磁感应底面，其余机器与发电机共用等级底面。
+   *
+   * <p>Resolves the bottom face texture: geomagnetic generators use a dedicated coil
+   * bottom; all other machines and generators share the tier bottom texture.
+   */
+  private ResourceLocation resolveMachineBottomTexture(
+    String path,
+    String tierPrefix
+  ) {
+    if (path.startsWith("geomagnetic_generator_")) {
+      return modLoc("block/" + tierPrefix + "_geomagnetic_generator_bottom");
+    }
+    return modLoc("block/" + tierPrefix + "_machine_bottom");
+  }
+
+  /**
+   * 解析背面/左面/右面贴图：三类发电机使用各自专属立面，加工机器共用等级机箱侧面。
+   *
+   * <p>Resolves back/left/right textures: each generator family uses its dedicated
+   * vertical faces, while processing machines share the tier chassis side faces.
+   */
+  private ResourceLocation resolveMachineSideTexture(
+    String path,
+    String tierPrefix,
+    String face
+  ) {
+    if (path.startsWith("heat_generator_")) {
+      return modLoc("block/" + tierPrefix + "_heat_generator_" + face);
+    }
+    if (path.startsWith("solar_generator_")) {
+      return modLoc("block/" + tierPrefix + "_solar_generator_" + face);
+    }
+    if (path.startsWith("geomagnetic_generator_")) {
+      return modLoc("block/" + tierPrefix + "_geomagnetic_generator_" + face);
+    }
+    return modLoc("block/" + tierPrefix + "_machine_" + face);
+  }
+
+  /**
+   * 按机器或发电机系列与等级前缀解析专属正面贴图。
+   *
+   * <p>Resolves the dedicated front texture for a machine or generator family and tier.
+   */
+  private ResourceLocation resolveMachineFrontTexture(
+    String path,
+    String tierPrefix
+  ) {
+    if (path.startsWith("alloying_machine_")) {
+      return modLoc("block/" + tierPrefix + "_alloying_machine_front");
+    }
+    if (path.startsWith("resonance_crystallizing_machine_")) {
+      return modLoc(
+        "block/" + tierPrefix + "_resonance_crystallizing_machine_front"
+      );
+    }
+    if (path.startsWith("smelting_metallurgy_machine_")) {
+      return modLoc(
+        "block/" + tierPrefix + "_smelting_metallurgy_machine_front"
+      );
+    }
+    if (path.startsWith("instrument_assembling_machine_")) {
+      return modLoc(
+        "block/" + tierPrefix + "_instrument_assembling_machine_front"
+      );
+    }
+    if (path.startsWith("circuit_etching_machine_")) {
+      return modLoc("block/" + tierPrefix + "_circuit_etching_machine_front");
+    }
+    if (path.startsWith("crushing_machine_")) {
+      return modLoc("block/" + tierPrefix + "_crushing_machine_front");
+    }
+    if (path.startsWith("heat_generator_")) {
+      return modLoc("block/" + tierPrefix + "_heat_generator_front");
+    }
+    if (path.startsWith("solar_generator_")) {
+      return modLoc("block/" + tierPrefix + "_solar_generator_front");
+    }
+    if (path.startsWith("geomagnetic_generator_")) {
+      return modLoc("block/" + tierPrefix + "_geomagnetic_generator_front");
+    }
+    return modLoc("block/" + tierPrefix + "_smelting_metallurgy_machine_front");
   }
 }

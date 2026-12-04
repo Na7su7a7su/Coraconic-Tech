@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_heat_generator_ascendant": {
+      "conditions": {
+        "items": [
+          {
+            "items": "coraconic:heat_generator_ascendant"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "coraconic:heat_generator_superior"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_heat_generator_ascendant"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "coraconic:heat_generator_superior"
+    ]
+  }
+}

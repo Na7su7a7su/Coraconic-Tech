@@ -9,6 +9,8 @@
 
 package aestastel.coraconic.common.machine;
 
+import java.util.Locale;
+
 /**
  * 机器技术等级。
  *
@@ -37,6 +39,21 @@ public enum MachineTier {
   /** {@return 稳定的等级 ID，用于翻译键和配置} */
   public String id() {
     return this.id;
+  }
+
+  /**
+   * {@return 首字母大写、其余小写的显示名}
+   *
+   * <p>用于 CLI 等英文文本，避免直接输出枚举常量名。该方法只处理单个
+   * 单词的枚举名，例如 {@code PRIMITIVE} 返回 {@code Primitive}。
+   *
+   * <p>Returns the display name with only the first letter capitalized. It is
+   * intended for English CLI text instead of exposing the raw enum name; for
+   * example, {@code PRIMITIVE} becomes {@code Primitive}.
+   */
+  public String displayName() {
+    String name = this.name().toLowerCase(Locale.ROOT);
+    return Character.toUpperCase(name.charAt(0)) + name.substring(1);
   }
 
   /** {@return 等级索引，数值越大等级越高} */

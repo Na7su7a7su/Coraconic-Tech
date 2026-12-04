@@ -28,7 +28,8 @@ public record HeatGeneratorProfile(
   int heatPerTick,
   int fePerHeat,
   int passiveGenerationPerLava,
-  int mixBonusPerLava
+  int mixBonusPerLava,
+  boolean supportsExtendedHeatSources
 ) implements MachineProfile {
 
   public HeatGeneratorProfile {

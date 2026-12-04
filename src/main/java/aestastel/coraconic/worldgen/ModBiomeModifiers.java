@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.common.world.BiomeModifier;
@@ -58,6 +59,10 @@ public class ModBiomeModifiers {
   /** 向末地群系添加黄昏矿石生成的修饰器键。 / Biome modifier key adding dusk ore to end biomes. */
   public static final ResourceKey<BiomeModifier> ADD_END_DUSK_ORE =
     registerKey("add_end_dusk_ore");
+
+  /** 向指定主世界群系添加黄昏花生成的修饰器键。 / Biome modifier key adding dusk flowers to target biomes. */
+  public static final ResourceKey<BiomeModifier> ADD_DUSK_FLOWER =
+    registerKey("add_dusk_flower");
 
   /**
    * 引导注册所有群系修饰器。
@@ -153,6 +158,24 @@ public class ModBiomeModifiers {
           )
         ),
         GenerationStep.Decoration.UNDERGROUND_ORES
+      )
+    );
+
+    // 仅在平原、森林、丛林与繁花森林的地表植被阶段注入黄昏花。
+    // Inject dusk flowers only in Plains, Forest, Jungle, and Flower Forest during VEGETAL_DECORATION.
+    context.register(
+      ADD_DUSK_FLOWER,
+      new BiomeModifiers.AddFeaturesBiomeModifier(
+        HolderSet.direct(
+          biomes.getOrThrow(Biomes.PLAINS),
+          biomes.getOrThrow(Biomes.FOREST),
+          biomes.getOrThrow(Biomes.JUNGLE),
+          biomes.getOrThrow(Biomes.FLOWER_FOREST)
+        ),
+        HolderSet.direct(
+          placedFeatures.getOrThrow(ModPlacementFeature.DUSK_FLOWER_PLACED_KEY)
+        ),
+        GenerationStep.Decoration.VEGETAL_DECORATION
       )
     );
   }

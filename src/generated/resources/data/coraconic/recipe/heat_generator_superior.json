@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:ingots/emberaconic"
+    },
+    "C": {
+      "item": "coraconic:superior_computation_circuit"
+    },
+    "E": {
+      "item": "coraconic:energy_center_chip_superior"
+    },
+    "H": {
+      "item": "coraconic:heat_generator_ascendant"
+    },
+    "O": {
+      "item": "coraconic:emberaconic_core"
+    },
+    "V": {
+      "tag": "c:ingots/aviraconic"
+    }
+  },
+  "pattern": [
+    "BCB",
+    "VHV",
+    "OEO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:heat_generator_superior"
+  }
+}

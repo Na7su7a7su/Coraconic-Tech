@@ -20,10 +20,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * 核龙科技主创造物品栏。
  *
- * <p>按现有顺序展示材料、核心、矿石、存储单元、机器与发电机。
+ * <p>按现有顺序展示材料、核心、矿石、植物与存储单元；加工机器与发电机已独立至
+ * {@link CoraconicTechMachineCreativeTab}。
  *
- * <p>Main Coraconic Tech creative tab. It keeps the existing order for
- * materials, cores, ores, storage units, machines, and generators.
+ * <p>Main Coraconic Tech creative tab. Displays materials, cores, ores, plants,
+ * and storage units; processing machines and generators live in
+ * {@link CoraconicTechMachineCreativeTab}.
  */
 public final class CoraconicTechCreativeTab {
 
@@ -87,6 +89,7 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.AVIRACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.PLUME_OF_DUSK);
+          output.accept(ModBlocks.DUSK_FLOWER.get());
           output.accept(ModBlocks.TIN_BLOCK.get());
           output.accept(ModBlocks.LEAD_BLOCK.get());
           output.accept(ModBlocks.SILVER_BLOCK.get());
@@ -112,45 +115,6 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
-          output.accept(ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get());
-          output.accept(ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
-          output.accept(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get());
-          output.accept(
-            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
-          );
-          output.accept(
-            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
-          );
-          output.accept(
-            ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get()
-          );
-          output.accept(
-            ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()
-          );
-          output.accept(
-            ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
-          );
-          output.accept(
-            ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
-          );
-          output.accept(
-            ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()
-          );
-          output.accept(
-            ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get()
-          );
-          output.accept(
-            ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get()
-          );
-          output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
-          output.accept(ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get());
-          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE.get());
-          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_ENHANCED.get());
-          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_ASCENDANT.get());
-          output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_SUPERIOR.get());
-          output.accept(ModBlocks.SOLAR_GENERATOR_ENHANCED.get());
-          output.accept(ModBlocks.SOLAR_GENERATOR_ASCENDANT.get());
-          output.accept(ModBlocks.SOLAR_GENERATOR_SUPERIOR.get());
         })
         .build()
     );

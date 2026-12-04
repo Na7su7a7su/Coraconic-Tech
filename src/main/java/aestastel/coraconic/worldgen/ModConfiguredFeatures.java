@@ -15,6 +15,7 @@ import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.features.FeatureUtils;
+import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -22,6 +23,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
@@ -54,6 +58,11 @@ public class ModConfiguredFeatures {
   public static final ResourceKey<
     ConfiguredFeature<?, ?>
   > END_DUSK_ORE_FEATURE = createKey("end_dusk_ore_feature");
+
+  /** 黄昏花簇配置特征键。 / Configured feature key for dusk flower patches. */
+  public static final ResourceKey<
+    ConfiguredFeature<?, ?>
+  > DUSK_FLOWER_FEATURE = createKey("dusk_flower_feature");
 
   /**
    * 引导注册所有配置特征。
@@ -172,6 +181,24 @@ public class ModConfiguredFeatures {
       END_DUSK_ORE_FEATURE,
       Feature.ORE,
       new OreConfiguration(endTargetsDusk, 3)
+    );
+    // 注册黄昏花簇配置：小规模花簇（12 次尝试，水平半径 4、垂直半径 2），仅替换空气方块。
+    // Register dusk flower patch configuration: small sparse patches (12 tries, spread 4x2) into empty blocks.
+    FeatureUtils.register(
+      context,
+      DUSK_FLOWER_FEATURE,
+      Feature.FLOWER,
+      new RandomPatchConfiguration(
+        12,
+        4,
+        2,
+        PlacementUtils.onlyWhenEmpty(
+          Feature.SIMPLE_BLOCK,
+          new SimpleBlockConfiguration(
+            BlockStateProvider.simple(ModBlocks.DUSK_FLOWER.get())
+          )
+        )
+      )
     );
   }
 

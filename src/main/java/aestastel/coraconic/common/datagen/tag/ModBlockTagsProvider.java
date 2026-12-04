@@ -203,5 +203,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.AVIRACONIC_METAL_BLOCK.get(),
       ModBlocks.EMBERACONIC_METAL_BLOCK.get()
     );
+
+    // 黄昏花及花盆变体接入原版小型花朵与花盆标签。
+    // Register Dusk Flower and its potted variant under vanilla small flowers and flower pots tags.
+    tag(BlockTags.SMALL_FLOWERS).add(ModBlocks.DUSK_FLOWER.get());
+    tag(BlockTags.FLOWER_POTS).add(ModBlocks.POTTED_DUSK_FLOWER.get());
   }
 }

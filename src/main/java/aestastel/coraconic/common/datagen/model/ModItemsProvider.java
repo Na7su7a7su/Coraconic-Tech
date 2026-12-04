@@ -10,7 +10,9 @@
 package aestastel.coraconic.common.datagen.model;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.item.ModItems;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DiggerItem;
@@ -46,7 +48,16 @@ public class ModItemsProvider extends ItemModelProvider {
       ? extends Item
     > holder : ModItems.ITEMS.getEntries()) {
       Item item = holder.get();
-      if (item instanceof BlockItem blockItem) {
+      if (item == ModBlocks.DUSK_FLOWER.asItem()) {
+        // 黄昏花物品使用与原版花朵一致的平面生成模型，直接引用方块贴图。
+        // Dusk Flower uses a flat item/generated model backed by its block texture.
+        singleTexture(
+          BuiltInRegistries.ITEM.getKey(item).getPath(),
+          mcLoc("item/generated"),
+          "layer0",
+          modLoc("block/dusk_flower")
+        );
+      } else if (item instanceof BlockItem blockItem) {
         // 方块物品继承方块模型，避免重复定义。
         // Block items inherit their block model to avoid duplicate definitions.
         simpleBlockItem(blockItem.getBlock());

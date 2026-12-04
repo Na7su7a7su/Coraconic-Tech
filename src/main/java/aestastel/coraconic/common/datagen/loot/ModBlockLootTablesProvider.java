@@ -173,6 +173,18 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       ModBlocks.HEAT_GENERATOR_PRIMITIVE.get(),
       createBlockEntityDataDrop(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get())
     );
+    add(
+      ModBlocks.HEAT_GENERATOR_ENHANCED.get(),
+      createBlockEntityDataDrop(ModBlocks.HEAT_GENERATOR_ENHANCED.get())
+    );
+    add(
+      ModBlocks.HEAT_GENERATOR_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.HEAT_GENERATOR_ASCENDANT.get())
+    );
+    add(
+      ModBlocks.HEAT_GENERATOR_SUPERIOR.get(),
+      createBlockEntityDataDrop(ModBlocks.HEAT_GENERATOR_SUPERIOR.get())
+    );
 
     // 太阳能发电机：掉落自身并复制缓存能量；输出槽内容在方块移除时单独掉落。
     // Solar generator: drops itself with buffered energy; output-slot contents
@@ -235,6 +247,24 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     add(ModBlocks.DEEPSLATE_DUSK_ORE.get(), this::createDuskOreDrops);
     add(ModBlocks.NETHER_DUSK_ORE.get(), this::createDuskOreDrops);
     add(ModBlocks.END_DUSK_ORE.get(), this::createDuskOreDrops);
+
+    // 黄昏花：精准采集或剪刀掉落黄昏花本体，否则掉落 1 个黄昏羽毛；盆栽掉落空花盆与黄昏花。
+    // Dusk flower: silk touch or shears drops the flower itself; otherwise 1 Plume of Dusk.
+    add(
+      ModBlocks.DUSK_FLOWER.get(),
+      block ->
+        createSilkTouchOrShearsDispatchTable(
+          block,
+          (LootPoolEntryContainer.Builder<?>) applyExplosionCondition(
+            block,
+            LootItem.lootTableItem(ModItems.PLUME_OF_DUSK.get())
+          )
+        )
+    );
+    add(
+      ModBlocks.POTTED_DUSK_FLOWER.get(),
+      createPotFlowerItemTable(ModBlocks.DUSK_FLOWER.get())
+    );
   }
 
   /**

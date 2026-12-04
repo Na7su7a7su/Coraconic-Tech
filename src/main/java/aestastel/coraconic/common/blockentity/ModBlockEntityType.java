@@ -300,6 +300,57 @@ public class ModBlockEntityType {
   );
 
   /**
+   * 热力发电机 强化。
+   *
+   * <p>Heat Generator Enhanced.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<HeatGeneratorBlockEntity>
+  > HEAT_GENERATOR_ENHANCED_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "heat_generator_enhanced_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createHeatGeneratorBlockEntity,
+        ModBlocks.HEAT_GENERATOR_ENHANCED.get()
+      ).build(null)
+  );
+
+  /**
+   * 热力发电机 跃升。
+   *
+   * <p>Heat Generator Ascendant.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<HeatGeneratorBlockEntity>
+  > HEAT_GENERATOR_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "heat_generator_ascendant_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createHeatGeneratorBlockEntity,
+        ModBlocks.HEAT_GENERATOR_ASCENDANT.get()
+      ).build(null)
+  );
+
+  /**
+   * 热力发电机 卓越。
+   *
+   * <p>Heat Generator Superior.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<HeatGeneratorBlockEntity>
+  > HEAT_GENERATOR_SUPERIOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "heat_generator_superior_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createHeatGeneratorBlockEntity,
+        ModBlocks.HEAT_GENERATOR_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /**
    * 太阳能发电机 初始至卓越：共用方块实体逻辑，等级由所属方块提供。
    *
    * <p>Solar Generators Primitive–Superior: shared block entity logic with the tier

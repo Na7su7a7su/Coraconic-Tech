@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/enhanced_machine_bottom",
+    "east": "coraconic:block/enhanced_heat_generator_left_on",
+    "north": "coraconic:block/enhanced_heat_generator_front_on",
+    "particle": "coraconic:block/enhanced_heat_generator_front_on",
+    "south": "coraconic:block/enhanced_heat_generator_back_on",
+    "up": "coraconic:block/enhanced_heat_generator_top_on",
+    "west": "coraconic:block/enhanced_heat_generator_right_on"
+  }
+}

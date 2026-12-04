@@ -201,6 +201,75 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .unlockedBy("has_furnace", has(Blocks.FURNACE))
       .save(recipeOutput);
 
+    // 热力发电机 强化：初始热力发电机升级，搭配钢锭、琥珀金与强化核心组件。
+    // Heat Generator Enhanced: upgrades Heat Generator Primitive with steel,
+    // amber gold, enhanced computation circuit, coraconic core, and enhanced chip.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.HEAT_GENERATOR_ENHANCED,
+      1
+    )
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('A', ModItemTags.INGOTS_AMBER_GOLD)
+      .define('H', ModBlocks.HEAT_GENERATOR_PRIMITIVE)
+      .define('C', ModItems.ENHANCED_COMPUTATION_CIRCUIT.get())
+      .define('O', ModItems.CORACONIC_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_ENHANCED.get())
+      .pattern("ACA")
+      .pattern("SHS")
+      .pattern("OEO")
+      .unlockedBy(
+        "has_heat_generator_primitive",
+        has(ModBlocks.HEAT_GENERATOR_PRIMITIVE)
+      )
+      .save(recipeOutput);
+
+    // 热力发电机 跃升：强化热力发电机升级，搭配玫瑰金、核龙金属与跃升核心组件。
+    // Heat Generator Ascendant: upgrades Heat Generator Enhanced with rose gold,
+    // coraconic metal, ascendant circuit, aviraconic core, and ascendant chip.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.HEAT_GENERATOR_ASCENDANT,
+      1
+    )
+      .define('R', ModItemTags.INGOTS_ROSE_GOLD)
+      .define('M', ModItemTags.INGOTS_CORACONIC)
+      .define('H', ModBlocks.HEAT_GENERATOR_ENHANCED)
+      .define('C', ModItems.ASCENDANT_COMPUTATION_CIRCUIT.get())
+      .define('O', ModItems.AVIRACONIC_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_ASCENDANT.get())
+      .pattern("RCR")
+      .pattern("MHM")
+      .pattern("OEO")
+      .unlockedBy(
+        "has_heat_generator_enhanced",
+        has(ModBlocks.HEAT_GENERATOR_ENHANCED)
+      )
+      .save(recipeOutput);
+
+    // 热力发电机 卓越：跃升热力发电机升级，搭配腾龙金属、烬龙金属与卓越核心组件。
+    // Heat Generator Superior: upgrades Heat Generator Ascendant with aviraconic
+    // metal, emberaconic metal, superior circuit, emberaconic core, and superior chip.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.HEAT_GENERATOR_SUPERIOR,
+      1
+    )
+      .define('V', ModItemTags.INGOTS_AVIRACONIC)
+      .define('B', ModItemTags.INGOTS_EMBERACONIC)
+      .define('H', ModBlocks.HEAT_GENERATOR_ASCENDANT)
+      .define('C', ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get())
+      .define('O', ModItems.EMBERACONIC_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get())
+      .pattern("BCB")
+      .pattern("VHV")
+      .pattern("OEO")
+      .unlockedBy(
+        "has_heat_generator_ascendant",
+        has(ModBlocks.HEAT_GENERATOR_ASCENDANT)
+      )
+      .save(recipeOutput);
+
     // 合金仪 初始：铜锭、锡锭、熔炉、铁锭、常金属核心与能量中心芯片 初始。
     // Alloying Machine Primitive: copper, tin, a furnace, iron, a common
     // metal core, and a Primitive Energy Center Chip.

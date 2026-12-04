@@ -19,11 +19,19 @@ import aestastel.coraconic.common.menu.ModMenuType;
 import aestastel.coraconic.common.network.ModNetwork;
 import aestastel.coraconic.common.recipe.ModRecipes;
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SuspiciousStewEffects;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.slf4j.Logger;
 
@@ -68,7 +76,48 @@ public class CoraconicTech {
    * be attached here later.
    */
   private void commonSetup(FMLCommonSetupEvent event) {
+    event.enqueueWork(() -> {
+      ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(
+        ModBlocks.DUSK_FLOWER.getId(),
+        ModBlocks.POTTED_DUSK_FLOWER
+      );
+    });
     LOGGER.info("Coraconic Tech common setup initialized");
+  }
+
+  /**
+   * 迷之炖菜补强：原版 {@link SuspiciousStewEffects} 仅保存效果与时长（固定 I 级），
+   * 当食用包含黄昏花 150s 伤害吸收的迷之炖菜时将其提升至 IV 级。
+   *
+   * <p>Upgrades Dusk Flower suspicious stew to Absorption IV (150s) on finish,
+   * since vanilla {@link SuspiciousStewEffects.Entry} has no amplifier field.
+   */
+  @SubscribeEvent
+  public void onItemUseFinish(LivingEntityUseItemEvent.Finish event) {
+    if (
+      event.getEntity().level().isClientSide() ||
+      !event.getItem().is(Items.SUSPICIOUS_STEW)
+    ) {
+      return;
+    }
+    SuspiciousStewEffects stewEffects = event
+      .getItem()
+      .getOrDefault(
+        DataComponents.SUSPICIOUS_STEW_EFFECTS,
+        SuspiciousStewEffects.EMPTY
+      );
+    boolean hasDuskFlowerAbsorption = stewEffects
+      .effects()
+      .stream()
+      .anyMatch(
+        entry ->
+          entry.effect().is(MobEffects.ABSORPTION) && entry.duration() == 3000
+      );
+    if (hasDuskFlowerAbsorption) {
+      event
+        .getEntity()
+        .addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 3000, 3));
+    }
   }
 
   /**

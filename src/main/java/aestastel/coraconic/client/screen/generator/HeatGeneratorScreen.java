@@ -154,14 +154,18 @@ public class HeatGeneratorScreen
   }
 
   private void renderCli(GuiGraphics graphics) {
+    String tierName = this.menu.getTier().displayName();
+    String sourceLabel = this.menu.supportsExtendedHeatSources()
+      ? " | HeatSrc "
+      : " | Lava ";
     String[] lines = {
       ">Heat Energy Generating System",
-      ">Generation Primitive - Version " + modVersion(),
+      ">Generation " + tierName + " - Version " + modVersion(),
       ">Power: " + this.menu.getCurrentGeneration() + " FE/t",
       ">Mode: " + this.menu.getMode().displayName(),
       ">Heat " +
         this.menu.getHeat() +
-        " | Lava " +
+        sourceLabel +
         this.menu.getAdjacentLavaCount(),
     };
 

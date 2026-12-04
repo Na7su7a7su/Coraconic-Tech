@@ -34,6 +34,9 @@ public final class ModCreativeModeTabs {
   public static final Supplier<CreativeModeTab> CORACONIC_TECH =
     CoraconicTechCreativeTab.register(CREATIVE_MODE_TABS);
 
+  public static final Supplier<CreativeModeTab> CORACONIC_TECH_MACHINE =
+    CoraconicTechMachineCreativeTab.register(CREATIVE_MODE_TABS);
+
   public static final Supplier<CreativeModeTab> CORACONIC_TECH_TOOL =
     CoraconicTechToolCreativeTab.register(CREATIVE_MODE_TABS);
 

@@ -17,10 +17,13 @@ import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
@@ -206,6 +209,28 @@ public class ModBlocks {
         BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE)
           .requiresCorrectToolForDrops()
           .lightLevel(state -> 14)
+      )
+  );
+  /** 黄昏花：13 级光照；迷之炖菜记录 150s 伤害吸收（IV 级在食用完成事件中提升）。 */
+  public static final DeferredBlock<Block> DUSK_FLOWER = registerBlocks(
+    "dusk_flower",
+    () ->
+      new FlowerBlock(
+        MobEffects.ABSORPTION,
+        150.0F,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY)
+          .lightLevel(state -> 13)
+      )
+  );
+  /** 黄昏花盆栽变体：同步保留 13 级光照，不单独生成方块物品。 */
+  public static final DeferredBlock<Block> POTTED_DUSK_FLOWER = BLOCK.register(
+    "potted_dusk_flower",
+    () ->
+      new FlowerPotBlock(
+        () -> (FlowerPotBlock) Blocks.FLOWER_POT,
+        ModBlocks.DUSK_FLOWER,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+          .lightLevel(state -> 13)
       )
   );
   public static final DeferredBlock<Block> ITEM_STORAGE_UNIT_PRIMITIVE =
@@ -429,9 +454,43 @@ public class ModBlocks {
       new HeatGeneratorBlock(
         BlockBehaviour.Properties.of()
           .strength(3.0F, 6.0F)
-          .sound(SoundType.METAL),
+          .sound(SoundType.METAL)
+          .lightLevel(state -> state.getValue(HeatGeneratorBlock.LIT) ? 13 : 0),
         () -> ModBlockEntityType.HEAT_GENERATOR_PRIMITIVE_ENTITY.get(),
         MachineProfiles.HEAT_GENERATOR_PRIMITIVE
+      )
+    );
+  public static final DeferredBlock<Block> HEAT_GENERATOR_ENHANCED =
+    registerBlocks("heat_generator_enhanced", () ->
+      new HeatGeneratorBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.0F, 6.0F)
+          .sound(SoundType.METAL)
+          .lightLevel(state -> state.getValue(HeatGeneratorBlock.LIT) ? 13 : 0),
+        () -> ModBlockEntityType.HEAT_GENERATOR_ENHANCED_ENTITY.get(),
+        MachineProfiles.HEAT_GENERATOR_ENHANCED
+      )
+    );
+  public static final DeferredBlock<Block> HEAT_GENERATOR_ASCENDANT =
+    registerBlocks("heat_generator_ascendant", () ->
+      new HeatGeneratorBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.0F, 6.0F)
+          .sound(SoundType.METAL)
+          .lightLevel(state -> state.getValue(HeatGeneratorBlock.LIT) ? 13 : 0),
+        () -> ModBlockEntityType.HEAT_GENERATOR_ASCENDANT_ENTITY.get(),
+        MachineProfiles.HEAT_GENERATOR_ASCENDANT
+      )
+    );
+  public static final DeferredBlock<Block> HEAT_GENERATOR_SUPERIOR =
+    registerBlocks("heat_generator_superior", () ->
+      new HeatGeneratorBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.0F, 6.0F)
+          .sound(SoundType.METAL)
+          .lightLevel(state -> state.getValue(HeatGeneratorBlock.LIT) ? 13 : 0),
+        () -> ModBlockEntityType.HEAT_GENERATOR_SUPERIOR_ENTITY.get(),
+        MachineProfiles.HEAT_GENERATOR_SUPERIOR
       )
     );
   public static final DeferredBlock<Block> SOLAR_GENERATOR_PRIMITIVE = registerBlocks(
