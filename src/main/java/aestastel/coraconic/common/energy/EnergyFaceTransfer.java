@@ -40,7 +40,11 @@ public final class EnergyFaceTransfer {
     Direction side
   ) {
     BlockPos neighbourPos = pos.relative(side);
-    if (!(level.getBlockEntity(neighbourPos) instanceof EnergyFaceConfigurable)) {
+    if (
+      !(level.getBlockEntity(neighbourPos) instanceof
+        EnergyFaceConfigurable configurable) ||
+      !configurable.performsActiveEnergyTransfer()
+    ) {
       return true;
     }
     return pos.asLong() < neighbourPos.asLong();

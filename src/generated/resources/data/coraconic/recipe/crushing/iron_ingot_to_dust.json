@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 20,
+  "ingredient": {
+    "tag": "c:ingots/iron"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:iron_dust"
+  },
+  "time": 10
+}

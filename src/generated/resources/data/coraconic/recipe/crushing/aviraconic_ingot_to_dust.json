@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 20,
+  "ingredient": {
+    "tag": "c:ingots/aviraconic"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:aviraconic_metal_dust"
+  },
+  "time": 10
+}

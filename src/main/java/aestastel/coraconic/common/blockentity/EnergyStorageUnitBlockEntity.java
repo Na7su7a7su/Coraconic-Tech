@@ -288,6 +288,11 @@ public class EnergyStorageUnitBlockEntity
     return this.faceModes.getDefaultMode();
   }
 
+  @Override
+  public boolean performsActiveEnergyTransfer() {
+    return true;
+  }
+
   /**
    * 每个服务器 tick 处理六个面的主动能量搬运。
    *

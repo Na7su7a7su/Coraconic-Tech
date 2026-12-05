@@ -63,6 +63,29 @@ public class ModItemTags {
     "nuggets/amber_gold"
   );
 
+  public static final TagKey<Item> DUSTS_TIN = commonTag("dusts/tin");
+  public static final TagKey<Item> DUSTS_LEAD = commonTag("dusts/lead");
+  public static final TagKey<Item> DUSTS_SILVER = commonTag("dusts/silver");
+  public static final TagKey<Item> DUSTS_IRON = commonTag("dusts/iron");
+  public static final TagKey<Item> DUSTS_COPPER = commonTag("dusts/copper");
+  public static final TagKey<Item> DUSTS_GOLD = commonTag("dusts/gold");
+  public static final TagKey<Item> DUSTS_AMBER_GOLD = commonTag(
+    "dusts/amber_gold"
+  );
+  public static final TagKey<Item> DUSTS_ROSE_GOLD = commonTag(
+    "dusts/rose_gold"
+  );
+  public static final TagKey<Item> DUSTS_STEEL = commonTag("dusts/steel");
+  public static final TagKey<Item> DUSTS_CORACONIC = commonTag(
+    "dusts/coraconic"
+  );
+  public static final TagKey<Item> DUSTS_AVIRACONIC = commonTag(
+    "dusts/aviraconic"
+  );
+  public static final TagKey<Item> DUSTS_EMBERACONIC = commonTag(
+    "dusts/emberaconic"
+  );
+
   public static final TagKey<Item> RAW_MATERIALS_TIN = commonTag(
     "raw_materials/tin"
   );

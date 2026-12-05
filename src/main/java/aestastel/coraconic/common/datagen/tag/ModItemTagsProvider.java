@@ -109,6 +109,38 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.NUGGETS_ROSE_GOLD)
       .addTag(ModItemTags.NUGGETS_AMBER_GOLD);
 
+    // 金属粉：注册具体金属标签，并挂到 c:dusts 父标签。
+    // Dusts: register metal-specific tags and attach them to the c:dusts parent tag.
+    tag(ModItemTags.DUSTS_TIN).add(ModItems.TIN_DUST.get());
+    tag(ModItemTags.DUSTS_LEAD).add(ModItems.LEAD_DUST.get());
+    tag(ModItemTags.DUSTS_SILVER).add(ModItems.SILVER_DUST.get());
+    tag(ModItemTags.DUSTS_IRON).add(ModItems.IRON_DUST.get());
+    tag(ModItemTags.DUSTS_COPPER).add(ModItems.COPPER_DUST.get());
+    tag(ModItemTags.DUSTS_GOLD).add(ModItems.GOLD_DUST.get());
+    tag(ModItemTags.DUSTS_AMBER_GOLD).add(ModItems.AMBER_GOLD_DUST.get());
+    tag(ModItemTags.DUSTS_ROSE_GOLD).add(ModItems.ROSE_GOLD_DUST.get());
+    tag(ModItemTags.DUSTS_STEEL).add(ModItems.STEEL_DUST.get());
+    tag(ModItemTags.DUSTS_CORACONIC).add(ModItems.CORACONIC_METAL_DUST.get());
+    tag(ModItemTags.DUSTS_AVIRACONIC).add(
+      ModItems.AVIRACONIC_METAL_DUST.get()
+    );
+    tag(ModItemTags.DUSTS_EMBERACONIC).add(
+      ModItems.EMBERACONIC_METAL_DUST.get()
+    );
+    tag(Tags.Items.DUSTS)
+      .addTag(ModItemTags.DUSTS_TIN)
+      .addTag(ModItemTags.DUSTS_LEAD)
+      .addTag(ModItemTags.DUSTS_SILVER)
+      .addTag(ModItemTags.DUSTS_IRON)
+      .addTag(ModItemTags.DUSTS_COPPER)
+      .addTag(ModItemTags.DUSTS_GOLD)
+      .addTag(ModItemTags.DUSTS_AMBER_GOLD)
+      .addTag(ModItemTags.DUSTS_ROSE_GOLD)
+      .addTag(ModItemTags.DUSTS_STEEL)
+      .addTag(ModItemTags.DUSTS_CORACONIC)
+      .addTag(ModItemTags.DUSTS_AVIRACONIC)
+      .addTag(ModItemTags.DUSTS_EMBERACONIC);
+
     // 粗矿：注册粗锡/粗铅并挂到 c:raw_materials 父标签。
     // Raw materials: register raw tin/lead and attach them to the c:raw_materials parent tag.
     tag(ModItemTags.RAW_MATERIALS_TIN).add(ModItems.RAW_TIN.get());

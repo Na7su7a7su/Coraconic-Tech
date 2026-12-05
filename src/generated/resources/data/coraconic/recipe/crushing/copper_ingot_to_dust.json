@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 20,
+  "ingredient": {
+    "tag": "c:ingots/copper"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:copper_dust"
+  },
+  "time": 10
+}

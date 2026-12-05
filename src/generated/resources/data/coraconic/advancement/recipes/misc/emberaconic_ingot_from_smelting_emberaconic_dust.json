@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_emberaconic_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:dusts/emberaconic"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "coraconic:emberaconic_ingot_from_smelting_emberaconic_dust"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_emberaconic_dust"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "coraconic:emberaconic_ingot_from_smelting_emberaconic_dust"
+    ]
+  }
+}

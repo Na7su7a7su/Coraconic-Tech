@@ -10,16 +10,21 @@
 package aestastel.coraconic.common.datagen.recipe;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.recipe.CrushingRecipe;
+import aestastel.coraconic.common.tag.ModItemTags;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * 粉碎配方生成器：只负责粉碎仪配方。
@@ -47,6 +52,47 @@ public class ModCrushingRecipesProvider extends RecipeProvider {
       new CrushingRecipe(
         Ingredient.of(Items.COBBLESTONE),
         new ItemStack(Items.GRAVEL),
+        20,
+        10
+      ),
+      null
+    );
+
+    // 金属锭粉碎为对应金属粉（1:1）。
+    // Crush metal ingots into their corresponding metal dusts (1:1).
+    registerIngotToDust(recipeOutput, "tin", ModItemTags.INGOTS_TIN, ModItems.TIN_DUST.get());
+    registerIngotToDust(recipeOutput, "lead", ModItemTags.INGOTS_LEAD, ModItems.LEAD_DUST.get());
+    registerIngotToDust(recipeOutput, "silver", ModItemTags.INGOTS_SILVER, ModItems.SILVER_DUST.get());
+    registerIngotToDust(recipeOutput, "iron", Tags.Items.INGOTS_IRON, ModItems.IRON_DUST.get());
+    registerIngotToDust(recipeOutput, "copper", Tags.Items.INGOTS_COPPER, ModItems.COPPER_DUST.get());
+    registerIngotToDust(recipeOutput, "gold", Tags.Items.INGOTS_GOLD, ModItems.GOLD_DUST.get());
+    registerIngotToDust(recipeOutput, "amber_gold", ModItemTags.INGOTS_AMBER_GOLD, ModItems.AMBER_GOLD_DUST.get());
+    registerIngotToDust(recipeOutput, "rose_gold", ModItemTags.INGOTS_ROSE_GOLD, ModItems.ROSE_GOLD_DUST.get());
+    registerIngotToDust(recipeOutput, "steel", ModItemTags.INGOTS_STEEL, ModItems.STEEL_DUST.get());
+    registerIngotToDust(recipeOutput, "coraconic", ModItemTags.INGOTS_CORACONIC, ModItems.CORACONIC_METAL_DUST.get());
+    registerIngotToDust(recipeOutput, "aviraconic", ModItemTags.INGOTS_AVIRACONIC, ModItems.AVIRACONIC_METAL_DUST.get());
+    registerIngotToDust(recipeOutput, "emberaconic", ModItemTags.INGOTS_EMBERACONIC, ModItems.EMBERACONIC_METAL_DUST.get());
+  }
+
+  /**
+   * 注册单个“金属锭 -> 金属粉”1:1 粉碎配方。
+   *
+   * <p>Registers a 1:1 metal ingot to metal dust crushing recipe.
+   */
+  private void registerIngotToDust(
+    RecipeOutput recipeOutput,
+    String material,
+    TagKey<Item> ingotTag,
+    Item dust
+  ) {
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "crushing/" + material + "_ingot_to_dust"
+      ),
+      new CrushingRecipe(
+        Ingredient.of(ingotTag),
+        new ItemStack(dust),
         20,
         10
       ),

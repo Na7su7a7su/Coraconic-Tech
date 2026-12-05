@@ -19,6 +19,9 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 
 /**
@@ -215,6 +218,58 @@ public class ModSmeltingRecipesProvider extends RecipeProvider {
       .save(
         recipeOutput,
         CoraconicTech.MODID + ":clear_wafer_from_smelting_wafer"
+      );
+
+    // 金属粉：熔炉（同步支持熔炼冶金仪）与高炉均可冶炼为对应金属锭（1:1）。
+    // Metal dusts: smelt (also used by the smelting metallurgy machine) or blast into ingots (1:1).
+    registerDustToIngot(recipeOutput, "tin", ModItemTags.DUSTS_TIN, ModItems.TIN_INGOT.get());
+    registerDustToIngot(recipeOutput, "lead", ModItemTags.DUSTS_LEAD, ModItems.LEAD_INGOT.get());
+    registerDustToIngot(recipeOutput, "silver", ModItemTags.DUSTS_SILVER, ModItems.SILVER_INGOT.get());
+    registerDustToIngot(recipeOutput, "iron", ModItemTags.DUSTS_IRON, Items.IRON_INGOT);
+    registerDustToIngot(recipeOutput, "copper", ModItemTags.DUSTS_COPPER, Items.COPPER_INGOT);
+    registerDustToIngot(recipeOutput, "gold", ModItemTags.DUSTS_GOLD, Items.GOLD_INGOT);
+    registerDustToIngot(recipeOutput, "amber_gold", ModItemTags.DUSTS_AMBER_GOLD, ModItems.AMBER_GOLD_INGOT.get());
+    registerDustToIngot(recipeOutput, "rose_gold", ModItemTags.DUSTS_ROSE_GOLD, ModItems.ROSE_GOLD_INGOT.get());
+    registerDustToIngot(recipeOutput, "steel", ModItemTags.DUSTS_STEEL, ModItems.STEEL_INGOT.get());
+    registerDustToIngot(recipeOutput, "coraconic", ModItemTags.DUSTS_CORACONIC, ModItems.CORACONIC_METAL_INGOT.get());
+    registerDustToIngot(recipeOutput, "aviraconic", ModItemTags.DUSTS_AVIRACONIC, ModItems.AVIRACONIC_METAL_INGOT.get());
+    registerDustToIngot(recipeOutput, "emberaconic", ModItemTags.DUSTS_EMBERACONIC, ModItems.EMBERACONIC_METAL_INGOT.get());
+  }
+
+  /**
+   * 注册单个“金属粉 -> 金属锭”1:1 熔炼（含熔炼冶金仪/熔炉）与高炉配方。
+   *
+   * <p>Registers 1:1 smelting (for furnace and smelting metallurgy machine) and blasting recipes from dust to ingot.
+   */
+  private void registerDustToIngot(
+    RecipeOutput recipeOutput,
+    String material,
+    TagKey<Item> dustTag,
+    Item ingot
+  ) {
+    SimpleCookingRecipeBuilder.smelting(
+      Ingredient.of(dustTag),
+      RecipeCategory.MISC,
+      ingot,
+      0.7F,
+      200
+    )
+      .unlockedBy("has_" + material + "_dust", has(dustTag))
+      .save(
+        recipeOutput,
+        CoraconicTech.MODID + ":" + material + "_ingot_from_smelting_" + material + "_dust"
+      );
+    SimpleCookingRecipeBuilder.blasting(
+      Ingredient.of(dustTag),
+      RecipeCategory.MISC,
+      ingot,
+      0.7F,
+      100
+    )
+      .unlockedBy("has_" + material + "_dust", has(dustTag))
+      .save(
+        recipeOutput,
+        CoraconicTech.MODID + ":" + material + "_ingot_from_blasting_" + material + "_dust"
       );
   }
 }

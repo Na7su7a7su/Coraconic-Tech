@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 20,
+  "ingredient": {
+    "tag": "c:ingots/tin"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:tin_dust"
+  },
+  "time": 10
+}

@@ -409,6 +409,11 @@ public class HeatGeneratorBlockEntity
     return this.faceModes.getDefaultMode();
   }
 
+  @Override
+  public boolean performsActiveEnergyTransfer() {
+    return true;
+  }
+
   public long getEnergyStoredLong() {
     return this.energyStorage.getEnergyStoredLong();
   }

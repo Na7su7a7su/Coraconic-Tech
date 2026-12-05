@@ -59,6 +59,18 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.EMBERACONIC_METAL_NUGGET);
           output.accept(ModItems.ROSE_GOLD_NUGGET);
           output.accept(ModItems.AMBER_GOLD_NUGGET);
+          output.accept(ModItems.TIN_DUST);
+          output.accept(ModItems.LEAD_DUST);
+          output.accept(ModItems.SILVER_DUST);
+          output.accept(ModItems.IRON_DUST);
+          output.accept(ModItems.COPPER_DUST);
+          output.accept(ModItems.GOLD_DUST);
+          output.accept(ModItems.AMBER_GOLD_DUST);
+          output.accept(ModItems.ROSE_GOLD_DUST);
+          output.accept(ModItems.STEEL_DUST);
+          output.accept(ModItems.CORACONIC_METAL_DUST);
+          output.accept(ModItems.AVIRACONIC_METAL_DUST);
+          output.accept(ModItems.EMBERACONIC_METAL_DUST);
           output.accept(ModItems.COMMONMETAL_CORE);
           output.accept(ModItems.CORACONIC_CORE);
           output.accept(ModItems.AVIRACONIC_CORE);

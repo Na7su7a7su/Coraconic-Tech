@@ -134,6 +134,54 @@ public class ModItems {
     "amber_gold_nugget",
     () -> new Item(new Item.Properties())
   );
+  public static final DeferredItem<Item> TIN_DUST = ITEMS.register(
+    "tin_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> LEAD_DUST = ITEMS.register(
+    "lead_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> SILVER_DUST = ITEMS.register(
+    "silver_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> IRON_DUST = ITEMS.register(
+    "iron_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> COPPER_DUST = ITEMS.register(
+    "copper_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> GOLD_DUST = ITEMS.register(
+    "gold_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> AMBER_GOLD_DUST = ITEMS.register(
+    "amber_gold_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> ROSE_GOLD_DUST = ITEMS.register(
+    "rose_gold_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> STEEL_DUST = ITEMS.register(
+    "steel_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> CORACONIC_METAL_DUST =
+    ITEMS.register("coraconic_metal_dust", () ->
+      new Item(new Item.Properties())
+    );
+  public static final DeferredItem<Item> AVIRACONIC_METAL_DUST =
+    ITEMS.register("aviraconic_metal_dust", () ->
+      new Item(new Item.Properties())
+    );
+  public static final DeferredItem<Item> EMBERACONIC_METAL_DUST =
+    ITEMS.register("emberaconic_metal_dust", () ->
+      new Item(new Item.Properties().fireResistant())
+    );
   public static final DeferredItem<Item> CORACONIC_CORE = ITEMS.register(
     "coraconic_core",
     () -> new Item(new Item.Properties())

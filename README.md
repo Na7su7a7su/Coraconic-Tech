@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.12a`
-- 最近版本提交：`0.0.12a_A_261205_a`
-- 最后更新：2026-12-05
+- `mod_version`：`0.0.13a`
+- 最近版本提交：`0.0.13a_A_261205-261206_a-a`
+- 最后更新：2026-12-06
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.13a_A_261205-261206_a-a`：新增 12 种金属粉物品（含核龙、腾龙、烬龙金属粉）与 `c:dusts/*` 标签；通过粉碎仪实现金属锭 → 金属粉 1:1，通过熔炉、高炉与熔炼冶金仪实现金属粉 → 金属锭 1:1；修正能量面主动传输仲裁，使加工机器可被相邻发电机与能量存储单元主动供能；更新部分机器贴图；新增正版登录客户端运行配置 `runClientAuth`；主版本号提升为 `0.0.13a`。
 - `0.0.12a_A_261205_a`：热力发电机扩展至强化、跃升与卓越，跃升及卓越支持更多热源；新增黄昏花与盆栽黄昏花并接入世界生成；重构机器与发电机贴图为分等级分面模型（含热力发电机点亮模型），拆分机器创造栏；统一 CLI `Generation` 等级名称为首字母大写；补充配方、标签、掉落、四语名称与 GameTest；主版本号提升为 `0.0.12a`。
 - `0.0.11a_D_261202_e`：四种黄昏矿石方块增加光照等级 `14` 的自发光。
 - `0.0.11a_C_261202_d`：调整末地黄昏矿生成：替换目标改为精确匹配末地石，每区块尝试次数提升为 `12`，生成高度收紧为 `Y = 20 ~ 72`。
@@ -261,14 +262,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.12a`
-- Latest version commit: `0.0.12a_A_261205_a`
-- Last updated: 2026-12-05
+- `mod_version`: `0.0.13a`
+- Latest version commit: `0.0.13a_A_261205-261206_a-a`
+- Last updated: 2026-12-06
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.13a_A_261205-261206_a-a`: added 12 metal dust items (including Coraconic, Aviraconic, and Emberaconic Dust) with `c:dusts/*` tags; added 1:1 ingot-to-dust crushing and 1:1 dust-to-ingot smelting through the furnace, blast furnace, and Smelting-Metallurgy Machine; fixed active energy-face transfer arbitration so processing machines can be supplied by adjacent generators and energy storage units; refreshed several machine textures; added the authenticated `runClientAuth` run configuration; raised the main mod version to `0.0.13a`.
 - `0.0.12a_A_261205_a`: extended Heat Generators to Enhanced, Ascendant, and Superior, with extended heat sources on the upper tiers; added Dusk Flower and Potted Dusk Flower with world generation; reworked machine and generator textures into per-tier multi-face models (including lit Heat Generator models) and split the machines creative tab; normalized CLI `Generation` tier names to title case; added recipes, tags, loot, four-language names, and GameTests; raised the main mod version to `0.0.12a`.
 - `0.0.11a_D_261202_e`: made all four dusk ore variants emit light level `14`.
 - `0.0.11a_C_261202_d`: tuned end dusk ore generation to match End Stone exactly, raised the attempt count to `12` per chunk, and narrowed the height range to `Y = 20..72`.

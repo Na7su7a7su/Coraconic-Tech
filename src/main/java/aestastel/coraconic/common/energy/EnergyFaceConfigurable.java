@@ -41,6 +41,17 @@ public interface EnergyFaceConfigurable {
     return true;
   }
 
+  /**
+   * {@return 该方块实体是否会在 tick 中主动执行六面能量推拉}
+   *
+   * <p>发电机与能量存储单元返回 {@code true}，由 {@link EnergyFaceTransfer#ownsTransfer}
+   * 进行双端仲裁；被动耗能的加工机器返回 {@code false}，以便相邻发电机或能量单元
+   * 始终能主动向其任意方向供能。
+   */
+  default boolean performsActiveEnergyTransfer() {
+    return false;
+  }
+
   /** {@return 指定世界坐标方向的模式；{@code null} 表示不区分面} */
   default EnergyFaceMode getFaceMode(@Nullable Direction side) {
     if (side == null) {

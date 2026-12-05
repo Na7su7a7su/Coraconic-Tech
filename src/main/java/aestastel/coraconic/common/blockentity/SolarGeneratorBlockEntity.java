@@ -264,6 +264,11 @@ public class SolarGeneratorBlockEntity
     return this.faceModes.getDefaultMode();
   }
 
+  @Override
+  public boolean performsActiveEnergyTransfer() {
+    return true;
+  }
+
   private void transferFaces() {
     EnergyFaceTransfer.transferFaces(
       this.level,
