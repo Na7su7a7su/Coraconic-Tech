@@ -100,6 +100,29 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get(),
       createBlockEntityDataDrop(ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get())
     );
+    add(
+      ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get(),
+      createBlockEntityDataDrop(ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get())
+    );
+
+    // 流体存储单元：掉落自身并复制组件数据（流体与内部槽位）。
+    // Fluid storage units: drop themselves with component data (fluid and slots).
+    add(
+      ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get(),
+      createBlockEntityDataDrop(ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get())
+    );
+    add(
+      ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get(),
+      createBlockEntityDataDrop(ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get())
+    );
+    add(
+      ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get())
+    );
+    add(
+      ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get(),
+      createBlockEntityDataDrop(ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get())
+    );
 
     // 合金仪：掉落自身并复制缓存能量与四个槽位。
     // Alloying machine: drops itself with buffered energy and all four slots.

@@ -11,6 +11,7 @@ package aestastel.coraconic.common.datagen.model;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
+import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.machine.MachineTier;
@@ -64,9 +65,12 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         .getKey(blockObject)
         .getPath();
 
-      // 能量存储单元使用与物品存储单元同构的凹槽立体框架手写模型，并支持水平朝向。
-      // Energy storage units reference their hand-authored recessed-frame models with horizontal facing.
-      if (blockObject instanceof EnergyStorageUnitBlock) {
+      // 能量与流体存储单元使用与物品存储单元同构的凹槽立体框架手写模型，并支持水平朝向。
+      // Energy and fluid storage units reference their hand-authored recessed-frame models with horizontal facing.
+      if (
+        blockObject instanceof EnergyStorageUnitBlock ||
+        blockObject instanceof FluidStorageUnitBlock
+      ) {
         horizontalBlock(
           blockObject,
           models().getExistingFile(modLoc("block/" + path))

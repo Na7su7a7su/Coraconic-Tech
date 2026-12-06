@@ -164,6 +164,25 @@ public final class MachineProfiles {
       64_000_000L
     );
 
+  public static final EnergyStorageUnitProfile ENERGY_STORAGE_SUPERIOR =
+    new EnergyStorageUnitProfile(
+      MachineTier.SUPERIOR,
+      32_000_000_000L,
+      256_000_000L
+    );
+
+  public static final FluidStorageUnitProfile FLUID_STORAGE_PRIMITIVE =
+    new FluidStorageUnitProfile(MachineTier.PRIMITIVE, 25_600, 512);
+
+  public static final FluidStorageUnitProfile FLUID_STORAGE_ENHANCED =
+    new FluidStorageUnitProfile(MachineTier.ENHANCED, 512_000, 1_024);
+
+  public static final FluidStorageUnitProfile FLUID_STORAGE_ASCENDANT =
+    new FluidStorageUnitProfile(MachineTier.ASCENDANT, 1_024_000, 20_480);
+
+  public static final FluidStorageUnitProfile FLUID_STORAGE_SUPERIOR =
+    new FluidStorageUnitProfile(MachineTier.SUPERIOR, 20_480_000, 40_960);
+
   public static final HeatGeneratorProfile HEAT_GENERATOR_PRIMITIVE =
     new HeatGeneratorProfile(
       MachineTier.PRIMITIVE,

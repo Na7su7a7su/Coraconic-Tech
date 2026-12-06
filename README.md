@@ -12,7 +12,7 @@
 
 ### 项目简介
 
-核龙科技是一个面向 Minecraft 1.21.1 / NeoForge 的早期开发科技模组。当前内容围绕锡、铅、银、钢、硅、核龙金属、腾龙金属、烬龙金属、玫瑰金与琥珀金等材料展开，已实现物品与能量存储单元、六类加工机器、三类发电机、相对面（上/下/左/右/前/后）能量输入/输出调控、JEI 配方集成、跨模组兼容配方、数据生成与 GameTest 校验体系。
+核龙科技是一个面向 Minecraft 1.21.1 / NeoForge 的早期开发科技模组。当前内容围绕锡、铅、银、钢、硅、核龙金属、腾龙金属、烬龙金属、玫瑰金与琥珀金等材料展开，已实现物品、能量与流体存储单元、六类加工机器、三类发电机、相对面（上/下/左/右/前/后）能量/流体输入输出调控、JEI 配方集成、跨模组兼容配方、数据生成与 GameTest 校验体系。
 
 ### 目标环境
 
@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.13a`
-- 最近版本提交：`0.0.13a_A_261205-261206_a-a`
-- 最后更新：2026-12-06
+- `mod_version`：`0.0.14a`
+- 最近版本提交：`0.0.14a_A_261207_a`
+- 最后更新：2026-12-07
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.14a_A_261207_a`：能量存储单元补齐卓越级（32,000,000,000 FE / 256,000,000 FE/t）；新增流体存储单元初始至卓越（25,600–20,480,000 mB），支持单流体、六面推拉、容器槽与便携流体能力；新增方块内流体观察窗渲染与按比例平铺的 GUI 流体显示；`.gitignore` 忽略 `plan/`；主版本号提升为 `0.0.14a`。
 - `0.0.13a_A_261205-261206_a-a`：新增 12 种金属粉物品（含核龙、腾龙、烬龙金属粉）与 `c:dusts/*` 标签；通过粉碎仪实现金属锭 → 金属粉 1:1，通过熔炉、高炉与熔炼冶金仪实现金属粉 → 金属锭 1:1；修正能量面主动传输仲裁，使加工机器可被相邻发电机与能量存储单元主动供能；更新部分机器贴图；新增正版登录客户端运行配置 `runClientAuth`；主版本号提升为 `0.0.13a`。
 - `0.0.12a_A_261205_a`：热力发电机扩展至强化、跃升与卓越，跃升及卓越支持更多热源；新增黄昏花与盆栽黄昏花并接入世界生成；重构机器与发电机贴图为分等级分面模型（含热力发电机点亮模型），拆分机器创造栏；统一 CLI `Generation` 等级名称为首字母大写；补充配方、标签、掉落、四语名称与 GameTest；主版本号提升为 `0.0.12a`。
 - `0.0.11a_D_261202_e`：四种黄昏矿石方块增加光照等级 `14` 的自发光。
@@ -47,7 +48,7 @@
 
 ### 快速开始
 
-1. 在创造模式中打开 `核龙科技` 创造栏，可找到材料、晶体、矿石方块、两类存储单元、合金仪（初始/强化/跃升）、共振晶化仪（初始/强化）、熔炼冶金仪（初始/强化）、器械组合仪（初始/强化）、电路蚀刻仪（初始/强化）、粉碎仪（初始）、热力发电机（初始）、太阳能发电机（初始–卓越）与地磁发电机（初始–卓越）。
+1. 在创造模式中打开 `核龙科技` 创造栏，可找到材料、晶体、矿石方块、三类存储单元、合金仪（初始/强化/跃升）、共振晶化仪（初始/强化）、熔炼冶金仪（初始/强化）、器械组合仪（初始/强化）、电路蚀刻仪（初始/强化）、粉碎仪（初始）、热力发电机（初始）、太阳能发电机（初始–卓越）与地磁发电机（初始–卓越）。
 2. `核龙科技工具` 创造栏包含四种材料的完整五件套工具与 `配置手柄`。
 3. 所有加工机器、发电机与存储单元放置时正面均朝向玩家，可使用 `配置手柄` 旋转、扳手拆除或配置能量面；也可直接在机器 GUI 左侧外部上方的 `I/O` 弹窗中配置上、下、左、右、前、后六个相对面的能量模式。
 4. 能量单元物品既可以直接放置，也可以放入其他能量单元、加工机器或发电机的充/放电槽位中交互；悬浮物品即可查看电量。
@@ -83,7 +84,7 @@
 - 金属块：锡块、铅块、银块、钢块、核龙金属块、腾龙金属块、烬龙金属块、玫瑰金块、琥珀金块（其中钢块可作为信标底座）
 - 矿石方块：锡矿石、铅矿石、银矿石及其深板岩变种（掉落与标签已完成；**锡矿石与深板岩锡矿石已实现主世界自然生成**，矿脉大小 12、每区块 12 次尝试、`Y = -64 ~ 128` 均匀分布；铅矿石、银矿石暂未实现自然生成）
 - **方块朝向与贴图**：
-  - 全部加工机器、发电机与两类存储单元均支持水平朝向（`FACING`），放置时正面朝向玩家
+  - 全部加工机器、发电机与三类存储单元均支持水平朝向（`FACING`），放置时正面朝向玩家
   - 全部加工机器与发电机当前统一使用初始级分面占位贴图（`primitive_machine_{bottom,top,back,side}`），尚未绘制专属正面的机器暂以 `primitive_smelting_metallurgy_machine_front` 作为正面占位
   - 能量存储单元保留各自独立立方体贴图；物品存储单元保留手写 Blockbench 模型与分级纹理
 
@@ -122,11 +123,27 @@
 | 初始 |    32,000,000 FE |  4,000,000 FE/t |
 | 强化 |   320,000,000 FE | 16,000,000 FE/t |
 | 跃升 | 3,200,000,000 FE | 64,000,000 FE/t |
+| 卓越 | 32,000,000,000 FE | 256,000,000 FE/t |
 
 - 提供充电槽（向物品输出）与放电槽（从物品吸收）、能量条与玩家背包
 - 能量显示在 `k FE` / `M FE` / `G FE` 阈值上保留两位小数，按住 Shift 显示完整 FE 数值
-- 跃升等级容量超过 `Integer.MAX_VALUE` 时会拆分为多个 int 范围内的能量段按不同世界面暴露；GUI 与内部充放电使用完整 long 值
+- 跃升与卓越等级容量超过 `Integer.MAX_VALUE` 时会拆分为多个 int 范围内的能量段按不同世界面暴露；GUI 与内部充放电使用完整 long 值
 - 物品形态注册 `Capabilities.EnergyStorage.ITEM`，最大堆叠为 1，破坏/拾取保留能量、内部槽位与六个相对面配置，物品栏显示绿色电量条与 tooltip
+- 当前尚未添加生存模式合成配方
+
+#### 流体存储单元
+
+| 等级 |        容量 (mB) | 单面传输速率 (mB/t) |
+| ---- | ---------------: | ------------------: |
+| 初始 |        25,600 mB |            512 mB/t |
+| 强化 |       512,000 mB |          1,024 mB/t |
+| 跃升 |     1,024,000 mB |         20,480 mB/t |
+| 卓越 |    20,480,000 mB |         40,960 mB/t |
+
+- 单一流体储罐：空罐接受任意流体，已有流体时仅接受同种流体且不混合
+- 每个服务器 tick 自动处理填充/抽取容器槽，并按六个相对面模式（`输入 / 输出 / 输入/输出 / 阻断`）主动推拉相邻流体方块
+- 客户端观察窗按液量比例平铺渲染对应流体材质与着色，支持悬停提示及 Shift 查看完整 mB 数值
+- 物品形态注册 `Capabilities.FluidHandler.ITEM`，最大堆叠为 1，破坏/拾取保留流体、内部槽位与六个相对面配置
 - 当前尚未添加生存模式合成配方
 
 #### 加工机器
@@ -200,7 +217,8 @@
 | 矿石方块   | 部分完成   | 锡矿石（含深板岩）已接入自然生成；铅/银矿石方块、掉落与标签完成    |
 | 工具与手柄 | 完成       | 20 种工具与配置手柄（旋转/扳手/配置模式）；工具数值待平衡          |
 | 物品存储   | 完成       | 三级容量、GUI、组件保存、自动化能力与自定义 Blockbench 模型        |
-| 能量存储   | 完成       | 三级容量、GUI、多段能量、相对面 I/O、线缆能力与物品充放电          |
+| 能量存储   | 完成       | 四级容量、GUI、多段能量、相对面 I/O、线缆能力与物品充放电          |
+| 流体存储   | 完成       | 四级容量、GUI 流体平铺、相对面推拉、容器槽与便携流体能力           |
 | 发电机     | 完成       | 热力（初始）、太阳能（初始–卓越）、地磁（初始–卓越）与相对面 I/O    |
 | 加工机器   | 完成核心框架 | 合金仪、共振晶化仪、熔炼冶金仪、器械组合仪、电路蚀刻仪、粉碎仪与相对面 I/O |
 | 配方与兼容 | 大部分完成 | 各类机器、基础合成与 AE2/Mekanism 兼容就绪；部分机器/存储缺生存配方 |
@@ -212,7 +230,7 @@
 ### 已知问题
 
 - 铅矿与银矿尚未自然生成（锡矿石已可在主世界自然生成），铅、银矿石目前只能通过创造模式或调试手段获取。
-- 两类存储单元、五个特殊核心、共振晶化仪、熔炼冶金仪、地磁发电机及强化/跃升/卓越等级机器与发电机尚未补齐生存模式合成配方。
+- 三类存储单元、五个特殊核心、共振晶化仪、熔炼冶金仪、地磁发电机及强化/跃升/卓越等级机器与发电机尚未补齐生存模式合成配方。
 - 加工机器与发电机当前使用初始级分面占位贴图，部分专属正面与高等级贴图尚未绘制；粉碎仪 GUI 贴图暂复用熔炼冶金仪布局。
 - 工具攻击力、攻击速度、等级与耐久仍处于早期平衡阶段。
 - 本版本不兼容过去存档（包括相对面 I/O 存储结构变更）。
@@ -251,7 +269,7 @@ Copyright (c) 2026 Aestastel
 
 ### Overview
 
-Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. Current content revolves around tin, lead, silver, steel, silicon, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold, featuring tiered item and energy storage units, six processing machine families, three generator families, relative-face (`Top/Bottom/Left/Right/Front/Back`) energy I/O configuration, JEI recipe integration, dependency-free cross-mod compatibility recipes, full data generation, and NeoForge GameTests.
+Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. Current content revolves around tin, lead, silver, steel, silicon, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold, featuring tiered item, energy, and fluid storage units, six processing machine families, three generator families, relative-face (`Top/Bottom/Left/Right/Front/Back`) energy/fluid I/O configuration, JEI recipe integration, dependency-free cross-mod compatibility recipes, full data generation, and NeoForge GameTests.
 
 ### Target Environment
 
@@ -262,14 +280,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.13a`
-- Latest version commit: `0.0.13a_A_261205-261206_a-a`
-- Last updated: 2026-12-06
+- `mod_version`: `0.0.14a`
+- Latest version commit: `0.0.14a_A_261207_a`
+- Last updated: 2026-12-07
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.14a_A_261207_a`: added Energy Storage Unit Superior (32,000,000,000 FE / 256,000,000 FE/t); added Fluid Storage Units Primitive–Superior (25,600–20,480,000 mB) with single-fluid storage, six-face push/pull, container slots, and portable fluid capability; added in-world fluid chamber rendering and ratio-tiled fluid GUI rendering; ignored `plan/`; raised the main mod version to `0.0.14a`.
 - `0.0.13a_A_261205-261206_a-a`: added 12 metal dust items (including Coraconic, Aviraconic, and Emberaconic Dust) with `c:dusts/*` tags; added 1:1 ingot-to-dust crushing and 1:1 dust-to-ingot smelting through the furnace, blast furnace, and Smelting-Metallurgy Machine; fixed active energy-face transfer arbitration so processing machines can be supplied by adjacent generators and energy storage units; refreshed several machine textures; added the authenticated `runClientAuth` run configuration; raised the main mod version to `0.0.13a`.
 - `0.0.12a_A_261205_a`: extended Heat Generators to Enhanced, Ascendant, and Superior, with extended heat sources on the upper tiers; added Dusk Flower and Potted Dusk Flower with world generation; reworked machine and generator textures into per-tier multi-face models (including lit Heat Generator models) and split the machines creative tab; normalized CLI `Generation` tier names to title case; added recipes, tags, loot, four-language names, and GameTests; raised the main mod version to `0.0.12a`.
 - `0.0.11a_D_261202_e`: made all four dusk ore variants emit light level `14`.
@@ -286,7 +305,7 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Quick Start
 
-1. Open the `Coraconic Tech` creative tab to find materials, crystals, ore blocks, both storage-unit families, Alloying Machines (Primitive–Ascendant), Resonance Crystallizing Machines (Primitive–Enhanced), Smelting-Metallurgy Machines (Primitive–Enhanced), Instrument Assembling Machines (Primitive–Enhanced), Circuit Etching Machines (Primitive–Enhanced), Crushing Machine (Primitive), Heat Generator (Primitive), Solar Generators (Primitive–Superior), and Geomagnetic Generators (Primitive–Superior).
+1. Open the `Coraconic Tech` creative tab to find materials, crystals, ore blocks, all three storage-unit families, Alloying Machines (Primitive–Ascendant), Resonance Crystallizing Machines (Primitive–Enhanced), Smelting-Metallurgy Machines (Primitive–Enhanced), Instrument Assembling Machines (Primitive–Enhanced), Circuit Etching Machines (Primitive–Enhanced), Crushing Machine (Primitive), Heat Generator (Primitive), Solar Generators (Primitive–Superior), and Geomagnetic Generators (Primitive–Superior).
 2. The `Coraconic Tech Tools` tab contains complete five-piece tool sets for four materials plus the `Configurance Handle`.
 3. All processing machines, generators, and storage units face the player when placed. Use the `Configurance Handle` to rotate, wrench-dismantle, or configure faces, or click the `I/O` button at the upper-left outside any energy-capable machine GUI to configure `Top`, `Bottom`, `Left`, `Right`, `Front`, and `Back`.
 4. Energy storage unit items can be placed as blocks or inserted into charge/discharge slots across units, machines, and generators; hover to inspect stored FE.
@@ -361,11 +380,26 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 | Primitive |    32,000,000 FE |  4,000,000 FE/t |
 | Enhanced  |   320,000,000 FE | 16,000,000 FE/t |
 | Ascendant | 3,200,000,000 FE | 64,000,000 FE/t |
+| Superior  | 32,000,000,000 FE | 256,000,000 FE/t |
 
 - Provides a charge slot (unit → item), discharge slot (item → unit), energy bar, and player inventory
 - Abbreviates energy with `k FE`, `M FE`, or `G FE` to two decimal places; hold Shift for full FE values
-- Ascendant capacity above `Integer.MAX_VALUE` is split into multiple int-sized banks exposed across faces while GUI and item transfer use the full long value
+- Ascendant and Superior capacities above `Integer.MAX_VALUE` are split into multiple int-sized banks exposed across faces while GUI and item transfer use the full long value
 - Item form registers `Capabilities.EnergyStorage.ITEM`, stacks to 1, preserves energy, slots, and relative face modes across breaking/pick-blocking, and renders a green charge bar and tooltip
+
+#### Fluid Storage Units
+
+| Tier      |    Capacity (mB) | Per-Face Transfer (mB/t) |
+| --------- | ---------------: | -----------------------: |
+| Primitive |        25,600 mB |                 512 mB/t |
+| Enhanced  |       512,000 mB |               1,024 mB/t |
+| Ascendant |     1,024,000 mB |              20,480 mB/t |
+| Superior  |    20,480,000 mB |              40,960 mB/t |
+
+- Single-fluid tank: accepts any fluid when empty and restricts to matching fluids when occupied
+- Server ticks process fill/drain container slots and push/pull/balance across all six relative faces (`Input / Output / Input/Output / Blocked`)
+- Client viewport renders tiled fluid textures with fluid tint by fill ratio, with hover tooltips and Shift-for-exact mB values
+- Item form registers `Capabilities.FluidHandler.ITEM`, stacks to 1, and preserves fluid, slots, and face modes across breaking/pick-blocking
 - No survival crafting recipes yet
 
 #### Processing Machines
@@ -435,7 +469,8 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 | Ore blocks           | Partial         | Tin/deepslate tin ores generate naturally; lead/silver blocks, drops, tags ready  |
 | Tools & handle       | Complete        | 20 tools + Configurance Handle (rotate/wrench/configure); stats pending balance   |
 | Item storage         | Complete        | Three tiers, GUI, component persistence, automation capability, custom models     |
-| Energy storage       | Complete        | Three tiers, GUI, multi-bank storage, relative-face I/O, cable/item capabilities  |
+| Energy storage       | Complete        | Four tiers, GUI, multi-bank storage, relative-face I/O, cable/item capabilities   |
+| Fluid storage        | Complete        | Four tiers, tiled fluid GUI, relative-face transfer, container slots & item cap  |
 | Generators           | Complete        | Heat (Primitive), Solar (Primitive–Superior), Geomagnetic (Primitive–Superior)    |
 | Processing machines  | Core complete   | Alloying, Crystallizing, Smelting-Metallurgy, Assembling, Etching, Crushing + I/O |
 | Recipes & compat     | Mostly complete | Core, machine, AE2/Mekanism compat ready; higher-tier & storage recipes pending   |

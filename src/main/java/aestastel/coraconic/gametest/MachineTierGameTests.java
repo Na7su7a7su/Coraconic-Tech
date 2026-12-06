@@ -126,6 +126,31 @@ public final class MachineTierGameTests {
       "Energy Storage Unit Ascendant profile must use ASCENDANT"
     );
     helper.assertTrue(
+      MachineProfiles.ENERGY_STORAGE_SUPERIOR.tier() ==
+        MachineTier.SUPERIOR,
+      "Energy Storage Unit Superior profile must use SUPERIOR"
+    );
+    helper.assertTrue(
+      MachineProfiles.FLUID_STORAGE_PRIMITIVE.tier() ==
+        MachineTier.PRIMITIVE,
+      "Fluid Storage Unit Primitive profile must use PRIMITIVE"
+    );
+    helper.assertTrue(
+      MachineProfiles.FLUID_STORAGE_ENHANCED.tier() ==
+        MachineTier.ENHANCED,
+      "Fluid Storage Unit Enhanced profile must use ENHANCED"
+    );
+    helper.assertTrue(
+      MachineProfiles.FLUID_STORAGE_ASCENDANT.tier() ==
+        MachineTier.ASCENDANT,
+      "Fluid Storage Unit Ascendant profile must use ASCENDANT"
+    );
+    helper.assertTrue(
+      MachineProfiles.FLUID_STORAGE_SUPERIOR.tier() ==
+        MachineTier.SUPERIOR,
+      "Fluid Storage Unit Superior profile must use SUPERIOR"
+    );
+    helper.assertTrue(
       MachineProfiles.HEAT_GENERATOR_PRIMITIVE.tier() ==
         MachineTier.PRIMITIVE,
       "Heat Generator Primitive profile must use PRIMITIVE"
@@ -178,6 +203,26 @@ public final class MachineTierGameTests {
     helper.assertTrue(
       ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get() instanceof TieredMachine,
       "Energy Storage Unit Primitive must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get() instanceof TieredMachine,
+      "Energy Storage Unit Superior must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get() instanceof TieredMachine,
+      "Fluid Storage Unit Primitive must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get() instanceof TieredMachine,
+      "Fluid Storage Unit Enhanced must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get() instanceof TieredMachine,
+      "Fluid Storage Unit Ascendant must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get() instanceof TieredMachine,
+      "Fluid Storage Unit Superior must expose a profile"
     );
     helper.assertTrue(
       ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get() instanceof TieredMachine,
@@ -267,6 +312,27 @@ public final class MachineTierGameTests {
     helper.assertTrue(
       storage.getMaxEnergyStored() > 0,
       "Energy capability must report a positive capacity"
+    );
+
+    BlockPos superiorPos = new BlockPos(1, 0, 0);
+    helper.setBlock(
+      superiorPos,
+      ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get()
+    );
+    IEnergyStorage superiorStorage = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.EnergyStorage.BLOCK,
+        helper.absolutePos(superiorPos),
+        null
+      );
+    helper.assertTrue(
+      superiorStorage != null,
+      "Energy Storage Unit Superior must expose an energy capability"
+    );
+    helper.assertTrue(
+      superiorStorage.getMaxEnergyStored() > 0,
+      "Superior energy capability must report a positive capacity"
     );
     helper.succeed();
   }

@@ -127,6 +127,11 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
+          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+          output.accept(ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+          output.accept(ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
+          output.accept(ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get());
+          output.accept(ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get());
         })
         .build()
     );

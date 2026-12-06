@@ -50,6 +50,14 @@ public class ModMenuType {
 
   public static final DeferredHolder<
     MenuType<?>,
+    MenuType<FluidStorageUnitMenu>
+  > FLUID_STORAGE_UNIT = MENU_TYPES.register(
+    "fluid_storage_unit",
+    () -> IMenuTypeExtension.create(FluidStorageUnitMenu::fromNetwork)
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
     MenuType<SolarGeneratorMenu>
   > SOLAR_GENERATOR = MENU_TYPES.register(
     "solar_generator",

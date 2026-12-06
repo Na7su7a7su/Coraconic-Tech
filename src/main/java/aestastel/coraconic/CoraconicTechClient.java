@@ -9,6 +9,7 @@
 
 package aestastel.coraconic;
 
+import aestastel.coraconic.client.renderer.FluidStorageUnitRenderer;
 import aestastel.coraconic.client.screen.generator.GeomagneticGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.HeatGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.SolarGeneratorScreen;
@@ -20,13 +21,16 @@ import aestastel.coraconic.client.screen.machine.InstrumentAssemblingMachineScre
 import aestastel.coraconic.client.screen.machine.ResonanceCrystallizingMachineScreen;
 import aestastel.coraconic.client.screen.machine.SmeltingMetallurgyMachineScreen;
 import aestastel.coraconic.client.screen.storage.EnergyStorageUnitScreen;
+import aestastel.coraconic.client.screen.storage.FluidStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.ItemStorageUnitScreen;
+import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.menu.ModMenuType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /**
@@ -49,6 +53,28 @@ public class CoraconicTechClient {
     CoraconicTech.LOGGER.info("Coraconic Tech client initialized");
   }
 
+  @SubscribeEvent
+  static void registerBlockEntityRenderers(
+    EntityRenderersEvent.RegisterRenderers event
+  ) {
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.FLUID_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
+      FluidStorageUnitRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.FLUID_STORAGE_UNIT_ENHANCED_ENTITY.get(),
+      FluidStorageUnitRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.FLUID_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+      FluidStorageUnitRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.FLUID_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+      FluidStorageUnitRenderer::new
+    );
+  }
+
   /**
    * 把菜单类型与客户端界面绑定。
    *
@@ -64,6 +90,10 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.ENERGY_STORAGE_UNIT.get(),
       EnergyStorageUnitScreen::new
+    );
+    event.register(
+      ModMenuType.FLUID_STORAGE_UNIT.get(),
+      FluidStorageUnitScreen::new
     );
     event.register(
       ModMenuType.HEAT_GENERATOR.get(),

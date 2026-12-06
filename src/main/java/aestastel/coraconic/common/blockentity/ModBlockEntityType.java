@@ -15,6 +15,7 @@ import aestastel.coraconic.common.block.AlloyingMachineAscendantBlock;
 import aestastel.coraconic.common.block.CircuitEtchingMachineBlock;
 import aestastel.coraconic.common.block.CrushingMachineBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
+import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.GeomagneticGeneratorBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.InstrumentAssemblingMachineBlock;
@@ -151,6 +152,91 @@ public class ModBlockEntityType {
       BlockEntityType.Builder.of(
         ModBlockEntityType::createEnergyBlockEntity,
         ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get()
+      ).build(null)
+  );
+
+  /**
+   * 能量存储单元 卓越：32,000,000,000 FE，256,000,000 FE/t。
+   *
+   * <p>Energy Storage Unit Superior: 32,000,000,000 FE, 256,000,000 FE/t.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<EnergyStorageUnitBlockEntity>
+  > ENERGY_STORAGE_UNIT_SUPERIOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "energy_storage_unit_superior_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createEnergyBlockEntity,
+        ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /**
+   * 流体存储单元 初始：25,600 mB，512 mB/t。
+   *
+   * <p>Fluid Storage Unit Primitive: 25,600 mB, 512 mB/t.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<FluidStorageUnitBlockEntity>
+  > FLUID_STORAGE_UNIT_PRIMITIVE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "fluid_storage_unit_primitive_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createFluidBlockEntity,
+        ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get()
+      ).build(null)
+  );
+
+  /**
+   * 流体存储单元 强化：512,000 mB，1,024 mB/t。
+   *
+   * <p>Fluid Storage Unit Enhanced: 512,000 mB, 1,024 mB/t.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<FluidStorageUnitBlockEntity>
+  > FLUID_STORAGE_UNIT_ENHANCED_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "fluid_storage_unit_enhanced_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createFluidBlockEntity,
+        ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get()
+      ).build(null)
+  );
+
+  /**
+   * 流体存储单元 跃升：1,024,000 mB，20,480 mB/t。
+   *
+   * <p>Fluid Storage Unit Ascendant: 1,024,000 mB, 20,480 mB/t.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<FluidStorageUnitBlockEntity>
+  > FLUID_STORAGE_UNIT_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "fluid_storage_unit_ascendant_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createFluidBlockEntity,
+        ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get()
+      ).build(null)
+  );
+
+  /**
+   * 流体存储单元 卓越：20,480,000 mB，40,960 mB/t。
+   *
+   * <p>Fluid Storage Unit Superior: 20,480,000 mB, 40,960 mB/t.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<FluidStorageUnitBlockEntity>
+  > FLUID_STORAGE_UNIT_SUPERIOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "fluid_storage_unit_superior_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createFluidBlockEntity,
+        ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get()
       ).build(null)
   );
 
@@ -503,6 +589,29 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for energy storage unit block entity: " + state
+    );
+  }
+
+  /**
+   * 流体方块实体工厂：根据方块状态取得对应等级的容量与速率。
+   *
+   * <p>Fluid block entity factory: resolves the tier's capacity and transfer
+   * rate from the block state.
+   */
+  private static FluidStorageUnitBlockEntity createFluidBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof FluidStorageUnitBlock fluidBlock) {
+      return new FluidStorageUnitBlockEntity(
+        fluidBlock.getBlockEntityType(),
+        pos,
+        state,
+        fluidBlock.machineProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for fluid storage unit block entity: " + state
     );
   }
 

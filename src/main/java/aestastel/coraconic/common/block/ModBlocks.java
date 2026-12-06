@@ -12,6 +12,7 @@ package aestastel.coraconic.common.block;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.item.EnergyStorageUnitItem;
+import aestastel.coraconic.common.item.FluidStorageUnitItem;
 import aestastel.coraconic.common.item.ItemStorageUnitItem;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
@@ -310,6 +311,75 @@ public class ModBlocks {
           MachineProfiles.ENERGY_STORAGE_ASCENDANT
         ),
       EnergyStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> ENERGY_STORAGE_UNIT_SUPERIOR =
+    registerBlocks(
+      "energy_storage_unit_superior",
+      () ->
+        new EnergyStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(4.0F, 6.0F)
+            .sound(SoundType.METAL),
+          () -> ModBlockEntityType.ENERGY_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+          MachineProfiles.ENERGY_STORAGE_SUPERIOR
+        ),
+      EnergyStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> FLUID_STORAGE_UNIT_PRIMITIVE =
+    registerBlocks(
+      "fluid_storage_unit_primitive",
+      () ->
+        new FluidStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(2.5F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion(),
+          () -> ModBlockEntityType.FLUID_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
+          MachineProfiles.FLUID_STORAGE_PRIMITIVE
+        ),
+      FluidStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> FLUID_STORAGE_UNIT_ENHANCED =
+    registerBlocks(
+      "fluid_storage_unit_enhanced",
+      () ->
+        new FluidStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(3.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion(),
+          () -> ModBlockEntityType.FLUID_STORAGE_UNIT_ENHANCED_ENTITY.get(),
+          MachineProfiles.FLUID_STORAGE_ENHANCED
+        ),
+      FluidStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> FLUID_STORAGE_UNIT_ASCENDANT =
+    registerBlocks(
+      "fluid_storage_unit_ascendant",
+      () ->
+        new FluidStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(3.5F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion(),
+          () -> ModBlockEntityType.FLUID_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+          MachineProfiles.FLUID_STORAGE_ASCENDANT
+        ),
+      FluidStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> FLUID_STORAGE_UNIT_SUPERIOR =
+    registerBlocks(
+      "fluid_storage_unit_superior",
+      () ->
+        new FluidStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(4.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion(),
+          () -> ModBlockEntityType.FLUID_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+          MachineProfiles.FLUID_STORAGE_SUPERIOR
+        ),
+      FluidStorageUnitItem::new
     );
   public static final DeferredBlock<Block> ALLOYING_MACHINE_PRIMITIVE =
     registerBlocks("alloying_machine_primitive", () ->

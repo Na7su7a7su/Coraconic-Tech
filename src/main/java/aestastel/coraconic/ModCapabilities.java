@@ -12,6 +12,7 @@ package aestastel.coraconic;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.item.EnergyStorageUnitItem;
+import aestastel.coraconic.common.item.FluidStorageUnitItem;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -69,6 +70,11 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.ENERGY_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.ENERGY_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
 
@@ -175,6 +181,48 @@ public final class ModCapabilities {
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
+    registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+
+    // 流体存储单元：向所有面暴露流体处理能力，并为物品形态注册便携流体能力。
+    // Fluid storage units: expose face-gated fluid handlers and item capability.
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.FLUID_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.FLUID_STORAGE_UNIT_ENHANCED_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.FLUID_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.FLUID_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
+    registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get());
+    registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get());
+  }
+
+  private static void registerFluidItem(
+    RegisterCapabilitiesEvent event,
+    Block block
+  ) {
+    event.registerItem(
+      Capabilities.FluidHandler.ITEM,
+      (stack, context) ->
+        stack.getItem() instanceof FluidStorageUnitItem fluidItem
+          ? fluidItem.getFluidHandler(stack)
+          : null,
+      block.asItem()
+    );
   }
 
   private static void registerEnergyItem(
