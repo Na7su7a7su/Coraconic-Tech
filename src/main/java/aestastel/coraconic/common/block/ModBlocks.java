@@ -298,6 +298,19 @@ public class ModBlocks {
         ),
       ItemStorageUnitItem::new
     );
+  public static final DeferredBlock<Block> ITEM_STORAGE_UNIT_SUPERIOR =
+    registerBlocks(
+      "item_storage_unit_superior",
+      () ->
+        new ItemStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(4.0F, 6.0F)
+            .sound(SoundType.STONE),
+          () -> ModBlockEntityType.ITEM_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+          ItemStorageUnitBlock.SLOTS_SUPERIOR
+        ),
+      ItemStorageUnitItem::new
+    );
   public static final DeferredBlock<Block> ENERGY_STORAGE_UNIT_PRIMITIVE =
     registerBlocks(
       "energy_storage_unit_primitive",

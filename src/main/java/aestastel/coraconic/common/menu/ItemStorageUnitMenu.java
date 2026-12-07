@@ -13,14 +13,17 @@ import aestastel.coraconic.common.blockentity.ModBlockEntity;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;
+import java.util.function.IntSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -45,8 +48,14 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
 
   /** 固定行数。 */
   public static final int ROWS = 9;
+  /** 单页最大槽位数（9 行 × 27 列 = 243 格）。 */
+  public static final int PAGE_SLOTS = 243;
   /** 每行槽位数（玩家背包与容器槽位均按 18 像素间隔排列）。 */
   public static final int COLUMN_WIDTH = 18;
+  /** 上一页按钮 ID。 */
+  public static final int BUTTON_PREV_PAGE = 0;
+  /** 下一页按钮 ID。 */
+  public static final int BUTTON_NEXT_PAGE = 1;
   /** 玩家背包每行 9 格。 */
   private static final int PLAYER_COLUMNS = 9;
 
@@ -79,9 +88,13 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
     new IdentityHashMap<>()
   );
 
-  private final Container container;
+  private final Container backingContainer;
+  private final PagedContainerView pagedView;
   private final int totalSlots;
+  private final int pageSlots;
   private final int columns;
+  private final int pageCount;
+  private int currentPage;
 
   /**
    * 服务端构造器：容量直接取自方块实体。
@@ -110,19 +123,45 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
   ) {
     super(ModMenuType.ITEM_STORAGE_UNIT.get(), containerId);
     checkContainerSize(container, totalSlots);
-    this.container = container;
+    this.backingContainer = container;
     this.totalSlots = totalSlots;
-    this.columns = totalSlots / ROWS;
-    container.startOpen(playerInventory.player);
+    this.pageSlots = Math.min(totalSlots, PAGE_SLOTS);
+    this.columns = this.pageSlots / ROWS;
+    this.pageCount = Math.max(1, (totalSlots + PAGE_SLOTS - 1) / PAGE_SLOTS);
+    this.currentPage = 0;
+    this.pagedView = new PagedContainerView(
+      container,
+      this.pageSlots,
+      () -> this.currentPage
+    );
+    this.pagedView.startOpen(playerInventory.player);
 
-    // 容器槽位：9 行 × columns 列，索引按行优先。
-    // Container slots: 9 rows by `columns`, row-major indices.
-    for (int index = 0; index < totalSlots; index++) {
+    this.addDataSlot(
+      new DataSlot() {
+        @Override
+        public int get() {
+          return ItemStorageUnitMenu.this.currentPage;
+        }
+
+        @Override
+        public void set(int value) {
+          ItemStorageUnitMenu.this.currentPage = Mth.clamp(
+            value,
+            0,
+            Math.max(0, ItemStorageUnitMenu.this.pageCount - 1)
+          );
+        }
+      }
+    );
+
+    // 容器槽位：每页最多 9 行 × 27 列，索引按行优先并随当前页偏移。
+    // Container slots: up to 9 rows × 27 columns per page, offset by page.
+    for (int index = 0; index < this.pageSlots; index++) {
       int row = index / columns;
       int column = index % columns;
       addSlot(
         new Slot(
-          container,
+          this.pagedView,
           index,
           CONTAINER_X + column * COLUMN_WIDTH,
           CONTAINER_Y + row * COLUMN_WIDTH
@@ -206,6 +245,21 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
     return totalSlots;
   }
 
+  /** {@return 当前页索引（从 0 开始）} */
+  public int getCurrentPage() {
+    return currentPage;
+  }
+
+  /** {@return 总页数} */
+  public int getPageCount() {
+    return pageCount;
+  }
+
+  /** {@return 是否需要分页展示} */
+  public boolean isPaged() {
+    return pageCount > 1;
+  }
+
   /**
    * 界面宽度：左右各 8/6 像素边距 + 列数 × 18 像素。
    *
@@ -230,7 +284,26 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
 
   @Override
   public boolean stillValid(Player player) {
-    return container.stillValid(player);
+    return pagedView.stillValid(player);
+  }
+
+  @Override
+  public boolean clickMenuButton(Player player, int id) {
+    if (this.pageCount <= 1) {
+      return false;
+    }
+    int targetPage = switch (id) {
+      case BUTTON_PREV_PAGE -> this.currentPage - 1;
+      case BUTTON_NEXT_PAGE -> this.currentPage + 1;
+      default -> -1;
+    };
+    if (targetPage < 0 || targetPage >= this.pageCount) {
+      return false;
+    }
+    this.currentPage = targetPage;
+    this.quickCraftSlots.clear();
+    this.broadcastFullState();
+    return true;
   }
 
   /**
@@ -317,11 +390,11 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
     ItemStack stack = slot.getItem();
     moved = stack.copy();
 
-    if (index < totalSlots) {
-      if (!moveItemStackTo(stack, totalSlots, slots.size(), true)) {
+    if (index < pageSlots) {
+      if (!moveItemStackTo(stack, pageSlots, slots.size(), true)) {
         return ItemStack.EMPTY;
       }
-    } else if (!moveItemStackTo(stack, 0, totalSlots, false)) {
+    } else if (!moveItemStackTo(stack, 0, pageSlots, false)) {
       return ItemStack.EMPTY;
     }
 
@@ -337,7 +410,7 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
   @Override
   public void removed(Player player) {
     super.removed(player);
-    container.stopOpen(player);
+    pagedView.stopOpen(player);
   }
 
   /**
@@ -346,6 +419,129 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
    * <p>Exposes the backing container.
    */
   public Container getContainer() {
-    return container;
+    return backingContainer;
+  }
+
+  /**
+   * 分页容器视图：将当前页的槽位窗口映射到底层完整容器。
+   *
+   * <p>Paged container view mapping the current page window onto the full
+   * backing container.
+   */
+  private static final class PagedContainerView implements Container {
+
+    private final Container backing;
+    private final int pageSlots;
+    private final IntSupplier pageSupplier;
+
+    private PagedContainerView(
+      Container backing,
+      int pageSlots,
+      IntSupplier pageSupplier
+    ) {
+      this.backing = backing;
+      this.pageSlots = pageSlots;
+      this.pageSupplier = pageSupplier;
+    }
+
+    private int pageOffset() {
+      return this.pageSupplier.getAsInt() * PAGE_SLOTS;
+    }
+
+    @Override
+    public int getContainerSize() {
+      return this.pageSlots;
+    }
+
+    @Override
+    public boolean isEmpty() {
+      int offset = pageOffset();
+      int limit = Math.min(this.pageSlots, this.backing.getContainerSize() - offset);
+      for (int i = 0; i < limit; i++) {
+        if (!this.backing.getItem(offset + i).isEmpty()) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+      int actual = pageOffset() + slot;
+      if (actual < 0 || actual >= this.backing.getContainerSize()) {
+        return ItemStack.EMPTY;
+      }
+      return this.backing.getItem(actual);
+    }
+
+    @Override
+    public ItemStack removeItem(int slot, int amount) {
+      int actual = pageOffset() + slot;
+      if (actual < 0 || actual >= this.backing.getContainerSize()) {
+        return ItemStack.EMPTY;
+      }
+      return this.backing.removeItem(actual, amount);
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+      int actual = pageOffset() + slot;
+      if (actual < 0 || actual >= this.backing.getContainerSize()) {
+        return ItemStack.EMPTY;
+      }
+      return this.backing.removeItemNoUpdate(actual);
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+      int actual = pageOffset() + slot;
+      if (actual >= 0 && actual < this.backing.getContainerSize()) {
+        this.backing.setItem(actual, stack);
+      }
+    }
+
+    @Override
+    public int getMaxStackSize() {
+      return this.backing.getMaxStackSize();
+    }
+
+    @Override
+    public void setChanged() {
+      this.backing.setChanged();
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+      return this.backing.stillValid(player);
+    }
+
+    @Override
+    public void startOpen(Player player) {
+      this.backing.startOpen(player);
+    }
+
+    @Override
+    public void stopOpen(Player player) {
+      this.backing.stopOpen(player);
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+      int actual = pageOffset() + slot;
+      return (
+        actual >= 0 &&
+        actual < this.backing.getContainerSize() &&
+        this.backing.canPlaceItem(actual, stack)
+      );
+    }
+
+    @Override
+    public void clearContent() {
+      int offset = pageOffset();
+      int limit = Math.min(this.pageSlots, this.backing.getContainerSize() - offset);
+      for (int i = 0; i < limit; i++) {
+        this.backing.setItem(offset + i, ItemStack.EMPTY);
+      }
+    }
   }
 }

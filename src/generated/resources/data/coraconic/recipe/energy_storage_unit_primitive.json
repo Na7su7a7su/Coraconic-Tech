@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "coraconic:energy_center_chip_primitive"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "O": {
+      "item": "coraconic:commonmetal_core"
+    },
+    "R": {
+      "tag": "c:ingots/amber_gold"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    },
+    "T": {
+      "tag": "c:storage_blocks/tin"
+    }
+  },
+  "pattern": [
+    "RIR",
+    "BRO",
+    "STS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:energy_storage_unit_primitive"
+  }
+}

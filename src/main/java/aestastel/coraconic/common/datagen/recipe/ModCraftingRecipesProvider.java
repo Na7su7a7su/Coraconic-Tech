@@ -11,6 +11,7 @@ package aestastel.coraconic.common.datagen.recipe;
 
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.item.ModItems;
+import aestastel.coraconic.common.tag.ModBlockTags;
 import aestastel.coraconic.common.tag.ModItemTags;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -200,75 +201,6 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .unlockedBy("has_furnace", has(Blocks.FURNACE))
       .save(recipeOutput);
 
-    // 热力发电机 强化：初始热力发电机升级，搭配钢锭、琥珀金与强化核心组件。
-    // Heat Generator Enhanced: upgrades Heat Generator Primitive with steel,
-    // amber gold, enhanced computation circuit, coraconic core, and enhanced chip.
-    ShapedRecipeBuilder.shaped(
-      RecipeCategory.MISC,
-      ModBlocks.HEAT_GENERATOR_ENHANCED,
-      1
-    )
-      .define('S', ModItemTags.INGOTS_STEEL)
-      .define('A', ModItemTags.INGOTS_AMBER_GOLD)
-      .define('H', ModBlocks.HEAT_GENERATOR_PRIMITIVE)
-      .define('C', ModItems.ENHANCED_COMPUTATION_CIRCUIT.get())
-      .define('O', ModItems.CORACONIC_CORE.get())
-      .define('E', ModItems.ENERGY_CENTER_CHIP_ENHANCED.get())
-      .pattern("ACA")
-      .pattern("SHS")
-      .pattern("OEO")
-      .unlockedBy(
-        "has_heat_generator_primitive",
-        has(ModBlocks.HEAT_GENERATOR_PRIMITIVE)
-      )
-      .save(recipeOutput);
-
-    // 热力发电机 跃升：强化热力发电机升级，搭配玫瑰金、核龙金属与跃升核心组件。
-    // Heat Generator Ascendant: upgrades Heat Generator Enhanced with rose gold,
-    // coraconic metal, ascendant circuit, aviraconic core, and ascendant chip.
-    ShapedRecipeBuilder.shaped(
-      RecipeCategory.MISC,
-      ModBlocks.HEAT_GENERATOR_ASCENDANT,
-      1
-    )
-      .define('R', ModItemTags.INGOTS_ROSE_GOLD)
-      .define('M', ModItemTags.INGOTS_CORACONIC)
-      .define('H', ModBlocks.HEAT_GENERATOR_ENHANCED)
-      .define('C', ModItems.ASCENDANT_COMPUTATION_CIRCUIT.get())
-      .define('O', ModItems.AVIRACONIC_CORE.get())
-      .define('E', ModItems.ENERGY_CENTER_CHIP_ASCENDANT.get())
-      .pattern("RCR")
-      .pattern("MHM")
-      .pattern("OEO")
-      .unlockedBy(
-        "has_heat_generator_enhanced",
-        has(ModBlocks.HEAT_GENERATOR_ENHANCED)
-      )
-      .save(recipeOutput);
-
-    // 热力发电机 卓越：跃升热力发电机升级，搭配腾龙金属、烬龙金属与卓越核心组件。
-    // Heat Generator Superior: upgrades Heat Generator Ascendant with aviraconic
-    // metal, emberaconic metal, superior circuit, emberaconic core, and superior chip.
-    ShapedRecipeBuilder.shaped(
-      RecipeCategory.MISC,
-      ModBlocks.HEAT_GENERATOR_SUPERIOR,
-      1
-    )
-      .define('V', ModItemTags.INGOTS_AVIRACONIC)
-      .define('B', ModItemTags.INGOTS_EMBERACONIC)
-      .define('H', ModBlocks.HEAT_GENERATOR_ASCENDANT)
-      .define('C', ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get())
-      .define('O', ModItems.EMBERACONIC_CORE.get())
-      .define('E', ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get())
-      .pattern("BCB")
-      .pattern("VHV")
-      .pattern("OEO")
-      .unlockedBy(
-        "has_heat_generator_ascendant",
-        has(ModBlocks.HEAT_GENERATOR_ASCENDANT)
-      )
-      .save(recipeOutput);
-
     // 合金仪 初始：铜锭、锡锭、熔炉、铁锭、常金属核心与能量中心芯片 初始。
     // Alloying Machine Primitive: copper, tin, a furnace, iron, a common
     // metal core, and a Primitive Energy Center Chip.
@@ -348,6 +280,53 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
       .save(recipeOutput);
 
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE
+    )
+      .define('R', ModItemTags.INGOTS_ROSE_GOLD)
+      .define('C', Blocks.CHEST)
+      .define('T', ModItemTags.STORAGE_BLOCKS_TIN)
+      .define('I', Items.IRON_INGOT)
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .pattern("RIR")
+      .pattern("CRO")
+      .pattern("STS")
+      .unlockedBy("has_rose_gold_ingot", has(ModItemTags.INGOTS_ROSE_GOLD))
+      .save(recipeOutput);
+
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE
+    )
+      .define('R', ModItemTags.INGOTS_BRONZE)
+      .define('B', Items.BUCKET)
+      .define('T', ModItemTags.STORAGE_BLOCKS_TIN)
+      .define('I', Items.IRON_INGOT)
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .pattern("RIR")
+      .pattern("BRO")
+      .pattern("STS")
+      .unlockedBy("has_bronze_ingot", has(ModItemTags.INGOTS_BRONZE))
+      .save(recipeOutput);
+
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE
+    )
+      .define('R', ModItemTags.INGOTS_AMBER_GOLD)
+      .define('B', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .define('T', ModItemTags.STORAGE_BLOCKS_TIN)
+      .define('I', Items.IRON_INGOT)
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .pattern("RIR")
+      .pattern("BRO")
+      .pattern("STS")
+      .unlockedBy("has_amber_gold_ingot", has(ModItemTags.INGOTS_AMBER_GOLD))
+      .save(recipeOutput);
     // 腾龙金属锭：两个钻石、绿宝石、核龙锭与四个腾龙元素无序合成。
     // Aviraconic ingot: shapeless recipe from diamonds, emerald, coraconic ingot, and four aviraconic elements.
     ShapelessRecipeBuilder.shapeless(
@@ -363,6 +342,7 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
         has(ModItems.AVIRACONIC_ELEMENT.get())
       )
       .save(recipeOutput);
+
     // 烬龙金属锭：腾龙金属锭、金锭、下界合金锭与四个烬龙元素无序合成。
     // Emberaconic ingot: shapeless from an aviraconic ingot, gold, netherite,
     // and four emberaconic elements.
@@ -379,6 +359,7 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
         has(ModItems.EMBERACONIC_ELEMENT.get())
       )
       .save(recipeOutput);
+
     // 晶圆：两个硅无序合成四个。
     // Wafer: four wafers from two silicon.
     ShapelessRecipeBuilder.shapeless(

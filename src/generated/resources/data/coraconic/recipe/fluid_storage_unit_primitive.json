@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "O": {
+      "item": "coraconic:commonmetal_core"
+    },
+    "R": {
+      "tag": "c:ingots/bronze"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    },
+    "T": {
+      "tag": "c:storage_blocks/tin"
+    }
+  },
+  "pattern": [
+    "RIR",
+    "BRO",
+    "STS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:fluid_storage_unit_primitive"
+  }
+}

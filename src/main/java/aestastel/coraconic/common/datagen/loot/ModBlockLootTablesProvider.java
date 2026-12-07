@@ -92,6 +92,10 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get(),
       createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get())
     );
+    add(
+      ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get(),
+      createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get())
+    );
 
     // 能量存储单元：掉落自身并复制方块实体数据（能量与两个机器槽位）。
     // Energy storage units drop themselves and copy the block entity data

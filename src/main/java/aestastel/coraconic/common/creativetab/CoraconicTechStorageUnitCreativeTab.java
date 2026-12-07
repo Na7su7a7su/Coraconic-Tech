@@ -47,6 +47,7 @@ public final class CoraconicTechStorageUnitCreativeTab {
           output.accept(ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get());
           output.accept(ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get());
           output.accept(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get());
+          output.accept(ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get());
 
           // 能量存储单元 / Energy Storage Units
           output.accept(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());

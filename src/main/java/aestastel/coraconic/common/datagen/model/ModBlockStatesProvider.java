@@ -61,7 +61,8 @@ public class ModBlockStatesProvider extends BlockStateProvider {
       if (
         blockObject == ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get() ||
         blockObject == ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get() ||
-        blockObject == ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get()
+        blockObject == ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get() ||
+        blockObject == ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get()
       ) {
         continue;
       }

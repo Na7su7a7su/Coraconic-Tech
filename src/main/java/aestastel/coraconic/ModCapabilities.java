@@ -57,6 +57,11 @@ public final class ModCapabilities {
       ModBlockEntityType.ITEM_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getItemHandler()
     );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.ITEM_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandler()
+    );
 
     // 能量存储单元：向所有面暴露 FE 能量存储。
     // Energy storage units: expose their FE storage on every side.

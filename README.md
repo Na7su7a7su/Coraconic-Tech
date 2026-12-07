@@ -24,13 +24,14 @@
 ### 当前版本与状态
 
 - `mod_version`：`0.0.14c`
-- 最近版本提交：`0.0.14c_A_261207_c`
+- 最近版本提交：`0.0.14c_B_261207_d`
 - 最后更新：2026-12-07
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.14c_B_261207_d`：新增物品存储单元 卓越（486 格，分 2 页 × 243 格，翻页界面）；新增物品、能量、流体存储单元 初始 的生存合成配方；移除热力发电机强化/跃升/卓越旧合成配方；更新初始级存储单元贴图与四语名称；版本标记为 `0.0.14c_B_261207_d`。
 - `0.0.14c_A_261207_c`：新增青铜锭/块/粒、青铜粉及完整标签与压缩/分解、粉碎、熔炼/高炉、合金炉配方；新增粗锡/粗铅/粗银块及压缩/分解配方；新增流体存储单元 创造（空态销毁输入、满态无限输出并可选择全部已注册流体）；新增存储单元统一 tooltip 与等级名称配色；主版本号提升为 `0.0.14c`。
 - `0.0.14b_A_261207_b`：新增能量存储单元 创造（空 / 满两态、充放电槽、相对面 I/O、创造栏双物品、恒定电量与 NBT）；拆分「核龙科技 存储单元」创造栏；所有机器的能源/放电/电源槽统一为从物品抽电；配置手柄支持创造能量单元；更新机器顶部与流体存储单元贴图；新增 `clientDebug` 运行配置（`suspend=n`、5005 端口）；主版本号提升为 `0.0.14b`。
 - `0.0.14a_A_261207_a`：能量存储单元补齐卓越级（32,000,000,000 FE / 256,000,000 FE/t）；新增流体存储单元初始至卓越（25,600–20,480,000 mB），支持单流体、六面推拉、容器槽与便携流体能力；新增方块内流体观察窗渲染与按比例平铺的 GUI 流体显示；`.gitignore` 忽略 `plan/`；主版本号提升为 `0.0.14a`。
@@ -103,20 +104,22 @@
 
 #### 物品存储单元
 
-三个等级均为固定 9 行，列数随等级增加：
+四个等级均为固定 9 行，列数随等级增加：
 
-| 等级 |        槽位 | 界面尺寸 | 说明         |
-| ---- | ----------: | -------- | ------------ |
-| 初始 |   81（9×9） | 176×276  | 初始物品存储 |
-| 强化 | 162（9×18） | 338×276  | 强化物品存储 |
-| 跃升 | 243（9×27） | 500×276  | 跃升物品存储 |
+| 等级 |              槽位 | 界面尺寸 | 说明                     |
+| ---- | ----------------: | -------- | ------------------------ |
+| 初始 |       81（9×9） | 176×276  | 初始物品存储             |
+| 强化 |     162（9×18） | 338×276  | 强化物品存储             |
+| 跃升 |     243（9×27） | 500×276  | 跃升物品存储             |
+| 卓越 | 486（2 页 × 9×27） | 500×276  | 卓越物品存储，分页显示   |
 
-- 物品存储单元的显示名沿用等级后缀形式（初始 / 强化 / 跃升），但不接入机器 Tier 系统
+- 物品存储单元的显示名沿用等级后缀形式（初始 / 强化 / 跃升 / 卓越），但不接入机器 Tier 系统
+- 卓越级共 486 格，分为 2 页，每页 243 格，通过界面右上角翻页按钮切换
 - 支持漏斗、管道等自动化设施通过 `Capabilities.ItemHandler.BLOCK` 访问
 - 破坏方块、创造模式破坏与中键选取时，库存写入 `minecraft:container` 组件，放置后恢复
 - 物品 tooltip 显示内容是否已保存以及非空槽位数量；物品栏与快捷栏以黄色耐久条显示已占用槽位比例
 - 大范围拖拽限制为单次最多 120 个槽位，避免 `container_click` 数据包超过 128 项上限
-- 当前尚未添加生存模式合成配方
+- 初始级已有生存合成配方；强化及以上尚未添加
 
 #### 能量存储单元
 
@@ -132,7 +135,7 @@
 - 跃升与卓越等级容量超过 `Integer.MAX_VALUE` 时会拆分为多个 int 范围内的能量段按不同世界面暴露；GUI 与内部充放电使用完整 long 值
 - 物品形态注册 `Capabilities.EnergyStorage.ITEM`，最大堆叠为 1，破坏/拾取保留能量、内部槽位与六个相对面配置，物品栏显示绿色电量条与 tooltip
 - **能量存储单元 创造**（空 / 满两态，对应两个创造栏物品）：空状态恒为 `0 FE`（无限接收并销毁能量，默认全面输入），满状态恒为 `2,147,483,647 FE`（无限输出能量，默认全面输出）；复用能量单元界面（含充/放电槽与 `I/O` 相对面配置）、支持配置手柄配置/拆除、方块与物品充放电不修改自身电量
-- 当前尚未添加生存模式合成配方
+- 初始级已有生存合成配方；强化及以上尚未添加
 
 #### 流体存储单元
 
@@ -148,7 +151,7 @@
 - 客户端观察窗按液量比例平铺渲染对应流体材质与着色，支持悬停提示及 Shift 查看完整 mB 数值
 - 物品形态注册 `Capabilities.FluidHandler.ITEM`，最大堆叠为 1，破坏/拾取保留流体、内部槽位与六个相对面配置
 - **流体存储单元 创造**：容量 `2,147,483,647 mB`；空态销毁所有输入流体（默认全面输入），满态按 `2,147,483,647 mB` 无限输出对应流体并销毁同种输入流体（默认全面输出），自身内容量保持不变；`核龙科技 存储单元` 创造栏提供空单元及所有已注册源流体的满单元；复用流体单元界面、中空观察窗渲染与六面 I/O 配置
-- 当前尚未添加生存模式合成配方
+- 初始级已有生存合成配方；强化及以上尚未添加
 
 #### 加工机器
 
@@ -285,13 +288,14 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 ### Current Version and Status
 
 - `mod_version`: `0.0.14c`
-- Latest version commit: `0.0.14c_A_261207_c`
+- Latest version commit: `0.0.14c_B_261207_d`
 - Last updated: 2026-12-07
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.14c_B_261207_d`: added Item Storage Unit Superior (486 slots across 2 pages of 243, with page controls); added survival crafting recipes for the Primitive Item, Energy, and Fluid Storage Units; removed the old Heat Generator Enhanced/Ascendant/Superior crafting recipes; refreshed Primitive storage unit textures and four-language names; version marked as `0.0.14c_B_261207_d`.
 - `0.0.14c_A_261207_c`: added bronze ingot/block/nugget and bronze dust with tags, packing, crushing, smelting/blasting, and alloying recipes; added raw tin/lead/silver blocks with packing recipes; added the Fluid Storage Unit Creative (voids input when empty, infinite output when full, with selectable registered fluids); added shared storage-unit tooltips and tier-colored item names; raised the main mod version to `0.0.14c`.
 - `0.0.14b_A_261207_b`: added Energy Storage Unit Creative with empty/full states, charge/discharge slots, relative-face I/O, two creative-tab items, fixed energy, and NBT persistence; split the Coraconic Tech Storage Units creative tab; unified all machine energy/discharge/power slots to drain inserted items; added Configurance Handle support for the creative unit; refreshed machine top and fluid storage unit textures; added the clientDebug run configuration (`suspend=n`, port 5005); raised the main mod version to `0.0.14b`.
 - `0.0.14a_A_261207_a`: added Energy Storage Unit Superior (32,000,000,000 FE / 256,000,000 FE/t); added Fluid Storage Units Primitive–Superior (25,600–20,480,000 mB) with single-fluid storage, six-face push/pull, container slots, and portable fluid capability; added in-world fluid chamber rendering and ratio-tiled fluid GUI rendering; ignored `plan/`; raised the main mod version to `0.0.14a`.
@@ -364,20 +368,22 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 #### Item Storage Units
 
-All three tiers use a fixed 9 rows; the column count grows with the tier:
+All four tiers use a fixed 9 rows; the column count grows with the tier:
 
-| Tier      |      Slots | GUI size | Notes                  |
-| --------- | ---------: | -------- | ---------------------- |
-| Primitive |   81 (9×9) | 176×276  | Primitive item storage |
-| Enhanced  | 162 (9×18) | 338×276  | Enhanced item storage  |
-| Ascendant | 243 (9×27) | 500×276  | Ascendant item storage |
+| Tier      |                  Slots | GUI size | Notes                          |
+| --------- | ---------------------: | -------- | ------------------------------ |
+| Primitive |              81 (9×9) | 176×276  | Primitive item storage         |
+| Enhanced  |            162 (9×18) | 338×276  | Enhanced item storage          |
+| Ascendant |            243 (9×27) | 500×276  | Ascendant item storage         |
+| Superior  | 486 (2 pages × 9×27) | 500×276  | Superior item storage, paged   |
 
 - Display names follow the tier suffix form, without connecting to the machine Tier system
+- Superior has 486 slots across 2 pages of 243 slots, switched with the page buttons in the upper-right of the GUI
 - Accessible to hoppers and pipes via `Capabilities.ItemHandler.BLOCK`
 - Breaking, creative-breaking, or pick-blocking preserves contents in `minecraft:container`
 - Tooltip reports saved status and occupied slot count; slots show a yellow fullness bar
 - Single drag is capped at 120 slots to stay below the 128-entry `container_click` packet limit
-- No survival crafting recipes yet
+- Primitive has a survival crafting recipe; higher tiers do not yet
 
 #### Energy Storage Units
 
@@ -408,7 +414,7 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Client viewport renders tiled fluid textures with fluid tint by fill ratio, with hover tooltips and Shift-for-exact mB values
 - Item form registers `Capabilities.FluidHandler.ITEM`, stacks to 1, and preserves fluid, slots, and face modes across breaking/pick-blocking
 - **Fluid Storage Unit Creative**: capacity `2,147,483,647 mB`; voids all incoming fluids when empty (defaults all faces to `Input`), and infinitely outputs its fluid while voiding matching incoming fluid without changing stored volume when full (defaults all faces to `Output`); the `Coraconic Tech Storage Units` tab provides an empty unit plus a full unit for every registered source fluid; reuses the Fluid Storage Unit screen, in-world fluid renderer, and six-face I/O config
-- No survival crafting recipes yet
+- Primitive has a survival crafting recipe; higher tiers do not yet
 
 #### Processing Machines
 

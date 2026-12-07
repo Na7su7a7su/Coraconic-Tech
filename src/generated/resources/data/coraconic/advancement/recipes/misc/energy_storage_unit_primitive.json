@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_heat_generator_primitive": {
+    "has_amber_gold_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "coraconic:heat_generator_primitive"
+            "items": "#c:ingots/amber_gold"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "coraconic:heat_generator_enhanced"
+        "recipe": "coraconic:energy_storage_unit_primitive"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_heat_generator_primitive"
+      "has_amber_gold_ingot"
     ]
   ],
   "rewards": {
     "recipes": [
-      "coraconic:heat_generator_enhanced"
+      "coraconic:energy_storage_unit_primitive"
     ]
   }
 }

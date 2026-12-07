@@ -51,6 +51,7 @@ public class ItemStorageUnitBlock extends Block implements EntityBlock {
   public static final int SLOTS_PRIMITIVE = 81;
   public static final int SLOTS_ENHANCED = 162;
   public static final int SLOTS_ASCENDANT = 243;
+  public static final int SLOTS_SUPERIOR = 486;
 
   public static final DirectionProperty FACING =
     HorizontalDirectionalBlock.FACING;

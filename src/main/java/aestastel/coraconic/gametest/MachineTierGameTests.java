@@ -22,6 +22,7 @@ import aestastel.coraconic.common.blockentity.FluidStorageUnitBlockEntity;
 import aestastel.coraconic.common.blockentity.FluidStorageUnitCreativeBlockEntity;
 import aestastel.coraconic.common.blockentity.HeatGeneratorBlockEntity;
 import aestastel.coraconic.common.blockentity.InstrumentAssemblingMachineBlockEntity;
+import aestastel.coraconic.common.blockentity.ModBlockEntity;
 import aestastel.coraconic.common.blockentity.ResonanceCrystallizingMachineBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
@@ -30,6 +31,7 @@ import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.TieredMachine;
+import aestastel.coraconic.common.menu.ItemStorageUnitMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -37,7 +39,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -1106,6 +1110,70 @@ public final class MachineTierGameTests {
     helper.assertTrue(
       sourceFluidCount >= 2,
       "At least Water and Lava must be registered as source fluids"
+    );
+    helper.succeed();
+  }
+
+  /**
+   * 物品存储单元 卓越：验证 486 格容量、两页翻页菜单映射与读写一致性。
+   *
+   * <p>Verifies 486-slot capacity and 2-page menu window switching on Item
+   * Storage Unit Superior.
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void itemStorageUnitSuperiorPagination(GameTestHelper helper) {
+    BlockPos unitPos = new BlockPos(0, 0, 0);
+    helper.setBlock(unitPos, ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get());
+
+    ModBlockEntity unitEntity = (ModBlockEntity) helper.getBlockEntity(unitPos);
+    helper.assertTrue(
+      unitEntity.getContainerSize() == 486,
+      "Superior item storage unit must hold 486 slots (2x Ascendant)"
+    );
+
+    unitEntity.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+    unitEntity.setItem(243, new ItemStack(Items.DIAMOND, 3));
+
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+    ItemStorageUnitMenu menu = unitEntity.createMenu(
+      1,
+      player.getInventory(),
+      player
+    );
+    helper.assertTrue(
+      menu.isPaged() &&
+        menu.getPageCount() == 2 &&
+        menu.getCurrentPage() == 0 &&
+        menu.getSlot(0).getItem().is(Items.IRON_INGOT),
+      "Page 1 must map slot 0 to backing slot 0"
+    );
+
+    helper.assertTrue(
+      menu.clickMenuButton(player, ItemStorageUnitMenu.BUTTON_NEXT_PAGE),
+      "Clicking next page button on page 1 must succeed"
+    );
+    helper.assertTrue(
+      menu.getCurrentPage() == 1 &&
+        menu.getSlot(0).getItem().is(Items.DIAMOND),
+      "Page 2 must map slot 0 to backing slot 243"
+    );
+
+    menu.getSlot(1).set(new ItemStack(Items.EMERALD, 2));
+    helper.assertTrue(
+      unitEntity.getItem(244).is(Items.EMERALD) &&
+        unitEntity.getItem(244).getCount() == 2,
+      "Writing slot 1 on page 2 must persist into backing slot 244"
+    );
+
+    helper.assertTrue(
+      menu.clickMenuButton(player, ItemStorageUnitMenu.BUTTON_PREV_PAGE) &&
+        menu.getCurrentPage() == 0 &&
+        menu.getSlot(0).getItem().is(Items.IRON_INGOT),
+      "Clicking previous page button on page 2 must return to page 1"
     );
     helper.succeed();
   }

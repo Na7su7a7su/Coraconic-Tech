@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "O": {
+      "item": "coraconic:commonmetal_core"
+    },
+    "R": {
+      "tag": "c:ingots/rose_gold"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    },
+    "T": {
+      "tag": "c:storage_blocks/tin"
+    }
+  },
+  "pattern": [
+    "RIR",
+    "CRO",
+    "STS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:item_storage_unit_primitive"
+  }
+}

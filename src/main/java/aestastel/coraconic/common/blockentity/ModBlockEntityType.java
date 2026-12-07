@@ -107,6 +107,23 @@ public class ModBlockEntityType {
   );
 
   /**
+   * 物品存储单元 卓越：486 格（2 页 × 9 行 × 27 列）。
+   *
+   * <p>Item Storage Unit Superior: 486 slots (2 pages × 9 rows × 27 columns).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<ModBlockEntity>
+  > ITEM_STORAGE_UNIT_SUPERIOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "item_storage_unit_superior_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createBlockEntity,
+        ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /**
    * 能量存储单元 初始：32,000,000 FE，4,000,000 FE/t。
    *
    * <p>Energy Storage Unit Primitive: 32,000,000 FE, 4,000,000 FE/t.
