@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "coraconic:bronze_ingot"
+    },
+    {
+      "item": "coraconic:bronze_ingot"
+    },
+    {
+      "item": "coraconic:bronze_ingot"
+    },
+    {
+      "item": "coraconic:bronze_ingot"
+    },
+    {
+      "item": "coraconic:bronze_ingot"
+    },
+    {
+      "item": "coraconic:bronze_ingot"
+    },
+    {
+      "item": "coraconic:bronze_ingot"
+    },
+    {
+      "item": "coraconic:bronze_ingot"
+    },
+    {
+      "item": "coraconic:bronze_ingot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:bronze_block"
+  }
+}

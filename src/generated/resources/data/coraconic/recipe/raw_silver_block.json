@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "coraconic:raw_silver"
+    },
+    {
+      "item": "coraconic:raw_silver"
+    },
+    {
+      "item": "coraconic:raw_silver"
+    },
+    {
+      "item": "coraconic:raw_silver"
+    },
+    {
+      "item": "coraconic:raw_silver"
+    },
+    {
+      "item": "coraconic:raw_silver"
+    },
+    {
+      "item": "coraconic:raw_silver"
+    },
+    {
+      "item": "coraconic:raw_silver"
+    },
+    {
+      "item": "coraconic:raw_silver"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:raw_silver_block"
+  }
+}

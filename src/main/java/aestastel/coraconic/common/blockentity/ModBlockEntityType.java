@@ -17,6 +17,7 @@ import aestastel.coraconic.common.block.CrushingMachineBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitBlock;
+import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.GeomagneticGeneratorBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.InstrumentAssemblingMachineBlock;
@@ -255,6 +256,24 @@ public class ModBlockEntityType {
       BlockEntityType.Builder.of(
         ModBlockEntityType::createFluidBlockEntity,
         ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /**
+   * 流体存储单元 创造：空态销毁流体，满态按 {@link Integer#MAX_VALUE} 无限输出。
+   *
+   * <p>Fluid Storage Unit Creative: voids fluids when empty; infinitely outputs
+   * {@link Integer#MAX_VALUE} mB when full.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<FluidStorageUnitCreativeBlockEntity>
+  > FLUID_STORAGE_UNIT_CREATIVE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "fluid_storage_unit_creative_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCreativeFluidBlockEntity,
+        ModBlocks.FLUID_STORAGE_UNIT_CREATIVE.get()
       ).build(null)
   );
 
@@ -642,6 +661,22 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for fluid storage unit block entity: " + state
+    );
+  }
+
+  private static FluidStorageUnitCreativeBlockEntity createCreativeFluidBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof FluidStorageUnitCreativeBlock) {
+      return new FluidStorageUnitCreativeBlockEntity(
+        ModBlockEntityType.FLUID_STORAGE_UNIT_CREATIVE_ENTITY.get(),
+        pos,
+        state
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for creative fluid storage unit block entity: " + state
     );
   }
 

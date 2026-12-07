@@ -9,6 +9,7 @@
 
 package aestastel.coraconic;
 
+import aestastel.coraconic.client.renderer.FluidStorageUnitItemRenderer;
 import aestastel.coraconic.client.renderer.FluidStorageUnitRenderer;
 import aestastel.coraconic.client.screen.generator.GeomagneticGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.HeatGeneratorScreen;
@@ -23,15 +24,32 @@ import aestastel.coraconic.client.screen.machine.SmeltingMetallurgyMachineScreen
 import aestastel.coraconic.client.screen.storage.EnergyStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.FluidStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.ItemStorageUnitScreen;
+import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
+import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.menu.ModMenuType;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
 
 /**
  * 客户端专用入口：保留客户端事件总线与初始化钩子。
@@ -73,6 +91,87 @@ public class CoraconicTechClient {
       ModBlockEntityType.FLUID_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
       FluidStorageUnitRenderer::new
     );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.FLUID_STORAGE_UNIT_CREATIVE_ENTITY.get(),
+      FluidStorageUnitRenderer::new
+    );
+  }
+
+  private static List<Supplier<Item>> fluidStorageUnitItems() {
+    return List.of(
+      ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE::asItem,
+      ModBlocks.FLUID_STORAGE_UNIT_ENHANCED::asItem,
+      ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT::asItem,
+      ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR::asItem,
+      ModItems.FLUID_STORAGE_UNIT_CREATIVE::get
+    );
+  }
+
+  /**
+   * 为所有流体存储单元物品注册自定义渲染扩展，使其在物品栏与手持状态下绘制内部流体。
+   *
+   * <p>Registers custom item rendering extensions for all fluid storage units
+   * so stored fluids render inside the item model.
+   */
+  @SubscribeEvent
+  static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+    IClientItemExtensions extensions = new IClientItemExtensions() {
+      private BlockEntityWithoutLevelRenderer renderer;
+
+      @Override
+      public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+        if (this.renderer == null) {
+          this.renderer = new FluidStorageUnitItemRenderer();
+        }
+        return this.renderer;
+      }
+    };
+    for (Supplier<Item> itemSupplier : fluidStorageUnitItems()) {
+      event.registerItem(extensions, itemSupplier.get());
+    }
+  }
+
+  /**
+   * 将所有流体存储单元的物品烘焙模型标记为使用自定义渲染器，同时保留原方块模型的显示变换。
+   *
+   * <p>Wraps fluid storage unit inventory models to route rendering through
+   * {@link FluidStorageUnitItemRenderer} while preserving block transforms.
+   */
+  @SubscribeEvent
+  static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
+    Map<ModelResourceLocation, BakedModel> models = event.getModels();
+    for (Supplier<Item> itemSupplier : fluidStorageUnitItems()) {
+      Item item = itemSupplier.get();
+      ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+      ModelResourceLocation invId = ModelResourceLocation.inventory(id);
+      BakedModel original = models.get(invId);
+      if (original != null) {
+        FluidStorageUnitItemRenderer.registerUnwrappedModel(item, original);
+        models.put(
+          invId,
+          new BakedModelWrapper<>(original) {
+            @Override
+            public boolean isCustomRenderer() {
+              return true;
+            }
+
+            @Override
+            public BakedModel applyTransform(
+              ItemDisplayContext cameraTransformType,
+              PoseStack poseStack,
+              boolean applyLeftHandTransform
+            ) {
+              super.applyTransform(
+                cameraTransformType,
+                poseStack,
+                applyLeftHandTransform
+              );
+              return this;
+            }
+          }
+        );
+      }
+    }
   }
 
   /**

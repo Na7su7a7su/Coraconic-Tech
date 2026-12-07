@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
+import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.ItemStorageUnitBlock;
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
@@ -210,7 +211,7 @@ public class ConfiguranceHandleItem extends Item {
       Component.translatable(
         "tooltip.coraconic.configurance_handle.mode",
         Component.translatable(getMode(stack).translationKey())
-      ).withStyle(ChatFormatting.GRAY)
+      ).withColor(0xFFFFFF)
     );
   }
 
@@ -270,6 +271,7 @@ public class ConfiguranceHandleItem extends Item {
     return (
       block instanceof ItemStorageUnitBlock ||
       block instanceof EnergyStorageUnitCreativeBlock ||
+      block instanceof FluidStorageUnitCreativeBlock ||
       block instanceof TieredMachine
     );
   }

@@ -13,6 +13,7 @@ import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.item.EnergyStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.EnergyStorageUnitItem;
+import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.FluidStorageUnitItem;
 import aestastel.coraconic.common.item.ModItems;
 import net.minecraft.world.level.block.Block;
@@ -221,10 +222,23 @@ public final class ModCapabilities {
       ModBlockEntityType.FLUID_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
     );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.FLUID_STORAGE_UNIT_CREATIVE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get());
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get());
+    event.registerItem(
+      Capabilities.FluidHandler.ITEM,
+      (stack, context) ->
+        stack.getItem() instanceof FluidStorageUnitCreativeItem creativeFluid
+          ? creativeFluid.getFluidHandler(stack)
+          : null,
+      ModItems.FLUID_STORAGE_UNIT_CREATIVE.get()
+    );
   }
 
   private static void registerFluidItem(

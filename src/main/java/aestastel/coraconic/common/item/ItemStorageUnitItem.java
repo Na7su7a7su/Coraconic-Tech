@@ -22,18 +22,15 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 
 /**
- * 物品存储单元的方块物品：在 tooltip 中汇总内容数量，但不列出具体物品。
+ * 物品存储单元的方块物品：在 tooltip 中以多行显示已占用槽位数与总容量，但不列出具体物品。
  *
- * <p>内容保存在 {@code minecraft:container} 组件中。tooltip 只在容器非空时
- * 显示两行提示：一行说明内容已随物品保存，另一行给出非空槽位（堆）数量。
- * 物品栏中还会按已占用槽位比例显示黄色空间条，具体物品名称、附魔等信息不会
- * 展示。
+ * <p>内容保存在 {@code minecraft:container} 组件中。tooltip 始终显示已占用格数
+ * 与总格数容量；物品栏中还会按已占用槽位比例显示黄色空间条，具体物品名称、附魔
+ * 等信息不会展示。
  *
- * <p>Block item for the item storage units. It summarises the stored contents in
- * the tooltip without listing the individual items, and shows a yellow
- * occupied-slot bar in inventories. The contents live in the
- * {@code minecraft:container} component; only non-empty units show the two
- * summary lines.
+ * <p>Block item for the item storage units. It summarises the occupied slots and
+ * total slot capacity in the tooltip without listing individual items, and
+ * shows a yellow occupied-slot bar in inventories.
  */
 public class ItemStorageUnitItem extends BlockItem {
 
@@ -100,13 +97,13 @@ public class ItemStorageUnitItem extends BlockItem {
   }
 
   /**
-   * 追加内容汇总 tooltip。
+   * 追加多行容量汇总 tooltip（已占用格数 / 容量总格数）。
    *
-   * <p>“项目数”统计的是非空槽位（堆）的数量，而不是物品总个数，因此最多
-   * 显示为该等级的槽位上限（81 / 162 / 243）。
+   * <p>“已占用”统计的是非空槽位（堆）的数量，而不是物品总个数，因此最多
+   * 显示为该等级的槽位上限（81 / 162 / 243 / 324）。
    *
-   * <p>Appends the summary tooltip. The item count is the number of non-empty
-   * slots (stacks), not the total quantity of items.
+   * <p>Appends the multi-line capacity tooltip (occupied slots and total slot
+   * capacity).
    */
   @Override
   public void appendHoverText(
@@ -118,19 +115,23 @@ public class ItemStorageUnitItem extends BlockItem {
     super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
 
     int occupiedSlots = getOccupiedSlots(stack);
-
-    if (occupiedSlots > 0) {
-      tooltipComponents.add(
-        Component.translatable(
-          "tooltip.coraconic.item_storage_unit.saved"
-        ).withStyle(ChatFormatting.GRAY)
-      );
-      tooltipComponents.add(
-        Component.translatable(
-          "tooltip.coraconic.item_storage_unit.items",
-          occupiedSlots
-        ).withStyle(ChatFormatting.GRAY)
-      );
-    }
+    StorageUnitTooltip.appendLine(
+      tooltipComponents,
+      "tooltip.coraconic.storage_unit.occupied",
+      ChatFormatting.RED,
+      Component.translatable(
+        "tooltip.coraconic.storage_unit.value.slots",
+        occupiedSlots
+      )
+    );
+    StorageUnitTooltip.appendLine(
+      tooltipComponents,
+      "tooltip.coraconic.storage_unit.capacity",
+      ChatFormatting.GREEN,
+      Component.translatable(
+        "tooltip.coraconic.storage_unit.value.slots",
+        this.totalSlots
+      )
+    );
   }
 }

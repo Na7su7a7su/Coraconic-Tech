@@ -11,6 +11,7 @@ package aestastel.coraconic.common.energy;
 
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -33,7 +34,7 @@ public final class EnergyFaceModeHolder {
   private final EnergyFaceMode[] modes = new EnergyFaceMode[EnergyRelativeFace.COUNT];
   private final IEnergyStorage[] sideStorages = new IEnergyStorage[6];
   private final IEnergyStorage nullSideStorage;
-  private final EnergyFaceMode defaultMode;
+  private final Supplier<EnergyFaceMode> defaultModeSupplier;
   private final Predicate<EnergyFaceMode> modeAllowed;
   private final Runnable markDirty;
 
@@ -45,12 +46,31 @@ public final class EnergyFaceModeHolder {
     IEnergyStorage nullDelegate,
     Runnable markDirty
   ) {
-    this.defaultMode = defaultMode;
+    this(
+      config,
+      () -> defaultMode,
+      modeAllowed,
+      delegateForSide,
+      nullDelegate,
+      markDirty
+    );
+  }
+
+  public EnergyFaceModeHolder(
+    EnergyFaceConfigurable config,
+    Supplier<EnergyFaceMode> defaultModeSupplier,
+    Predicate<EnergyFaceMode> modeAllowed,
+    Function<Direction, IEnergyStorage> delegateForSide,
+    IEnergyStorage nullDelegate,
+    Runnable markDirty
+  ) {
+    this.defaultModeSupplier = defaultModeSupplier;
     this.modeAllowed = modeAllowed;
     this.markDirty = markDirty;
 
+    EnergyFaceMode initialDefault = defaultModeSupplier.get();
     for (EnergyRelativeFace face : EnergyRelativeFace.values()) {
-      this.modes[face.ordinal()] = defaultMode;
+      this.modes[face.ordinal()] = initialDefault;
     }
     for (Direction side : Direction.values()) {
       this.sideStorages[side.get3DDataValue()] = new EnergyFaceStorage(
@@ -84,6 +104,23 @@ public final class EnergyFaceModeHolder {
     );
   }
 
+  public EnergyFaceModeHolder(
+    EnergyFaceConfigurable config,
+    Supplier<EnergyFaceMode> defaultModeSupplier,
+    Predicate<EnergyFaceMode> modeAllowed,
+    IEnergyStorage backingStorage,
+    Runnable markDirty
+  ) {
+    this(
+      config,
+      defaultModeSupplier,
+      modeAllowed,
+      side -> backingStorage,
+      backingStorage,
+      markDirty
+    );
+  }
+
   /**
    * 构造仅允许输入或阻断、默认输入的状态持有器（所有加工机器共用）。
    *
@@ -107,14 +144,14 @@ public final class EnergyFaceModeHolder {
   public EnergyFaceMode get(EnergyRelativeFace face) {
     EnergyFaceMode mode = this.modes[face.ordinal()];
     return mode == null || !this.modeAllowed.test(mode)
-      ? this.defaultMode
+      ? getDefaultMode()
       : mode;
   }
 
   public void set(EnergyRelativeFace face, EnergyFaceMode mode) {
     EnergyFaceMode sanitized = this.modeAllowed.test(mode)
       ? mode
-      : this.defaultMode;
+      : getDefaultMode();
     if (this.modes[face.ordinal()] != sanitized) {
       this.modes[face.ordinal()] = sanitized;
       this.markDirty.run();
@@ -122,7 +159,7 @@ public final class EnergyFaceModeHolder {
   }
 
   public EnergyFaceMode getDefaultMode() {
-    return this.defaultMode;
+    return this.defaultModeSupplier.get();
   }
 
   public boolean allowsMode(EnergyFaceMode mode) {
@@ -136,8 +173,9 @@ public final class EnergyFaceModeHolder {
   }
 
   public boolean hasNonDefault() {
+    EnergyFaceMode fallback = getDefaultMode();
     for (EnergyRelativeFace face : EnergyRelativeFace.values()) {
-      if (get(face) != this.defaultMode) {
+      if (get(face) != fallback) {
         return true;
       }
     }
@@ -163,21 +201,23 @@ public final class EnergyFaceModeHolder {
       return;
     }
     EnergyFaceMode[] values = EnergyFaceMode.values();
+    EnergyFaceMode fallback = getDefaultMode();
     for (EnergyRelativeFace face : EnergyRelativeFace.values()) {
       int ordinal = raw[face.ordinal()];
       EnergyFaceMode candidate =
         ordinal >= 0 && ordinal < values.length
           ? values[ordinal]
-          : this.defaultMode;
+          : fallback;
       this.modes[face.ordinal()] = this.modeAllowed.test(candidate)
         ? candidate
-        : this.defaultMode;
+        : fallback;
     }
   }
 
   private void resetToDefault() {
+    EnergyFaceMode fallback = getDefaultMode();
     for (EnergyRelativeFace face : EnergyRelativeFace.values()) {
-      this.modes[face.ordinal()] = this.defaultMode;
+      this.modes[face.ordinal()] = fallback;
     }
   }
 }

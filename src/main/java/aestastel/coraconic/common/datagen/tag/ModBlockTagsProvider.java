@@ -108,6 +108,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(ModBlockTags.STORAGE_BLOCKS_STEEL).add(
       ModBlocks.STEEL_BLOCK.get()
     );
+    tag(ModBlockTags.STORAGE_BLOCKS_BRONZE).add(
+      ModBlocks.BRONZE_BLOCK.get()
+    );
     tag(ModBlockTags.STORAGE_BLOCKS_CORACONIC).add(
       ModBlocks.CORACONIC_METAL_BLOCK.get()
     );
@@ -123,16 +126,29 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(ModBlockTags.STORAGE_BLOCKS_AMBER_GOLD).add(
       ModBlocks.AMBER_GOLD_BLOCK.get()
     );
+    tag(ModBlockTags.STORAGE_BLOCKS_RAW_TIN).add(
+      ModBlocks.RAW_TIN_BLOCK.get()
+    );
+    tag(ModBlockTags.STORAGE_BLOCKS_RAW_LEAD).add(
+      ModBlocks.RAW_LEAD_BLOCK.get()
+    );
+    tag(ModBlockTags.STORAGE_BLOCKS_RAW_SILVER).add(
+      ModBlocks.RAW_SILVER_BLOCK.get()
+    );
     tag(Tags.Blocks.STORAGE_BLOCKS)
       .addTag(ModBlockTags.STORAGE_BLOCKS_TIN)
       .addTag(ModBlockTags.STORAGE_BLOCKS_LEAD)
       .addTag(ModBlockTags.STORAGE_BLOCKS_SILVER)
       .addTag(ModBlockTags.STORAGE_BLOCKS_STEEL)
+      .addTag(ModBlockTags.STORAGE_BLOCKS_BRONZE)
       .addTag(ModBlockTags.STORAGE_BLOCKS_CORACONIC)
       .addTag(ModBlockTags.STORAGE_BLOCKS_AVIRACONIC)
       .addTag(ModBlockTags.STORAGE_BLOCKS_EMBERACONIC)
       .addTag(ModBlockTags.STORAGE_BLOCKS_ROSE_GOLD)
-      .addTag(ModBlockTags.STORAGE_BLOCKS_AMBER_GOLD);
+      .addTag(ModBlockTags.STORAGE_BLOCKS_AMBER_GOLD)
+      .addTag(ModBlockTags.STORAGE_BLOCKS_RAW_TIN)
+      .addTag(ModBlockTags.STORAGE_BLOCKS_RAW_LEAD)
+      .addTag(ModBlockTags.STORAGE_BLOCKS_RAW_SILVER);
 
     // 四种金属块可以作为信标基座。
     // All four metal blocks can be used as beacon base blocks.
@@ -141,7 +157,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.LEAD_BLOCK.get(),
       ModBlocks.STEEL_BLOCK.get(),
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
-      ModBlocks.AVIRACONIC_METAL_BLOCK.get()
+      ModBlocks.AVIRACONIC_METAL_BLOCK.get(),
+      ModBlocks.BRONZE_BLOCK.get()
     );
 
     // 金属块与矿石可由镐加速挖掘。
@@ -151,11 +168,15 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.LEAD_BLOCK.get(),
       ModBlocks.SILVER_BLOCK.get(),
       ModBlocks.STEEL_BLOCK.get(),
+      ModBlocks.BRONZE_BLOCK.get(),
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
       ModBlocks.AVIRACONIC_METAL_BLOCK.get(),
       ModBlocks.EMBERACONIC_METAL_BLOCK.get(),
       ModBlocks.ROSE_GOLD_BLOCK.get(),
       ModBlocks.AMBER_GOLD_BLOCK.get(),
+      ModBlocks.RAW_TIN_BLOCK.get(),
+      ModBlocks.RAW_LEAD_BLOCK.get(),
+      ModBlocks.RAW_SILVER_BLOCK.get(),
       ModBlocks.TIN_ORE.get(),
       ModBlocks.DEEPSLAT_TIN_ORE.get(),
       ModBlocks.LEAD_ORE.get(),
@@ -173,6 +194,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(BlockTags.NEEDS_STONE_TOOL).add(
       ModBlocks.TIN_BLOCK.get(),
       ModBlocks.LEAD_BLOCK.get(),
+      ModBlocks.RAW_TIN_BLOCK.get(),
+      ModBlocks.RAW_LEAD_BLOCK.get(),
+      ModBlocks.RAW_SILVER_BLOCK.get(),
       ModBlocks.TIN_ORE.get(),
       ModBlocks.DEEPSLAT_TIN_ORE.get(),
       ModBlocks.LEAD_ORE.get(),
@@ -188,6 +212,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.LEAD_BLOCK.get(),
       ModBlocks.SILVER_BLOCK.get(),
       ModBlocks.STEEL_BLOCK.get(),
+      ModBlocks.BRONZE_BLOCK.get(),
       ModBlocks.ROSE_GOLD_BLOCK.get(),
       ModBlocks.AMBER_GOLD_BLOCK.get(),
       ModBlocks.DUSK_ORE.get(),

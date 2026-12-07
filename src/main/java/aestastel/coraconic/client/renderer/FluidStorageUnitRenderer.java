@@ -9,13 +9,14 @@
 
 package aestastel.coraconic.client.renderer;
 
-import aestastel.coraconic.common.blockentity.FluidStorageUnitBlockEntity;
+import aestastel.coraconic.common.blockentity.FluidUnitAccess;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -26,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -36,9 +38,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * cuboid inside the hollow chamber scaled by fill ratio using the fluid's still
  * texture and tint color.
  */
-public class FluidStorageUnitRenderer
-  implements BlockEntityRenderer<FluidStorageUnitBlockEntity>
-{
+public class FluidStorageUnitRenderer<
+  T extends BlockEntity & FluidUnitAccess
+> implements BlockEntityRenderer<T> {
 
   private static final float MIN_XZ = 3.1F / 16.0F;
   private static final float MAX_XZ = 12.9F / 16.0F;
@@ -51,7 +53,7 @@ public class FluidStorageUnitRenderer
 
   @Override
   public void render(
-    FluidStorageUnitBlockEntity blockEntity,
+    T blockEntity,
     float partialTick,
     PoseStack poseStack,
     MultiBufferSource bufferSource,
@@ -60,6 +62,60 @@ public class FluidStorageUnitRenderer
   ) {
     FluidStack fluid = blockEntity.getFluid();
     int capacity = blockEntity.getCapacity();
+    if (fluid.isEmpty() || capacity <= 0) {
+      return;
+    }
+
+    float ratio = Mth.clamp(
+      (float) fluid.getAmount() / (float) capacity,
+      0.0F,
+      1.0F
+    );
+    if (ratio <= 0.0F) {
+      return;
+    }
+
+    int blockLight = LightTexture.block(packedLight);
+    int skyLight = LightTexture.sky(packedLight);
+    Level level = blockEntity.getLevel();
+    if (level != null) {
+      BlockPos pos = blockEntity.getBlockPos();
+      for (Direction dir : Direction.values()) {
+        int neighbourLight = LevelRenderer.getLightColor(
+          level,
+          pos.relative(dir)
+        );
+        blockLight = Math.max(blockLight, LightTexture.block(neighbourLight));
+        skyLight = Math.max(skyLight, LightTexture.sky(neighbourLight));
+      }
+    }
+    int baseLight = LightTexture.pack(blockLight, skyLight);
+    renderFluidCuboid(
+      fluid,
+      capacity,
+      poseStack,
+      bufferSource,
+      Sheets.translucentCullBlockSheet(),
+      baseLight,
+      packedOverlay
+    );
+  }
+
+  /**
+   * 在容器内腔几何范围内绘制流体立方体（供方块实体渲染器与物品渲染器复用）。
+   *
+   * <p>Renders the fluid cuboid inside the storage unit chamber. Shared by
+   * both the in-world block entity renderer and the custom item renderer.
+   */
+  public static void renderFluidCuboid(
+    FluidStack fluid,
+    int capacity,
+    PoseStack poseStack,
+    MultiBufferSource bufferSource,
+    RenderType renderType,
+    int packedLight,
+    int packedOverlay
+  ) {
     if (fluid.isEmpty() || capacity <= 0) {
       return;
     }
@@ -93,24 +149,10 @@ public class FluidStorageUnitRenderer
     int g = (tint >>> 8) & 0xFF;
     int b = tint & 0xFF;
 
-    int blockLight = LightTexture.block(packedLight);
-    int skyLight = LightTexture.sky(packedLight);
-    Level level = blockEntity.getLevel();
-    if (level != null) {
-      BlockPos pos = blockEntity.getBlockPos();
-      for (Direction dir : Direction.values()) {
-        int neighbourLight = LevelRenderer.getLightColor(
-          level,
-          pos.relative(dir)
-        );
-        blockLight = Math.max(blockLight, LightTexture.block(neighbourLight));
-        skyLight = Math.max(skyLight, LightTexture.sky(neighbourLight));
-      }
-    }
     int fluidLuminosity = fluid.getFluid().getFluidType().getLightLevel(fluid);
     int fluidLight = LightTexture.pack(
-      Math.max(blockLight, fluidLuminosity),
-      skyLight
+      Math.max(LightTexture.block(packedLight), fluidLuminosity),
+      LightTexture.sky(packedLight)
     );
 
     float maxY = MIN_Y + Math.max(0.02F, MAX_HEIGHT * ratio);
@@ -120,9 +162,7 @@ public class FluidStorageUnitRenderer
     float v1 = sprite.getV1();
     float vSide = Mth.lerp(ratio, v0, v1);
 
-    VertexConsumer consumer = bufferSource.getBuffer(
-      Sheets.translucentCullBlockSheet()
-    );
+    VertexConsumer consumer = bufferSource.getBuffer(renderType);
     PoseStack.Pose pose = poseStack.last();
 
     // Top face (+Y)

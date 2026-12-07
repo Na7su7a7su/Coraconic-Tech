@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.menu;
 
 import aestastel.coraconic.common.blockentity.FluidStorageUnitBlockEntity;
+import aestastel.coraconic.common.blockentity.FluidUnitAccess;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import net.minecraft.core.BlockPos;
@@ -47,16 +48,17 @@ public class FluidStorageUnitMenu
   private static final int DATA_COUNT =
     FACE_MODE_DATA_START + FACE_MODE_COUNT;
 
-  private final FluidStorageUnitBlockEntity blockEntity;
+  private final FluidUnitAccess blockEntity;
   private final int capacity;
   private final ContainerData data;
   private final boolean clientSide;
   private final EnergyFaceMenuHelper faceMenuHelper;
+  private int fluidAmount;
 
   public FluidStorageUnitMenu(
     int containerId,
     Inventory playerInventory,
-    FluidStorageUnitBlockEntity blockEntity
+    FluidUnitAccess blockEntity
   ) {
     this(
       containerId,
@@ -71,7 +73,7 @@ public class FluidStorageUnitMenu
     int containerId,
     Inventory playerInventory,
     Container container,
-    FluidStorageUnitBlockEntity blockEntity,
+    FluidUnitAccess blockEntity,
     int capacity
   ) {
     super(ModMenuType.FLUID_STORAGE_UNIT.get(), containerId);
@@ -81,10 +83,13 @@ public class FluidStorageUnitMenu
     this.clientSide = playerInventory.player.level().isClientSide;
     this.faceMenuHelper = new EnergyFaceMenuHelper(
       blockEntity,
-      EnergyFaceMode.INPUT_OUTPUT
+      blockEntity != null
+        ? blockEntity.getDefaultFaceMode()
+        : EnergyFaceMode.INPUT_OUTPUT
     );
 
     if (blockEntity != null) {
+      this.fluidAmount = blockEntity.getFluidAmount();
       this.data = new ContainerData() {
         @Override
         public int get(int index) {
@@ -95,7 +100,7 @@ public class FluidStorageUnitMenu
               blockEntity
             );
           }
-          return blockEntity.getFluidAmount();
+          return clientSide ? fluidAmount : blockEntity.getFluidAmount();
         }
 
         @Override
@@ -104,6 +109,7 @@ public class FluidStorageUnitMenu
             faceMenuHelper.setData(index - FACE_MODE_DATA_START, value);
             return;
           }
+          fluidAmount = value;
           blockEntity.setFluidAmountClient(value);
         }
 
@@ -163,9 +169,9 @@ public class FluidStorageUnitMenu
   ) {
     BlockPos pos = buffer.readBlockPos();
     int capacity = buffer.readInt();
-    FluidStorageUnitBlockEntity blockEntity =
+    FluidUnitAccess blockEntity =
       playerInventory.player.level().getBlockEntity(pos)
-        instanceof FluidStorageUnitBlockEntity fluidUnit
+        instanceof FluidUnitAccess fluidUnit
         ? fluidUnit
         : null;
     Container container = blockEntity != null
@@ -209,7 +215,7 @@ public class FluidStorageUnitMenu
       player,
       id,
       this.blockEntity,
-      this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,
+      this.blockEntity != null ? this.blockEntity.getUnitPos() : BlockPos.ZERO,
       stillValid(player),
       this::broadcastChanges
     );
@@ -219,7 +225,7 @@ public class FluidStorageUnitMenu
   public boolean stillValid(Player player) {
     return (
       this.blockEntity != null &&
-      Container.stillValidBlockEntity(this.blockEntity, player)
+      this.blockEntity.stillValid(player)
     );
   }
 

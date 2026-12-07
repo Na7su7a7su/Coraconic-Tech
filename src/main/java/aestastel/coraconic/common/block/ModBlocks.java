@@ -104,6 +104,16 @@ public class ModBlocks {
           .requiresCorrectToolForDrops()
       )
   );
+  public static final DeferredBlock<Block> BRONZE_BLOCK = registerBlocks(
+    "bronze_block",
+    () ->
+      new Block(
+        BlockBehaviour.Properties.of()
+          .strength(3.0F, 6.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
+      )
+  );
   public static final DeferredBlock<Block> CORACONIC_METAL_BLOCK =
     registerBlocks("coraconic_metal_block", () ->
       new Block(
@@ -150,6 +160,18 @@ public class ModBlocks {
           .sound(SoundType.METAL)
           .requiresCorrectToolForDrops()
       )
+  );
+  public static final DeferredBlock<Block> RAW_TIN_BLOCK = registerBlocks(
+    "raw_tin_block",
+    () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK))
+  );
+  public static final DeferredBlock<Block> RAW_LEAD_BLOCK = registerBlocks(
+    "raw_lead_block",
+    () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK))
+  );
+  public static final DeferredBlock<Block> RAW_SILVER_BLOCK = registerBlocks(
+    "raw_silver_block",
+    () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_GOLD_BLOCK))
   );
   public static final DeferredBlock<Block> TIN_ORE = registerBlocks(
     "tin_ore",
@@ -392,6 +414,16 @@ public class ModBlocks {
           MachineProfiles.FLUID_STORAGE_SUPERIOR
         ),
       FluidStorageUnitItem::new
+    );
+  /** 流体存储单元 创造：空态销毁流体，满态无限输出流体。 */
+  public static final DeferredBlock<Block> FLUID_STORAGE_UNIT_CREATIVE =
+    BLOCK.register("fluid_storage_unit_creative", () ->
+      new FluidStorageUnitCreativeBlock(
+        BlockBehaviour.Properties.of()
+          .strength(5.0F, 6.0F)
+          .sound(SoundType.METAL)
+          .noOcclusion()
+      )
     );
   public static final DeferredBlock<Block> ALLOYING_MACHINE_PRIMITIVE =
     registerBlocks("alloying_machine_primitive", () ->

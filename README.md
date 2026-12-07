@@ -12,7 +12,7 @@
 
 ### 项目简介
 
-核龙科技是一个面向 Minecraft 1.21.1 / NeoForge 的早期开发科技模组。当前内容围绕锡、铅、银、钢、硅、核龙金属、腾龙金属、烬龙金属、玫瑰金与琥珀金等材料展开，已实现物品、能量与流体存储单元、六类加工机器、三类发电机、相对面（上/下/左/右/前/后）能量/流体输入输出调控、JEI 配方集成、跨模组兼容配方、数据生成与 GameTest 校验体系。
+核龙科技是一个面向 Minecraft 1.21.1 / NeoForge 的早期开发科技模组。当前内容围绕锡、铅、银、钢、青铜、硅、核龙金属、腾龙金属、烬龙金属、玫瑰金与琥珀金等材料展开，已实现物品、能量与流体存储单元、六类加工机器、三类发电机、相对面（上/下/左/右/前/后）能量/流体输入输出调控、JEI 配方集成、跨模组兼容配方、数据生成与 GameTest 校验体系。
 
 ### 目标环境
 
@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.14b`
-- 最近版本提交：`0.0.14b_A_261207_b`
+- `mod_version`：`0.0.14c`
+- 最近版本提交：`0.0.14c_A_261207_c`
 - 最后更新：2026-12-07
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.14c_A_261207_c`：新增青铜锭/块/粒、青铜粉及完整标签与压缩/分解、粉碎、熔炼/高炉、合金炉配方；新增粗锡/粗铅/粗银块及压缩/分解配方；新增流体存储单元 创造（空态销毁输入、满态无限输出并可选择全部已注册流体）；新增存储单元统一 tooltip 与等级名称配色；主版本号提升为 `0.0.14c`。
 - `0.0.14b_A_261207_b`：新增能量存储单元 创造（空 / 满两态、充放电槽、相对面 I/O、创造栏双物品、恒定电量与 NBT）；拆分「核龙科技 存储单元」创造栏；所有机器的能源/放电/电源槽统一为从物品抽电；配置手柄支持创造能量单元；更新机器顶部与流体存储单元贴图；新增 `clientDebug` 运行配置（`suspend=n`、5005 端口）；主版本号提升为 `0.0.14b`。
 - `0.0.14a_A_261207_a`：能量存储单元补齐卓越级（32,000,000,000 FE / 256,000,000 FE/t）；新增流体存储单元初始至卓越（25,600–20,480,000 mB），支持单流体、六面推拉、容器槽与便携流体能力；新增方块内流体观察窗渲染与按比例平铺的 GUI 流体显示；`.gitignore` 忽略 `plan/`；主版本号提升为 `0.0.14a`。
 - `0.0.13a_A_261205-261206_a-a`：新增 12 种金属粉物品（含核龙、腾龙、烬龙金属粉）与 `c:dusts/*` 标签；通过粉碎仪实现金属锭 → 金属粉 1:1，通过熔炉、高炉与熔炼冶金仪实现金属粉 → 金属锭 1:1；修正能量面主动传输仲裁，使加工机器可被相邻发电机与能量存储单元主动供能；更新部分机器贴图；新增正版登录客户端运行配置 `runClientAuth`；主版本号提升为 `0.0.13a`。
@@ -82,7 +83,7 @@
 
 #### 方块、朝向与世界
 
-- 金属块：锡块、铅块、银块、钢块、核龙金属块、腾龙金属块、烬龙金属块、玫瑰金块、琥珀金块（其中钢块可作为信标底座）
+- 金属块：锡块、铅块、银块、钢块、青铜块、核龙金属块、腾龙金属块、烬龙金属块、玫瑰金块、琥珀金块（其中锡块、铅块、钢块、核龙金属块、腾龙金属块与青铜块可作为信标底座）
 - 矿石方块：锡矿石、铅矿石、银矿石及其深板岩变种（掉落与标签已完成；**锡矿石与深板岩锡矿石已实现主世界自然生成**，矿脉大小 12、每区块 12 次尝试、`Y = -64 ~ 128` 均匀分布；铅矿石、银矿石暂未实现自然生成）
 - **方块朝向与贴图**：
   - 全部加工机器、发电机与三类存储单元均支持水平朝向（`FACING`），放置时正面朝向玩家
@@ -146,6 +147,7 @@
 - 每个服务器 tick 自动处理填充/抽取容器槽，并按六个相对面模式（`输入 / 输出 / 输入/输出 / 阻断`）主动推拉相邻流体方块
 - 客户端观察窗按液量比例平铺渲染对应流体材质与着色，支持悬停提示及 Shift 查看完整 mB 数值
 - 物品形态注册 `Capabilities.FluidHandler.ITEM`，最大堆叠为 1，破坏/拾取保留流体、内部槽位与六个相对面配置
+- **流体存储单元 创造**：容量 `2,147,483,647 mB`；空态销毁所有输入流体（默认全面输入），满态按 `2,147,483,647 mB` 无限输出对应流体并销毁同种输入流体（默认全面输出），自身内容量保持不变；`核龙科技 存储单元` 创造栏提供空单元及所有已注册源流体的满单元；复用流体单元界面、中空观察窗渲染与六面 I/O 配置
 - 当前尚未添加生存模式合成配方
 
 #### 加工机器
@@ -192,7 +194,7 @@
   - 金属块 ↔ 金属锭（9:1）、金属锭 ↔ 金属粒（1:9）
   - 粗矿与矿石（锡/铅/银及深板岩变种）熔炉/高炉冶炼（`0.7` 经验）；晶圆熔炼/高炉烧制澄澈晶圆（`0.2` 经验，`300 ticks`）
   - 核心、元素、金属锭、工具、`hcv2`、`配置手柄`、`能量中心芯片 初始` 与初始级加工/发电机器合成配方（详细数值与配方清单见 [VALUE_LIST.md](VALUE_LIST.md)）
-  - 合金仪配方：下界合金锭、核龙/腾龙/烬龙金属锭、玫瑰金锭/块、琥珀金锭/块、钢锭（木炭/煤炭）
+  - 合金仪配方：下界合金锭、核龙/腾龙/烬龙金属锭、玫瑰金锭/块、琥珀金锭/块、青铜锭/块、钢锭（木炭/煤炭）
   - 共振晶化仪配方：钻石/石英/绿宝石增殖、核龙/腾龙金刚晶体
   - 器械组合仪配方：`太阳能发电机 初始`
   - 电路蚀刻仪配方：晶圆/澄澈晶圆蚀刻运算电路 初始、四阶运算电路与四阶能量中心芯片升级链
@@ -215,7 +217,7 @@
 
 | 模块           | 状态         | 说明                                                                       |
 | -------------- | ------------ | -------------------------------------------------------------------------- |
-| 金属与基础材料 | 完成         | 9 种金属/合金、硅/晶圆、元素、核心、芯片、电路与金刚晶体                   |
+| 金属与基础材料 | 完成         | 10 种金属/合金、硅/晶圆、元素、核心、芯片、电路与金刚晶体                   |
 | 矿石方块       | 部分完成     | 锡矿石（含深板岩）已接入自然生成；铅/银矿石方块、掉落与标签完成            |
 | 工具与手柄     | 完成         | 20 种工具与配置手柄（旋转/扳手/配置模式）；工具数值待平衡                  |
 | 物品存储       | 完成         | 三级容量、GUI、组件保存、自动化能力与自定义 Blockbench 模型                |
@@ -271,7 +273,7 @@ Copyright (c) 2026 Aestastel
 
 ### Overview
 
-Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. Current content revolves around tin, lead, silver, steel, silicon, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold, featuring tiered item, energy, and fluid storage units, six processing machine families, three generator families, relative-face (`Top/Bottom/Left/Right/Front/Back`) energy/fluid I/O configuration, JEI recipe integration, dependency-free cross-mod compatibility recipes, full data generation, and NeoForge GameTests.
+Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. Current content revolves around tin, lead, silver, steel, bronze, silicon, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold, featuring tiered item, energy, and fluid storage units, six processing machine families, three generator families, relative-face (`Top/Bottom/Left/Right/Front/Back`) energy/fluid I/O configuration, JEI recipe integration, dependency-free cross-mod compatibility recipes, full data generation, and NeoForge GameTests.
 
 ### Target Environment
 
@@ -282,14 +284,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.14b`
-- Latest version commit: `0.0.14b_A_261207_b`
+- `mod_version`: `0.0.14c`
+- Latest version commit: `0.0.14c_A_261207_c`
 - Last updated: 2026-12-07
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.14c_A_261207_c`: added bronze ingot/block/nugget and bronze dust with tags, packing, crushing, smelting/blasting, and alloying recipes; added raw tin/lead/silver blocks with packing recipes; added the Fluid Storage Unit Creative (voids input when empty, infinite output when full, with selectable registered fluids); added shared storage-unit tooltips and tier-colored item names; raised the main mod version to `0.0.14c`.
 - `0.0.14b_A_261207_b`: added Energy Storage Unit Creative with empty/full states, charge/discharge slots, relative-face I/O, two creative-tab items, fixed energy, and NBT persistence; split the Coraconic Tech Storage Units creative tab; unified all machine energy/discharge/power slots to drain inserted items; added Configurance Handle support for the creative unit; refreshed machine top and fluid storage unit textures; added the clientDebug run configuration (`suspend=n`, port 5005); raised the main mod version to `0.0.14b`.
 - `0.0.14a_A_261207_a`: added Energy Storage Unit Superior (32,000,000,000 FE / 256,000,000 FE/t); added Fluid Storage Units Primitive–Superior (25,600–20,480,000 mB) with single-fluid storage, six-face push/pull, container slots, and portable fluid capability; added in-world fluid chamber rendering and ratio-tiled fluid GUI rendering; ignored `plan/`; raised the main mod version to `0.0.14a`.
 - `0.0.13a_A_261205-261206_a-a`: added 12 metal dust items (including Coraconic, Aviraconic, and Emberaconic Dust) with `c:dusts/*` tags; added 1:1 ingot-to-dust crushing and 1:1 dust-to-ingot smelting through the furnace, blast furnace, and Smelting-Metallurgy Machine; fixed active energy-face transfer arbitration so processing machines can be supplied by adjacent generators and energy storage units; refreshed several machine textures; added the authenticated `runClientAuth` run configuration; raised the main mod version to `0.0.13a`.
@@ -341,7 +344,7 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 #### Blocks, Facing, and World
 
-- Storage blocks: tin, lead, silver, steel, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold blocks (`steel_block` can be used as a beacon base)
+- Storage blocks: tin, lead, silver, steel, bronze, coraconic metal, aviraconic metal, emberaconic metal, rose gold, and amber gold blocks (`tin_block`, `lead_block`, `steel_block`, `coraconic_metal_block`, `aviraconic_metal_block`, and `bronze_block` can be used as beacon bases)
 - Ore blocks: tin, lead, and silver ores plus deepslate variants (drops and tags are implemented; **natural overworld generation is implemented for tin and deepslate tin ores**, vein size 12, 12 attempts/chunk, uniform `Y = -64..128`; lead and silver worldgen are not implemented yet)
 - **Block Facing and Placeholder Textures**:
   - All processing machines, generators, and storage units support horizontal `FACING`, placing with their front toward the player
@@ -404,6 +407,7 @@ All three tiers use a fixed 9 rows; the column count grows with the tier:
 - Server ticks process fill/drain container slots and push/pull/balance across all six relative faces (`Input / Output / Input/Output / Blocked`)
 - Client viewport renders tiled fluid textures with fluid tint by fill ratio, with hover tooltips and Shift-for-exact mB values
 - Item form registers `Capabilities.FluidHandler.ITEM`, stacks to 1, and preserves fluid, slots, and face modes across breaking/pick-blocking
+- **Fluid Storage Unit Creative**: capacity `2,147,483,647 mB`; voids all incoming fluids when empty (defaults all faces to `Input`), and infinitely outputs its fluid while voiding matching incoming fluid without changing stored volume when full (defaults all faces to `Output`); the `Coraconic Tech Storage Units` tab provides an empty unit plus a full unit for every registered source fluid; reuses the Fluid Storage Unit screen, in-world fluid renderer, and six-face I/O config
 - No survival crafting recipes yet
 
 #### Processing Machines

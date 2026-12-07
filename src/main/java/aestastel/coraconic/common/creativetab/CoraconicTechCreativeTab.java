@@ -52,10 +52,12 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.ROSE_GOLD_INGOT);
           output.accept(ModItems.AMBER_GOLD_INGOT);
           output.accept(ModItems.STEEL_INGOT);
+          output.accept(ModItems.BRONZE_INGOT);
           output.accept(ModItems.TIN_NUGGET);
           output.accept(ModItems.LEAD_NUGGET);
           output.accept(ModItems.SILVER_NUGGET);
           output.accept(ModItems.STEEL_NUGGET);
+          output.accept(ModItems.BRONZE_NUGGET);
           output.accept(ModItems.CORACONIC_NUGGET);
           output.accept(ModItems.AVIRACONIC_NUGGET);
           output.accept(ModItems.EMBERACONIC_METAL_NUGGET);
@@ -70,6 +72,7 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.AMBER_GOLD_DUST);
           output.accept(ModItems.ROSE_GOLD_DUST);
           output.accept(ModItems.STEEL_DUST);
+          output.accept(ModItems.BRONZE_DUST);
           output.accept(ModItems.CORACONIC_METAL_DUST);
           output.accept(ModItems.AVIRACONIC_METAL_DUST);
           output.accept(ModItems.EMBERACONIC_METAL_DUST);
@@ -108,11 +111,15 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.LEAD_BLOCK.get());
           output.accept(ModBlocks.SILVER_BLOCK.get());
           output.accept(ModBlocks.STEEL_BLOCK.get());
+          output.accept(ModBlocks.BRONZE_BLOCK.get());
           output.accept(ModBlocks.CORACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.AVIRACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.EMBERACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.ROSE_GOLD_BLOCK.get());
           output.accept(ModBlocks.AMBER_GOLD_BLOCK.get());
+          output.accept(ModBlocks.RAW_TIN_BLOCK.get());
+          output.accept(ModBlocks.RAW_LEAD_BLOCK.get());
+          output.accept(ModBlocks.RAW_SILVER_BLOCK.get());
           output.accept(ModBlocks.TIN_ORE.get());
           output.accept(ModBlocks.LEAD_ORE.get());
           output.accept(ModBlocks.SILVER_ORE.get());

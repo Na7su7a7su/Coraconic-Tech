@@ -25,6 +25,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * 合金配方生成器：只负责合金仪配方。
@@ -219,6 +220,47 @@ public class ModAlloyingRecipesProvider extends RecipeProvider {
           new AlloyingIngredient(Ingredient.of(Items.COAL), 1)
         ),
         new ItemStack(ModItems.STEEL_INGOT.get(), 9),
+        51400,
+        50
+      ),
+      null
+    );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "alloying/bronze_ingot"
+      ),
+      new AlloyingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            Ingredient.of(Tags.Items.INGOTS_COPPER),
+            3
+          ),
+          new AlloyingIngredient(Ingredient.of(ModItemTags.INGOTS_TIN), 1)
+        ),
+        new ItemStack(ModItems.BRONZE_INGOT.get(), 4),
+        6400,
+        50
+      ),
+      null
+    );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "alloying/bronze_block"
+      ),
+      new AlloyingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            Ingredient.of(Tags.Items.STORAGE_BLOCKS_COPPER),
+            3
+          ),
+          new AlloyingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_TIN),
+            1
+          )
+        ),
+        new ItemStack(ModBlocks.BRONZE_BLOCK.get(), 4),
         51400,
         50
       ),

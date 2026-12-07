@@ -231,6 +231,7 @@ public class ModSmeltingRecipesProvider extends RecipeProvider {
     registerDustToIngot(recipeOutput, "amber_gold", ModItemTags.DUSTS_AMBER_GOLD, ModItems.AMBER_GOLD_INGOT.get());
     registerDustToIngot(recipeOutput, "rose_gold", ModItemTags.DUSTS_ROSE_GOLD, ModItems.ROSE_GOLD_INGOT.get());
     registerDustToIngot(recipeOutput, "steel", ModItemTags.DUSTS_STEEL, ModItems.STEEL_INGOT.get());
+    registerDustToIngot(recipeOutput, "bronze", ModItemTags.DUSTS_BRONZE, ModItems.BRONZE_INGOT.get());
     registerDustToIngot(recipeOutput, "coraconic", ModItemTags.DUSTS_CORACONIC, ModItems.CORACONIC_METAL_INGOT.get());
     registerDustToIngot(recipeOutput, "aviraconic", ModItemTags.DUSTS_AVIRACONIC, ModItems.AVIRACONIC_METAL_INGOT.get());
     registerDustToIngot(recipeOutput, "emberaconic", ModItemTags.DUSTS_EMBERACONIC, ModItems.EMBERACONIC_METAL_INGOT.get());

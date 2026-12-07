@@ -61,6 +61,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.INGOTS_LEAD).add(ModItems.LEAD_INGOT.get());
     tag(ModItemTags.INGOTS_SILVER).add(ModItems.SILVER_INGOT.get());
     tag(ModItemTags.INGOTS_STEEL).add(ModItems.STEEL_INGOT.get());
+    tag(ModItemTags.INGOTS_BRONZE).add(ModItems.BRONZE_INGOT.get());
     tag(ModItemTags.INGOTS_CORACONIC).add(ModItems.CORACONIC_METAL_INGOT.get());
     tag(ModItemTags.INGOTS_AVIRACONIC).add(
       ModItems.AVIRACONIC_METAL_INGOT.get()
@@ -75,6 +76,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.INGOTS_LEAD)
       .addTag(ModItemTags.INGOTS_SILVER)
       .addTag(ModItemTags.INGOTS_STEEL)
+      .addTag(ModItemTags.INGOTS_BRONZE)
       .addTag(ModItemTags.INGOTS_CORACONIC)
       .addTag(ModItemTags.INGOTS_AVIRACONIC)
       .addTag(ModItemTags.INGOTS_EMBERACONIC)
@@ -87,6 +89,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.NUGGETS_LEAD).add(ModItems.LEAD_NUGGET.get());
     tag(ModItemTags.NUGGETS_SILVER).add(ModItems.SILVER_NUGGET.get());
     tag(ModItemTags.NUGGETS_STEEL).add(ModItems.STEEL_NUGGET.get());
+    tag(ModItemTags.NUGGETS_BRONZE).add(ModItems.BRONZE_NUGGET.get());
     tag(ModItemTags.NUGGETS_CORACONIC).add(ModItems.CORACONIC_NUGGET.get());
     tag(ModItemTags.NUGGETS_AVIRACONIC).add(ModItems.AVIRACONIC_NUGGET.get());
     tag(ModItemTags.NUGGETS_EMBERACONIC).add(
@@ -103,6 +106,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.NUGGETS_LEAD)
       .addTag(ModItemTags.NUGGETS_SILVER)
       .addTag(ModItemTags.NUGGETS_STEEL)
+      .addTag(ModItemTags.NUGGETS_BRONZE)
       .addTag(ModItemTags.NUGGETS_CORACONIC)
       .addTag(ModItemTags.NUGGETS_AVIRACONIC)
       .addTag(ModItemTags.NUGGETS_EMBERACONIC)
@@ -120,6 +124,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.DUSTS_AMBER_GOLD).add(ModItems.AMBER_GOLD_DUST.get());
     tag(ModItemTags.DUSTS_ROSE_GOLD).add(ModItems.ROSE_GOLD_DUST.get());
     tag(ModItemTags.DUSTS_STEEL).add(ModItems.STEEL_DUST.get());
+    tag(ModItemTags.DUSTS_BRONZE).add(ModItems.BRONZE_DUST.get());
     tag(ModItemTags.DUSTS_CORACONIC).add(ModItems.CORACONIC_METAL_DUST.get());
     tag(ModItemTags.DUSTS_AVIRACONIC).add(
       ModItems.AVIRACONIC_METAL_DUST.get()
@@ -137,6 +142,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.DUSTS_AMBER_GOLD)
       .addTag(ModItemTags.DUSTS_ROSE_GOLD)
       .addTag(ModItemTags.DUSTS_STEEL)
+      .addTag(ModItemTags.DUSTS_BRONZE)
       .addTag(ModItemTags.DUSTS_CORACONIC)
       .addTag(ModItemTags.DUSTS_AVIRACONIC)
       .addTag(ModItemTags.DUSTS_EMBERACONIC);
@@ -185,6 +191,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       ModItemTags.STORAGE_BLOCKS_STEEL
     );
     copy(
+      ModBlockTags.STORAGE_BLOCKS_BRONZE,
+      ModItemTags.STORAGE_BLOCKS_BRONZE
+    );
+    copy(
       ModBlockTags.STORAGE_BLOCKS_CORACONIC,
       ModItemTags.STORAGE_BLOCKS_CORACONIC
     );
@@ -204,16 +214,32 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       ModBlockTags.STORAGE_BLOCKS_AMBER_GOLD,
       ModItemTags.STORAGE_BLOCKS_AMBER_GOLD
     );
+    copy(
+      ModBlockTags.STORAGE_BLOCKS_RAW_TIN,
+      ModItemTags.STORAGE_BLOCKS_RAW_TIN
+    );
+    copy(
+      ModBlockTags.STORAGE_BLOCKS_RAW_LEAD,
+      ModItemTags.STORAGE_BLOCKS_RAW_LEAD
+    );
+    copy(
+      ModBlockTags.STORAGE_BLOCKS_RAW_SILVER,
+      ModItemTags.STORAGE_BLOCKS_RAW_SILVER
+    );
     tag(Tags.Items.STORAGE_BLOCKS)
       .addTag(ModItemTags.STORAGE_BLOCKS_TIN)
       .addTag(ModItemTags.STORAGE_BLOCKS_LEAD)
       .addTag(ModItemTags.STORAGE_BLOCKS_SILVER)
       .addTag(ModItemTags.STORAGE_BLOCKS_STEEL)
+      .addTag(ModItemTags.STORAGE_BLOCKS_BRONZE)
       .addTag(ModItemTags.STORAGE_BLOCKS_CORACONIC)
       .addTag(ModItemTags.STORAGE_BLOCKS_AVIRACONIC)
       .addTag(ModItemTags.STORAGE_BLOCKS_EMBERACONIC)
       .addTag(ModItemTags.STORAGE_BLOCKS_ROSE_GOLD)
-      .addTag(ModItemTags.STORAGE_BLOCKS_AMBER_GOLD);
+      .addTag(ModItemTags.STORAGE_BLOCKS_AMBER_GOLD)
+      .addTag(ModItemTags.STORAGE_BLOCKS_RAW_TIN)
+      .addTag(ModItemTags.STORAGE_BLOCKS_RAW_LEAD)
+      .addTag(ModItemTags.STORAGE_BLOCKS_RAW_SILVER);
 
     // 硅与晶圆：注册通用材料标签。
     // Silicon and wafers: register their common material tags.

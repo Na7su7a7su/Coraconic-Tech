@@ -11,7 +11,6 @@ package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitCreativeBlockEntity;
-import aestastel.coraconic.common.energy.EnergyFormat;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -142,12 +141,10 @@ public class EnergyStorageUnitCreativeItem extends BlockItem {
     long stored = this.full
       ? EnergyStorageUnitCreativeBlockEntity.CAPACITY
       : 0L;
-    tooltipComponents.add(
-      Component.translatable(
-        "tooltip.coraconic.energy_storage_unit.energy",
-        EnergyFormat.abbreviate(stored),
-        EnergyFormat.abbreviate(EnergyStorageUnitCreativeBlockEntity.CAPACITY)
-      ).withStyle(ChatFormatting.GRAY)
+    EnergyStorageUnitItem.appendEnergyTooltip(
+      tooltipComponents,
+      stored,
+      EnergyStorageUnitCreativeBlockEntity.CAPACITY
     );
   }
 }

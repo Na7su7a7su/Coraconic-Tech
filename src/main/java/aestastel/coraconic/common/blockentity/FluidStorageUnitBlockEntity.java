@@ -55,7 +55,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class FluidStorageUnitBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider, FluidFaceConfigurable
+  implements MenuProvider, FluidUnitAccess
 {
 
   public static final int FILL_SLOT = 0;
@@ -212,6 +212,7 @@ public class FluidStorageUnitBlockEntity
     return this.profile;
   }
 
+  @Override
   public int getCapacity() {
     return this.capacity;
   }
@@ -220,14 +221,17 @@ public class FluidStorageUnitBlockEntity
     return this.transfer;
   }
 
+  @Override
   public int getFluidAmount() {
     return this.tank.getFluidAmount();
   }
 
+  @Override
   public FluidStack getFluid() {
     return this.tank.getFluid();
   }
 
+  @Override
   public void setFluidAmountClient(int amount) {
     FluidStack current = this.tank.getFluid();
     if (amount <= 0) {
@@ -237,6 +241,11 @@ public class FluidStorageUnitBlockEntity
         current.copyWithAmount(Math.min(this.capacity, amount))
       );
     }
+  }
+
+  @Override
+  public BlockPos getUnitPos() {
+    return this.worldPosition;
   }
 
   @Override

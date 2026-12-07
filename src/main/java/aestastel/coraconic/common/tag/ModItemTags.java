@@ -27,6 +27,7 @@ public class ModItemTags {
   public static final TagKey<Item> INGOTS_LEAD = commonTag("ingots/lead");
   public static final TagKey<Item> INGOTS_SILVER = commonTag("ingots/silver");
   public static final TagKey<Item> INGOTS_STEEL = commonTag("ingots/steel");
+  public static final TagKey<Item> INGOTS_BRONZE = commonTag("ingots/bronze");
   public static final TagKey<Item> INGOTS_CORACONIC = commonTag(
     "ingots/coraconic"
   );
@@ -47,6 +48,7 @@ public class ModItemTags {
   public static final TagKey<Item> NUGGETS_LEAD = commonTag("nuggets/lead");
   public static final TagKey<Item> NUGGETS_SILVER = commonTag("nuggets/silver");
   public static final TagKey<Item> NUGGETS_STEEL = commonTag("nuggets/steel");
+  public static final TagKey<Item> NUGGETS_BRONZE = commonTag("nuggets/bronze");
   public static final TagKey<Item> NUGGETS_CORACONIC = commonTag(
     "nuggets/coraconic"
   );
@@ -76,6 +78,7 @@ public class ModItemTags {
     "dusts/rose_gold"
   );
   public static final TagKey<Item> DUSTS_STEEL = commonTag("dusts/steel");
+  public static final TagKey<Item> DUSTS_BRONZE = commonTag("dusts/bronze");
   public static final TagKey<Item> DUSTS_CORACONIC = commonTag(
     "dusts/coraconic"
   );
@@ -113,6 +116,9 @@ public class ModItemTags {
   public static final TagKey<Item> STORAGE_BLOCKS_STEEL = commonTag(
     "storage_blocks/steel"
   );
+  public static final TagKey<Item> STORAGE_BLOCKS_BRONZE = commonTag(
+    "storage_blocks/bronze"
+  );
   public static final TagKey<Item> STORAGE_BLOCKS_CORACONIC = commonTag(
     "storage_blocks/coraconic"
   );
@@ -127,6 +133,15 @@ public class ModItemTags {
   );
   public static final TagKey<Item> STORAGE_BLOCKS_AMBER_GOLD = commonTag(
     "storage_blocks/amber_gold"
+  );
+  public static final TagKey<Item> STORAGE_BLOCKS_RAW_TIN = commonTag(
+    "storage_blocks/raw_tin"
+  );
+  public static final TagKey<Item> STORAGE_BLOCKS_RAW_LEAD = commonTag(
+    "storage_blocks/raw_lead"
+  );
+  public static final TagKey<Item> STORAGE_BLOCKS_RAW_SILVER = commonTag(
+    "storage_blocks/raw_silver"
   );
   public static final TagKey<Item> SILICON = commonTag("silicon");
   public static final TagKey<Item> WAFER = commonTag("wafer");

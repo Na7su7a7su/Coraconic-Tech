@@ -49,6 +49,9 @@ public class ModBlockTags {
   public static final TagKey<Block> STORAGE_BLOCKS_STEEL = commonTag(
     "storage_blocks/steel"
   );
+  public static final TagKey<Block> STORAGE_BLOCKS_BRONZE = commonTag(
+    "storage_blocks/bronze"
+  );
   public static final TagKey<Block> STORAGE_BLOCKS_CORACONIC = commonTag(
     "storage_blocks/coraconic"
   );
@@ -63,6 +66,15 @@ public class ModBlockTags {
   );
   public static final TagKey<Block> STORAGE_BLOCKS_AMBER_GOLD = commonTag(
     "storage_blocks/amber_gold"
+  );
+  public static final TagKey<Block> STORAGE_BLOCKS_RAW_TIN = commonTag(
+    "storage_blocks/raw_tin"
+  );
+  public static final TagKey<Block> STORAGE_BLOCKS_RAW_LEAD = commonTag(
+    "storage_blocks/raw_lead"
+  );
+  public static final TagKey<Block> STORAGE_BLOCKS_RAW_SILVER = commonTag(
+    "storage_blocks/raw_silver"
   );
 
   public static final TagKey<Block> INCORRECT_FOR_TIN_TOOL = commonTag(

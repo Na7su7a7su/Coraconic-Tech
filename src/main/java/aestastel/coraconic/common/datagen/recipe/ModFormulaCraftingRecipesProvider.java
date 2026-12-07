@@ -181,6 +181,39 @@ public class ModFormulaCraftingRecipesProvider extends RecipeProvider {
     packingRecipe(
       recipeOutput,
       RecipeCategory.BUILDING_BLOCKS,
+      ModBlocks.BRONZE_BLOCK.get(),
+      ModItems.BRONZE_INGOT.get(),
+      "bronze_block",
+      "has_bronze_ingot"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.BRONZE_INGOT.get(),
+      ModBlocks.BRONZE_BLOCK.get(),
+      "bronze_ingot_from_bronze_block",
+      "has_bronze_block"
+    );
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.BRONZE_INGOT.get(),
+      ModItems.BRONZE_NUGGET.get(),
+      "bronze_ingot_from_bronze_nuggets",
+      "has_bronze_nugget"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.BRONZE_NUGGET.get(),
+      ModItems.BRONZE_INGOT.get(),
+      "bronze_nugget_from_bronze_ingot",
+      "has_bronze_ingot"
+    );
+
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.BUILDING_BLOCKS,
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
       ModItems.CORACONIC_METAL_INGOT.get(),
       "coraconic_metal_block",
@@ -341,6 +374,57 @@ public class ModFormulaCraftingRecipesProvider extends RecipeProvider {
       ModItems.AMBER_GOLD_INGOT.get(),
       "amber_gold_nugget_from_amber_gold_ingot",
       "has_amber_gold_ingot"
+    );
+
+    // 粗金属与粗金属块的压缩/解压配方。
+    // Packing/unpacking recipes between raw metals and raw metal blocks.
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.BUILDING_BLOCKS,
+      ModBlocks.RAW_TIN_BLOCK.get(),
+      ModItems.RAW_TIN.get(),
+      "raw_tin_block",
+      "has_raw_tin"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.RAW_TIN.get(),
+      ModBlocks.RAW_TIN_BLOCK.get(),
+      "raw_tin_from_raw_tin_block",
+      "has_raw_tin_block"
+    );
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.BUILDING_BLOCKS,
+      ModBlocks.RAW_LEAD_BLOCK.get(),
+      ModItems.RAW_LEAD.get(),
+      "raw_lead_block",
+      "has_raw_lead"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.RAW_LEAD.get(),
+      ModBlocks.RAW_LEAD_BLOCK.get(),
+      "raw_lead_from_raw_lead_block",
+      "has_raw_lead_block"
+    );
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.BUILDING_BLOCKS,
+      ModBlocks.RAW_SILVER_BLOCK.get(),
+      ModItems.RAW_SILVER.get(),
+      "raw_silver_block",
+      "has_raw_silver"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.RAW_SILVER.get(),
+      ModBlocks.RAW_SILVER_BLOCK.get(),
+      "raw_silver_from_raw_silver_block",
+      "has_raw_silver_block"
     );
 
     swordRecipe(

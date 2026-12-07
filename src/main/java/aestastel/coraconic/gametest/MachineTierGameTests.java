@@ -18,11 +18,14 @@ import aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity
 import aestastel.coraconic.common.blockentity.CircuitEtchingMachineBlockEntity;
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitBlockEntity;
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitCreativeBlockEntity;
+import aestastel.coraconic.common.blockentity.FluidStorageUnitBlockEntity;
+import aestastel.coraconic.common.blockentity.FluidStorageUnitCreativeBlockEntity;
 import aestastel.coraconic.common.blockentity.HeatGeneratorBlockEntity;
 import aestastel.coraconic.common.blockentity.InstrumentAssemblingMachineBlockEntity;
 import aestastel.coraconic.common.blockentity.ResonanceCrystallizingMachineBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
@@ -30,6 +33,7 @@ import aestastel.coraconic.common.machine.TieredMachine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -39,10 +43,15 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -925,6 +934,178 @@ public final class MachineTierGameTests {
       etching.getEnergyStoredLong() ==
         MachineProfiles.CIRCUIT_ETCHING_PRIMITIVE.maxEnergyInput(),
       "Circuit etching machine must pull energy from energy slot item"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void creativeFluidUnitBlockAndItemBehavior(GameTestHelper helper) {
+    // 1. 空状态：销毁所有输入液体且自身保持空
+    BlockPos emptyPos = new BlockPos(0, 0, 0);
+    helper.setBlock(emptyPos, ModBlocks.FLUID_STORAGE_UNIT_CREATIVE.get());
+    FluidStorageUnitCreativeBlockEntity emptyEntity = helper.getBlockEntity(
+      emptyPos
+    );
+    helper.assertTrue(
+      emptyEntity.getDefaultFaceMode() == EnergyFaceMode.INPUT &&
+        emptyEntity.getCapacity() == Integer.MAX_VALUE &&
+        emptyEntity.getFluidAmount() == 0,
+      "Empty creative fluid unit must default to INPUT with 0 / MAX_VALUE capacity"
+    );
+
+    IFluidHandler emptyCap = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.FluidHandler.BLOCK,
+        helper.absolutePos(emptyPos),
+        Direction.NORTH
+      );
+    helper.assertTrue(
+      emptyCap != null &&
+        emptyCap.fill(
+          new FluidStack(Fluids.WATER, 1000),
+          IFluidHandler.FluidAction.EXECUTE
+        ) ==
+        1000 &&
+        emptyCap.fill(
+          new FluidStack(Fluids.LAVA, 500),
+          IFluidHandler.FluidAction.EXECUTE
+        ) ==
+        500 &&
+        emptyEntity.getFluidAmount() == 0 &&
+        emptyCap.drain(1000, IFluidHandler.FluidAction.EXECUTE).isEmpty(),
+      "Empty creative fluid unit must void all input fluids and stay empty"
+    );
+
+    // 2. 满状态（从满物品 NBT 载入）：无限输出、销毁同种输入、拒绝异种输入，并主动向邻接储罐推水
+    BlockPos fullPos = new BlockPos(2, 0, 0);
+    BlockPos targetPos = new BlockPos(3, 0, 0);
+    helper.setBlock(fullPos, ModBlocks.FLUID_STORAGE_UNIT_CREATIVE.get());
+    helper.setBlock(targetPos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+
+    FluidStorageUnitCreativeBlockEntity fullEntity = helper.getBlockEntity(
+      fullPos
+    );
+    FluidStorageUnitBlockEntity targetEntity = helper.getBlockEntity(targetPos);
+
+    ItemStack filledWaterItem = FluidStorageUnitCreativeItem.createFilledStack(
+      Fluids.WATER,
+      helper.getLevel().registryAccess()
+    );
+    CustomData waterData = filledWaterItem.get(
+      DataComponents.BLOCK_ENTITY_DATA
+    );
+    helper.assertTrue(waterData != null, "Filled item must carry BLOCK_ENTITY_DATA");
+    fullEntity.loadAdditional(
+      waterData.copyTag(),
+      helper.getLevel().registryAccess()
+    );
+    helper.assertTrue(
+      fullEntity.isFull() &&
+        fullEntity.getDefaultFaceMode() == EnergyFaceMode.OUTPUT &&
+        fullEntity.getFluidAmount() == Integer.MAX_VALUE,
+      "Loaded full creative fluid unit must default to OUTPUT at MAX_VALUE mB"
+    );
+
+    IFluidHandler fullCap = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.FluidHandler.BLOCK,
+        helper.absolutePos(fullPos),
+        Direction.NORTH
+      );
+    helper.assertTrue(
+      fullCap != null &&
+        fullCap
+          .drain(1000, IFluidHandler.FluidAction.EXECUTE)
+          .getAmount() ==
+        1000 &&
+        fullCap.fill(
+          new FluidStack(Fluids.WATER, 500),
+          IFluidHandler.FluidAction.EXECUTE
+        ) ==
+        0,
+      "Default OUTPUT face on full creative fluid unit must allow drain and gate fill"
+    );
+
+    fullEntity.setFaceMode(Direction.NORTH, EnergyFaceMode.INPUT_OUTPUT);
+    helper.assertTrue(
+      fullCap.fill(
+          new FluidStack(Fluids.WATER, 500),
+          IFluidHandler.FluidAction.EXECUTE
+        ) ==
+        500 &&
+        fullCap.fill(
+          new FluidStack(Fluids.LAVA, 500),
+          IFluidHandler.FluidAction.EXECUTE
+        ) ==
+        0 &&
+        fullEntity.getFluidAmount() == Integer.MAX_VALUE,
+      "INPUT_OUTPUT face on full creative fluid unit must void matching fluid, reject other fluid, and keep MAX_VALUE"
+    );
+
+    fullEntity.tick();
+    helper.assertTrue(
+      targetEntity.getFluidAmount() > 0 &&
+        targetEntity.getFluid().is(Fluids.WATER) &&
+        fullEntity.getFluidAmount() == Integer.MAX_VALUE,
+      "Full creative fluid unit must push water to neighbour while keeping MAX_VALUE"
+    );
+
+    // 3. 物品形态能力、耐久条与全源流体构建检查
+    ItemStack emptyItem = new ItemStack(ModItems.FLUID_STORAGE_UNIT_CREATIVE.get());
+    IFluidHandlerItem emptyItemCap = emptyItem.getCapability(
+      Capabilities.FluidHandler.ITEM
+    );
+    IFluidHandlerItem fullItemCap = filledWaterItem.getCapability(
+      Capabilities.FluidHandler.ITEM
+    );
+    helper.assertTrue(
+      emptyItem.isBarVisible() &&
+        emptyItem.getBarWidth() == 0 &&
+        filledWaterItem.isBarVisible() &&
+        filledWaterItem.getBarWidth() == 13 &&
+        emptyItemCap != null &&
+        emptyItemCap.fill(
+          new FluidStack(Fluids.LAVA, 250),
+          IFluidHandler.FluidAction.EXECUTE
+        ) ==
+        250 &&
+        emptyItemCap.getFluidInTank(0).isEmpty() &&
+        fullItemCap != null &&
+        fullItemCap
+          .drain(1000, IFluidHandler.FluidAction.EXECUTE)
+          .getAmount() ==
+        1000 &&
+        fullItemCap.getFluidInTank(0).getAmount() == Integer.MAX_VALUE,
+      "Creative fluid unit item must expose bars and constant empty/full fluid behavior"
+    );
+
+    int sourceFluidCount = 0;
+    for (Fluid fluid : BuiltInRegistries.FLUID) {
+      if (fluid != Fluids.EMPTY && fluid.isSource(fluid.defaultFluidState())) {
+        sourceFluidCount++;
+        ItemStack stack = FluidStorageUnitCreativeItem.createFilledStack(
+          fluid,
+          helper.getLevel().registryAccess()
+        );
+        IFluidHandlerItem handler = stack.getCapability(
+          Capabilities.FluidHandler.ITEM
+        );
+        helper.assertTrue(
+          handler != null &&
+            handler.getFluidInTank(0).getAmount() == Integer.MAX_VALUE,
+          "Every registered source fluid must produce a full creative fluid unit stack"
+        );
+      }
+    }
+    helper.assertTrue(
+      sourceFluidCount >= 2,
+      "At least Water and Lava must be registered as source fluids"
     );
     helper.succeed();
   }

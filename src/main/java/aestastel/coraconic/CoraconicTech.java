@@ -13,6 +13,7 @@ import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.creativetab.ModCreativeModeTabs;
 import aestastel.coraconic.common.item.ModItems;
+import aestastel.coraconic.common.item.TierNameColoring;
 import aestastel.coraconic.common.loot.ModLootConditions;
 import aestastel.coraconic.common.loot.ModLootModifiers;
 import aestastel.coraconic.common.menu.ModMenuType;
@@ -65,6 +66,7 @@ public class CoraconicTech {
     ModCreativeModeTabs.register(modEventBus);
 
     modEventBus.addListener(ModNetwork::register);
+    modEventBus.addListener(TierNameColoring::onModifyDefaultComponents);
     modEventBus.addListener(this::commonSetup);
     NeoForge.EVENT_BUS.register(this);
   }

@@ -13,6 +13,7 @@ import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitBlock;
+import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.machine.MachineTier;
@@ -76,6 +77,14 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         horizontalBlock(
           blockObject,
           models().getExistingFile(modLoc("block/" + path))
+        );
+        continue;
+      }
+
+      if (blockObject instanceof FluidStorageUnitCreativeBlock) {
+        simpleBlock(
+          blockObject,
+          models().getExistingFile(modLoc("block/fluid_storage_unit_creative"))
         );
         continue;
       }

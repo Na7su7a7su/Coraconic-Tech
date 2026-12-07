@@ -89,26 +89,64 @@ public class FluidStorageUnitItem extends BlockItem {
     TooltipFlag tooltipFlag
   ) {
     super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-    FluidStack fluid = readFluid(stack);
-    if (fluid.isEmpty()) {
-      tooltipComponents.add(
-        Component.translatable(
-          "tooltip.coraconic.fluid_storage_unit.fluid",
-          Component.translatable("gui.coraconic.fluid_storage_unit.empty"),
-          0,
-          this.capacity
-        ).withStyle(ChatFormatting.GRAY)
-      );
-    } else {
-      tooltipComponents.add(
-        Component.translatable(
-          "tooltip.coraconic.fluid_storage_unit.fluid",
-          fluid.getHoverName(),
-          fluid.getAmount(),
-          this.capacity
-        ).withStyle(ChatFormatting.GRAY)
-      );
-    }
+    appendFluidTooltip(tooltipComponents, readFluid(stack), this.capacity);
+  }
+
+  /**
+   * 向 tooltip 追加多行流体存储信息（流体 / 已存储 / 容量）。
+   *
+   * <p>Appends multi-line fluid storage tooltip lines (fluid, stored, and
+   * capacity).
+   */
+  public static void appendFluidTooltip(
+    List<Component> tooltipComponents,
+    FluidStack fluid,
+    int capacity
+  ) {
+    Component fluidName = fluid.isEmpty()
+      ? Component.translatable("gui.coraconic.fluid_storage_unit.empty")
+      : fluid.getHoverName();
+    int stored = fluid.isEmpty() ? 0 : fluid.getAmount();
+
+    StorageUnitTooltip.appendLine(
+      tooltipComponents,
+      "tooltip.coraconic.storage_unit.fluid",
+      ChatFormatting.BLUE,
+      fluidName
+    );
+    StorageUnitTooltip.appendLine(
+      tooltipComponents,
+      "tooltip.coraconic.storage_unit.stored",
+      ChatFormatting.RED,
+      Component.translatable("tooltip.coraconic.storage_unit.value.fluid", stored)
+    );
+    StorageUnitTooltip.appendLine(
+      tooltipComponents,
+      "tooltip.coraconic.storage_unit.capacity",
+      ChatFormatting.GREEN,
+      Component.translatable(
+        "tooltip.coraconic.storage_unit.value.fluid",
+        capacity
+      )
+    );
+  }
+
+  /**
+   * 获取该储液单元物品对应的容量上限（mB）。
+   *
+   * <p>Gets the fluid capacity of this storage unit item in mB.
+   */
+  public int getCapacity() {
+    return this.capacity;
+  }
+
+  /**
+   * 获取储液单元物品中保存的流体数据。
+   *
+   * <p>Reads the stored fluid stack from the item's block entity data.
+   */
+  public FluidStack getStoredFluid(ItemStack stack) {
+    return readFluid(stack);
   }
 
   private FluidStack readFluid(ItemStack stack) {

@@ -1,0 +1,23 @@
+{
+  "type": "coraconic:alloying",
+  "energy": 6400,
+  "ingredients": [
+    {
+      "count": 3,
+      "ingredient": {
+        "tag": "c:ingots/copper"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/tin"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:bronze_ingot"
+  },
+  "time": 50
+}

@@ -19,7 +19,26 @@ public class ModFood {
     .nutrition(64)
     .saturationModifier(500.0F)
     .alwaysEdible()
-    .effect(() -> new MobEffectInstance(MobEffects.DIG_SPEED, 6000, 10), 1.0F)
+    .effect(() -> new MobEffectInstance(MobEffects.DIG_SPEED, 6000, 5), 1.0F)
     .effect(() -> new MobEffectInstance(MobEffects.HEALTH_BOOST, 6000, 5), 1.0F)
+    .effect(
+      () -> new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 6000, 1),
+      1.0F
+    )
+    .effect(
+      () -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 6000, 4),
+      1.0F
+    )
+    .effect(
+      () -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 6000, 2),
+      1.0F
+    )
+    .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 1000, 5), 1.0F)
+    .effect(() -> new MobEffectInstance(MobEffects.ABSORPTION, 9000, 8), 1.0F)
+    .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_BOOST, 6000, 3), 1.0F)
+    .effect(
+      () -> new MobEffectInstance(MobEffects.WATER_BREATHING, 6000, 2),
+      1.0F
+    )
     .build();
 }

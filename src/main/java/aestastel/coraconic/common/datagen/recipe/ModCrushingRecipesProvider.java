@@ -69,6 +69,7 @@ public class ModCrushingRecipesProvider extends RecipeProvider {
     registerIngotToDust(recipeOutput, "amber_gold", ModItemTags.INGOTS_AMBER_GOLD, ModItems.AMBER_GOLD_DUST.get());
     registerIngotToDust(recipeOutput, "rose_gold", ModItemTags.INGOTS_ROSE_GOLD, ModItems.ROSE_GOLD_DUST.get());
     registerIngotToDust(recipeOutput, "steel", ModItemTags.INGOTS_STEEL, ModItems.STEEL_DUST.get());
+    registerIngotToDust(recipeOutput, "bronze", ModItemTags.INGOTS_BRONZE, ModItems.BRONZE_DUST.get());
     registerIngotToDust(recipeOutput, "coraconic", ModItemTags.INGOTS_CORACONIC, ModItems.CORACONIC_METAL_DUST.get());
     registerIngotToDust(recipeOutput, "aviraconic", ModItemTags.INGOTS_AVIRACONIC, ModItems.AVIRACONIC_METAL_DUST.get());
     registerIngotToDust(recipeOutput, "emberaconic", ModItemTags.INGOTS_EMBERACONIC, ModItems.EMBERACONIC_METAL_DUST.get());

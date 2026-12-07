@@ -4,10 +4,14 @@
     "#c:storage_blocks/lead",
     "#c:storage_blocks/silver",
     "#c:storage_blocks/steel",
+    "#c:storage_blocks/bronze",
     "#c:storage_blocks/coraconic",
     "#c:storage_blocks/aviraconic",
     "#c:storage_blocks/emberaconic",
     "#c:storage_blocks/rose_gold",
-    "#c:storage_blocks/amber_gold"
+    "#c:storage_blocks/amber_gold",
+    "#c:storage_blocks/raw_tin",
+    "#c:storage_blocks/raw_lead",
+    "#c:storage_blocks/raw_silver"
   ]
 }

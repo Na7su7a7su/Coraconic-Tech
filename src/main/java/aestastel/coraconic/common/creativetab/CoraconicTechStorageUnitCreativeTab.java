@@ -10,11 +10,15 @@
 package aestastel.coraconic.common.creativetab;
 
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.ModItems;
 import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -57,6 +61,21 @@ public final class CoraconicTechStorageUnitCreativeTab {
           output.accept(ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
           output.accept(ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get());
           output.accept(ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get());
+          output.accept(ModItems.FLUID_STORAGE_UNIT_CREATIVE.get());
+          for (Fluid fluid : BuiltInRegistries.FLUID) {
+            if (
+              fluid == Fluids.EMPTY ||
+              !fluid.isSource(fluid.defaultFluidState())
+            ) {
+              continue;
+            }
+            output.accept(
+              FluidStorageUnitCreativeItem.createFilledStack(
+                fluid,
+                parameter.holders()
+              )
+            );
+          }
         })
         .build()
     );

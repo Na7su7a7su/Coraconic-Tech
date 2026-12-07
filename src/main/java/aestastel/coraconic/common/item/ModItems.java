@@ -75,6 +75,10 @@ public class ModItems {
     "steel_ingot",
     () -> new Item(new Item.Properties())
   );
+  public static final DeferredItem<Item> BRONZE_INGOT = ITEMS.register(
+    "bronze_ingot",
+    () -> new Item(new Item.Properties())
+  );
   public static final DeferredItem<Item> COMMONMETAL_CORE = ITEMS.register(
     "commonmetal_core",
     () -> new Item(new Item.Properties())
@@ -113,6 +117,10 @@ public class ModItems {
   );
   public static final DeferredItem<Item> STEEL_NUGGET = ITEMS.register(
     "steel_nugget",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> BRONZE_NUGGET = ITEMS.register(
+    "bronze_nugget",
     () -> new Item(new Item.Properties())
   );
   public static final DeferredItem<Item> CORACONIC_NUGGET = ITEMS.register(
@@ -169,6 +177,10 @@ public class ModItems {
   );
   public static final DeferredItem<Item> STEEL_DUST = ITEMS.register(
     "steel_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> BRONZE_DUST = ITEMS.register(
+    "bronze_dust",
     () -> new Item(new Item.Properties())
   );
   public static final DeferredItem<Item> CORACONIC_METAL_DUST = ITEMS.register(
@@ -522,6 +534,13 @@ public class ModItems {
         ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get(),
         new Item.Properties(),
         true
+      )
+    );
+  public static final DeferredItem<FluidStorageUnitCreativeItem> FLUID_STORAGE_UNIT_CREATIVE =
+    ITEMS.register("fluid_storage_unit_creative", () ->
+      new FluidStorageUnitCreativeItem(
+        ModBlocks.FLUID_STORAGE_UNIT_CREATIVE.get(),
+        new Item.Properties()
       )
     );
 

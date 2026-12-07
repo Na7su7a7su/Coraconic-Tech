@@ -117,13 +117,36 @@ public class EnergyStorageUnitItem extends BlockItem {
     TooltipFlag tooltipFlag
   ) {
     super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    appendEnergyTooltip(tooltipComponents, getStoredEnergy(stack), capacity);
+  }
 
-    tooltipComponents.add(
+  /**
+   * 向 tooltip 追加多行能量存储信息（已存储 / 容量）。
+   *
+   * <p>Appends multi-line energy storage tooltip lines (stored and capacity).
+   */
+  public static void appendEnergyTooltip(
+    List<Component> tooltipComponents,
+    long stored,
+    long capacity
+  ) {
+    StorageUnitTooltip.appendLine(
+      tooltipComponents,
+      "tooltip.coraconic.storage_unit.stored",
+      ChatFormatting.RED,
       Component.translatable(
-        "tooltip.coraconic.energy_storage_unit.energy",
-        EnergyFormat.abbreviate(getStoredEnergy(stack)),
+        "tooltip.coraconic.storage_unit.value.energy",
+        EnergyFormat.abbreviate(stored)
+      )
+    );
+    StorageUnitTooltip.appendLine(
+      tooltipComponents,
+      "tooltip.coraconic.storage_unit.capacity",
+      ChatFormatting.GREEN,
+      Component.translatable(
+        "tooltip.coraconic.storage_unit.value.energy",
         EnergyFormat.abbreviate(capacity)
-      ).withStyle(ChatFormatting.GRAY)
+      )
     );
   }
 

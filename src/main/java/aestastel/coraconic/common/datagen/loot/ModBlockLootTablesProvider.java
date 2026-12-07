@@ -67,11 +67,15 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     dropSelf(ModBlocks.LEAD_BLOCK.get());
     dropSelf(ModBlocks.SILVER_BLOCK.get());
     dropSelf(ModBlocks.STEEL_BLOCK.get());
+    dropSelf(ModBlocks.BRONZE_BLOCK.get());
     dropSelf(ModBlocks.CORACONIC_METAL_BLOCK.get());
     dropSelf(ModBlocks.AVIRACONIC_METAL_BLOCK.get());
     dropSelf(ModBlocks.EMBERACONIC_METAL_BLOCK.get());
     dropSelf(ModBlocks.ROSE_GOLD_BLOCK.get());
     dropSelf(ModBlocks.AMBER_GOLD_BLOCK.get());
+    dropSelf(ModBlocks.RAW_TIN_BLOCK.get());
+    dropSelf(ModBlocks.RAW_LEAD_BLOCK.get());
+    dropSelf(ModBlocks.RAW_SILVER_BLOCK.get());
 
     // 物品存储单元：掉落自身并把容器内容复制到物品组件（类似潜影盒）。
     // Item storage units drop themselves and copy their contents into the item
@@ -130,6 +134,10 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     add(
       ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get(),
       createBlockEntityDataDrop(ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get())
+    );
+    add(
+      ModBlocks.FLUID_STORAGE_UNIT_CREATIVE.get(),
+      createBlockEntityDataDrop(ModBlocks.FLUID_STORAGE_UNIT_CREATIVE.get())
     );
 
     // 合金仪：掉落自身并复制缓存能量与四个槽位。
