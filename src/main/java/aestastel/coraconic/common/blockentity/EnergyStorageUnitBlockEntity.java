@@ -66,7 +66,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class EnergyStorageUnitBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider, EnergyFaceConfigurable
+  implements MenuProvider, EnergyUnitAccess
 {
 
   /** 充电槽：能量从单元进入物品。 */
@@ -486,6 +486,7 @@ public class EnergyStorageUnitBlockEntity
    *
    * <p>Distributes a total energy value across the segments (client sync).
    */
+  @Override
   public void setEnergyStored(long value) {
     long remaining = Math.max(0L, Math.min(value, totalCapacity));
     for (ModEnergyStorage bank : banks) {
@@ -493,6 +494,11 @@ public class EnergyStorageUnitBlockEntity
       bank.setEnergyStored(amount);
       remaining -= amount;
     }
+  }
+
+  @Override
+  public BlockPos getUnitPos() {
+    return this.worldPosition;
   }
 
   /** {@return 两个物品槽位} */

@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.common.item;
 
+import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.ItemStorageUnitBlock;
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
@@ -95,18 +96,14 @@ public class ConfiguranceHandleItem extends Item {
         return InteractionResult.PASS;
       }
       boolean removed = level.destroyBlock(pos, true, player);
-      return removed
-        ? InteractionResult.CONSUME
-        : InteractionResult.PASS;
+      return removed ? InteractionResult.CONSUME : InteractionResult.PASS;
     }
 
     if (!state.hasProperty(HorizontalDirectionalBlock.FACING)) {
       return InteractionResult.PASS;
     }
 
-    Direction facing = state.getValue(
-      HorizontalDirectionalBlock.FACING
-    );
+    Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
     Direction next = reverse
       ? facing.getCounterClockWise()
       : facing.getClockWise();
@@ -239,7 +236,9 @@ public class ConfiguranceHandleItem extends Item {
       .getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
       .copyTag();
 
-    ConfiguranceHandleMode mode = ConfiguranceHandleMode.byName(tag.getString(MODE_KEY));
+    ConfiguranceHandleMode mode = ConfiguranceHandleMode.byName(
+      tag.getString(MODE_KEY)
+    );
     if (mode != null) {
       return mode;
     }
@@ -269,7 +268,9 @@ public class ConfiguranceHandleItem extends Item {
 
   private static boolean isSupported(Block block) {
     return (
-      block instanceof ItemStorageUnitBlock || block instanceof TieredMachine
+      block instanceof ItemStorageUnitBlock ||
+      block instanceof EnergyStorageUnitCreativeBlock ||
+      block instanceof TieredMachine
     );
   }
 }

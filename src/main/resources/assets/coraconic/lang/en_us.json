@@ -141,6 +141,7 @@
     "block.coraconic.energy_storage_unit_enhanced":"Energy Storage Unit Enhanced",
     "block.coraconic.energy_storage_unit_ascendant":"Energy Storage Unit Ascendant",
     "block.coraconic.energy_storage_unit_superior":"Energy Storage Unit Superior",
+    "block.coraconic.energy_storage_unit_creative":"Energy Storage Unit Creative",
     "block.coraconic.fluid_storage_unit_primitive":"Fluid Storage Unit Primitive",
     "block.coraconic.fluid_storage_unit_enhanced":"Fluid Storage Unit Enhanced",
     "block.coraconic.fluid_storage_unit_ascendant":"Fluid Storage Unit Ascendant",
@@ -203,5 +204,6 @@
     "machine_tier.coraconic.superior":"Superior",
     "itemGroup.coraconic_tech":"Coraconic Tech",
     "itemGroup.coraconic_tech_machine":"Coraconic Tech Machines",
-  "itemGroup.coraconic_tech_tool":"Coraconic Tech Tools"
+    "itemGroup.coraconic_tech_storage_unit":"Coraconic Tech Storage Units",
+    "itemGroup.coraconic_tech_tool":"Coraconic Tech Tools"
 }

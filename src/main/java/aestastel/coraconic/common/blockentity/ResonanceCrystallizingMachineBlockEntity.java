@@ -107,17 +107,17 @@ public class ResonanceCrystallizingMachineBlockEntity
   }
 
   /**
-   * 服务端 tick：先处理共振晶化配方，再处理能源槽物品充能。
+   * 服务端 tick：先处理共振晶化配方，再从能源槽物品提取能量。
    *
    * <p>Server tick: processes the resonance crystallizing recipe first, then
-   * charges the item in the energy slot.
+   * extracts energy from the item in the energy slot.
    */
   public void tick() {
     if (this.level == null || this.level.isClientSide) {
       return;
     }
     processRecipe();
-    chargeEnergySlot();
+    dischargeEnergySlot();
   }
 
   private void processRecipe() {
@@ -257,7 +257,7 @@ public class ResonanceCrystallizingMachineBlockEntity
     }
   }
 
-  private void chargeEnergySlot() {
+  private void dischargeEnergySlot() {
     ItemStack stack = this.inventory.getStackInSlot(ENERGY_SLOT);
     if (stack.isEmpty()) {
       return;
@@ -266,37 +266,41 @@ public class ResonanceCrystallizingMachineBlockEntity
     IEnergyStorage itemEnergy = stack.getCapability(
       Capabilities.EnergyStorage.ITEM
     );
-    if (itemEnergy == null || !itemEnergy.canReceive()) {
+    if (itemEnergy == null || !itemEnergy.canExtract()) {
       return;
     }
 
-    long stored = this.energyStorage.getEnergyStoredLong();
-    if (stored <= 0L) {
+    long space =
+      this.profile.energyCapacity() -
+      this.energyStorage.getEnergyStoredLong();
+    if (space <= 0L) {
       return;
     }
 
     int request = (int) Math.min(
-      Math.min(stored, this.profile.maxEnergyInput()),
+      Math.min(space, this.profile.maxEnergyInput()),
       Integer.MAX_VALUE
     );
-    int accepted = itemEnergy.receiveEnergy(request, true);
+    int available = itemEnergy.extractEnergy(request, true);
+    if (available <= 0) {
+      return;
+    }
+    int accepted = this.energyStorage.receiveEnergy(available, true);
     if (accepted <= 0) {
       return;
     }
 
-    long consumed = this.energyStorage.consumeEnergy(accepted);
-    if (consumed <= 0L) {
+    int extracted = itemEnergy.extractEnergy(accepted, false);
+    if (extracted <= 0) {
       return;
     }
-
-    int inserted = itemEnergy.receiveEnergy((int) consumed, false);
-    if (inserted < consumed) {
-      this.energyStorage.receiveEnergy(
-        (int) (consumed - inserted),
-        false
-      );
+    int inserted = this.energyStorage.receiveEnergy(extracted, false);
+    if (inserted < extracted) {
+      itemEnergy.receiveEnergy(extracted - inserted, false);
     }
-    this.setChanged();
+    if (inserted > 0) {
+      this.setChanged();
+    }
   }
 
   /** {@return 面向指定面的带模式门控的能量缓存} */

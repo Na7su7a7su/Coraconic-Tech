@@ -80,6 +80,15 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // 调试客户端：游戏立即启动，同时开放 5005 端口供 VS Code 稍后附加。
+        // Debug client: starts immediately while keeping port 5005 open for a
+        // later VS Code attach.
+        clientDebug {
+            client()
+            jvmArgument '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.

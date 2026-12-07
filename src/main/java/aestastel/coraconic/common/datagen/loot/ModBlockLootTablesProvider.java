@@ -9,9 +9,11 @@
 
 package aestastel.coraconic.common.datagen.loot;
 
+import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.item.ModItems;
 import java.util.Set;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -22,11 +24,13 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.AlternativesEntry;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
@@ -103,6 +107,10 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     add(
       ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get(),
       createBlockEntityDataDrop(ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get())
+    );
+    add(
+      ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get(),
+      createCreativeEnergyUnitDrop(ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get())
     );
 
     // 流体存储单元：掉落自身并复制组件数据（流体与内部槽位）。
@@ -188,9 +196,7 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     );
     add(
       ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get(),
-      createBlockEntityDataDrop(
-        ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get()
-      )
+      createBlockEntityDataDrop(ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get())
     );
     add(
       ModBlocks.HEAT_GENERATOR_PRIMITIVE.get(),
@@ -273,16 +279,14 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
 
     // 黄昏花：精准采集或剪刀掉落黄昏花本体，否则掉落 1 个黄昏羽毛；盆栽掉落空花盆与黄昏花。
     // Dusk flower: silk touch or shears drops the flower itself; otherwise 1 Plume of Dusk.
-    add(
-      ModBlocks.DUSK_FLOWER.get(),
-      block ->
-        createSilkTouchOrShearsDispatchTable(
+    add(ModBlocks.DUSK_FLOWER.get(), block ->
+      createSilkTouchOrShearsDispatchTable(
+        block,
+        (LootPoolEntryContainer.Builder<?>) applyExplosionCondition(
           block,
-          (LootPoolEntryContainer.Builder<?>) applyExplosionCondition(
-            block,
-            LootItem.lootTableItem(ModItems.PLUME_OF_DUSK.get())
-          )
+          LootItem.lootTableItem(ModItems.PLUME_OF_DUSK.get())
         )
+      )
     );
     add(
       ModBlocks.POTTED_DUSK_FLOWER.get(),
@@ -304,6 +308,40 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       .toList();
   }
 
+  private LootTable.Builder createCreativeEnergyUnitDrop(Block block) {
+    CopyComponentsFunction.Builder copyComponents = CopyComponentsFunction.copyComponents(
+      CopyComponentsFunction.Source.BLOCK_ENTITY
+    )
+      .include(DataComponents.CUSTOM_NAME)
+      .include(DataComponents.BLOCK_ENTITY_DATA);
+    return LootTable.lootTable()
+      .withPool(
+        this.applyExplosionCondition(
+          block,
+          LootPool.lootPool()
+            .setRolls(ConstantValue.exactly(1.0F))
+            .add(
+              AlternativesEntry.alternatives(
+                LootItem.lootTableItem(ModItems.ENERGY_STORAGE_UNIT_CREATIVE_FULL.get())
+                  .when(
+                    LootItemBlockStatePropertyCondition.hasBlockStateProperties(
+                      block
+                    ).setProperties(
+                      StatePropertiesPredicate.Builder.properties().hasProperty(
+                        EnergyStorageUnitCreativeBlock.FULL,
+                        true
+                      )
+                    )
+                  )
+                  .apply(copyComponents),
+                LootItem.lootTableItem(ModItems.ENERGY_STORAGE_UNIT_CREATIVE_EMPTY.get())
+                  .apply(copyComponents)
+              )
+            )
+        )
+      );
+  }
+
   /**
    * 构建方块实体数据掉落表：掉落自身并复制 block_entity_data 组件。
    *
@@ -312,24 +350,22 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
    * generator includes only buffered energy.
    */
   private LootTable.Builder createBlockEntityDataDrop(Block block) {
-    return LootTable.lootTable()
-      .withPool(
-        this.applyExplosionCondition(
-          block,
-          LootPool.lootPool()
-            .setRolls(ConstantValue.exactly(1.0F))
-            .add(
-              LootItem.lootTableItem(block)
-                .apply(
-                  CopyComponentsFunction.copyComponents(
-                    CopyComponentsFunction.Source.BLOCK_ENTITY
-                  )
-                    .include(DataComponents.CUSTOM_NAME)
-                    .include(DataComponents.BLOCK_ENTITY_DATA)
-                )
+    return LootTable.lootTable().withPool(
+      this.applyExplosionCondition(
+        block,
+        LootPool.lootPool()
+          .setRolls(ConstantValue.exactly(1.0F))
+          .add(
+            LootItem.lootTableItem(block).apply(
+              CopyComponentsFunction.copyComponents(
+                CopyComponentsFunction.Source.BLOCK_ENTITY
+              )
+                .include(DataComponents.CUSTOM_NAME)
+                .include(DataComponents.BLOCK_ENTITY_DATA)
             )
-        )
-      );
+          )
+      )
+    );
   }
 
   /**
@@ -424,12 +460,11 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       block,
       (LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(
         block,
-        LootItem.lootTableItem(ModItems.PLUME_OF_DUSK.get())
-          .apply(
-            ApplyBonusCount.addOreBonusCount(
-              enchantments.getOrThrow(Enchantments.FORTUNE)
-            )
+        LootItem.lootTableItem(ModItems.PLUME_OF_DUSK.get()).apply(
+          ApplyBonusCount.addOreBonusCount(
+            enchantments.getOrThrow(Enchantments.FORTUNE)
           )
+        )
       )
     );
   }

@@ -19,12 +19,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * 创造模式物品栏统一注册器。
  *
- * <p>负责持有创造栏延迟注册器，并挂载两个独立的创造栏类。具体图标与
- * 展示条目分别由 {@link CoraconicTechCreativeTab} 和
+ * <p>负责持有创造栏延迟注册器，并挂载各个独立的创造栏类。具体图标与
+ * 展示条目分别由 {@link CoraconicTechCreativeTab}、
+ * {@link CoraconicTechMachineCreativeTab}、
+ * {@link CoraconicTechStorageUnitCreativeTab} 和
  * {@link CoraconicTechToolCreativeTab} 定义。
  *
  * <p>Unified creative tab registry. It owns the deferred register and attaches
- * the two tab classes; each tab class defines its own icon and display items.
+ * the tab classes; each tab class defines its own icon and display items.
  */
 public final class ModCreativeModeTabs {
 
@@ -36,6 +38,9 @@ public final class ModCreativeModeTabs {
 
   public static final Supplier<CreativeModeTab> CORACONIC_TECH_MACHINE =
     CoraconicTechMachineCreativeTab.register(CREATIVE_MODE_TABS);
+
+  public static final Supplier<CreativeModeTab> CORACONIC_TECH_STORAGE_UNIT =
+    CoraconicTechStorageUnitCreativeTab.register(CREATIVE_MODE_TABS);
 
   public static final Supplier<CreativeModeTab> CORACONIC_TECH_TOOL =
     CoraconicTechToolCreativeTab.register(CREATIVE_MODE_TABS);

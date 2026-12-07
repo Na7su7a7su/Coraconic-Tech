@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=false": {
+      "model": "coraconic:block/energy_storage_unit_creative_empty"
+    },
+    "full=true": {
+      "model": "coraconic:block/energy_storage_unit_creative_full"
+    }
+  }
+}

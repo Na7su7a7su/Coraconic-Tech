@@ -111,10 +111,14 @@ public class AlloyingMachineEnhancedMenu
         @Override
         public int get(int index) {
           if (index == ENERGY_LOW_INDEX) {
-            return (int) blockEntity.getEnergyStoredLong();
+            return clientSide
+              ? energyLow
+              : (int) blockEntity.getEnergyStoredLong();
           }
           if (index == ENERGY_HIGH_INDEX) {
-            return (int) (blockEntity.getEnergyStoredLong() >>> 32);
+            return clientSide
+              ? energyHigh
+              : (int) (blockEntity.getEnergyStoredLong() >>> 32);
           }
           if (index == PROGRESS_INDEX) {
             return clientSide ? progress : blockEntity.getProgress();
@@ -135,10 +139,14 @@ public class AlloyingMachineEnhancedMenu
         public void set(int index, int value) {
           if (index == ENERGY_LOW_INDEX) {
             energyLow = value;
-            blockEntity.setEnergyStored(join(energyLow, energyHigh));
+            if (!clientSide) {
+              blockEntity.setEnergyStored(join(energyLow, energyHigh));
+            }
           } else if (index == ENERGY_HIGH_INDEX) {
             energyHigh = value;
-            blockEntity.setEnergyStored(join(energyLow, energyHigh));
+            if (!clientSide) {
+              blockEntity.setEnergyStored(join(energyLow, energyHigh));
+            }
           } else if (index == PROGRESS_INDEX) {
             progress = value;
           } else if (index >= FACE_MODE_DATA_START) {

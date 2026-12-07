@@ -9,10 +9,12 @@
 
 package aestastel.coraconic;
 
-import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.blockentity.ModBlockEntityType;
+import aestastel.coraconic.common.item.EnergyStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.EnergyStorageUnitItem;
 import aestastel.coraconic.common.item.FluidStorageUnitItem;
+import aestastel.coraconic.common.item.ModItems;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -75,6 +77,11 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.ENERGY_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.ENERGY_STORAGE_UNIT_CREATIVE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
 
@@ -182,6 +189,15 @@ public final class ModCapabilities {
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+    event.registerItem(
+      Capabilities.EnergyStorage.ITEM,
+      (stack, context) ->
+        stack.getItem() instanceof EnergyStorageUnitCreativeItem item
+          ? item.getEnergyStorage(stack)
+          : null,
+      ModItems.ENERGY_STORAGE_UNIT_CREATIVE_EMPTY.get(),
+      ModItems.ENERGY_STORAGE_UNIT_CREATIVE_FULL.get()
+    );
 
     // 流体存储单元：向所有面暴露流体处理能力，并为物品形态注册便携流体能力。
     // Fluid storage units: expose face-gated fluid handlers and item capability.

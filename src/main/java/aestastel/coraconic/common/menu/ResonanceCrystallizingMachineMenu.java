@@ -172,7 +172,7 @@ public class ResonanceCrystallizingMachineMenu
     addSlot(new Slot(container, ENERGY_SLOT, 148, 72) {
       @Override
       public boolean mayPlace(ItemStack stack) {
-        return canCharge(stack);
+        return canDischarge(stack);
       }
     });
 
@@ -288,7 +288,7 @@ public class ResonanceCrystallizingMachineMenu
       }
     } else {
       boolean movedToEnergy =
-        canCharge(stack) &&
+        canDischarge(stack) &&
         moveItemStackTo(stack, ENERGY_SLOT, ENERGY_SLOT + 1, false);
       if (
         !movedToEnergy &&
@@ -307,10 +307,10 @@ public class ResonanceCrystallizingMachineMenu
     return moved;
   }
 
-  private static boolean canCharge(ItemStack stack) {
+  private static boolean canDischarge(ItemStack stack) {
     IEnergyStorage storage = stack.getCapability(
       Capabilities.EnergyStorage.ITEM
     );
-    return storage != null && storage.canReceive();
+    return storage != null && storage.canExtract();
   }
 }

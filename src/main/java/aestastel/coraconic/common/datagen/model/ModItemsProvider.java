@@ -11,6 +11,7 @@ package aestastel.coraconic.common.datagen.model;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.item.EnergyStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
@@ -57,6 +58,10 @@ public class ModItemsProvider extends ItemModelProvider {
           "layer0",
           modLoc("block/dusk_flower")
         );
+      } else if (item instanceof EnergyStorageUnitCreativeItem) {
+        // 能量存储单元 创造有两个物品变体，各自继承对应的空/满方块模型。
+        String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+        withExistingParent(path, modLoc("block/" + path));
       } else if (item instanceof BlockItem blockItem) {
         // 方块物品继承方块模型，避免重复定义。
         // Block items inherit their block model to avoid duplicate definitions.

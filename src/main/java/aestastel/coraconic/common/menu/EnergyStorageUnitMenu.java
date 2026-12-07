@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.menu;
 
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitBlockEntity;
+import aestastel.coraconic.common.blockentity.EnergyUnitAccess;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import net.minecraft.core.BlockPos;
@@ -48,7 +49,7 @@ public class EnergyStorageUnitMenu
   private static final int DATA_COUNT =
     FACE_MODE_DATA_START + FACE_MODE_COUNT;
 
-  private final EnergyStorageUnitBlockEntity blockEntity;
+  private final EnergyUnitAccess blockEntity;
   private final Container container;
   private final long capacity;
   private final ContainerData data;
@@ -60,7 +61,7 @@ public class EnergyStorageUnitMenu
   public EnergyStorageUnitMenu(
     int containerId,
     Inventory playerInventory,
-    EnergyStorageUnitBlockEntity blockEntity
+    EnergyUnitAccess blockEntity
   ) {
     this(
       containerId,
@@ -80,7 +81,7 @@ public class EnergyStorageUnitMenu
     int containerId,
     Inventory playerInventory,
     Container container,
-    EnergyStorageUnitBlockEntity blockEntity,
+    EnergyUnitAccess blockEntity,
     long capacity
   ) {
     super(ModMenuType.ENERGY_STORAGE_UNIT.get(), containerId);
@@ -91,7 +92,9 @@ public class EnergyStorageUnitMenu
     this.clientSide = playerInventory.player.level().isClientSide;
     this.faceMenuHelper = new EnergyFaceMenuHelper(
       blockEntity,
-      EnergyFaceMode.INPUT_OUTPUT
+      blockEntity != null
+        ? blockEntity.getDefaultFaceMode()
+        : EnergyFaceMode.INPUT_OUTPUT
     );
 
     if (blockEntity != null) {
@@ -109,6 +112,9 @@ public class EnergyStorageUnitMenu
             );
           }
 
+          if (clientSide) {
+            return index == 0 ? energyLow : energyHigh;
+          }
           long current = blockEntity.getEnergyStoredLong();
           return index == 0
             ? (int) current
@@ -127,7 +133,9 @@ public class EnergyStorageUnitMenu
           } else {
             energyHigh = value;
           }
-          blockEntity.setEnergyStored(join(energyLow, energyHigh));
+          if (!clientSide) {
+            blockEntity.setEnergyStored(join(energyLow, energyHigh));
+          }
         }
 
         @Override
@@ -207,9 +215,9 @@ public class EnergyStorageUnitMenu
   ) {
     BlockPos pos = buffer.readBlockPos();
     long capacity = buffer.readLong();
-    EnergyStorageUnitBlockEntity blockEntity =
+    EnergyUnitAccess blockEntity =
       playerInventory.player.level().getBlockEntity(pos)
-        instanceof EnergyStorageUnitBlockEntity energyUnit
+        instanceof EnergyUnitAccess energyUnit
         ? energyUnit
         : null;
     Container container = blockEntity != null
@@ -256,7 +264,7 @@ public class EnergyStorageUnitMenu
       player,
       id,
       this.blockEntity,
-      this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,
+      this.blockEntity != null ? this.blockEntity.getUnitPos() : BlockPos.ZERO,
       stillValid(player),
       this::broadcastChanges
     );
@@ -270,7 +278,7 @@ public class EnergyStorageUnitMenu
   public boolean stillValid(Player player) {
     return (
       blockEntity != null &&
-      Container.stillValidBlockEntity(blockEntity, player)
+      blockEntity.stillValid(player)
     );
   }
 

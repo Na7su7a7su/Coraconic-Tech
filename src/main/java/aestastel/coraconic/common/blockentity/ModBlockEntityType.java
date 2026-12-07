@@ -10,11 +10,12 @@
 package aestastel.coraconic.common.blockentity;
 
 import aestastel.coraconic.CoraconicTech;
-import aestastel.coraconic.common.block.AlloyingMachineEnhancedBlock;
 import aestastel.coraconic.common.block.AlloyingMachineAscendantBlock;
+import aestastel.coraconic.common.block.AlloyingMachineEnhancedBlock;
 import aestastel.coraconic.common.block.CircuitEtchingMachineBlock;
 import aestastel.coraconic.common.block.CrushingMachineBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
+import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.GeomagneticGeneratorBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
@@ -173,6 +174,23 @@ public class ModBlockEntityType {
   );
 
   /**
+   * 能量存储单元 创造：空状态恒为 0 FE，满状态恒为 {@link Integer#MAX_VALUE}。
+   *
+   * <p>Energy Storage Unit Creative: 0 FE when empty, {@link Integer#MAX_VALUE} when full.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<EnergyStorageUnitCreativeBlockEntity>
+  > ENERGY_STORAGE_UNIT_CREATIVE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "energy_storage_unit_creative_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCreativeEnergyBlockEntity,
+        ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+      ).build(null)
+  );
+
+  /**
    * 流体存储单元 初始：25,600 mB，512 mB/t。
    *
    * <p>Fluid Storage Unit Primitive: 25,600 mB, 512 mB/t.
@@ -283,16 +301,15 @@ public class ModBlockEntityType {
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<ResonanceCrystallizingMachineBlockEntity>
-  > RESONANCE_CRYSTALLIZING_MACHINE_ENTITY =
-    BLOCK_ENTITY_TYPES.register(
-      "resonance_crystallizing_machine_entity",
-      () ->
-        BlockEntityType.Builder.of(
-          ModBlockEntityType::createResonanceCrystallizingMachineBlockEntity,
-          ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
-          ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
-        ).build(null)
-    );
+  > RESONANCE_CRYSTALLIZING_MACHINE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "resonance_crystallizing_machine_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createResonanceCrystallizingMachineBlockEntity,
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
+      ).build(null)
+  );
 
   /**
    * 器械组合仪（初始 / 强化）。
@@ -302,16 +319,15 @@ public class ModBlockEntityType {
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<InstrumentAssemblingMachineBlockEntity>
-  > INSTRUMENT_ASSEMBLING_MACHINE_ENTITY =
-    BLOCK_ENTITY_TYPES.register(
-      "instrument_assembling_machine_entity",
-      () ->
-        BlockEntityType.Builder.of(
-          ModBlockEntityType::createInstrumentAssemblingMachineBlockEntity,
-          ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get(),
-          ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
-        ).build(null)
-    );
+  > INSTRUMENT_ASSEMBLING_MACHINE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "instrument_assembling_machine_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createInstrumentAssemblingMachineBlockEntity,
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get(),
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
+      ).build(null)
+  );
 
   /**
    * 电路蚀刻仪（初始 / 强化）。
@@ -321,16 +337,15 @@ public class ModBlockEntityType {
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<CircuitEtchingMachineBlockEntity>
-  > CIRCUIT_ETCHING_MACHINE_ENTITY =
-    BLOCK_ENTITY_TYPES.register(
-      "circuit_etching_machine_entity",
-      () ->
-        BlockEntityType.Builder.of(
-          ModBlockEntityType::createCircuitEtchingMachineBlockEntity,
-          ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get(),
-          ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get()
-        ).build(null)
-    );
+  > CIRCUIT_ETCHING_MACHINE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "circuit_etching_machine_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCircuitEtchingMachineBlockEntity,
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get(),
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get()
+      ).build(null)
+  );
 
   /**
    * 粉碎仪 初始。
@@ -357,16 +372,15 @@ public class ModBlockEntityType {
   public static final DeferredHolder<
     BlockEntityType<?>,
     BlockEntityType<SmeltingMetallurgyMachineBlockEntity>
-  > SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY =
-    BLOCK_ENTITY_TYPES.register(
-      "smelting_metallurgy_machine_enhanced_entity",
-      () ->
-        BlockEntityType.Builder.of(
-          ModBlockEntityType::createSmeltingMetallurgyMachineBlockEntity,
-          ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get(),
-          ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()
-        ).build(null)
-    );
+  > SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "smelting_metallurgy_machine_enhanced_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createSmeltingMetallurgyMachineBlockEntity,
+        ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get(),
+        ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()
+      ).build(null)
+  );
 
   /**
    * 热力发电机 初始。
@@ -592,6 +606,22 @@ public class ModBlockEntityType {
     );
   }
 
+  private static EnergyStorageUnitCreativeBlockEntity createCreativeEnergyBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof EnergyStorageUnitCreativeBlock) {
+      return new EnergyStorageUnitCreativeBlockEntity(
+        ModBlockEntityType.ENERGY_STORAGE_UNIT_CREATIVE_ENTITY.get(),
+        pos,
+        state
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for creative energy unit block entity: " + state
+    );
+  }
+
   /**
    * 流体方块实体工厂：根据方块状态取得对应等级的容量与速率。
    *
@@ -642,12 +672,13 @@ public class ModBlockEntityType {
    *
    * <p>Ascendant alloying machine block entity factory.
    */
-  private static AlloyingMachineAscendantBlockEntity
-  createAlloyingMachineAscendantBlockEntity(
+  private static AlloyingMachineAscendantBlockEntity createAlloyingMachineAscendantBlockEntity(
     BlockPos pos,
     BlockState state
   ) {
-    if (state.getBlock() instanceof AlloyingMachineAscendantBlock machineBlock) {
+    if (
+      state.getBlock() instanceof AlloyingMachineAscendantBlock machineBlock
+    ) {
       return new AlloyingMachineAscendantBlockEntity(
         machineBlock.getBlockEntityType(),
         pos,
@@ -665,8 +696,7 @@ public class ModBlockEntityType {
    *
    * <p>Resonance crystallizing machine block entity factory.
    */
-  private static ResonanceCrystallizingMachineBlockEntity
-  createResonanceCrystallizingMachineBlockEntity(
+  private static ResonanceCrystallizingMachineBlockEntity createResonanceCrystallizingMachineBlockEntity(
     BlockPos pos,
     BlockState state
   ) {
@@ -683,7 +713,7 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for resonance crystallizing machine block entity: " +
-      state
+        state
     );
   }
 
@@ -692,14 +722,12 @@ public class ModBlockEntityType {
    *
    * <p>Instrument assembling machine block entity factory.
    */
-  private static InstrumentAssemblingMachineBlockEntity
-  createInstrumentAssemblingMachineBlockEntity(
+  private static InstrumentAssemblingMachineBlockEntity createInstrumentAssemblingMachineBlockEntity(
     BlockPos pos,
     BlockState state
   ) {
     if (
-      state.getBlock() instanceof
-        InstrumentAssemblingMachineBlock machineBlock
+      state.getBlock() instanceof InstrumentAssemblingMachineBlock machineBlock
     ) {
       return new InstrumentAssemblingMachineBlockEntity(
         machineBlock.getBlockEntityType(),
@@ -710,7 +738,7 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for instrument assembling machine block entity: " +
-      state
+        state
     );
   }
 
@@ -719,15 +747,11 @@ public class ModBlockEntityType {
    *
    * <p>Circuit etching machine block entity factory.
    */
-  private static CircuitEtchingMachineBlockEntity
-  createCircuitEtchingMachineBlockEntity(
+  private static CircuitEtchingMachineBlockEntity createCircuitEtchingMachineBlockEntity(
     BlockPos pos,
     BlockState state
   ) {
-    if (
-      state.getBlock() instanceof
-        CircuitEtchingMachineBlock machineBlock
-    ) {
+    if (state.getBlock() instanceof CircuitEtchingMachineBlock machineBlock) {
       return new CircuitEtchingMachineBlockEntity(
         machineBlock.getBlockEntityType(),
         pos,
@@ -745,14 +769,11 @@ public class ModBlockEntityType {
    *
    * <p>Crushing machine block entity factory.
    */
-  private static CrushingMachineBlockEntity
-  createCrushingMachineBlockEntity(
+  private static CrushingMachineBlockEntity createCrushingMachineBlockEntity(
     BlockPos pos,
     BlockState state
   ) {
-    if (
-      state.getBlock() instanceof CrushingMachineBlock machineBlock
-    ) {
+    if (state.getBlock() instanceof CrushingMachineBlock machineBlock) {
       return new CrushingMachineBlockEntity(
         machineBlock.getBlockEntityType(),
         pos,
@@ -770,14 +791,12 @@ public class ModBlockEntityType {
    *
    * <p>Smelting-metallurgy machine block entity factory.
    */
-  private static SmeltingMetallurgyMachineBlockEntity
-  createSmeltingMetallurgyMachineBlockEntity(
+  private static SmeltingMetallurgyMachineBlockEntity createSmeltingMetallurgyMachineBlockEntity(
     BlockPos pos,
     BlockState state
   ) {
     if (
-      state.getBlock() instanceof
-        SmeltingMetallurgyMachineBlock machineBlock
+      state.getBlock() instanceof SmeltingMetallurgyMachineBlock machineBlock
     ) {
       return new SmeltingMetallurgyMachineBlockEntity(
         machineBlock.getBlockEntityType(),
@@ -787,8 +806,7 @@ public class ModBlockEntityType {
       );
     }
     throw new IllegalStateException(
-      "Unexpected block for smelting-metallurgy machine block entity: " +
-      state
+      "Unexpected block for smelting-metallurgy machine block entity: " + state
     );
   }
 

@@ -57,12 +57,14 @@ public class ModBiomeModifiers {
     registerKey("add_nether_dusk_ore");
 
   /** 向末地群系添加黄昏矿石生成的修饰器键。 / Biome modifier key adding dusk ore to end biomes. */
-  public static final ResourceKey<BiomeModifier> ADD_END_DUSK_ORE =
-    registerKey("add_end_dusk_ore");
+  public static final ResourceKey<BiomeModifier> ADD_END_DUSK_ORE = registerKey(
+    "add_end_dusk_ore"
+  );
 
   /** 向指定主世界群系添加黄昏花生成的修饰器键。 / Biome modifier key adding dusk flowers to target biomes. */
-  public static final ResourceKey<BiomeModifier> ADD_DUSK_FLOWER =
-    registerKey("add_dusk_flower");
+  public static final ResourceKey<BiomeModifier> ADD_DUSK_FLOWER = registerKey(
+    "add_dusk_flower"
+  );
 
   /**
    * 引导注册所有群系修饰器。
@@ -153,9 +155,7 @@ public class ModBiomeModifiers {
       new BiomeModifiers.AddFeaturesBiomeModifier(
         biomes.getOrThrow(BiomeTags.IS_END),
         HolderSet.direct(
-          placedFeatures.getOrThrow(
-            ModPlacementFeature.END_DUSK_ORE_PLACED_KEY
-          )
+          placedFeatures.getOrThrow(ModPlacementFeature.END_DUSK_ORE_PLACED_KEY)
         ),
         GenerationStep.Decoration.UNDERGROUND_ORES
       )

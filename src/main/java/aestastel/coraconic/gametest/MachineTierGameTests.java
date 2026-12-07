@@ -10,26 +10,37 @@
 package aestastel.coraconic.gametest;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity;
 import aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity;
+import aestastel.coraconic.common.blockentity.CircuitEtchingMachineBlockEntity;
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitBlockEntity;
+import aestastel.coraconic.common.blockentity.EnergyStorageUnitCreativeBlockEntity;
 import aestastel.coraconic.common.blockentity.HeatGeneratorBlockEntity;
+import aestastel.coraconic.common.blockentity.InstrumentAssemblingMachineBlockEntity;
+import aestastel.coraconic.common.blockentity.ResonanceCrystallizingMachineBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.TieredMachine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -107,13 +118,11 @@ public final class MachineTierGameTests {
       "Instrument Assembling Machine Primitive profile must use PRIMITIVE"
     );
     helper.assertTrue(
-      MachineProfiles.CIRCUIT_ETCHING_PRIMITIVE.tier() ==
-        MachineTier.PRIMITIVE,
+      MachineProfiles.CIRCUIT_ETCHING_PRIMITIVE.tier() == MachineTier.PRIMITIVE,
       "Circuit Etching Machine Primitive profile must use PRIMITIVE"
     );
     helper.assertTrue(
-      MachineProfiles.CRUSHING_PRIMITIVE.tier() ==
-        MachineTier.PRIMITIVE,
+      MachineProfiles.CRUSHING_PRIMITIVE.tier() == MachineTier.PRIMITIVE,
       "Crushing Machine Primitive profile must use PRIMITIVE"
     );
     helper.assertTrue(
@@ -121,38 +130,31 @@ public final class MachineTierGameTests {
       "Alloying Machine Ascendant profile must use ASCENDANT"
     );
     helper.assertTrue(
-      MachineProfiles.ENERGY_STORAGE_ASCENDANT.tier() ==
-        MachineTier.ASCENDANT,
+      MachineProfiles.ENERGY_STORAGE_ASCENDANT.tier() == MachineTier.ASCENDANT,
       "Energy Storage Unit Ascendant profile must use ASCENDANT"
     );
     helper.assertTrue(
-      MachineProfiles.ENERGY_STORAGE_SUPERIOR.tier() ==
-        MachineTier.SUPERIOR,
+      MachineProfiles.ENERGY_STORAGE_SUPERIOR.tier() == MachineTier.SUPERIOR,
       "Energy Storage Unit Superior profile must use SUPERIOR"
     );
     helper.assertTrue(
-      MachineProfiles.FLUID_STORAGE_PRIMITIVE.tier() ==
-        MachineTier.PRIMITIVE,
+      MachineProfiles.FLUID_STORAGE_PRIMITIVE.tier() == MachineTier.PRIMITIVE,
       "Fluid Storage Unit Primitive profile must use PRIMITIVE"
     );
     helper.assertTrue(
-      MachineProfiles.FLUID_STORAGE_ENHANCED.tier() ==
-        MachineTier.ENHANCED,
+      MachineProfiles.FLUID_STORAGE_ENHANCED.tier() == MachineTier.ENHANCED,
       "Fluid Storage Unit Enhanced profile must use ENHANCED"
     );
     helper.assertTrue(
-      MachineProfiles.FLUID_STORAGE_ASCENDANT.tier() ==
-        MachineTier.ASCENDANT,
+      MachineProfiles.FLUID_STORAGE_ASCENDANT.tier() == MachineTier.ASCENDANT,
       "Fluid Storage Unit Ascendant profile must use ASCENDANT"
     );
     helper.assertTrue(
-      MachineProfiles.FLUID_STORAGE_SUPERIOR.tier() ==
-        MachineTier.SUPERIOR,
+      MachineProfiles.FLUID_STORAGE_SUPERIOR.tier() == MachineTier.SUPERIOR,
       "Fluid Storage Unit Superior profile must use SUPERIOR"
     );
     helper.assertTrue(
-      MachineProfiles.HEAT_GENERATOR_PRIMITIVE.tier() ==
-        MachineTier.PRIMITIVE,
+      MachineProfiles.HEAT_GENERATOR_PRIMITIVE.tier() == MachineTier.PRIMITIVE,
       "Heat Generator Primitive profile must use PRIMITIVE"
     );
     helper.succeed();
@@ -229,8 +231,7 @@ public final class MachineTierGameTests {
       "Solar Generator Primitive must expose a profile"
     );
     helper.assertTrue(
-      ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE.get() instanceof
-        TieredMachine,
+      ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE.get() instanceof TieredMachine,
       "Geomagnetic Generator Primitive must expose a profile"
     );
     helper.assertTrue(
@@ -293,10 +294,7 @@ public final class MachineTierGameTests {
   )
   public void energyStorageCapability(GameTestHelper helper) {
     BlockPos relativePos = new BlockPos(0, 0, 0);
-    helper.setBlock(
-      relativePos,
-      ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get()
-    );
+    helper.setBlock(relativePos, ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
 
     IEnergyStorage storage = helper
       .getLevel()
@@ -315,10 +313,7 @@ public final class MachineTierGameTests {
     );
 
     BlockPos superiorPos = new BlockPos(1, 0, 0);
-    helper.setBlock(
-      superiorPos,
-      ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get()
-    );
+    helper.setBlock(superiorPos, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
     IEnergyStorage superiorStorage = helper
       .getLevel()
       .getCapability(
@@ -361,11 +356,16 @@ public final class MachineTierGameTests {
     timeoutTicks = 40
   )
   public void allMachinesHaveHorizontalFacing(GameTestHelper helper) {
-    for (DeferredHolder<Block, ? extends Block> entry : ModBlocks.BLOCK.getEntries()) {
+    for (DeferredHolder<
+      Block,
+      ? extends Block
+    > entry : ModBlocks.BLOCK.getEntries()) {
       Block block = entry.get();
       if (block instanceof TieredMachine) {
         helper.assertTrue(
-          block.defaultBlockState().hasProperty(HorizontalDirectionalBlock.FACING),
+          block
+            .defaultBlockState()
+            .hasProperty(HorizontalDirectionalBlock.FACING),
           "TieredMachine block " + entry.getId() + " must expose FACING"
         );
       }
@@ -545,9 +545,9 @@ public final class MachineTierGameTests {
       ((TieredMachine) ModBlocks.HEAT_GENERATOR_ENHANCED.get()).tier() ==
         MachineTier.ENHANCED &&
         ((TieredMachine) ModBlocks.HEAT_GENERATOR_ASCENDANT.get()).tier() ==
-        MachineTier.ASCENDANT &&
+          MachineTier.ASCENDANT &&
         ((TieredMachine) ModBlocks.HEAT_GENERATOR_SUPERIOR.get()).tier() ==
-        MachineTier.SUPERIOR,
+          MachineTier.SUPERIOR,
       "Heat generator higher tiers must declare matching MachineTier"
     );
 
@@ -571,9 +571,360 @@ public final class MachineTierGameTests {
     helper.assertTrue(
       ascendant.getCurrentGeneration() ==
         MachineProfiles.HEAT_GENERATOR_ASCENDANT.passiveGenerationPerLava() /
-        2 &&
+          2 &&
         helper.getBlockState(ascendantPos).getValue(HeatGeneratorBlock.LIT),
       "Ascendant heat generator must generate passively from magma block and set LIT=true"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void creativeEnergyUnitEmptyAndFullBehavior(GameTestHelper helper) {
+    BlockPos emptyPos = new BlockPos(0, 0, 0);
+    BlockPos fullPos = new BlockPos(2, 0, 0);
+    helper.setBlock(
+      emptyPos,
+      ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+        .defaultBlockState()
+        .setValue(EnergyStorageUnitCreativeBlock.FULL, false)
+    );
+    helper.setBlock(
+      fullPos,
+      ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+        .defaultBlockState()
+        .setValue(EnergyStorageUnitCreativeBlock.FULL, true)
+    );
+
+    for (Direction side : Direction.values()) {
+      IEnergyStorage emptyCap = helper
+        .getLevel()
+        .getCapability(
+          Capabilities.EnergyStorage.BLOCK,
+          helper.absolutePos(emptyPos),
+          side
+        );
+      helper.assertTrue(
+        emptyCap != null &&
+          emptyCap.getEnergyStored() == 0 &&
+          emptyCap.getMaxEnergyStored() == Integer.MAX_VALUE &&
+          emptyCap.canReceive() &&
+          !emptyCap.canExtract() &&
+          emptyCap.receiveEnergy(1000, false) == 1000 &&
+          emptyCap.getEnergyStored() == 0 &&
+          emptyCap.extractEnergy(1000, false) == 0,
+        "Empty creative energy unit must sink energy and stay at 0 on side " +
+          side
+      );
+
+      IEnergyStorage fullCap = helper
+        .getLevel()
+        .getCapability(
+          Capabilities.EnergyStorage.BLOCK,
+          helper.absolutePos(fullPos),
+          side
+        );
+      helper.assertTrue(
+        fullCap != null &&
+          fullCap.getEnergyStored() == Integer.MAX_VALUE &&
+          fullCap.getMaxEnergyStored() == Integer.MAX_VALUE &&
+          fullCap.canExtract() &&
+          !fullCap.canReceive() &&
+          fullCap.extractEnergy(1000, false) == 1000 &&
+          fullCap.getEnergyStored() == Integer.MAX_VALUE &&
+          fullCap.receiveEnergy(1000, false) == 0,
+        "Full creative energy unit must source energy and stay at MAX_VALUE on side " +
+          side
+      );
+    }
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void creativeEnergyUnitFaceConfigAndActiveTransfer(
+    GameTestHelper helper
+  ) {
+    BlockPos fullPos = new BlockPos(0, 0, 0);
+    BlockPos targetPos = new BlockPos(1, 0, 0);
+    helper.setBlock(
+      fullPos,
+      ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+        .defaultBlockState()
+        .setValue(EnergyStorageUnitCreativeBlock.FULL, true)
+    );
+    helper.setBlock(targetPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+
+    EnergyStorageUnitCreativeBlockEntity fullUnit = helper.getBlockEntity(
+      fullPos
+    );
+    EnergyStorageUnitBlockEntity targetUnit = helper.getBlockEntity(targetPos);
+
+    // 阻断 EAST 面后，能力拒绝从东面抽取且不会向东面相邻储能单元推送。
+    fullUnit.setFaceMode(Direction.EAST, EnergyFaceMode.BLOCKED);
+    IEnergyStorage blockedEast = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.EnergyStorage.BLOCK,
+        helper.absolutePos(fullPos),
+        Direction.EAST
+      );
+    helper.assertTrue(
+      blockedEast != null &&
+        !blockedEast.canExtract() &&
+        blockedEast.extractEnergy(1000, false) == 0,
+      "Blocked face on creative energy unit must reject extraction"
+    );
+
+    fullUnit.tick();
+    helper.assertTrue(
+      targetUnit.getEnergyStoredLong() == 0L,
+      "Blocked east face must not push energy into adjacent storage unit"
+    );
+
+    // 恢复为 OUTPUT 后，主动向相邻储能单元推送能量，自身电量保持 MAX_VALUE。
+    fullUnit.setFaceMode(Direction.EAST, EnergyFaceMode.OUTPUT);
+    fullUnit.tick();
+    helper.assertTrue(
+      targetUnit.getEnergyStoredLong() > 0L &&
+        fullUnit.getEnergyStoredLong() == Integer.MAX_VALUE,
+      "Full creative energy unit must push energy into neighbour while keeping MAX_VALUE"
+    );
+
+    // 空状态相邻已充能的单元时，主动拉取并销毁能量，自身电量保持 0。
+    BlockPos emptyPos = new BlockPos(3, 0, 0);
+    BlockPos sourcePos = new BlockPos(4, 0, 0);
+    helper.setBlock(
+      emptyPos,
+      ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+        .defaultBlockState()
+        .setValue(EnergyStorageUnitCreativeBlock.FULL, false)
+    );
+    helper.setBlock(sourcePos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    EnergyStorageUnitCreativeBlockEntity emptyUnit = helper.getBlockEntity(
+      emptyPos
+    );
+    EnergyStorageUnitBlockEntity sourceUnit = helper.getBlockEntity(sourcePos);
+    sourceUnit.setEnergyStored(500_000L);
+
+    emptyUnit.tick();
+    helper.assertTrue(
+      sourceUnit.getEnergyStoredLong() < 500_000L &&
+        emptyUnit.getEnergyStoredLong() == 0L,
+      "Empty creative energy unit must drain neighbour while staying at 0"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void creativeEnergyUnitItemAndNbtPersistence(GameTestHelper helper) {
+    ItemStack emptyItem = new ItemStack(
+      ModItems.ENERGY_STORAGE_UNIT_CREATIVE_EMPTY.get()
+    );
+    ItemStack fullItem = new ItemStack(
+      ModItems.ENERGY_STORAGE_UNIT_CREATIVE_FULL.get()
+    );
+
+    helper.assertTrue(
+      emptyItem.isBarVisible() &&
+        emptyItem.getBarWidth() == 0 &&
+        fullItem.isBarVisible() &&
+        fullItem.getBarWidth() == 13 &&
+        emptyItem.getBarColor() == 0x4FD784 &&
+        fullItem.getBarColor() == 0x4FD784,
+      "Creative energy unit items must display energy bars (0 for empty, 13 for full)"
+    );
+
+    IEnergyStorage emptyCap = emptyItem.getCapability(
+      Capabilities.EnergyStorage.ITEM
+    );
+    IEnergyStorage fullCap = fullItem.getCapability(
+      Capabilities.EnergyStorage.ITEM
+    );
+    helper.assertTrue(
+      emptyCap != null &&
+        emptyCap.getEnergyStored() == 0 &&
+        emptyCap.receiveEnergy(1000, false) == 1000 &&
+        emptyCap.getEnergyStored() == 0 &&
+        emptyCap.extractEnergy(1000, false) == 0,
+      "Empty creative energy unit item must sink energy without mutating charge"
+    );
+    helper.assertTrue(
+      fullCap != null &&
+        fullCap.getEnergyStored() == Integer.MAX_VALUE &&
+        fullCap.extractEnergy(1000, false) == 1000 &&
+        fullCap.getEnergyStored() == Integer.MAX_VALUE &&
+        fullCap.receiveEnergy(1000, false) == 0,
+      "Full creative energy unit item must source energy without mutating charge"
+    );
+
+    BlockPos emptyPos = new BlockPos(0, 0, 0);
+    BlockPos fullPos = new BlockPos(2, 0, 0);
+    helper.setBlock(
+      emptyPos,
+      ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+        .defaultBlockState()
+        .setValue(EnergyStorageUnitCreativeBlock.FULL, false)
+    );
+    helper.setBlock(
+      fullPos,
+      ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+        .defaultBlockState()
+        .setValue(EnergyStorageUnitCreativeBlock.FULL, true)
+    );
+    EnergyStorageUnitCreativeBlockEntity emptyEntity = helper.getBlockEntity(
+      emptyPos
+    );
+    EnergyStorageUnitCreativeBlockEntity fullEntity = helper.getBlockEntity(
+      fullPos
+    );
+
+    // 验证 loadAdditional 会忽略外部篡改的 energy NBT 并按状态钳制。
+    CompoundTag tamperedEmpty = new CompoundTag();
+    tamperedEmpty.putInt("energy", 123456);
+    emptyEntity.loadAdditional(
+      tamperedEmpty,
+      helper.getLevel().registryAccess()
+    );
+    helper.assertTrue(
+      emptyEntity.getEnergyStoredLong() == 0L,
+      "Empty creative energy unit must clamp tampered NBT back to 0"
+    );
+
+    CompoundTag tamperedFull = new CompoundTag();
+    tamperedFull.putInt("energy", 42);
+    fullEntity.loadAdditional(tamperedFull, helper.getLevel().registryAccess());
+    helper.assertTrue(
+      fullEntity.getEnergyStoredLong() == Integer.MAX_VALUE,
+      "Full creative energy unit must clamp tampered NBT back to MAX_VALUE"
+    );
+
+    // 验证 saveToItem 与中键选取保留对应状态物品与 energy NBT。
+    BlockHitResult emptyHit = new BlockHitResult(
+      Vec3.atCenterOf(helper.absolutePos(emptyPos)),
+      Direction.UP,
+      helper.absolutePos(emptyPos),
+      false
+    );
+    BlockHitResult fullHit = new BlockHitResult(
+      Vec3.atCenterOf(helper.absolutePos(fullPos)),
+      Direction.UP,
+      helper.absolutePos(fullPos),
+      false
+    );
+    ItemStack pickedEmpty = helper
+      .getBlockState(emptyPos)
+      .getCloneItemStack(
+        emptyHit,
+        helper.getLevel(),
+        helper.absolutePos(emptyPos),
+        null
+      );
+    ItemStack pickedFull = helper
+      .getBlockState(fullPos)
+      .getCloneItemStack(
+        fullHit,
+        helper.getLevel(),
+        helper.absolutePos(fullPos),
+        null
+      );
+    CustomData emptyData = pickedEmpty.get(DataComponents.BLOCK_ENTITY_DATA);
+    CustomData fullData = pickedFull.get(DataComponents.BLOCK_ENTITY_DATA);
+    helper.assertTrue(
+      pickedEmpty.is(ModItems.ENERGY_STORAGE_UNIT_CREATIVE_EMPTY.get()) &&
+        emptyData != null &&
+        emptyData.copyTag().getInt("energy") == 0,
+      "Picked empty creative energy unit must keep empty item and energy=0 NBT"
+    );
+    helper.assertTrue(
+      pickedFull.is(ModItems.ENERGY_STORAGE_UNIT_CREATIVE_FULL.get()) &&
+        fullData != null &&
+        fullData.copyTag().getInt("energy") == Integer.MAX_VALUE,
+      "Picked full creative energy unit must keep full item and energy=MAX_VALUE NBT"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void processingMachinesDischargeEnergySlotItems(
+    GameTestHelper helper
+  ) {
+    BlockPos resonancePos = new BlockPos(0, 0, 0);
+    BlockPos assemblingPos = new BlockPos(1, 0, 0);
+    BlockPos etchingPos = new BlockPos(2, 0, 0);
+
+    helper.setBlock(
+      resonancePos,
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+    );
+    helper.setBlock(
+      assemblingPos,
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
+    );
+    helper.setBlock(
+      etchingPos,
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()
+    );
+
+    ResonanceCrystallizingMachineBlockEntity resonance = helper.getBlockEntity(
+      resonancePos
+    );
+    InstrumentAssemblingMachineBlockEntity assembling = helper.getBlockEntity(
+      assemblingPos
+    );
+    CircuitEtchingMachineBlockEntity etching = helper.getBlockEntity(
+      etchingPos
+    );
+
+    ItemStack source = new ItemStack(
+      ModItems.ENERGY_STORAGE_UNIT_CREATIVE_FULL.get()
+    );
+    resonance.setItem(
+      ResonanceCrystallizingMachineBlockEntity.ENERGY_SLOT,
+      source.copy()
+    );
+    assembling.setItem(
+      InstrumentAssemblingMachineBlockEntity.CHARGE_SLOT,
+      source.copy()
+    );
+    etching.setItem(
+      CircuitEtchingMachineBlockEntity.CHARGE_SLOT,
+      source.copy()
+    );
+
+    resonance.tick();
+    assembling.tick();
+    etching.tick();
+
+    helper.assertTrue(
+      resonance.getEnergyStoredLong() ==
+        MachineProfiles.RESONANCE_CRYSTALLIZING_PRIMITIVE.maxEnergyInput(),
+      "Resonance crystallizing machine must pull energy from energy slot item"
+    );
+    helper.assertTrue(
+      assembling.getEnergyStoredLong() ==
+        MachineProfiles.INSTRUMENT_ASSEMBLING_PRIMITIVE.maxEnergyInput(),
+      "Instrument assembling machine must pull energy from energy slot item"
+    );
+    helper.assertTrue(
+      etching.getEnergyStoredLong() ==
+        MachineProfiles.CIRCUIT_ETCHING_PRIMITIVE.maxEnergyInput(),
+      "Circuit etching machine must pull energy from energy slot item"
     );
     helper.succeed();
   }

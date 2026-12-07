@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "coraconic:energy_storage_unit_creative",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "full": "true"
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:copy_components",
+                  "include": [
+                    "minecraft:custom_name",
+                    "minecraft:block_entity_data"
+                  ],
+                  "source": "block_entity"
+                }
+              ],
+              "name": "coraconic:energy_storage_unit_creative_full"
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "function": "minecraft:copy_components",
+                  "include": [
+                    "minecraft:custom_name",
+                    "minecraft:block_entity_data"
+                  ],
+                  "source": "block_entity"
+                }
+              ],
+              "name": "coraconic:energy_storage_unit_creative_empty"
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "coraconic:blocks/energy_storage_unit_creative"
+}

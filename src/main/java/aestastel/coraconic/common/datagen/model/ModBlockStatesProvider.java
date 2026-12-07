@@ -11,6 +11,7 @@ package aestastel.coraconic.common.datagen.model;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
+import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
@@ -49,7 +50,10 @@ public class ModBlockStatesProvider extends BlockStateProvider {
    */
   @Override
   protected void registerStatesAndModels() {
-    for (DeferredHolder<Block, ? extends Block> block : ModBlocks.BLOCK.getEntries()) {
+    for (DeferredHolder<
+      Block,
+      ? extends Block
+    > block : ModBlocks.BLOCK.getEntries()) {
       // 三个物品存储单元使用手写模型，跳过自动生成以免覆盖。
       // All three item storage units use hand-authored models; skip datagen.
       Block blockObject = block.get();
@@ -61,9 +65,7 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         continue;
       }
 
-      String path = BuiltInRegistries.BLOCK
-        .getKey(blockObject)
-        .getPath();
+      String path = BuiltInRegistries.BLOCK.getKey(blockObject).getPath();
 
       // 能量与流体存储单元使用与物品存储单元同构的凹槽立体框架手写模型，并支持水平朝向。
       // Energy and fluid storage units reference their hand-authored recessed-frame models with horizontal facing.
@@ -74,6 +76,25 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         horizontalBlock(
           blockObject,
           models().getExistingFile(modLoc("block/" + path))
+        );
+        continue;
+      }
+
+      if (blockObject instanceof EnergyStorageUnitCreativeBlock) {
+        ModelFile emptyModel = models().getExistingFile(
+          modLoc("block/energy_storage_unit_creative_empty")
+        );
+        ModelFile fullModel = models().getExistingFile(
+          modLoc("block/energy_storage_unit_creative_full")
+        );
+        getVariantBuilder(blockObject).forAllStates(state ->
+          ConfiguredModel.builder()
+            .modelFile(
+              state.getValue(EnergyStorageUnitCreativeBlock.FULL)
+                ? fullModel
+                : emptyModel
+            )
+            .build()
         );
         continue;
       }
@@ -128,15 +149,7 @@ public class ModBlockStatesProvider extends BlockStateProvider {
             "block/" + tierPrefix + "_heat_generator_right_on"
           );
           ModelFile litModel = models()
-            .cube(
-              path + "_on",
-              bottom,
-              topOn,
-              frontOn,
-              backOn,
-              leftOn,
-              rightOn
-            )
+            .cube(path + "_on", bottom, topOn, frontOn, backOn, leftOn, rightOn)
             .texture("particle", frontOn);
           getVariantBuilder(blockObject).forAllStates(state -> {
             Direction facing = state.getValue(HeatGeneratorBlock.FACING);
@@ -162,7 +175,9 @@ public class ModBlockStatesProvider extends BlockStateProvider {
       if (blockObject == ModBlocks.DUSK_FLOWER.get()) {
         simpleBlock(
           blockObject,
-          models().cross(path, modLoc("block/" + path)).renderType("cutout")
+          models()
+            .cross(path, modLoc("block/" + path))
+            .renderType("cutout")
         );
         continue;
       }

@@ -141,6 +141,7 @@
     "block.coraconic.energy_storage_unit_enhanced":"能量存储单元 强化",
     "block.coraconic.energy_storage_unit_ascendant":"能量存储单元 跃升",
     "block.coraconic.energy_storage_unit_superior":"能量存储单元 卓越",
+    "block.coraconic.energy_storage_unit_creative":"能量存储单元 创造",
     "block.coraconic.fluid_storage_unit_primitive":"流体存储单元 初始",
     "block.coraconic.fluid_storage_unit_enhanced":"流体存储单元 强化",
     "block.coraconic.fluid_storage_unit_ascendant":"流体存储单元 跃升",
@@ -203,5 +204,6 @@
     "machine_tier.coraconic.superior":"卓越",
     "itemGroup.coraconic_tech":"核龙科技",
     "itemGroup.coraconic_tech_machine":"核龙科技 机器",
+    "itemGroup.coraconic_tech_storage_unit":"核龙科技 存储单元",
     "itemGroup.coraconic_tech_tool":"核龙科技工具"
 }

@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.block.ModBlocks;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.HoeItem;
@@ -170,14 +171,14 @@ public class ModItems {
     "steel_dust",
     () -> new Item(new Item.Properties())
   );
-  public static final DeferredItem<Item> CORACONIC_METAL_DUST =
-    ITEMS.register("coraconic_metal_dust", () ->
-      new Item(new Item.Properties())
-    );
-  public static final DeferredItem<Item> AVIRACONIC_METAL_DUST =
-    ITEMS.register("aviraconic_metal_dust", () ->
-      new Item(new Item.Properties())
-    );
+  public static final DeferredItem<Item> CORACONIC_METAL_DUST = ITEMS.register(
+    "coraconic_metal_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> AVIRACONIC_METAL_DUST = ITEMS.register(
+    "aviraconic_metal_dust",
+    () -> new Item(new Item.Properties())
+  );
   public static final DeferredItem<Item> EMBERACONIC_METAL_DUST =
     ITEMS.register("emberaconic_metal_dust", () ->
       new Item(new Item.Properties().fireResistant())
@@ -507,6 +508,22 @@ public class ModItems {
     "plume_of_dusk",
     () -> new Item(new Item.Properties().fireResistant())
   );
+  public static final DeferredItem<EnergyStorageUnitCreativeItem> ENERGY_STORAGE_UNIT_CREATIVE_EMPTY =
+    ITEMS.register("energy_storage_unit_creative_empty", () ->
+      new EnergyStorageUnitCreativeItem(
+        ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get(),
+        new Item.Properties(),
+        false
+      )
+    );
+  public static final DeferredItem<EnergyStorageUnitCreativeItem> ENERGY_STORAGE_UNIT_CREATIVE_FULL =
+    ITEMS.register("energy_storage_unit_creative_full", () ->
+      new EnergyStorageUnitCreativeItem(
+        ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get(),
+        new Item.Properties(),
+        true
+      )
+    );
 
   /**
    * 将物品延迟注册器挂到模组事件总线。

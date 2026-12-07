@@ -20,12 +20,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * 核龙科技主创造物品栏。
  *
- * <p>按现有顺序展示材料、核心、矿石、植物与存储单元；加工机器与发电机已独立至
- * {@link CoraconicTechMachineCreativeTab}。
+ * <p>按现有顺序展示材料、核心、矿石与植物；加工机器与发电机位于
+ * {@link CoraconicTechMachineCreativeTab}，存储单元位于
+ * {@link CoraconicTechStorageUnitCreativeTab}。
  *
- * <p>Main Coraconic Tech creative tab. Displays materials, cores, ores, plants,
- * and storage units; processing machines and generators live in
- * {@link CoraconicTechMachineCreativeTab}.
+ * <p>Main Coraconic Tech creative tab. Displays materials, cores, ores, and
+ * plants; processing machines and generators live in
+ * {@link CoraconicTechMachineCreativeTab}, and storage units live in
+ * {@link CoraconicTechStorageUnitCreativeTab}.
  */
 public final class CoraconicTechCreativeTab {
 
@@ -121,17 +123,6 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.DEEPSLATE_DUSK_ORE.get());
           output.accept(ModBlocks.NETHER_DUSK_ORE.get());
           output.accept(ModBlocks.END_DUSK_ORE.get());
-          output.accept(ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get());
-          output.accept(ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get());
-          output.accept(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get());
-          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
-          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
-          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
-          output.accept(ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
-          output.accept(ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
-          output.accept(ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
-          output.accept(ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get());
-          output.accept(ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR.get());
         })
         .build()
     );

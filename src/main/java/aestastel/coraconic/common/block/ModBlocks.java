@@ -104,34 +104,33 @@ public class ModBlocks {
           .requiresCorrectToolForDrops()
       )
   );
-  public static final DeferredBlock<Block> CORACONIC_METAL_BLOCK = registerBlocks(
-    "coraconic_metal_block",
-    () ->
+  public static final DeferredBlock<Block> CORACONIC_METAL_BLOCK =
+    registerBlocks("coraconic_metal_block", () ->
       new Block(
         BlockBehaviour.Properties.of()
           .strength(1.5F, 6.0F)
           .requiresCorrectToolForDrops()
       )
-  );
-  public static final DeferredBlock<Block> AVIRACONIC_METAL_BLOCK = registerBlocks(
-    "aviraconic_metal_block",
-    () ->
+    );
+  public static final DeferredBlock<Block> AVIRACONIC_METAL_BLOCK =
+    registerBlocks("aviraconic_metal_block", () ->
       new Block(
         BlockBehaviour.Properties.of()
           .strength(1.5F, 6.0F)
           .requiresCorrectToolForDrops()
       )
-  );
-  public static final DeferredBlock<Block> EMBERACONIC_METAL_BLOCK = registerBlocks(
-    "emberaconic_metal_block",
-    () ->
-      new Block(
-        BlockBehaviour.Properties.of()
-          .strength(1.5F, 6.0F)
-          .requiresCorrectToolForDrops()
-      ),
-    (block, properties) -> new BlockItem(block, properties.fireResistant())
-  );
+    );
+  public static final DeferredBlock<Block> EMBERACONIC_METAL_BLOCK =
+    registerBlocks(
+      "emberaconic_metal_block",
+      () ->
+        new Block(
+          BlockBehaviour.Properties.of()
+            .strength(1.5F, 6.0F)
+            .requiresCorrectToolForDrops()
+        ),
+      (block, properties) -> new BlockItem(block, properties.fireResistant())
+    );
   public static final DeferredBlock<Block> ROSE_GOLD_BLOCK = registerBlocks(
     "rose_gold_block",
     () ->
@@ -174,33 +173,35 @@ public class ModBlocks {
     "silver_ore",
     () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE))
   );
-  public static final DeferredBlock<Block> DEEPSLATE_SILVER_ORE = registerBlocks(
-    "deepslate_silver_ore",
-    () ->
+  public static final DeferredBlock<Block> DEEPSLATE_SILVER_ORE =
+    registerBlocks("deepslate_silver_ore", () ->
       new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE))
-  );
+    );
   public static final DeferredBlock<Block> DUSK_ORE = registerBlocks(
     "dusk_ore",
     () ->
       new Block(
-        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)
-          .lightLevel(state -> 14)
+        BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE).lightLevel(
+          state -> 14
+        )
       )
   );
   public static final DeferredBlock<Block> DEEPSLATE_DUSK_ORE = registerBlocks(
     "deepslate_dusk_ore",
     () ->
       new Block(
-        BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE)
-          .lightLevel(state -> 14)
+        BlockBehaviour.Properties.ofFullCopy(
+          Blocks.DEEPSLATE_IRON_ORE
+        ).lightLevel(state -> 14)
       )
   );
   public static final DeferredBlock<Block> NETHER_DUSK_ORE = registerBlocks(
     "nether_dusk_ore",
     () ->
       new Block(
-        BlockBehaviour.Properties.ofFullCopy(Blocks.NETHER_QUARTZ_ORE)
-          .lightLevel(state -> 14)
+        BlockBehaviour.Properties.ofFullCopy(
+          Blocks.NETHER_QUARTZ_ORE
+        ).lightLevel(state -> 14)
       )
   );
   public static final DeferredBlock<Block> END_DUSK_ORE = registerBlocks(
@@ -219,8 +220,9 @@ public class ModBlocks {
       new FlowerBlock(
         MobEffects.ABSORPTION,
         150.0F,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY)
-          .lightLevel(state -> 13)
+        BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY).lightLevel(
+          state -> 13
+        )
       )
   );
   /** 黄昏花盆栽变体：同步保留 13 级光照，不单独生成方块物品。 */
@@ -230,8 +232,9 @@ public class ModBlocks {
       new FlowerPotBlock(
         () -> (FlowerPotBlock) Blocks.FLOWER_POT,
         ModBlocks.DUSK_FLOWER,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
-          .lightLevel(state -> 13)
+        BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY).lightLevel(
+          state -> 13
+        )
       )
   );
   public static final DeferredBlock<Block> ITEM_STORAGE_UNIT_PRIMITIVE =
@@ -325,6 +328,15 @@ public class ModBlocks {
         ),
       EnergyStorageUnitItem::new
     );
+  /** 能量存储单元 创造：单一块共享空/满两种状态，由两个独立 EnergyStorageUnitCreativeItem 分别放置。 */
+  public static final DeferredBlock<Block> ENERGY_STORAGE_UNIT_CREATIVE =
+    BLOCK.register("energy_storage_unit_creative", () ->
+      new EnergyStorageUnitCreativeBlock(
+        BlockBehaviour.Properties.of()
+          .strength(5.0F, 6.0F)
+          .sound(SoundType.METAL)
+      )
+    );
   public static final DeferredBlock<Block> FLUID_STORAGE_UNIT_PRIMITIVE =
     registerBlocks(
       "fluid_storage_unit_primitive",
@@ -417,8 +429,7 @@ public class ModBlocks {
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
           .sound(SoundType.METAL),
-        () ->
-          ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
+        () -> ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
         MachineProfiles.RESONANCE_CRYSTALLIZING_PRIMITIVE
       )
     );
@@ -428,14 +439,11 @@ public class ModBlocks {
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
           .sound(SoundType.METAL),
-        () ->
-          ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
+        () -> ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
         MachineProfiles.RESONANCE_CRYSTALLIZING_ENHANCED
       )
     );
-  public static final DeferredBlock<
-    Block
-  > SMELTING_METALLURGY_MACHINE_PRIMITIVE =
+  public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_PRIMITIVE =
     registerBlocks("smelting_metallurgy_machine_primitive", () ->
       new SmeltingMetallurgyMachineBlock(
         BlockBehaviour.Properties.of()
@@ -446,9 +454,7 @@ public class ModBlocks {
         MachineProfiles.SMELTING_METALLURGY_PRIMITIVE
       )
     );
-  public static final DeferredBlock<
-    Block
-  > SMELTING_METALLURGY_MACHINE_ENHANCED =
+  public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_ENHANCED =
     registerBlocks("smelting_metallurgy_machine_enhanced", () ->
       new SmeltingMetallurgyMachineBlock(
         BlockBehaviour.Properties.of()
@@ -459,35 +465,27 @@ public class ModBlocks {
         MachineProfiles.SMELTING_METALLURGY_ENHANCED
       )
     );
-  public static final DeferredBlock<
-    Block
-  > INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE =
+  public static final DeferredBlock<Block> INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE =
     registerBlocks("instrument_assembling_machine_primitive", () ->
       new InstrumentAssemblingMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
           .sound(SoundType.METAL),
-        () ->
-          ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
+        () -> ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
         MachineProfiles.INSTRUMENT_ASSEMBLING_PRIMITIVE
       )
     );
-  public static final DeferredBlock<
-    Block
-  > INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED =
+  public static final DeferredBlock<Block> INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED =
     registerBlocks("instrument_assembling_machine_enhanced", () ->
       new InstrumentAssemblingMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
           .sound(SoundType.METAL),
-        () ->
-          ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
+        () -> ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
         MachineProfiles.INSTRUMENT_ASSEMBLING_ENHANCED
       )
     );
-  public static final DeferredBlock<
-    Block
-  > CIRCUIT_ETCHING_MACHINE_PRIMITIVE =
+  public static final DeferredBlock<Block> CIRCUIT_ETCHING_MACHINE_PRIMITIVE =
     registerBlocks("circuit_etching_machine_primitive", () ->
       new CircuitEtchingMachineBlock(
         BlockBehaviour.Properties.of()
@@ -497,9 +495,7 @@ public class ModBlocks {
         MachineProfiles.CIRCUIT_ETCHING_PRIMITIVE
       )
     );
-  public static final DeferredBlock<
-    Block
-  > CIRCUIT_ETCHING_MACHINE_ENHANCED =
+  public static final DeferredBlock<Block> CIRCUIT_ETCHING_MACHINE_ENHANCED =
     registerBlocks("circuit_etching_machine_enhanced", () ->
       new CircuitEtchingMachineBlock(
         BlockBehaviour.Properties.of()
@@ -563,9 +559,8 @@ public class ModBlocks {
         MachineProfiles.HEAT_GENERATOR_SUPERIOR
       )
     );
-  public static final DeferredBlock<Block> SOLAR_GENERATOR_PRIMITIVE = registerBlocks(
-    "solar_generator_primitive",
-    () ->
+  public static final DeferredBlock<Block> SOLAR_GENERATOR_PRIMITIVE =
+    registerBlocks("solar_generator_primitive", () ->
       new SolarGeneratorBlock(
         BlockBehaviour.Properties.of()
           .strength(2.5F, 6.0F)
@@ -573,7 +568,7 @@ public class ModBlocks {
         () -> ModBlockEntityType.SOLAR_GENERATOR_PRIMITIVE_ENTITY.get(),
         SolarGeneratorTier.PRIMITIVE
       )
-  );
+    );
   public static final DeferredBlock<Block> GEOMAGNETIC_GENERATOR_PRIMITIVE =
     registerBlocks("geomagnetic_generator_primitive", () ->
       new GeomagneticGeneratorBlock(
@@ -614,9 +609,8 @@ public class ModBlocks {
         GeomagneticGeneratorTier.SUPERIOR
       )
     );
-  public static final DeferredBlock<Block> SOLAR_GENERATOR_ENHANCED = registerBlocks(
-    "solar_generator_enhanced",
-    () ->
+  public static final DeferredBlock<Block> SOLAR_GENERATOR_ENHANCED =
+    registerBlocks("solar_generator_enhanced", () ->
       new SolarGeneratorBlock(
         BlockBehaviour.Properties.of()
           .strength(3.0F, 6.0F)
@@ -624,10 +618,9 @@ public class ModBlocks {
         () -> ModBlockEntityType.SOLAR_GENERATOR_ENHANCED_ENTITY.get(),
         SolarGeneratorTier.ENHANCED
       )
-  );
-  public static final DeferredBlock<Block> SOLAR_GENERATOR_ASCENDANT = registerBlocks(
-    "solar_generator_ascendant",
-    () ->
+    );
+  public static final DeferredBlock<Block> SOLAR_GENERATOR_ASCENDANT =
+    registerBlocks("solar_generator_ascendant", () ->
       new SolarGeneratorBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -635,10 +628,9 @@ public class ModBlocks {
         () -> ModBlockEntityType.SOLAR_GENERATOR_ASCENDANT_ENTITY.get(),
         SolarGeneratorTier.ASCENDANT
       )
-  );
-  public static final DeferredBlock<Block> SOLAR_GENERATOR_SUPERIOR = registerBlocks(
-    "solar_generator_superior",
-    () ->
+    );
+  public static final DeferredBlock<Block> SOLAR_GENERATOR_SUPERIOR =
+    registerBlocks("solar_generator_superior", () ->
       new SolarGeneratorBlock(
         BlockBehaviour.Properties.of()
           .strength(4.0F, 6.0F)
@@ -646,7 +638,7 @@ public class ModBlocks {
         () -> ModBlockEntityType.SOLAR_GENERATOR_SUPERIOR_ENTITY.get(),
         SolarGeneratorTier.SUPERIOR
       )
-  );
+    );
 
   /**
    * 将方块延迟注册器挂到模组事件总线。
