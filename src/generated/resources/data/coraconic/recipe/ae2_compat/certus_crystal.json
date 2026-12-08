@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "coraconic:resonance_crystallizing",
+  "energy": 1000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "type": "coraconic:resource_location",
+        "id": "ae2:certus_quartz_crystal"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "type": "coraconic:resource_location",
+        "id": "ae2:certus_quartz_dust"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "ae2:certus_quartz_crystal"
+  },
+  "time": 150
+}

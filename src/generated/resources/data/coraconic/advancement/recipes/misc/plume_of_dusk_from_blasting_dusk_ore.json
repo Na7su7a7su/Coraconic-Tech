@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_dusk_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ores/dusk"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "coraconic:plume_of_dusk_from_blasting_dusk_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dusk_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "coraconic:plume_of_dusk_from_blasting_dusk_ore"
+    ]
+  }
+}

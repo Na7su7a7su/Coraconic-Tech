@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 640,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:sculk_catalyst"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:storage_blocks/rose_gold"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "item": "coraconic:emberaconic_metal_ingot"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:item_storage_unit_superior"
+  },
+  "time": 40
+}

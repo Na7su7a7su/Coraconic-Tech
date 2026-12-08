@@ -195,6 +195,33 @@ public class ModSmeltingRecipesProvider extends RecipeProvider {
         recipeOutput,
         CoraconicTech.MODID + ":silver_ingot_from_blasting_silver_ore"
       );
+
+    // 黄昏矿石：使用 c:ores/dusk 标签覆盖普通、深板岩、下界与末地四种矿石。
+    // Dusk ores: the c:ores/dusk tag covers stone, deepslate, nether, and end variants.
+    SimpleCookingRecipeBuilder.smelting(
+      Ingredient.of(ModItemTags.ORES_DUSK),
+      RecipeCategory.MISC,
+      ModItems.PLUME_OF_DUSK.get(),
+      0.7F,
+      200
+    )
+      .unlockedBy("has_dusk_ore", has(ModItemTags.ORES_DUSK))
+      .save(
+        recipeOutput,
+        CoraconicTech.MODID + ":plume_of_dusk_from_smelting_dusk_ore"
+      );
+    SimpleCookingRecipeBuilder.blasting(
+      Ingredient.of(ModItemTags.ORES_DUSK),
+      RecipeCategory.MISC,
+      ModItems.PLUME_OF_DUSK.get(),
+      0.7F,
+      100
+    )
+      .unlockedBy("has_dusk_ore", has(ModItemTags.ORES_DUSK))
+      .save(
+        recipeOutput,
+        CoraconicTech.MODID + ":plume_of_dusk_from_blasting_dusk_ore"
+      );
     SimpleCookingRecipeBuilder.blasting(
       Ingredient.of(ModItemTags.WAFER_BASIC),
       RecipeCategory.MISC,

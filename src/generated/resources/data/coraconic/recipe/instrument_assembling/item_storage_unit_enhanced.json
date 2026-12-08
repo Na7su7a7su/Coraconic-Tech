@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 640,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:shulker_shell"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:storage_blocks/rose_gold"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:coraconic_metal_ingot"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:item_storage_unit_enhanced"
+  },
+  "time": 40
+}

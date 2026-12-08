@@ -78,5 +78,317 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
       ),
       null
     );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/item_storage_unit_enhanced"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.CORACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Items.SHULKER_SHELL),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_ROSE_GOLD),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.CORACONIC_METAL_INGOT),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.ITEM_STORAGE_UNIT_ENHANCED, 1),
+        640,
+        40
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/item_storage_unit_ascendant"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.AVIRACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Blocks.CRYING_OBSIDIAN),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_ROSE_GOLD),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.AVIRACONIC_METAL_INGOT),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT, 1),
+        640,
+        40
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/item_storage_unit_superior"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Blocks.SCULK_CATALYST),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_ROSE_GOLD),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_METAL_INGOT),
+            3
+          )
+        ),
+        new ItemStack(ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR, 1),
+        640,
+        40
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/energy_storage_unit_enhanced"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.CORACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.ENERGY_CENTER_CHIP_ENHANCED.get()),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_AMBER_GOLD),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.CORACONIC_METAL_INGOT),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED, 1),
+        640,
+        40
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/energy_storage_unit_ascendant"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.AVIRACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.ENERGY_CENTER_CHIP_ASCENDANT.get()),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_AMBER_GOLD),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.AVIRACONIC_METAL_INGOT),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT, 1),
+        640,
+        40
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/energy_storage_unit_superior"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get()),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_AMBER_GOLD),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_METAL_INGOT),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR, 1),
+        640,
+        40
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/fluid_storage_unit_enhanced"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.CORACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.BUCKET), 2),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_BRONZE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.CORACONIC_METAL_INGOT),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.FLUID_STORAGE_UNIT_ENHANCED, 1),
+        640,
+        40
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/fluid_storage_unit_ascendant"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.AVIRACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Blocks.SEA_LANTERN),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_BRONZE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.AVIRACONIC_METAL_INGOT),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT, 1),
+        640,
+        40
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/fluid_storage_unit_superior"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Items.NETHERITE_INGOT),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.STORAGE_BLOCKS_BRONZE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_METAL_INGOT),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.FLUID_STORAGE_UNIT_SUPERIOR, 1),
+        640,
+        40
+      ),
+      null
+    );
   }
 }

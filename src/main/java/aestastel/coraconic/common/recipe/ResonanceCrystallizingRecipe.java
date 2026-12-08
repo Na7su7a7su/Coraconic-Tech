@@ -38,25 +38,32 @@ import net.minecraft.world.level.Level;
  */
 public record ResonanceCrystallizingRecipe(
   List<AlloyingIngredient> ingredients,
-  ItemStack result,
+  ItemStackReference result,
   int energy,
   int time
 ) implements Recipe<ResonanceCrystallizingRecipeInput> {
+  public ResonanceCrystallizingRecipe(
+    List<AlloyingIngredient> ingredients,
+    ItemStack result,
+    int energy,
+    int time
+  ) {
+    this(ingredients, ItemStackReference.of(result), energy, time);
+  }
 
   public static final MapCodec<ResonanceCrystallizingRecipe> CODEC =
     RecordCodecBuilder.mapCodec(instance ->
       instance
         .group(
-          AlloyingIngredient.CODEC
-            .listOf()
+          AlloyingIngredient.CODEC.listOf()
             .fieldOf("ingredients")
             .forGetter(ResonanceCrystallizingRecipe::ingredients),
-          ItemStack.STRICT_CODEC
-            .fieldOf("result")
-            .forGetter(ResonanceCrystallizingRecipe::result),
-          Codec.INT
-            .fieldOf("energy")
-            .forGetter(ResonanceCrystallizingRecipe::energy),
+          ItemStackReference.CODEC.fieldOf("result").forGetter(
+            ResonanceCrystallizingRecipe::result
+          ),
+          Codec.INT.fieldOf("energy").forGetter(
+            ResonanceCrystallizingRecipe::energy
+          ),
           Codec.intRange(1, 72_000)
             .fieldOf("time")
             .forGetter(ResonanceCrystallizingRecipe::time)
@@ -73,10 +80,7 @@ public record ResonanceCrystallizingRecipe(
   );
 
   @Override
-  public boolean matches(
-    ResonanceCrystallizingRecipeInput input,
-    Level level
-  ) {
+  public boolean matches(ResonanceCrystallizingRecipeInput input, Level level) {
     int[] available = new int[input.size()];
     for (int index = 0; index < input.size(); index++) {
       available[index] = input.getItem(index).getCount();
@@ -86,11 +90,7 @@ public record ResonanceCrystallizingRecipe(
       int remaining = required.count();
       for (int index = 0; index < input.size(); index++) {
         ItemStack stack = input.getItem(index);
-        if (
-          available[index] <= 0 ||
-          stack.isEmpty() ||
-          !required.test(stack)
-        ) {
+        if (available[index] <= 0 || stack.isEmpty() || !required.test(stack)) {
           continue;
         }
         int used = Math.min(remaining, available[index]);
@@ -133,7 +133,7 @@ public record ResonanceCrystallizingRecipe(
     ResonanceCrystallizingRecipeInput input,
     HolderLookup.Provider registries
   ) {
-    return this.result.copy();
+    return this.result.resolve();
   }
 
   @Override
@@ -143,7 +143,7 @@ public record ResonanceCrystallizingRecipe(
 
   @Override
   public ItemStack getResultItem(HolderLookup.Provider registries) {
-    return this.result.copy();
+    return this.result.resolve();
   }
 
   @Override
@@ -201,7 +201,7 @@ public record ResonanceCrystallizingRecipe(
     for (AlloyingIngredient ingredient : recipe.ingredients) {
       AlloyingIngredient.STREAM_CODEC.encode(buffer, ingredient);
     }
-    ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
+    ItemStackReference.STREAM_CODEC.encode(buffer, recipe.result);
     buffer.writeVarInt(recipe.energy);
     buffer.writeVarInt(recipe.time);
   }
@@ -214,14 +214,9 @@ public record ResonanceCrystallizingRecipe(
     for (int index = 0; index < size; index++) {
       ingredients.add(AlloyingIngredient.STREAM_CODEC.decode(buffer));
     }
-    ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
+    ItemStackReference result = ItemStackReference.STREAM_CODEC.decode(buffer);
     int energy = buffer.readVarInt();
     int time = buffer.readVarInt();
-    return new ResonanceCrystallizingRecipe(
-      ingredients,
-      result,
-      energy,
-      time
-    );
+    return new ResonanceCrystallizingRecipe(ingredients, result, energy, time);
   }
 }

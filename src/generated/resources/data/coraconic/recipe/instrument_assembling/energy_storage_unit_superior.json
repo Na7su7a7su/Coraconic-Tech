@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 640,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_superior"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:storage_blocks/amber_gold"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:emberaconic_metal_ingot"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:energy_storage_unit_superior"
+  },
+  "time": 40
+}

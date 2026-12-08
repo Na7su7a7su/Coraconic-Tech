@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.14c`
-- 最近版本提交：`0.0.14c_B_261207_d`
-- 最后更新：2026-12-07
+- `mod_version`：`0.0.14d`
+- 最近版本提交：`0.0.14d_A_261208_a`
+- 最后更新：2026-12-08
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.14d_A_261208_a`：将 `ResonanceCrystallizingRecipe` 输出迁移为 `ItemStackReference` 并修复生成 AE2 赛特斯石英晶体共振晶化兼容配方；新增强化/跃升/卓越物品、能量与流体存储单元的器械组合仪配方；新增黄昏矿石（`c:ores/dusk`）熔炼/高炉烧制黄昏羽毛配方；更新流体存储单元（初始–创造）方块贴图；主版本号提升为 `0.0.14d`。
 - `0.0.14c_B_261207_d`：新增物品存储单元 卓越（486 格，分 2 页 × 243 格，翻页界面）；新增物品、能量、流体存储单元 初始 的生存合成配方；移除热力发电机强化/跃升/卓越旧合成配方；更新初始级存储单元贴图与四语名称；版本标记为 `0.0.14c_B_261207_d`。
 - `0.0.14c_A_261207_c`：新增青铜锭/块/粒、青铜粉及完整标签与压缩/分解、粉碎、熔炼/高炉、合金炉配方；新增粗锡/粗铅/粗银块及压缩/分解配方；新增流体存储单元 创造（空态销毁输入、满态无限输出并可选择全部已注册流体）；新增存储单元统一 tooltip 与等级名称配色；主版本号提升为 `0.0.14c`。
 - `0.0.14b_A_261207_b`：新增能量存储单元 创造（空 / 满两态、充放电槽、相对面 I/O、创造栏双物品、恒定电量与 NBT）；拆分「核龙科技 存储单元」创造栏；所有机器的能源/放电/电源槽统一为从物品抽电；配置手柄支持创造能量单元；更新机器顶部与流体存储单元贴图；新增 `clientDebug` 运行配置（`suspend=n`、5005 端口）；主版本号提升为 `0.0.14b`。
@@ -195,7 +196,7 @@
 
 - **基础配方与机器配方**：
   - 金属块 ↔ 金属锭（9:1）、金属锭 ↔ 金属粒（1:9）
-  - 粗矿与矿石（锡/铅/银及深板岩变种）熔炉/高炉冶炼（`0.7` 经验）；晶圆熔炼/高炉烧制澄澈晶圆（`0.2` 经验，`300 ticks`）
+  - 粗矿与矿石（锡/铅/银及深板岩变种）熔炉/高炉冶炼（`0.7` 经验）；黄昏矿石（含深板岩、下界、末地）熔炉/高炉冶炼为黄昏羽毛（`0.7` 经验）；晶圆熔炼/高炉烧制澄澈晶圆（`0.2` 经验，`300 ticks`）
   - 核心、元素、金属锭、工具、`hcv2`、`配置手柄`、`能量中心芯片 初始` 与初始级加工/发电机器合成配方（详细数值与配方清单见 [VALUE_LIST.md](VALUE_LIST.md)）
   - 合金仪配方：下界合金锭、核龙/腾龙/烬龙金属锭、玫瑰金锭/块、琥珀金锭/块、青铜锭/块、钢锭（木炭/煤炭）
   - 共振晶化仪配方：钻石/石英/绿宝石增殖、核龙/腾龙金刚晶体
@@ -287,14 +288,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.14c`
-- Latest version commit: `0.0.14c_B_261207_d`
-- Last updated: 2026-12-07
+- `mod_version`: `0.0.14d`
+- Latest version commit: `0.0.14d_A_261208_a`
+- Last updated: 2026-12-08
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.14d_A_261208_a`: migrated `ResonanceCrystallizingRecipe` results to `ItemStackReference` and restored AE2 Certus Quartz Crystal compat recipe generation; added Instrument Assembling recipes for Enhanced, Ascendant, and Superior Item, Energy, and Fluid Storage Units; added smelting/blasting recipes from Dusk Ores (`c:ores/dusk`) to Plume of Dusk; refreshed Fluid Storage Unit block textures (Primitive–Creative); raised the main mod version to `0.0.14d`.
 - `0.0.14c_B_261207_d`: added Item Storage Unit Superior (486 slots across 2 pages of 243, with page controls); added survival crafting recipes for the Primitive Item, Energy, and Fluid Storage Units; removed the old Heat Generator Enhanced/Ascendant/Superior crafting recipes; refreshed Primitive storage unit textures and four-language names; version marked as `0.0.14c_B_261207_d`.
 - `0.0.14c_A_261207_c`: added bronze ingot/block/nugget and bronze dust with tags, packing, crushing, smelting/blasting, and alloying recipes; added raw tin/lead/silver blocks with packing recipes; added the Fluid Storage Unit Creative (voids input when empty, infinite output when full, with selectable registered fluids); added shared storage-unit tooltips and tier-colored item names; raised the main mod version to `0.0.14c`.
 - `0.0.14b_A_261207_b`: added Energy Storage Unit Creative with empty/full states, charge/discharge slots, relative-face I/O, two creative-tab items, fixed energy, and NBT persistence; split the Coraconic Tech Storage Units creative tab; unified all machine energy/discharge/power slots to drain inserted items; added Configurance Handle support for the creative unit; refreshed machine top and fluid storage unit textures; added the clientDebug run configuration (`suspend=n`, port 5005); raised the main mod version to `0.0.14b`.
@@ -454,7 +456,7 @@ All four tiers use a fixed 9 rows; the column count grows with the tier:
 
 - **Core & Machine Recipes** (full value & recipe tables in [VALUE_LIST.md](VALUE_LIST.md)):
   - Packing/unpacking: metal blocks ↔ ingots (9:1), ingots ↔ nuggets (1:9)
-  - Smelting & blasting: raw tin/lead/silver and ores (including deepslate) → ingots (`0.7 XP`); wafers → clear wafers (`0.2 XP`, `300 ticks`)
+  - Smelting & blasting: raw tin/lead/silver and ores (including deepslate) → ingots (`0.7 XP`); dusk ores (including deepslate, nether, and end variants) → Plume of Dusk (`0.7 XP`); wafers → clear wafers (`0.2 XP`, `300 ticks`)
   - Crafting: cores, elements, ingots, tools, `hcv2`, `Configurance Handle`, `Energy Center Chip Primitive`, and Primitive machines/Heat Generator
   - Alloying: netherite ingot, coraconic/aviraconic/emberaconic ingots, rose gold, amber gold, steel (charcoal & coal)
   - Resonance Crystallizing: diamond/quartz/emerald multiplication and coraconic/aviraconic diamond-structured crystals

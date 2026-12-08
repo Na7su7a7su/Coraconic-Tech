@@ -80,7 +80,7 @@ public final class ResonanceCrystallizingRecipeCategory
 
     builder
       .addOutputSlot(OUTPUT_X, INPUT_Y)
-      .addItemStack(recipe.result().copy())
+      .addItemStack(recipe.result().resolve())
       .setOutputSlotBackground();
   }
 

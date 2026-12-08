@@ -10,9 +10,11 @@
 package aestastel.coraconic.common.datagen.recipe.ae2Compat;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.recipe.AlloyingIngredient;
 import aestastel.coraconic.common.recipe.CircuitEtchingIngredient;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.ItemStackReference;
+import aestastel.coraconic.common.recipe.ResonanceCrystallizingRecipe;
 import aestastel.coraconic.common.recipe.ResourceLocationIngredient;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -23,6 +25,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
 /**
@@ -165,6 +168,91 @@ public class AE2CompatRecipesProvider extends RecipeProvider {
         ),
         6_400,
         50
+      ),
+      null
+    );
+
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "ae2_compat/certus_crystal"
+      ),
+      new ResonanceCrystallizingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath(
+                "ae2",
+                "certus_quartz_crystal"
+              )
+            ),
+            1
+          ),
+          new AlloyingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath("ae2", "certus_quartz_dust")
+            ),
+            1
+          )
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath("ae2", "certus_quartz_crystal"),
+          2
+        ),
+        1000,
+        150
+      ),
+      null
+    );
+
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "ae2_compat/certus_crystal_from_quartz"
+      ),
+      new ResonanceCrystallizingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath(
+                "ae2",
+                "certus_quartz_crystal"
+              )
+            ),
+            1
+          ),
+          new AlloyingIngredient(Ingredient.of(Items.QUARTZ), 1)
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath("ae2", "certus_quartz_crystal"),
+          2
+        ),
+        6400,
+        150
+      ),
+      null
+    );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "ae2_compat/certus_crystal_block"
+      ),
+      new ResonanceCrystallizingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            ResourceLocationIngredient.of(
+              ResourceLocation.fromNamespaceAndPath("ae2", "quartz_block")
+            ),
+            1
+          ),
+          new AlloyingIngredient(Ingredient.of(Blocks.QUARTZ_BLOCK), 1)
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath("ae2", "quartz_block"),
+          2
+        ),
+        51600,
+        150
       ),
       null
     );
