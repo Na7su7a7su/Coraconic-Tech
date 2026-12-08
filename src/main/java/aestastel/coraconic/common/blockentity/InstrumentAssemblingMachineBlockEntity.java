@@ -204,7 +204,10 @@ public class InstrumentAssemblingMachineBlockEntity
     if (this.level == null) {
       return false;
     }
-    ItemStack result = recipe.getResultItem(this.level.registryAccess());
+    ItemStack result = recipe.assemble(
+      createInput(),
+      this.level.registryAccess()
+    );
     ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
     if (output.isEmpty()) {
       return true;

@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 640,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:commonmetal_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:deepslate"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/lead"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_primitive"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/steel"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:geomagnetic_generator_primitive"
+  },
+  "time": 40
+}

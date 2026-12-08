@@ -297,11 +297,12 @@ public class EnergyStorageUnitBlockEntity
    * 每个服务器 tick 处理六个面的主动能量搬运。
    *
    * <p>主动传输与外部能力接口共用同一组面模式。输入面拉取，输出面推送；
-   * 输入/输出面按两端能量差的一半平衡，避免两台方块在同一 tick 来回搬移。
+   * 输入/输出面不再进行半数均分，常规存储单元之间通过双向面联通时由低等级
+   * 优先填满直接相邻的更高等级单元，同等级停止互传。
    *
    * <p>Runs active per-face transfer. Input faces pull and output faces push;
-   * input/output faces balance by half the energy difference so two blocks
-   * cannot ping-pong energy every tick.
+   * bidirectional faces no longer equalize stored energy and instead prioritize
+   * filling directly adjacent higher-tier storage units.
    */
   private void transferFaces() {
     if (this.level == null) {
@@ -333,36 +334,38 @@ public class EnergyStorageUnitBlockEntity
         continue;
       }
 
-      // 输入/输出面按能量差平衡，避免两台 INOUT 方块来回搬移。
-      // Balance INOUT faces by half the energy difference so two
-      // input/output blocks cannot ping-pong energy every tick.
       IEnergyStorage neighbour = getNeighbourStorage(side);
-      if (neighbour == null) {
-        continue;
-      }
-      long ownEnergy = getEnergyStoredLong();
-      long neighbourEnergy = neighbour.getEnergyStored();
-      if (ownEnergy < neighbourEnergy) {
-        long limit = Math.min(
-          this.transfer,
-          (neighbourEnergy - ownEnergy) / 2L
-        );
-        if (limit > 0L) {
-          pullFrom(side, limit);
-        }
-      } else if (ownEnergy > neighbourEnergy) {
-        long limit = Math.min(
-          this.transfer,
-          (ownEnergy - neighbourEnergy) / 2L
-        );
-        if (limit > 0L) {
-          pushTo(side, limit);
-        }
+      switch (
+        EnergyFaceTransfer.resolveBidirectionalAction(
+          this.level,
+          this.worldPosition,
+          side,
+          neighbour
+        )
+      ) {
+        case PUSH -> pushTo(side, this.transfer);
+        case PULL -> pullFrom(side, this.transfer);
+        case NONE -> {}
       }
     }
   }
 
   private int pushTo(Direction side, long limit) {
+    if (
+      this.level != null &&
+      this.level.getBlockEntity(this.worldPosition.relative(side)) instanceof
+        EnergyStorageUnitBlockEntity neighbourUnit
+    ) {
+      if (!neighbourUnit.getFaceMode(side.getOpposite()).allowsInput()) {
+        return 0;
+      }
+      return transferBetweenUnits(
+        this,
+        neighbourUnit,
+        Math.min(limit, neighbourUnit.transfer)
+      );
+    }
+
     IEnergyStorage neighbour = getNeighbourStorage(side);
     if (neighbour == null || !neighbour.canReceive()) {
       return 0;
@@ -393,6 +396,21 @@ public class EnergyStorageUnitBlockEntity
   }
 
   private int pullFrom(Direction side, long limit) {
+    if (
+      this.level != null &&
+      this.level.getBlockEntity(this.worldPosition.relative(side)) instanceof
+        EnergyStorageUnitBlockEntity neighbourUnit
+    ) {
+      if (!neighbourUnit.getFaceMode(side.getOpposite()).allowsOutput()) {
+        return 0;
+      }
+      return transferBetweenUnits(
+        neighbourUnit,
+        this,
+        Math.min(limit, neighbourUnit.transfer)
+      );
+    }
+
     IEnergyStorage neighbour = getNeighbourStorage(side);
     if (neighbour == null || !neighbour.canExtract()) {
       return 0;
@@ -418,6 +436,39 @@ public class EnergyStorageUnitBlockEntity
     int inserted = receiveIntoBanks(extracted, false);
     if (inserted < extracted) {
       neighbour.receiveEnergy(extracted - inserted, false);
+    }
+    return inserted;
+  }
+
+  private static int transferBetweenUnits(
+    EnergyStorageUnitBlockEntity source,
+    EnergyStorageUnitBlockEntity target,
+    long limit
+  ) {
+    long sourceEnergy = source.getEnergyStoredLong();
+    long targetSpace = target.getCapacityLong() - target.getEnergyStoredLong();
+    long capped = Math.min(limit, Math.min(sourceEnergy, targetSpace));
+    int request = (int) Math.min(capped, Integer.MAX_VALUE);
+    if (request <= 0) {
+      return 0;
+    }
+
+    int available = source.extractFromBanks(request, true);
+    if (available <= 0) {
+      return 0;
+    }
+    int accepted = target.receiveIntoBanks(available, true);
+    if (accepted <= 0) {
+      return 0;
+    }
+
+    int extracted = source.extractFromBanks(accepted, false);
+    if (extracted <= 0) {
+      return 0;
+    }
+    int inserted = target.receiveIntoBanks(extracted, false);
+    if (inserted < extracted) {
+      source.receiveIntoBanks(extracted - inserted, false);
     }
     return inserted;
   }

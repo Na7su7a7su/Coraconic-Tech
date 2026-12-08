@@ -24,6 +24,7 @@ import aestastel.coraconic.common.blockentity.HeatGeneratorBlockEntity;
 import aestastel.coraconic.common.blockentity.InstrumentAssemblingMachineBlockEntity;
 import aestastel.coraconic.common.blockentity.ModBlockEntity;
 import aestastel.coraconic.common.blockentity.ResonanceCrystallizingMachineBlockEntity;
+import aestastel.coraconic.common.blockentity.SolarGeneratorBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
@@ -32,6 +33,9 @@ import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.TieredMachine;
 import aestastel.coraconic.common.menu.ItemStorageUnitMenu;
+import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
+import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput;
+import aestastel.coraconic.common.recipe.ModRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -1175,6 +1179,344 @@ public final class MachineTierGameTests {
         menu.getSlot(0).getItem().is(Items.IRON_INGOT),
       "Clicking previous page button on page 2 must return to page 1"
     );
+    helper.succeed();
+  }
+
+  /**
+   * 发电机升级配方与内部数据继承测试：验证在器械组合仪中消耗带电量、热量、槽位物品与相对面配置的
+   * 初始级发电机后，升级产物保留全部数据并在重新放置后生效。
+   *
+   * <p>Verifies generator upgrade recipes preserve buffered energy, heat, fuel
+   * slot items, and relative face modes across Instrument Assembling upgrades.
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void generatorUpgradeInheritsInternalData(GameTestHelper helper) {
+    // 1. 为热力发电机 初始写入能量、热量、燃料槽物品与自定义面配置并保存为物品
+    BlockPos heatPos = new BlockPos(0, 0, 0);
+    helper.setBlock(heatPos, ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
+    HeatGeneratorBlockEntity heatEntity = helper.getBlockEntity(heatPos);
+    heatEntity.setFaceMode(Direction.NORTH, EnergyFaceMode.BLOCKED);
+    heatEntity.getInventory().setStackInSlot(0, new ItemStack(Items.COAL, 4));
+    CompoundTag heatSeed = new CompoundTag();
+    heatEntity.saveAdditional(heatSeed, helper.getLevel().registryAccess());
+    heatSeed.putLong("energy", 50_000L);
+    heatSeed.putInt("heat", 12_000);
+    heatEntity.loadAdditional(heatSeed, helper.getLevel().registryAccess());
+
+    ItemStack heatItem = new ItemStack(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
+    heatEntity.saveToItem(heatItem, helper.getLevel().registryAccess());
+
+    // 2. 通过器械组合仪配方组装热力发电机 强化
+    BlockPos assemblerPos = new BlockPos(2, 0, 0);
+    helper.setBlock(assemblerPos, ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get());
+    InstrumentAssemblingMachineBlockEntity assembler = helper.getBlockEntity(assemblerPos);
+    assembler.getInventory().setStackInSlot(0, heatItem);
+    assembler.getInventory().setStackInSlot(1, new ItemStack(ModItems.CORACONIC_CORE.get(), 1));
+    assembler.getInventory().setStackInSlot(2, new ItemStack(Items.BLAST_FURNACE, 1));
+    assembler.getInventory().setStackInSlot(3, new ItemStack(ModItems.ENHANCED_COMPUTATION_CIRCUIT.get(), 2));
+    assembler.getInventory().setStackInSlot(4, new ItemStack(ModItems.CORACONIC_METAL_INGOT.get(), 4));
+
+    InstrumentAssemblingRecipeInput input = new InstrumentAssemblingRecipeInput(
+      java.util.List.of(
+        assembler.getInventory().getStackInSlot(0),
+        assembler.getInventory().getStackInSlot(1),
+        assembler.getInventory().getStackInSlot(2),
+        assembler.getInventory().getStackInSlot(3),
+        assembler.getInventory().getStackInSlot(4)
+      )
+    );
+    var holder = helper
+      .getLevel()
+      .getRecipeManager()
+      .getRecipeFor(ModRecipes.INSTRUMENT_ASSEMBLING_TYPE.get(), input, helper.getLevel())
+      .orElse(null);
+    helper.assertTrue(
+      holder != null &&
+        holder.value().result().is(ModBlocks.HEAT_GENERATOR_ENHANCED.asItem()),
+      "Must match Heat Generator Enhanced assembling recipe"
+    );
+
+    ItemStack upgradedHeat = holder
+      .value()
+      .assemble(input, helper.getLevel().registryAccess());
+    helper.assertTrue(
+      upgradedHeat.is(ModBlocks.HEAT_GENERATOR_ENHANCED.asItem()) &&
+        upgradedHeat.has(DataComponents.BLOCK_ENTITY_DATA),
+      "Upgraded heat generator item must carry BLOCK_ENTITY_DATA"
+    );
+
+    BlockPos placedUpgradedHeatPos = new BlockPos(0, 0, 2);
+    helper.setBlock(placedUpgradedHeatPos, ModBlocks.HEAT_GENERATOR_ENHANCED.get());
+    HeatGeneratorBlockEntity upgradedHeatEntity = helper.getBlockEntity(placedUpgradedHeatPos);
+    helper.assertTrue(
+      upgradedHeat
+        .get(DataComponents.BLOCK_ENTITY_DATA)
+        .loadInto(upgradedHeatEntity, helper.getLevel().registryAccess()),
+      "Upgraded heat generator BLOCK_ENTITY_DATA id must match target BlockEntityType"
+    );
+    helper.assertTrue(
+      upgradedHeatEntity.getEnergyStoredLong() == 50_000L &&
+        upgradedHeatEntity.getHeat() == 12_000 &&
+        upgradedHeatEntity.getFaceMode(Direction.NORTH) == EnergyFaceMode.BLOCKED &&
+        upgradedHeatEntity.getInventory().getStackInSlot(0).is(Items.COAL) &&
+        upgradedHeatEntity.getInventory().getStackInSlot(0).getCount() == 4,
+      "Upgraded heat generator must inherit energy, heat, fuel item, and face mode"
+    );
+
+    // 3. 验证太阳能发电机升级同样保留能量与相对面配置
+    BlockPos solarPos = new BlockPos(1, 0, 0);
+    helper.setBlock(solarPos, ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get());
+    SolarGeneratorBlockEntity solarEntity = helper.getBlockEntity(solarPos);
+    solarEntity.setFaceMode(Direction.NORTH, EnergyFaceMode.INPUT_OUTPUT);
+    CompoundTag solarSeed = new CompoundTag();
+    solarEntity.saveAdditional(solarSeed, helper.getLevel().registryAccess());
+    solarSeed.putInt("energy", 30_000);
+    solarEntity.loadAdditional(solarSeed, helper.getLevel().registryAccess());
+
+    ItemStack solarItem = new ItemStack(ModBlocks.SOLAR_GENERATOR_PRIMITIVE.get());
+    solarEntity.saveToItem(solarItem, helper.getLevel().registryAccess());
+
+    InstrumentAssemblingRecipeInput solarInput = new InstrumentAssemblingRecipeInput(
+      java.util.List.of(
+        solarItem,
+        new ItemStack(ModItems.CORACONIC_CORE.get(), 1),
+        new ItemStack(Items.DAYLIGHT_DETECTOR, 2),
+        new ItemStack(ModItems.ENHANCED_COMPUTATION_CIRCUIT.get(), 2),
+        new ItemStack(ModItems.CORACONIC_METAL_INGOT.get(), 4)
+      )
+    );
+    var solarHolder = helper
+      .getLevel()
+      .getRecipeManager()
+      .getRecipeFor(ModRecipes.INSTRUMENT_ASSEMBLING_TYPE.get(), solarInput, helper.getLevel())
+      .orElse(null);
+    helper.assertTrue(
+      solarHolder != null &&
+        solarHolder.value().result().is(ModBlocks.SOLAR_GENERATOR_ENHANCED.asItem()),
+      "Must match Solar Generator Enhanced assembling recipe"
+    );
+    ItemStack upgradedSolar = solarHolder
+      .value()
+      .assemble(solarInput, helper.getLevel().registryAccess());
+    BlockPos placedSolarPos = new BlockPos(1, 0, 2);
+    helper.setBlock(placedSolarPos, ModBlocks.SOLAR_GENERATOR_ENHANCED.get());
+    SolarGeneratorBlockEntity upgradedSolarEntity = helper.getBlockEntity(placedSolarPos);
+    helper.assertTrue(
+      upgradedSolar
+        .get(DataComponents.BLOCK_ENTITY_DATA)
+        .loadInto(upgradedSolarEntity, helper.getLevel().registryAccess()),
+      "Upgraded solar generator BLOCK_ENTITY_DATA id must match target BlockEntityType"
+    );
+    helper.assertTrue(
+      upgradedSolarEntity.getEnergyStored() == 30_000 &&
+        upgradedSolarEntity.getFaceMode(Direction.NORTH) == EnergyFaceMode.INPUT_OUTPUT,
+      "Upgraded solar generator must inherit energy and face mode"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void energyStorageBidirectionalTierPriority(GameTestHelper helper) {
+    // 1. 同等级相邻（均默认 INPUT_OUTPUT）：不再均分平衡，也不通过同级中转给更高级
+    BlockPos primAPos = new BlockPos(0, 0, 0);
+    BlockPos primBPos = new BlockPos(1, 0, 0);
+    BlockPos enhCPos = new BlockPos(2, 0, 0);
+    helper.setBlock(primAPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(primBPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(enhCPos, ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
+
+    EnergyStorageUnitBlockEntity primA = helper.getBlockEntity(primAPos);
+    EnergyStorageUnitBlockEntity primB = helper.getBlockEntity(primBPos);
+    EnergyStorageUnitBlockEntity enhC = helper.getBlockEntity(enhCPos);
+    primA.setEnergyStored(10_000L);
+
+    primA.tick();
+    primB.tick();
+    enhC.tick();
+    helper.assertTrue(
+      primA.getEnergyStoredLong() == 10_000L &&
+        primB.getEnergyStoredLong() == 0L &&
+        enhC.getEnergyStoredLong() == 0L,
+      "Same-tier INPUT_OUTPUT storage units must neither equalize nor relay across same-tier gap"
+    );
+
+    // 2. 低级同时连接多个高级（即使先遍历到的邻接面是次高级）：优先填满最高级单元
+    BlockPos centerPos = new BlockPos(1, 2, 1);
+    BlockPos northEnhPos = new BlockPos(1, 2, 2);
+    BlockPos eastAscPos = new BlockPos(2, 2, 1);
+    helper.setBlock(centerPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(northEnhPos, ModBlocks.ENERGY_STORAGE_UNIT_ENHANCED.get());
+    helper.setBlock(eastAscPos, ModBlocks.ENERGY_STORAGE_UNIT_ASCENDANT.get());
+
+    EnergyStorageUnitBlockEntity center = helper.getBlockEntity(centerPos);
+    EnergyStorageUnitBlockEntity northEnh = helper.getBlockEntity(northEnhPos);
+    EnergyStorageUnitBlockEntity eastAsc = helper.getBlockEntity(eastAscPos);
+    center.setEnergyStored(2_000_000L);
+
+    northEnh.tick();
+    center.tick();
+    eastAsc.tick();
+    helper.assertTrue(
+      eastAsc.getEnergyStoredLong() == 2_000_000L &&
+        northEnh.getEnergyStoredLong() == 0L &&
+        center.getEnergyStoredLong() == 0L,
+      "Bidirectional lower-tier unit must prioritize highest available adjacent tier"
+    );
+
+    // 验证跨 bank 的跃升→卓越传输能突破单段 int 上限并把跃升能量转移到卓越
+    BlockPos supPos = new BlockPos(3, 2, 1);
+    helper.setBlock(supPos, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+    EnergyStorageUnitBlockEntity superior = helper.getBlockEntity(supPos);
+    eastAsc.setEnergyStored(2_500_000_000L);
+    for (int i = 0; i < 40; i++) {
+      eastAsc.tick();
+      superior.tick();
+    }
+    helper.assertTrue(
+      superior.getEnergyStoredLong() == 2_500_000_000L &&
+        eastAsc.getEnergyStoredLong() == 0L,
+      "Ascendant must drain full multi-bank energy into adjacent Superior unit"
+    );
+
+    // 3. 创造单元与常规单元互为双向面时不吸干常规单元；单向 INPUT 仍全速吸收
+    BlockPos srcPos = new BlockPos(0, 4, 0);
+    BlockPos creativePos = new BlockPos(0, 4, 1);
+    helper.setBlock(srcPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(
+      creativePos,
+      ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+        .defaultBlockState()
+        .setValue(EnergyStorageUnitCreativeBlock.FULL, false)
+    );
+    EnergyStorageUnitBlockEntity src = helper.getBlockEntity(srcPos);
+    EnergyStorageUnitCreativeBlockEntity creativeEmpty = helper.getBlockEntity(creativePos);
+    src.setEnergyStored(5_000L);
+    creativeEmpty.setFaceMode(Direction.NORTH, EnergyFaceMode.INPUT_OUTPUT);
+
+    src.tick();
+    creativeEmpty.tick();
+    helper.assertTrue(
+      src.getEnergyStoredLong() == 5_000L,
+      "Mutual INPUT_OUTPUT with creative energy unit must not drain regular unit"
+    );
+
+    creativeEmpty.setFaceMode(Direction.NORTH, EnergyFaceMode.INPUT);
+    src.tick();
+    creativeEmpty.tick();
+    helper.assertTrue(
+      src.getEnergyStoredLong() == 0L,
+      "Explicit INPUT face on creative energy unit paired with INPUT_OUTPUT must drain regular unit"
+    );
+
+    // 4. 发电机设为 INPUT_OUTPUT 与常规存储单元互联时只向存储单元供能（不半数均分回流）
+    BlockPos genPos = new BlockPos(0, 6, 0);
+    BlockPos genTargetPos = new BlockPos(1, 6, 0);
+    helper.setBlock(genPos, ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
+    helper.setBlock(genTargetPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    HeatGeneratorBlockEntity heatGen = helper.getBlockEntity(genPos);
+    EnergyStorageUnitBlockEntity genTarget = helper.getBlockEntity(genTargetPos);
+    heatGen.setEnergyStored(1_000L);
+    heatGen.setFaceMode(Direction.EAST, EnergyFaceMode.INPUT_OUTPUT);
+
+    heatGen.tick();
+    genTarget.tick();
+    helper.assertTrue(
+      genTarget.getEnergyStoredLong() == 600L && heatGen.getEnergyStoredLong() == 400L,
+      "Bidirectional generator must push at maxTransfer (600 FE/t) instead of halving"
+    );
+
+    heatGen.tick();
+    genTarget.tick();
+    helper.assertTrue(
+      genTarget.getEnergyStoredLong() == 1_000L && heatGen.getEnergyStoredLong() == 0L,
+      "Bidirectional generator must finish draining full energy into bidirectional storage unit"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void fluidStorageBidirectionalTierPriority(GameTestHelper helper) {
+    // 1. 同等级流体存储单元不再均分
+    BlockPos primAPos = new BlockPos(0, 0, 0);
+    BlockPos primBPos = new BlockPos(1, 0, 0);
+    helper.setBlock(primAPos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(primBPos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    FluidStorageUnitBlockEntity primA = helper.getBlockEntity(primAPos);
+    FluidStorageUnitBlockEntity primB = helper.getBlockEntity(primBPos);
+    primA
+      .getFluidHandlerForSide(Direction.UP)
+      .fill(new FluidStack(Fluids.WATER, 4_000), IFluidHandler.FluidAction.EXECUTE);
+
+    primA.tick();
+    primB.tick();
+    helper.assertTrue(
+      primA.getFluidAmount() == 4_000 && primB.getFluidAmount() == 0,
+      "Same-tier INPUT_OUTPUT fluid units must not equalize"
+    );
+
+    // 2. 低级同时连接强化与跃升时优先填满跃升；跃升被其他流体占满时回退填满强化
+    BlockPos centerPos = new BlockPos(1, 0, 1);
+    BlockPos enhPos = new BlockPos(1, 0, 2);
+    BlockPos ascPos = new BlockPos(2, 0, 1);
+    helper.setBlock(centerPos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(enhPos, ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
+    helper.setBlock(ascPos, ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get());
+
+    FluidStorageUnitBlockEntity center = helper.getBlockEntity(centerPos);
+    FluidStorageUnitBlockEntity enh = helper.getBlockEntity(enhPos);
+    FluidStorageUnitBlockEntity asc = helper.getBlockEntity(ascPos);
+
+    center
+      .getFluidHandlerForSide(Direction.UP)
+      .fill(new FluidStack(Fluids.WATER, 512), IFluidHandler.FluidAction.EXECUTE);
+
+    enh.tick();
+    center.tick();
+    asc.tick();
+    helper.assertTrue(
+      asc.getFluidAmount() == 512 &&
+        asc.getFluid().is(Fluids.WATER) &&
+        enh.getFluidAmount() == 0 &&
+        center.getFluidAmount() == 0,
+      "Lower-tier bidirectional fluid unit must prioritize filling highest available tier"
+    );
+
+    // 清空跃升并改为盛装岩浆后，中心初始单元中的水应跳过兼容冲突的跃升而优先填充强化单元
+    asc
+      .getFluidHandlerForSide(Direction.UP)
+      .drain(512, IFluidHandler.FluidAction.EXECUTE);
+    asc
+      .getFluidHandlerForSide(Direction.UP)
+      .fill(new FluidStack(Fluids.LAVA, 1_000), IFluidHandler.FluidAction.EXECUTE);
+    center
+      .getFluidHandlerForSide(Direction.UP)
+      .fill(new FluidStack(Fluids.WATER, 512), IFluidHandler.FluidAction.EXECUTE);
+
+    enh.tick();
+    center.tick();
+    asc.tick();
+    helper.assertTrue(
+      enh.getFluidAmount() == 512 &&
+        enh.getFluid().is(Fluids.WATER) &&
+        center.getFluidAmount() == 0 &&
+        asc.getFluid().is(Fluids.LAVA),
+      "Fluid priority must fall back to highest compatible tier when top tier holds another fluid"
+    );
+
     helper.succeed();
   }
 }

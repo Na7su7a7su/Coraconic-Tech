@@ -9,6 +9,9 @@
 
 package aestastel.coraconic.common.recipe;
 
+import aestastel.coraconic.common.block.GeomagneticGeneratorBlock;
+import aestastel.coraconic.common.block.HeatGeneratorBlock;
+import aestastel.coraconic.common.block.SolarGeneratorBlock;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -16,17 +19,27 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 器械组合仪配方：按数量匹配最多五组原料，并在加工完成后产出结果。
@@ -42,8 +55,18 @@ public record InstrumentAssemblingRecipe(
   List<InstrumentAssemblingIngredient> ingredients,
   ItemStack result,
   int energy,
-  int time
+  int time,
+  boolean inheritData
 ) implements Recipe<InstrumentAssemblingRecipeInput> {
+
+  public InstrumentAssemblingRecipe(
+    List<InstrumentAssemblingIngredient> ingredients,
+    ItemStack result,
+    int energy,
+    int time
+  ) {
+    this(ingredients, result, energy, time, false);
+  }
 
   public static final MapCodec<InstrumentAssemblingRecipe> CODEC =
     RecordCodecBuilder.mapCodec(instance ->
@@ -56,12 +79,15 @@ public record InstrumentAssemblingRecipe(
           ItemStack.STRICT_CODEC
             .fieldOf("result")
             .forGetter(InstrumentAssemblingRecipe::result),
-          Codec.intRange(0, Integer.MAX_VALUE)
+          Codec.INT
             .optionalFieldOf("energy", 20_000)
             .forGetter(InstrumentAssemblingRecipe::energy),
           Codec.intRange(1, 72_000)
             .optionalFieldOf("time", 100)
-            .forGetter(InstrumentAssemblingRecipe::time)
+            .forGetter(InstrumentAssemblingRecipe::time),
+          Codec.BOOL
+            .optionalFieldOf("inherit_data", false)
+            .forGetter(InstrumentAssemblingRecipe::inheritData)
         )
         .apply(instance, InstrumentAssemblingRecipe::new)
     );
@@ -244,7 +270,99 @@ public record InstrumentAssemblingRecipe(
     InstrumentAssemblingRecipeInput input,
     HolderLookup.Provider registries
   ) {
-    return this.result.copy();
+    ItemStack assembled = this.result.copy();
+    if (!this.inheritData) {
+      return assembled;
+    }
+
+    ItemStack source = findPrimarySourceStack(input);
+    if (!source.isEmpty()) {
+      inheritComponents(source, assembled);
+    }
+    return assembled;
+  }
+
+  /**
+   * 定位被分配给首位升级原料的输入物品栈。
+   *
+   * <p>Locates the consumed input stack allocated to ingredient index 0.
+   */
+  private ItemStack findPrimarySourceStack(
+    InstrumentAssemblingRecipeInput input
+  ) {
+    int[][] allocation = findAssignment(input.items());
+    if (allocation == null) {
+      return ItemStack.EMPTY;
+    }
+    for (int slot = 0; slot < allocation.length; slot++) {
+      if (allocation[slot][0] > 0) {
+        return input.getItem(slot);
+      }
+    }
+    return ItemStack.EMPTY;
+  }
+
+  /**
+   * 从上一级方块物品向升级产物继承内部方块实体数据、容器内容与自定义名称，
+   * 并将 {@code BLOCK_ENTITY_DATA.id} 更新为目标方块的方块实体类型。
+   *
+   * <p>Copies internal block entity data, container contents, and custom names
+   * from the consumed lower-tier item onto the upgraded result while rewriting
+   * {@code BLOCK_ENTITY_DATA.id} to match the upgraded block entity type.
+   */
+  private static void inheritComponents(ItemStack source, ItemStack target) {
+    if (source.has(DataComponents.CUSTOM_NAME)) {
+      target.set(
+        DataComponents.CUSTOM_NAME,
+        source.get(DataComponents.CUSTOM_NAME)
+      );
+    }
+    if (source.has(DataComponents.CONTAINER)) {
+      target.set(
+        DataComponents.CONTAINER,
+        source.get(DataComponents.CONTAINER)
+      );
+    }
+
+    CustomData oldEntityData = source.get(DataComponents.BLOCK_ENTITY_DATA);
+    if (oldEntityData == null) {
+      return;
+    }
+    CompoundTag tag = oldEntityData.copyTag();
+    BlockEntityType<?> targetType = resolveTargetBlockEntityType(target);
+    if (targetType != null) {
+      BlockEntity.addEntityType(tag, targetType);
+    }
+    target.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+  }
+
+  @Nullable
+  private static BlockEntityType<?> resolveTargetBlockEntityType(
+    ItemStack target
+  ) {
+    if (!(target.getItem() instanceof BlockItem blockItem)) {
+      return null;
+    }
+    Block block = blockItem.getBlock();
+    if (block instanceof GeomagneticGeneratorBlock geomagneticBlock) {
+      return geomagneticBlock.getBlockEntityType();
+    }
+    if (block instanceof SolarGeneratorBlock solarBlock) {
+      return solarBlock.getBlockEntityType();
+    }
+    if (block instanceof HeatGeneratorBlock heatBlock) {
+      return heatBlock.getBlockEntityType();
+    }
+    if (block instanceof EntityBlock entityBlock) {
+      BlockEntity dummy = entityBlock.newBlockEntity(
+        BlockPos.ZERO,
+        block.defaultBlockState()
+      );
+      if (dummy != null) {
+        return dummy.getType();
+      }
+    }
+    return null;
   }
 
   @Override
@@ -315,6 +433,7 @@ public record InstrumentAssemblingRecipe(
     ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
     buffer.writeVarInt(recipe.energy);
     buffer.writeVarInt(recipe.time);
+    buffer.writeBoolean(recipe.inheritData);
   }
 
   private static InstrumentAssemblingRecipe fromNetwork(
@@ -330,11 +449,13 @@ public record InstrumentAssemblingRecipe(
     ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
     int energy = buffer.readVarInt();
     int time = buffer.readVarInt();
+    boolean inheritData = buffer.readBoolean();
     return new InstrumentAssemblingRecipe(
       ingredients,
       result,
       energy,
-      time
+      time,
+      inheritData
     );
   }
 }

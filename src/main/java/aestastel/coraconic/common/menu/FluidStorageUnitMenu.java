@@ -13,6 +13,8 @@ import aestastel.coraconic.common.blockentity.FluidStorageUnitBlockEntity;
 import aestastel.coraconic.common.blockentity.FluidUnitAccess;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.energy.FaceConfigCategory;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -198,6 +200,11 @@ public class FluidStorageUnitMenu
     return this.blockEntity != null
       ? this.blockEntity.getFluid()
       : FluidStack.EMPTY;
+  }
+
+  @Override
+  public List<FaceConfigCategory> getSupportedFaceCategories() {
+    return List.of(FaceConfigCategory.FLUID);
   }
 
   @Override

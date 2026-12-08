@@ -11,15 +11,18 @@ package aestastel.coraconic.common.menu;
 
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.energy.FaceConfigCategory;
+import java.util.List;
 
 /**
- * 提供相对面（上下左右前后）能量模式读写的容器菜单。
+ * 提供相对面（上下左右前后）输入/输出模式读写的容器菜单。
  *
- * <p>能量存储单元、发电机与加工机器的 GUI 共用该接口，以便共享同一个面配置
- * 弹窗。客户端从菜单数据槽读取模式，点击通过原版菜单按钮包提交到服务端。
+ * <p>能量存储单元、流体存储单元、发电机与加工机器的 GUI 共用该接口，以便共享
+ * 同一个分栏式面配置弹窗。客户端从菜单数据槽读取模式，点击通过原版菜单按钮包
+ * 提交到服务端。
  *
- * <p>Container-menu contract for relative face-mode UIs. Client screens share
- * the same configuration popup, reading modes from menu data slots and
+ * <p>Container-menu contract for tabbed relative face-mode UIs. Client screens
+ * share the same configuration popup, reading modes from menu data slots and
  * submitting changes through the vanilla menu-button packet.
  */
 public interface EnergyFaceMenu {
@@ -30,11 +33,38 @@ public interface EnergyFaceMenu {
   EnergyFaceMode getFaceMode(EnergyRelativeFace face);
 
   /**
+   * {@return 该机器支持在面配置小窗中展示的类型分栏列表}
+   *
+   * <p>默认仅包含 {@link FaceConfigCategory#ENERGY}；流体单元或多类型机器可覆写
+   * 返回自身支持的分栏集合。
+   */
+  default List<FaceConfigCategory> getSupportedFaceCategories() {
+    return List.of(FaceConfigCategory.ENERGY);
+  }
+
+  /** {@return 指定类型分栏下相对面的当前配置模式} */
+  default EnergyFaceMode getFaceMode(
+    FaceConfigCategory category,
+    EnergyRelativeFace face
+  ) {
+    return getFaceMode(face);
+  }
+
+  /**
    * 面模式按钮 ID：0..5 正向切换，6..11 反向切换。
    *
    * <p>Menu button id: 0..5 cycle forward, 6..11 cycle backward.
    */
   default int faceModeButtonId(EnergyRelativeFace face, boolean reverse) {
     return face.ordinal() + (reverse ? FACE_MODE_COUNT : 0);
+  }
+
+  /** {@return 指定类型分栏下相对面的菜单按钮 ID} */
+  default int faceModeButtonId(
+    FaceConfigCategory category,
+    EnergyRelativeFace face,
+    boolean reverse
+  ) {
+    return faceModeButtonId(face, reverse);
   }
 }

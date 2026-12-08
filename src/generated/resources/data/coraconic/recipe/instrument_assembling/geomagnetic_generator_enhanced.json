@@ -1,0 +1,42 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 2560,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:geomagnetic_generator_primitive"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:gems/coraconic-diamond-structured"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    }
+  ],
+  "inherit_data": true,
+  "result": {
+    "count": 1,
+    "id": "coraconic:geomagnetic_generator_enhanced"
+  },
+  "time": 60
+}

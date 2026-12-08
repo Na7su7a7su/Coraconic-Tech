@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.14d`
-- 最近版本提交：`0.0.14d_A_261208_a`
+- `mod_version`：`0.0.14e`
+- 最近版本提交：`0.0.14e_A_261208_b`
 - 最后更新：2026-12-08
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.14e_A_261208_b`：新增太阳能、地磁与热力发电机全等级器械组合仪合成配方（支持消耗上一级发电机时继承内部能量与相对面配置数据）；重构存储单元双向（`输入/输出`）面传输逻辑，取消相邻单元半数均分并改为优先填满直接相邻的更高等级单元（同级停传、创造单元不参与双向等级排序）；使用 Minecraft 原版风格窗体与按钮贴图重构面配置小窗，支持按机器类型分栏展示与 3×3 展开式六面切换；主版本号提升为 `0.0.14e`。
 - `0.0.14d_A_261208_a`：将 `ResonanceCrystallizingRecipe` 输出迁移为 `ItemStackReference` 并修复生成 AE2 赛特斯石英晶体共振晶化兼容配方；新增强化/跃升/卓越物品、能量与流体存储单元的器械组合仪配方；新增黄昏矿石（`c:ores/dusk`）熔炼/高炉烧制黄昏羽毛配方；更新流体存储单元（初始–创造）方块贴图；主版本号提升为 `0.0.14d`。
 - `0.0.14c_B_261207_d`：新增物品存储单元 卓越（486 格，分 2 页 × 243 格，翻页界面）；新增物品、能量、流体存储单元 初始 的生存合成配方；移除热力发电机强化/跃升/卓越旧合成配方；更新初始级存储单元贴图与四语名称；版本标记为 `0.0.14c_B_261207_d`。
 - `0.0.14c_A_261207_c`：新增青铜锭/块/粒、青铜粉及完整标签与压缩/分解、粉碎、熔炼/高炉、合金炉配方；新增粗锡/粗铅/粗银块及压缩/分解配方；新增流体存储单元 创造（空态销毁输入、满态无限输出并可选择全部已注册流体）；新增存储单元统一 tooltip 与等级名称配色；主版本号提升为 `0.0.14c`。
@@ -99,8 +100,8 @@
   - 配置直接存储在方块实体的相对面槽位中，使用配置手柄旋转方块时，各相对面的模式绑定会随正面朝向同步旋转
   - 所有支持该系统的界面均在 GUI 左侧外部上方共享统一的 `I/O` 按钮与弹窗（左键正向循环、右键反向循环，展开不遮挡物品栏或界面主体），并与配置手柄的配置模式共用同一套数据
 - **按机器类型的模式与传输规则**：
-  - **能量存储单元**：默认全面 `输入/输出`，支持 `输入 / 输出 / 输入/输出 / 阻断` 四态切换，并在 tick 中按面主动推拉与平衡相邻能量方块
-  - **发电机（太阳能 / 地磁 / 热力）**：默认全面 `输出`，支持 `输入 / 输出 / 输入/输出 / 阻断` 四态切换，并在 tick 中按面主动推拉与平衡相邻能量方块
+  - **能量存储单元**：默认全面 `输入/输出`，支持 `输入 / 输出 / 输入/输出 / 阻断` 四态切换；在 tick 中按面主动推拉，当常规存储单元通过双向（`输入/输出`）面直接相邻联通时，不再均分平衡存量，而是由低等级优先填满直接相邻的更高等级单元（同级停传；创造单元不参与双向等级排序）
+  - **发电机（太阳能 / 地磁 / 热力）**：默认全面 `输出`，支持 `输入 / 输出 / 输入/输出 / 阻断` 四态切换，并在 tick 中按面主动向相邻方块供电（`输入/输出` 与单向接口全速匹配，不再半数均分）
   - **加工机器（合金仪 / 共振晶化仪 / 熔炼冶金仪 / 器械组合仪 / 电路蚀刻仪 / 粉碎仪）**：默认全面 `输入`，仅在 `输入 ↔ 阻断` 间切换；仅通过 `Capabilities.EnergyStorage.BLOCK` 进行被动接收门控，不主动向相邻方块抽电
 
 #### 物品存储单元
@@ -148,7 +149,7 @@
 | 卓越 | 20,480,000 mB |         40,960 mB/t |
 
 - 单一流体储罐：空罐接受任意流体，已有流体时仅接受同种流体且不混合
-- 每个服务器 tick 自动处理填充/抽取容器槽，并按六个相对面模式（`输入 / 输出 / 输入/输出 / 阻断`）主动推拉相邻流体方块
+- 每个服务器 tick 自动处理填充/抽取容器槽，并按六个相对面模式（`输入 / 输出 / 输入/输出 / 阻断`）主动推拉相邻流体方块；常规流体存储单元通过双向面直接相邻联通时不再均分平衡，而是优先填满直接相邻且流体兼容的更高等级单元（同级停传）
 - 客户端观察窗按液量比例平铺渲染对应流体材质与着色，支持悬停提示及 Shift 查看完整 mB 数值
 - 物品形态注册 `Capabilities.FluidHandler.ITEM`，最大堆叠为 1，破坏/拾取保留流体、内部槽位与六个相对面配置
 - **流体存储单元 创造**：容量 `2,147,483,647 mB`；空态销毁所有输入流体（默认全面输入），满态按 `2,147,483,647 mB` 无限输出对应流体并销毁同种输入流体（默认全面输出），自身内容量保持不变；`核龙科技 存储单元` 创造栏提供空单元及所有已注册源流体的满单元；复用流体单元界面、中空观察窗渲染与六面 I/O 配置
@@ -288,14 +289,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.14d`
-- Latest version commit: `0.0.14d_A_261208_a`
+- `mod_version`: `0.0.14e`
+- Latest version commit: `0.0.14e_A_261208_b`
 - Last updated: 2026-12-08
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.14e_A_261208_b`: added Instrument Assembling recipes for all Solar, Geomagnetic, and Heat Generator tiers with `inheritData` NBT/component preservation; replaced storage-unit bidirectional (`INPUT_OUTPUT`) half-balancing with direct-neighbor tier priority filling higher-tier units first (same-tier stops transferring, creative units excluded); refactored the face-configuration popup with vanilla-style panel/tab textures, vanilla `widget/button` sprites, extensible category tabs, and a 3x3 unfolded face grid; raised the main mod version to `0.0.14e`.
 - `0.0.14d_A_261208_a`: migrated `ResonanceCrystallizingRecipe` results to `ItemStackReference` and restored AE2 Certus Quartz Crystal compat recipe generation; added Instrument Assembling recipes for Enhanced, Ascendant, and Superior Item, Energy, and Fluid Storage Units; added smelting/blasting recipes from Dusk Ores (`c:ores/dusk`) to Plume of Dusk; refreshed Fluid Storage Unit block textures (Primitive–Creative); raised the main mod version to `0.0.14d`.
 - `0.0.14c_B_261207_d`: added Item Storage Unit Superior (486 slots across 2 pages of 243, with page controls); added survival crafting recipes for the Primitive Item, Energy, and Fluid Storage Units; removed the old Heat Generator Enhanced/Ascendant/Superior crafting recipes; refreshed Primitive storage unit textures and four-language names; version marked as `0.0.14c_B_261207_d`.
 - `0.0.14c_A_261207_c`: added bronze ingot/block/nugget and bronze dust with tags, packing, crushing, smelting/blasting, and alloying recipes; added raw tin/lead/silver blocks with packing recipes; added the Fluid Storage Unit Creative (voids input when empty, infinite output when full, with selectable registered fluids); added shared storage-unit tooltips and tier-colored item names; raised the main mod version to `0.0.14c`.

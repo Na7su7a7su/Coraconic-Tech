@@ -9,12 +9,14 @@
 
 package aestastel.coraconic.common.fluid;
 
+import aestastel.coraconic.common.blockentity.FluidStorageUnitBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -24,10 +26,12 @@ import org.jetbrains.annotations.Nullable;
  * 相邻可配置流体方块之间的主动传输仲裁与公共推拉逻辑。
  *
  * <p>两个流体单元相邻时只有坐标较小的一方处理该面，避免双方同 tick 重复推拉；
- * 与其他模组流体方块相邻时不做限制。
+ * 与其他模组流体方块相邻时不做限制。双方均为双向（输入/输出）时不再做半数均分：
+ * 同等级常规单元停止互传，低等级常规单元优先填满直接相邻的高等级单元；
+ * 创造单元在双向互通下不参与等级抢夺。
  *
  * <p>Arbitrates active transfer between adjacent {@link FluidFaceConfigurable}
- * blocks and provides per-face push, pull, and balance transfer helpers.
+ * blocks and provides per-face push, pull, and tier-prioritized transfer helpers.
  */
 public final class FluidFaceTransfer {
 
@@ -81,47 +85,146 @@ public final class FluidFaceTransfer {
         continue;
       }
 
-      IFluidHandler neighbour = getNeighbourHandler(level, pos, side);
-      if (neighbour == null || neighbour.getTanks() <= 0) {
-        continue;
-      }
-      IFluidHandler self = selfHandlerForSide.apply(side);
-      FluidStack ownFluid = self.getFluidInTank(0);
-      FluidStack neighbourFluid = neighbour.getFluidInTank(0);
+      transferBidirectional(level, pos, side, maxTransfer, selfHandlerForSide);
+    }
+  }
 
-      if (ownFluid.isEmpty() && !neighbourFluid.isEmpty()) {
-        int limit = Math.min(maxTransfer, neighbourFluid.getAmount() / 2);
-        if (limit > 0) {
-          pullFrom(level, pos, side, limit, selfHandlerForSide);
-        }
-        continue;
+  private static void transferBidirectional(
+    Level level,
+    BlockPos pos,
+    Direction side,
+    int maxTransfer,
+    Function<Direction, IFluidHandler> selfHandlerForSide
+  ) {
+    BlockEntity selfEntity = level.getBlockEntity(pos);
+    BlockEntity neighbourEntity = level.getBlockEntity(pos.relative(side));
+
+    if (neighbourEntity instanceof FluidFaceConfigurable neighbourConfig) {
+      EnergyFaceMode neighbourMode = neighbourConfig.getFaceMode(
+        side.getOpposite()
+      );
+      if (neighbourMode == EnergyFaceMode.BLOCKED) {
+        return;
       }
-      if (!ownFluid.isEmpty() && neighbourFluid.isEmpty()) {
-        int limit = Math.min(maxTransfer, ownFluid.getAmount() / 2);
-        if (limit > 0) {
-          pushTo(level, pos, side, limit, selfHandlerForSide);
+      if (neighbourMode == EnergyFaceMode.OUTPUT) {
+        pullFrom(level, pos, side, maxTransfer, selfHandlerForSide);
+        return;
+      }
+      if (neighbourMode == EnergyFaceMode.INPUT) {
+        pushTo(level, pos, side, maxTransfer, selfHandlerForSide);
+        return;
+      }
+
+      if (
+        selfEntity instanceof FluidStorageUnitBlockEntity selfUnit &&
+        neighbourEntity instanceof FluidStorageUnitBlockEntity neighbourUnit
+      ) {
+        int selfTier = selfUnit.getProfile().tier().index();
+        int neighbourTier = neighbourUnit.getProfile().tier().index();
+        int pairLimit = Math.min(maxTransfer, neighbourUnit.getTransfer());
+        if (
+          selfTier < neighbourTier &&
+          isHighestAvailableTarget(level, selfUnit, neighbourUnit)
+        ) {
+          pushTo(level, pos, side, pairLimit, selfHandlerForSide);
+        } else if (
+          selfTier > neighbourTier &&
+          isHighestAvailableTarget(level, neighbourUnit, selfUnit)
+        ) {
+          pullFrom(level, pos, side, pairLimit, selfHandlerForSide);
         }
+      }
+      return;
+    }
+
+    IFluidHandler neighbour = getNeighbourHandler(level, pos, side);
+    if (neighbour == null || neighbour.getTanks() <= 0) {
+      return;
+    }
+    IFluidHandler self = selfHandlerForSide.apply(side);
+    FluidStack ownFluid = self.getFluidInTank(0);
+    FluidStack neighbourFluid = neighbour.getFluidInTank(0);
+
+    if (neighbourFluid.isEmpty()) {
+      if (
+        !ownFluid.isEmpty() &&
+        neighbour.fill(
+          ownFluid.copyWithAmount(1),
+          IFluidHandler.FluidAction.SIMULATE
+        ) >
+        0
+      ) {
+        pushTo(level, pos, side, maxTransfer, selfHandlerForSide);
+      }
+      return;
+    }
+
+    boolean canDrain = !neighbour
+      .drain(neighbourFluid.copyWithAmount(1), IFluidHandler.FluidAction.SIMULATE)
+      .isEmpty();
+    boolean hasRoomAndAcceptsFill =
+      neighbourFluid.getAmount() < neighbour.getTankCapacity(0) &&
+      neighbour.fill(
+        neighbourFluid.copyWithAmount(1),
+        IFluidHandler.FluidAction.SIMULATE
+      ) >
+      0;
+
+    if (canDrain && !hasRoomAndAcceptsFill && neighbourFluid.getAmount() < neighbour.getTankCapacity(0)) {
+      pullFrom(level, pos, side, maxTransfer, selfHandlerForSide);
+    } else if (!canDrain && !ownFluid.isEmpty()) {
+      pushTo(level, pos, side, maxTransfer, selfHandlerForSide);
+    }
+  }
+
+  private static boolean isHighestAvailableTarget(
+    Level level,
+    FluidStorageUnitBlockEntity lowerUnit,
+    FluidStorageUnitBlockEntity candidateTarget
+  ) {
+    int lowerTier = lowerUnit.getProfile().tier().index();
+    FluidStack lowerFluid = lowerUnit.getFluid();
+    int maxTargetTier = -1;
+    BlockPos lowerPos = lowerUnit.getBlockPos();
+    for (Direction checkSide : Direction.values()) {
+      if (lowerUnit.getFaceMode(checkSide) != EnergyFaceMode.INPUT_OUTPUT) {
         continue;
       }
       if (
-        !ownFluid.isEmpty() &&
-        FluidStack.isSameFluidSameComponents(ownFluid, neighbourFluid)
+        !(level.getBlockEntity(lowerPos.relative(checkSide)) instanceof
+          FluidStorageUnitBlockEntity target)
       ) {
-        int ownAmount = ownFluid.getAmount();
-        int neighbourAmount = neighbourFluid.getAmount();
-        if (ownAmount < neighbourAmount) {
-          int limit = Math.min(maxTransfer, (neighbourAmount - ownAmount) / 2);
-          if (limit > 0) {
-            pullFrom(level, pos, side, limit, selfHandlerForSide);
-          }
-        } else if (ownAmount > neighbourAmount) {
-          int limit = Math.min(maxTransfer, (ownAmount - neighbourAmount) / 2);
-          if (limit > 0) {
-            pushTo(level, pos, side, limit, selfHandlerForSide);
-          }
-        }
+        continue;
       }
+      if (
+        target.getFaceMode(checkSide.getOpposite()) != EnergyFaceMode.INPUT_OUTPUT
+      ) {
+        continue;
+      }
+      int targetTier = target.getProfile().tier().index();
+      if (targetTier <= lowerTier || !canAcceptFluidFrom(target, lowerFluid)) {
+        continue;
+      }
+      maxTargetTier = Math.max(maxTargetTier, targetTier);
     }
+    return candidateTarget.getProfile().tier().index() >= maxTargetTier;
+  }
+
+  private static boolean canAcceptFluidFrom(
+    FluidStorageUnitBlockEntity target,
+    FluidStack sourceFluid
+  ) {
+    if (target.getFluidAmount() >= target.getCapacity()) {
+      return false;
+    }
+    if (sourceFluid.isEmpty()) {
+      return true;
+    }
+    FluidStack targetFluid = target.getFluid();
+    return (
+      targetFluid.isEmpty() ||
+      FluidStack.isSameFluidSameComponents(targetFluid, sourceFluid)
+    );
   }
 
   private static void pushTo(
