@@ -63,6 +63,64 @@ public final class ModCapabilities {
       (blockEntity, side) -> blockEntity.getItemHandler()
     );
 
+    // 工作机器与热力发电机：按面暴露带输入/输出/双向/阻断门控的物品能力。
+    // Working machines & heat generators: expose face-mode-gated item handlers.
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.ALLOYING_MACHINE_ENHANCED_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.ALLOYING_MACHINE_ASCENDANT_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.CIRCUIT_ETCHING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.CRUSHING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_PRIMITIVE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_ENHANCED_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_ASCENDANT_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+
     // 能量存储单元：向所有面暴露 FE 能量存储。
     // Energy storage units: expose their FE storage on every side.
     event.registerBlockEntity(

@@ -12,6 +12,9 @@ package aestastel.coraconic.common.menu;
 import aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.energy.FaceConfigCategory;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -37,7 +40,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  */
 public class AlloyingMachineEnhancedMenu
   extends AbstractContainerMenu
-  implements EnergyFaceMenu
+  implements EnergyFaceMenu, MachineUpgradeMenu
 {
 
   public static final int MACHINE_SLOTS =
@@ -56,14 +59,19 @@ public class AlloyingMachineEnhancedMenu
   private static final int PROGRESS_INDEX = 2;
   private static final int MAX_PROGRESS_INDEX = 3;
   private static final int FACE_MODE_DATA_START = 4;
-  private static final int DATA_COUNT =
+  private static final int ITEM_FACE_MODE_DATA_START =
     FACE_MODE_DATA_START + FACE_MODE_COUNT;
+  private static final int UPGRADE_DATA_START =
+    ITEM_FACE_MODE_DATA_START + FACE_MODE_COUNT;
+  private static final int DATA_COUNT =
+    UPGRADE_DATA_START + UPGRADE_DATA_COUNT;
 
   private final AlloyingMachineEnhancedBlockEntity blockEntity;
   private final long capacity;
   private final ContainerData data;
   private final boolean clientSide;
   private final EnergyFaceMenuHelper faceMenuHelper;
+  private final MachineUpgradeMenuHelper upgradeMenuHelper;
   private int energyLow;
   private int energyHigh;
   private int progress;
@@ -97,8 +105,11 @@ public class AlloyingMachineEnhancedMenu
     this.clientSide = playerInventory.player.level().isClientSide;
     this.faceMenuHelper = new EnergyFaceMenuHelper(
       blockEntity,
-      EnergyFaceMode.INPUT
+      EnergyFaceMode.INPUT,
+      blockEntity,
+      EnergyFaceMode.INPUT_OUTPUT
     );
+    this.upgradeMenuHelper = new MachineUpgradeMenuHelper(blockEntity);
 
     if (blockEntity != null) {
       long stored = blockEntity.getEnergyStoredLong();
@@ -122,6 +133,20 @@ public class AlloyingMachineEnhancedMenu
           }
           if (index == PROGRESS_INDEX) {
             return clientSide ? progress : blockEntity.getProgress();
+          }
+          if (index >= UPGRADE_DATA_START) {
+            return upgradeMenuHelper.getData(
+              index - UPGRADE_DATA_START,
+              clientSide,
+              blockEntity
+            );
+          }
+          if (index >= ITEM_FACE_MODE_DATA_START) {
+            return faceMenuHelper.getItemData(
+              index - ITEM_FACE_MODE_DATA_START,
+              clientSide,
+              blockEntity
+            );
           }
           if (index >= FACE_MODE_DATA_START) {
             return faceMenuHelper.getData(
@@ -149,6 +174,13 @@ public class AlloyingMachineEnhancedMenu
             }
           } else if (index == PROGRESS_INDEX) {
             progress = value;
+          } else if (index >= UPGRADE_DATA_START) {
+            upgradeMenuHelper.setData(index - UPGRADE_DATA_START, value);
+          } else if (index >= ITEM_FACE_MODE_DATA_START) {
+            faceMenuHelper.setItemData(
+              index - ITEM_FACE_MODE_DATA_START,
+              value
+            );
           } else if (index >= FACE_MODE_DATA_START) {
             faceMenuHelper.setData(index - FACE_MODE_DATA_START, value);
           } else {
@@ -220,6 +252,7 @@ public class AlloyingMachineEnhancedMenu
       );
     }
 
+    this.upgradeMenuHelper.addSlots(this::addSlot);
     addDataSlots(this.data);
   }
 
@@ -264,6 +297,11 @@ public class AlloyingMachineEnhancedMenu
   }
 
   @Override
+  public List<FaceConfigCategory> getSupportedFaceCategories() {
+    return List.of(FaceConfigCategory.ENERGY, FaceConfigCategory.ITEM);
+  }
+
+  @Override
   public EnergyFaceMode getFaceMode(EnergyRelativeFace face) {
     return this.faceMenuHelper.getFaceMode(
       this.data,
@@ -273,12 +311,55 @@ public class AlloyingMachineEnhancedMenu
   }
 
   @Override
+  public EnergyFaceMode getFaceMode(
+    FaceConfigCategory category,
+    EnergyRelativeFace face
+  ) {
+    if (category == FaceConfigCategory.ITEM) {
+      return this.faceMenuHelper.getItemFaceMode(
+        this.data,
+        ITEM_FACE_MODE_DATA_START,
+        face
+      );
+    }
+    return getFaceMode(face);
+  }
+
+  @Override
+  public int getUpgradeCount(MachineUpgradeType type) {
+    return this.upgradeMenuHelper.getUpgradeCount(
+      this.data,
+      UPGRADE_DATA_START,
+      type
+    );
+  }
+
+  @Override
+  public void setUpgradePopupVisible(boolean visible) {
+    this.upgradeMenuHelper.setPopupVisible(visible);
+  }
+
+  @Override
   public boolean clickMenuButton(Player player, int id) {
+    BlockPos pos = this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO;
+    if (
+      this.upgradeMenuHelper.handleExtractButtonClick(
+        player,
+        id,
+        this.blockEntity,
+        pos,
+        stillValid(player),
+        this::broadcastChanges
+      )
+    ) {
+      return true;
+    }
     return this.faceMenuHelper.handleButtonClick(
       player,
       id,
       this.blockEntity,
-      this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,
+      this.blockEntity,
+      pos,
       stillValid(player),
       this::broadcastChanges
     );
@@ -302,8 +383,8 @@ public class AlloyingMachineEnhancedMenu
     ItemStack stack = slot.getItem();
     ItemStack moved = stack.copy();
 
-    if (index < MACHINE_SLOTS) {
-      if (!moveItemStackTo(stack, MACHINE_SLOTS, this.slots.size(), true)) {
+    if (index < MACHINE_SLOTS || index >= MACHINE_SLOTS + 36) {
+      if (!moveItemStackTo(stack, MACHINE_SLOTS, MACHINE_SLOTS + 36, true)) {
         return ItemStack.EMPTY;
       }
     } else {

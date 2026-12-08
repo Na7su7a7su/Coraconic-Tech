@@ -14,7 +14,14 @@ import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyFaceModeHolder;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
+import aestastel.coraconic.common.item.ItemFaceConfigurable;
+import aestastel.coraconic.common.item.ItemFaceModeHolder;
+import aestastel.coraconic.common.item.ItemFaceTransfer;
 import aestastel.coraconic.common.machine.SmeltingMetallurgyMachineProfile;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.menu.SmeltingMetallurgyMachineMenu;
 import aestastel.coraconic.common.recipe.RecipeProcessState;
 import net.minecraft.core.BlockPos;
@@ -40,6 +47,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,7 +63,12 @@ import org.jetbrains.annotations.Nullable;
  */
 public class SmeltingMetallurgyMachineBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider, EnergyFaceConfigurable
+  implements
+    Container,
+    MenuProvider,
+    EnergyFaceConfigurable,
+    ItemFaceConfigurable,
+    MachineUpgradeConfigurable
 {
 
   public static final int INPUT_SLOT = 0;
@@ -67,6 +80,8 @@ public class SmeltingMetallurgyMachineBlockEntity
   private final SmeltingMetallurgyMachineProfile profile;
   private final ModEnergyStorage energyStorage;
   private final EnergyFaceModeHolder faceModes;
+  private final ItemFaceModeHolder itemFaceModes;
+  private final MachineUpgradeHolder upgrades;
 
   private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
     @Override
@@ -99,6 +114,27 @@ public class SmeltingMetallurgyMachineBlockEntity
       this.energyStorage,
       this::setChanged
     );
+    this.itemFaceModes = new ItemFaceModeHolder(
+      this,
+      EnergyFaceMode.INPUT_OUTPUT,
+      this.inventory,
+      INPUT_SLOT,
+      1,
+      OUTPUT_SLOT,
+      1,
+      this::setChanged
+    );
+    this.upgrades = new MachineUpgradeHolder(this::onUpgradesChanged);
+  }
+
+  private void onUpgradesChanged() {
+    this.energyStorage.setCapacity(getCapacity());
+    setChanged();
+  }
+
+  @Override
+  public MachineUpgradeHolder getUpgradeHolder() {
+    return this.upgrades;
   }
 
   /** {@return 该机器的固定规格} */
@@ -115,8 +151,19 @@ public class SmeltingMetallurgyMachineBlockEntity
     if (this.level == null || this.level.isClientSide) {
       return;
     }
+    this.upgrades.tryInstallFromSlot();
     processRecipe();
     dischargePowerSlot();
+    ItemFaceTransfer.transferFaces(
+      this.level,
+      this.worldPosition,
+      this,
+      this.inventory,
+      INPUT_SLOT,
+      1,
+      OUTPUT_SLOT,
+      1
+    );
   }
 
   private void processRecipe() {
@@ -129,7 +176,11 @@ public class SmeltingMetallurgyMachineBlockEntity
         this.level,
         RecipeType.SMELTING,
         input,
-        SmeltingRecipe::getCookingTime
+        recipe ->
+          MachineUpgradeTable.effectiveProcessTime(
+            recipe.getCookingTime(),
+            this.upgrades.getCount(MachineUpgradeType.SPEED)
+          )
       );
     }
 
@@ -151,7 +202,10 @@ public class SmeltingMetallurgyMachineBlockEntity
       }
       this.processState.select(
         holder,
-        holder.value().getCookingTime()
+        MachineUpgradeTable.effectiveProcessTime(
+          holder.value().getCookingTime(),
+          this.upgrades.getCount(MachineUpgradeType.SPEED)
+        )
       );
       setChanged();
     }
@@ -165,7 +219,10 @@ public class SmeltingMetallurgyMachineBlockEntity
       return;
     }
 
-    int energyPerTick = this.profile.energyPerTick();
+    int energyPerTick = MachineUpgradeTable.effectiveEnergyPerTick(
+      this.profile.energyPerTick(),
+      this.upgrades.getCount(MachineUpgradeType.ENERGY_CONSUMPTION)
+    );
     if (this.energyStorage.getEnergyStoredLong() < energyPerTick) {
       return;
     }
@@ -298,6 +355,23 @@ public class SmeltingMetallurgyMachineBlockEntity
     return this.faceModes.getStorageForSide(side);
   }
 
+  public IItemHandler getItemHandlerForSide(@Nullable Direction side) {
+    return this.itemFaceModes.getHandlerForSide(side);
+  }
+
+  @Override
+  public EnergyFaceMode getRelativeItemFaceMode(EnergyRelativeFace face) {
+    return this.itemFaceModes.get(face);
+  }
+
+  @Override
+  public void setRelativeItemFaceMode(
+    EnergyRelativeFace face,
+    EnergyFaceMode mode
+  ) {
+    this.itemFaceModes.set(face, mode);
+  }
+
   @Override
   public Direction getFacing() {
     return getBlockState()
@@ -333,7 +407,10 @@ public class SmeltingMetallurgyMachineBlockEntity
   }
 
   public long getCapacity() {
-    return this.profile.energyCapacity();
+    return MachineUpgradeTable.effectiveEnergyCapacity(
+      this.profile.energyCapacity(),
+      this.upgrades.getCount(MachineUpgradeType.ENERGY_STORAGE)
+    );
   }
 
   public void setEnergyStored(long value) {
@@ -434,7 +511,9 @@ public class SmeltingMetallurgyMachineBlockEntity
       this.energyStorage.getEnergyStoredLong() <= 0L &&
       isEmpty() &&
       !this.processState.hasProgress() &&
-      !hasNonDefaultFaceModes()
+      !hasNonDefaultFaceModes() &&
+      !this.itemFaceModes.hasNonDefaultModes() &&
+      !this.upgrades.hasNonDefaultState()
     ) {
       return;
     }
@@ -461,6 +540,8 @@ public class SmeltingMetallurgyMachineBlockEntity
     tag.remove("recipe");
     tag.remove("progress");
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
+    tag.remove(ItemFaceModeHolder.TAG_KEY);
+    tag.remove(MachineUpgradeHolder.TAG_KEY);
   }
 
   @Override
@@ -473,6 +554,8 @@ public class SmeltingMetallurgyMachineBlockEntity
     tag.put("inventory", this.inventory.serializeNBT(registries));
     this.processState.saveTo(tag, "recipe", "progress");
     this.faceModes.save(tag);
+    this.itemFaceModes.save(tag);
+    this.upgrades.save(tag, registries);
   }
 
   @Override
@@ -481,11 +564,10 @@ public class SmeltingMetallurgyMachineBlockEntity
     HolderLookup.Provider registries
   ) {
     super.loadAdditional(tag, registries);
+    this.upgrades.load(tag, registries);
+    this.energyStorage.setCapacity(getCapacity());
     this.energyStorage.setEnergyStored(
-      MachineStateSupport.clampEnergy(
-        tag.getLong("energy"),
-        this.profile.energyCapacity()
-      )
+      MachineStateSupport.clampEnergy(tag.getLong("energy"), getCapacity())
     );
     if (tag.contains("inventory")) {
       this.inventory.deserializeNBT(registries, tag.getCompound("inventory"));
@@ -493,5 +575,6 @@ public class SmeltingMetallurgyMachineBlockEntity
     MachineStateSupport.sanitizeInventory(this.inventory, SLOT_COUNT);
     this.processState.loadFrom(tag, "recipe", "progress");
     this.faceModes.load(tag);
+    this.itemFaceModes.load(tag);
   }
 }

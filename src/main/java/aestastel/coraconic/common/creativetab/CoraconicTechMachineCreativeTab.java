@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.creativetab;
 
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.item.ModItems;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -85,6 +86,11 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_ENHANCED.get());
           output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_ASCENDANT.get());
           output.accept(ModBlocks.GEOMAGNETIC_GENERATOR_SUPERIOR.get());
+
+          // 机器升级插件 / Machine Upgrade Plugins
+          output.accept(ModItems.SPEED_UPGRADE_PLUGIN.get());
+          output.accept(ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get());
+          output.accept(ModItems.ENERGY_CONSUMPTION_UPGRADE_PLUGIN.get());
         })
         .build()
     );

@@ -31,7 +31,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  */
 public class ModEnergyStorage implements IEnergyStorage {
 
-  private final long capacity;
+  private long capacity;
   private final long maxReceive;
   private final long maxExtract;
   private final Runnable onChanged;
@@ -142,6 +142,19 @@ public class ModEnergyStorage implements IEnergyStorage {
   /** {@return 最大容量（long，完整值）} */
   public long getCapacityLong() {
     return this.capacity;
+  }
+
+  /** 动态调整最大容量（例如能量存储插件数量变化时），超出部分自动截断。 */
+  public void setCapacity(long newCapacity) {
+    long clampedCapacity = Math.max(0L, newCapacity);
+    if (this.capacity == clampedCapacity) {
+      return;
+    }
+    this.capacity = clampedCapacity;
+    if (this.energy > this.capacity) {
+      this.energy = this.capacity;
+    }
+    this.onChanged.run();
   }
 
   /**

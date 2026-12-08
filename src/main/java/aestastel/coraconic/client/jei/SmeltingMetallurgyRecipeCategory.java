@@ -87,11 +87,8 @@ public final class SmeltingMetallurgyRecipeCategory
     double mouseX,
     double mouseY
   ) {
-    int arrowY = INPUT_Y + 6;
-    graphics.fill(72, arrowY + 3, 91, arrowY + 5, 0xFF555555);
-    graphics.fill(89, arrowY, 91, arrowY + 8, 0xFF555555);
-
     SmeltingRecipe recipe = holder.value();
+    JeiProgressArrow.draw(graphics, 72, INPUT_Y, recipe.getCookingTime());
     var font = Minecraft.getInstance().font;
     graphics.drawString(
       font,

@@ -28,6 +28,7 @@ import java.util.List;
 public interface EnergyFaceMenu {
 
   int FACE_MODE_COUNT = EnergyRelativeFace.COUNT;
+  int ITEM_BUTTON_OFFSET = FACE_MODE_COUNT * 2;
 
   /** {@return 当前客户端同步到的指定相对面模式} */
   EnergyFaceMode getFaceMode(EnergyRelativeFace face);
@@ -65,6 +66,9 @@ public interface EnergyFaceMenu {
     EnergyRelativeFace face,
     boolean reverse
   ) {
+    if (category == FaceConfigCategory.ITEM) {
+      return ITEM_BUTTON_OFFSET + face.ordinal() + (reverse ? FACE_MODE_COUNT : 0);
+    }
     return faceModeButtonId(face, reverse);
   }
 }

@@ -11,6 +11,7 @@ package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.HoeItem;
@@ -541,6 +542,27 @@ public class ModItems {
       new FluidStorageUnitCreativeItem(
         ModBlocks.FLUID_STORAGE_UNIT_CREATIVE.get(),
         new Item.Properties()
+      )
+    );
+  public static final DeferredItem<MachineUpgradeItem> SPEED_UPGRADE_PLUGIN =
+    ITEMS.register("speed_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.SPEED,
+        new Item.Properties().stacksTo(8)
+      )
+    );
+  public static final DeferredItem<MachineUpgradeItem> ENERGY_STORAGE_UPGRADE_PLUGIN =
+    ITEMS.register("energy_storage_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.ENERGY_STORAGE,
+        new Item.Properties().stacksTo(8)
+      )
+    );
+  public static final DeferredItem<MachineUpgradeItem> ENERGY_CONSUMPTION_UPGRADE_PLUGIN =
+    ITEMS.register("energy_consumption_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.ENERGY_CONSUMPTION,
+        new Item.Properties().stacksTo(8)
       )
     );
 

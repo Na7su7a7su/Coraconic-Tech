@@ -16,6 +16,7 @@ import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity;
 import aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity;
 import aestastel.coraconic.common.blockentity.CircuitEtchingMachineBlockEntity;
+import aestastel.coraconic.common.blockentity.CrushingMachineBlockEntity;
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitBlockEntity;
 import aestastel.coraconic.common.blockentity.EnergyStorageUnitCreativeBlockEntity;
 import aestastel.coraconic.common.blockentity.FluidStorageUnitBlockEntity;
@@ -27,11 +28,15 @@ import aestastel.coraconic.common.blockentity.ResonanceCrystallizingMachineBlock
 import aestastel.coraconic.common.blockentity.SolarGeneratorBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.energy.FaceConfigCategory;
 import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.TieredMachine;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.menu.ItemStorageUnitMenu;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput;
@@ -60,6 +65,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -1515,6 +1521,230 @@ public final class MachineTierGameTests {
         center.getFluidAmount() == 0 &&
         asc.getFluid().is(Fluids.LAVA),
       "Fluid priority must fall back to highest compatible tier when top tier holds another fluid"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void machineItemFaceConfigAndTransfer(GameTestHelper helper) {
+    // 1. 被动能力门控：输入/输出/双向/阻断隔离，且保护充电槽
+    BlockPos crusherPos = new BlockPos(1, 0, 1);
+    helper.setBlock(
+      crusherPos,
+      ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get()
+        .defaultBlockState()
+        .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH)
+    );
+    CrushingMachineBlockEntity crusher = helper.getBlockEntity(crusherPos);
+
+    // 默认全面 INPUT_OUTPUT：可插原料、不可插充电槽、可抽成品、不可抽原料
+    IItemHandler upCap = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.ItemHandler.BLOCK,
+        helper.absolutePos(crusherPos),
+        Direction.UP
+      );
+    helper.assertTrue(
+      upCap != null &&
+        upCap.insertItem(CrushingMachineBlockEntity.CHARGE_SLOT, new ItemStack(Items.COAL), false).getCount() == 1 &&
+        upCap.insertItem(CrushingMachineBlockEntity.INPUT_SLOT, new ItemStack(Items.COBBLESTONE, 2), false).isEmpty() &&
+        upCap.extractItem(CrushingMachineBlockEntity.INPUT_SLOT, 1, false).isEmpty(),
+      "Default INPUT_OUTPUT item cap must allow input slot insert, protect charge slot, and reject input extract"
+    );
+
+    // 设置 UP 为 OUTPUT，DOWN 为 INPUT，EAST 为 BLOCKED
+    crusher.setItemFaceMode(Direction.UP, EnergyFaceMode.OUTPUT);
+    crusher.setItemFaceMode(Direction.DOWN, EnergyFaceMode.INPUT);
+    crusher.setItemFaceMode(Direction.EAST, EnergyFaceMode.BLOCKED);
+    crusher.setItem(CrushingMachineBlockEntity.OUTPUT_SLOT, new ItemStack(Items.GRAVEL, 3));
+
+    IItemHandler blockedCap = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.ItemHandler.BLOCK,
+        helper.absolutePos(crusherPos),
+        Direction.EAST
+      );
+    IItemHandler downCap = helper
+      .getLevel()
+      .getCapability(
+        Capabilities.ItemHandler.BLOCK,
+        helper.absolutePos(crusherPos),
+        Direction.DOWN
+      );
+    helper.assertTrue(
+      upCap.insertItem(CrushingMachineBlockEntity.INPUT_SLOT, new ItemStack(Items.COBBLESTONE), false).getCount() == 1 &&
+        upCap.extractItem(CrushingMachineBlockEntity.OUTPUT_SLOT, 1, false).getCount() == 1 &&
+        downCap != null &&
+        downCap.extractItem(CrushingMachineBlockEntity.OUTPUT_SLOT, 1, false).isEmpty() &&
+        blockedCap != null &&
+        blockedCap.insertItem(CrushingMachineBlockEntity.INPUT_SLOT, new ItemStack(Items.COBBLESTONE), false).getCount() == 1 &&
+        blockedCap.extractItem(CrushingMachineBlockEntity.OUTPUT_SLOT, 1, false).isEmpty(),
+      "Item face modes must gate capability insert/extract per side"
+    );
+
+    // 2. 主动推拉：西侧箱子（INPUT）自动抽入原料，北侧箱子（OUTPUT）自动推出成品
+    BlockPos inputChestPos = new BlockPos(0, 0, 1);
+    BlockPos outputChestPos = new BlockPos(1, 0, 0);
+    helper.setBlock(inputChestPos, Blocks.CHEST);
+    helper.setBlock(outputChestPos, Blocks.CHEST);
+    IItemHandler inputChest = helper
+      .getLevel()
+      .getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(inputChestPos), Direction.EAST);
+    IItemHandler outputChest = helper
+      .getLevel()
+      .getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(outputChestPos), Direction.SOUTH);
+    helper.assertTrue(inputChest != null && outputChest != null, "Adjacent chests must expose item handlers");
+    inputChest.insertItem(0, new ItemStack(Items.COBBLESTONE, 4), false);
+
+    crusher.setItemFaceMode(Direction.WEST, EnergyFaceMode.INPUT);
+    crusher.setItemFaceMode(Direction.NORTH, EnergyFaceMode.OUTPUT);
+    crusher.tick();
+
+    helper.assertTrue(
+      crusher.getItem(CrushingMachineBlockEntity.INPUT_SLOT).getCount() == 6 &&
+        inputChest.getStackInSlot(0).isEmpty() &&
+        outputChest.getStackInSlot(0).is(Items.GRAVEL) &&
+        outputChest.getStackInSlot(0).getCount() == 2 &&
+        crusher.getItem(CrushingMachineBlockEntity.OUTPUT_SLOT).isEmpty(),
+      "Working machine must actively pull inputs from INPUT face and push outputs to OUTPUT face"
+    );
+
+    // 3. 热力发电机燃料槽：主动抽入燃料、拒绝非燃料，并在双向/输出面推出残留空桶
+    BlockPos heatPos = new BlockPos(1, 2, 1);
+    BlockPos fuelChestPos = new BlockPos(0, 2, 1);
+    helper.setBlock(heatPos, ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
+    helper.setBlock(fuelChestPos, Blocks.CHEST);
+    HeatGeneratorBlockEntity heatGen = helper.getBlockEntity(heatPos);
+    IItemHandler fuelChest = helper
+      .getLevel()
+      .getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(fuelChestPos), Direction.EAST);
+    helper.assertTrue(fuelChest != null, "Fuel chest must expose item handler");
+    fuelChest.insertItem(0, new ItemStack(Items.COBBLESTONE, 2), false);
+    fuelChest.insertItem(1, new ItemStack(Items.COAL, 3), false);
+
+    heatGen.setItemFaceMode(Direction.WEST, EnergyFaceMode.INPUT);
+    heatGen.tick();
+    helper.assertTrue(
+      heatGen.getItem(HeatGeneratorBlockEntity.FUEL_SLOT).is(Items.COAL) &&
+        fuelChest.getStackInSlot(0).is(Items.COBBLESTONE),
+      "Heat generator must pull valid fuel into FUEL_SLOT and ignore non-fuel items"
+    );
+
+    // 验证空桶输出
+    heatGen.setItem(HeatGeneratorBlockEntity.FUEL_SLOT, new ItemStack(Items.BUCKET, 1));
+    heatGen.setItemFaceMode(Direction.WEST, EnergyFaceMode.OUTPUT);
+    heatGen.tick();
+    helper.assertTrue(
+      heatGen.getItem(HeatGeneratorBlockEntity.FUEL_SLOT).isEmpty() &&
+        fuelChest.getStackInSlot(1).is(Items.BUCKET),
+      "Heat generator must push empty bucket out of FUEL_SLOT on OUTPUT face"
+    );
+
+    // 4. 验证 NBT 序列化与菜单分栏切换
+    CompoundTag saved = new CompoundTag();
+    crusher.saveAdditional(saved, helper.getLevel().registryAccess());
+    helper.setBlock(new BlockPos(2, 2, 1), ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get());
+    CrushingMachineBlockEntity restored = helper.getBlockEntity(new BlockPos(2, 2, 1));
+    restored.loadAdditional(saved, helper.getLevel().registryAccess());
+    helper.assertTrue(
+      restored.getItemFaceMode(Direction.WEST) == EnergyFaceMode.INPUT &&
+        restored.getItemFaceMode(Direction.EAST) == EnergyFaceMode.BLOCKED,
+      "Item face modes must persist in NBT"
+    );
+
+    var crusherMenu = crusher.createMenu(1, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL).getInventory(), helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
+    helper.assertTrue(
+      crusherMenu.getSupportedFaceCategories().contains(FaceConfigCategory.ENERGY) &&
+        crusherMenu.getSupportedFaceCategories().contains(FaceConfigCategory.ITEM),
+      "Working machine menu must expose ENERGY and ITEM face config categories"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void machineUpgradePluginSystem(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 0, 1);
+    helper.setBlock(pos, ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get());
+    CrushingMachineBlockEntity crusher = helper.getBlockEntity(pos);
+    MachineUpgradeHolder upgrades = crusher.getUpgradeHolder();
+
+    // 1. 放入加装槽后自动消耗安装并增加计数
+    upgrades
+      .getSlots()
+      .setStackInSlot(
+        MachineUpgradeHolder.INSTALL_SLOT,
+        new ItemStack(ModItems.SPEED_UPGRADE_PLUGIN.get(), 3)
+      );
+    helper.assertTrue(
+      crusher.getUpgradeCount(MachineUpgradeType.SPEED) == 3 &&
+        upgrades.getSlots().getStackInSlot(MachineUpgradeHolder.INSTALL_SLOT).isEmpty(),
+      "Placing speed upgrade plugins into install slot must consume them and increment count"
+    );
+
+    // 2. 超过上限时只安装到上限，剩余保留在加装槽
+    upgrades
+      .getSlots()
+      .setStackInSlot(
+        MachineUpgradeHolder.INSTALL_SLOT,
+        new ItemStack(ModItems.SPEED_UPGRADE_PLUGIN.get(), 8)
+      );
+    helper.assertTrue(
+      crusher.getUpgradeCount(MachineUpgradeType.SPEED) ==
+        MachineUpgradeTable.maxCount(MachineUpgradeType.SPEED) &&
+        upgrades.getSlots().getStackInSlot(MachineUpgradeHolder.INSTALL_SLOT).getCount() == 3,
+      "Install slot must cap at max upgrade count and keep overflow items"
+    );
+
+    // 3. 通过菜单按钮取出：减少计数并在取出槽生成对应插件物品
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+    player.setPos(helper.absolutePos(pos).getX() + 0.5D, helper.absolutePos(pos).getY() + 1.0D, helper.absolutePos(pos).getZ() + 0.5D);
+    var menu = crusher.createMenu(1, player.getInventory(), player);
+    boolean clicked = menu.clickMenuButton(
+      player,
+      menu.extractUpgradeButtonId(MachineUpgradeType.SPEED)
+    );
+    helper.assertTrue(
+      clicked &&
+        crusher.getUpgradeCount(MachineUpgradeType.SPEED) == 7 &&
+        upgrades
+          .getSlots()
+          .getStackInSlot(MachineUpgradeHolder.EXTRACT_SLOT)
+          .is(ModItems.SPEED_UPGRADE_PLUGIN.get()) &&
+        upgrades
+          .getSlots()
+          .getStackInSlot(MachineUpgradeHolder.EXTRACT_SLOT)
+          .getCount() ==
+        1,
+      "Extracting upgrade via menu must decrement count and spawn plugin item in extract slot"
+    );
+
+    // 4. 验证 NBT 持久化保留计数与槽位物品
+    CompoundTag saved = new CompoundTag();
+    crusher.saveAdditional(saved, helper.getLevel().registryAccess());
+    BlockPos restoredPos = new BlockPos(2, 0, 1);
+    helper.setBlock(restoredPos, ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get());
+    CrushingMachineBlockEntity restored = helper.getBlockEntity(restoredPos);
+    restored.loadAdditional(saved, helper.getLevel().registryAccess());
+    helper.assertTrue(
+      restored.getUpgradeCount(MachineUpgradeType.SPEED) == 7 &&
+        restored
+          .getUpgradeHolder()
+          .getSlots()
+          .getStackInSlot(MachineUpgradeHolder.EXTRACT_SLOT)
+          .is(ModItems.SPEED_UPGRADE_PLUGIN.get()),
+      "Upgrade counts and extract slot must persist across NBT save/load"
     );
 
     helper.succeed();

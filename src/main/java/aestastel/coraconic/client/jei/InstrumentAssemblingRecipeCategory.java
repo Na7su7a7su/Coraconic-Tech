@@ -39,11 +39,11 @@ public final class InstrumentAssemblingRecipeCategory
   extends AbstractRecipeCategory<RecipeHolder<InstrumentAssemblingRecipe>>
 {
 
-  private static final int WIDTH = 160;
+  private static final int WIDTH = 166;
   private static final int HEIGHT = 64;
   private static final int INPUT_Y = 20;
   private static final int[] INPUT_X = { 8, 30, 52, 74, 96 };
-  private static final int OUTPUT_X = 138;
+  private static final int OUTPUT_X = 144;
 
   public InstrumentAssemblingRecipeCategory(IGuiHelper guiHelper) {
     super(
@@ -94,11 +94,8 @@ public final class InstrumentAssemblingRecipeCategory
     double mouseX,
     double mouseY
   ) {
-    int arrowY = INPUT_Y + 6;
-    graphics.fill(116, arrowY + 3, 135, arrowY + 5, 0xFF555555);
-    graphics.fill(133, arrowY, 135, arrowY + 8, 0xFF555555);
-
     InstrumentAssemblingRecipe recipe = holder.value();
+    JeiProgressArrow.draw(graphics, 115, INPUT_Y, recipe.time());
     var font = Minecraft.getInstance().font;
     graphics.drawString(
       font,

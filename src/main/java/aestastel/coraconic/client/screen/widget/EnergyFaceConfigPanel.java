@@ -111,6 +111,14 @@ public final class EnergyFaceConfigPanel {
     this.containerId = containerId;
   }
 
+  public boolean isOpen() {
+    return this.open;
+  }
+
+  public void close() {
+    this.open = false;
+  }
+
   public void render(
     GuiGraphics graphics,
     int leftPos,
@@ -235,7 +243,7 @@ public final class EnergyFaceConfigPanel {
       }
 
       EnergyFaceMode mode = this.menu.getFaceMode(activeCategory, cell.face());
-      int modeColor = colorFor(mode);
+      int modeColor = colorFor(activeCategory, mode);
 
       graphics.blitSprite(
         hovered ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE,
@@ -245,14 +253,34 @@ public final class EnergyFaceConfigPanel {
         CELL_SIZE
       );
 
-      // 底部 2px 状态色条，清晰区分输入/输出/双向/阻断
-      graphics.fill(
-        cellX + 2,
-        cellY + CELL_SIZE - 4,
-        cellX + CELL_SIZE - 2,
-        cellY + CELL_SIZE - 2,
-        modeColor
-      );
+      // 底部 2px 状态色条：双向模式按输入/输出颜色水平平分，其余模式使用单色
+      int barTop = cellY + CELL_SIZE - 4;
+      int barBottom = cellY + CELL_SIZE - 2;
+      if (mode == EnergyFaceMode.INPUT_OUTPUT) {
+        int barMid = cellX + CELL_SIZE / 2;
+        graphics.fill(
+          cellX + 2,
+          barTop,
+          barMid,
+          barBottom,
+          colorFor(activeCategory, EnergyFaceMode.INPUT)
+        );
+        graphics.fill(
+          barMid,
+          barTop,
+          cellX + CELL_SIZE - 2,
+          barBottom,
+          colorFor(activeCategory, EnergyFaceMode.OUTPUT)
+        );
+      } else {
+        graphics.fill(
+          cellX + 2,
+          barTop,
+          cellX + CELL_SIZE - 2,
+          barBottom,
+          modeColor
+        );
+      }
 
       String faceLabel = Component.translatable(
         cell.face().shortTranslationKey()
@@ -467,7 +495,7 @@ public final class EnergyFaceConfigPanel {
     graphics.drawCenteredString(
       font,
       Component.translatable("gui.coraconic.face_config.button"),
-      x + TOGGLE_WIDTH / 2,
+      x + TOGGLE_WIDTH / 2 + 1,
       y + (TOGGLE_HEIGHT - font.lineHeight) / 2,
       (this.open || hovered) ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
     );
@@ -494,7 +522,7 @@ public final class EnergyFaceConfigPanel {
     graphics.drawCenteredString(
       font,
       "x",
-      x + CLOSE_SIZE / 2,
+      x + CLOSE_SIZE / 2 + 1,
       y + 1,
       hovered ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
     );
@@ -581,11 +609,22 @@ public final class EnergyFaceConfigPanel {
     };
   }
 
-  private static int colorFor(EnergyFaceMode mode) {
+  private static int colorFor(
+    FaceConfigCategory category,
+    EnergyFaceMode mode
+  ) {
     return switch (mode) {
-      case INPUT -> 0xFF4A90E2;
-      case OUTPUT -> 0xFFE67E22;
-      case INPUT_OUTPUT -> 0xFF2ECC71;
+      case INPUT -> switch (category) {
+        case ENERGY -> 0xFFFF0000;
+        case FLUID -> 0xFFB200FF;
+        case ITEM -> 0xFF0094FF;
+      };
+      case OUTPUT -> switch (category) {
+        case ENERGY -> 0xFF4CFF00;
+        case FLUID -> 0xFFFF6A00;
+        case ITEM -> 0xFFFFD700;
+      };
+      case INPUT_OUTPUT -> BUTTON_TEXT_COLOR;
       case BLOCKED -> 0xFF9A9A9A;
     };
   }

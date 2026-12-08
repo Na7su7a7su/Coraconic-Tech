@@ -14,6 +14,8 @@ import aestastel.coraconic.common.blockentity.FuelFluidHelper;
 import aestastel.coraconic.common.blockentity.HeatGeneratorBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.energy.FaceConfigCategory;
+import java.util.List;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
 import net.minecraft.core.BlockPos;
@@ -58,8 +60,10 @@ public class HeatGeneratorMenu
   private static final int MODE_INDEX = 3;
   private static final int LAVA_COUNT_INDEX = 4;
   private static final int FACE_MODE_DATA_START = 5;
-  private static final int DATA_COUNT =
+  private static final int ITEM_FACE_MODE_DATA_START =
     FACE_MODE_DATA_START + FACE_MODE_COUNT;
+  private static final int DATA_COUNT =
+    ITEM_FACE_MODE_DATA_START + FACE_MODE_COUNT;
 
   private final HeatGeneratorBlockEntity blockEntity;
   private final ContainerData data;
@@ -96,7 +100,9 @@ public class HeatGeneratorMenu
     this.clientSide = playerInventory.player.level().isClientSide;
     this.faceMenuHelper = new EnergyFaceMenuHelper(
       blockEntity,
-      EnergyFaceMode.OUTPUT
+      EnergyFaceMode.OUTPUT,
+      blockEntity,
+      EnergyFaceMode.INPUT_OUTPUT
     );
 
     if (blockEntity != null) {
@@ -127,6 +133,13 @@ public class HeatGeneratorMenu
               clientSide ? currentMode : blockEntity.getCurrentMode()
             ).ordinal();
           }
+          if (index >= ITEM_FACE_MODE_DATA_START) {
+            return faceMenuHelper.getItemData(
+              index - ITEM_FACE_MODE_DATA_START,
+              clientSide,
+              blockEntity
+            );
+          }
           if (index >= FACE_MODE_DATA_START) {
             return faceMenuHelper.getData(
               index - FACE_MODE_DATA_START,
@@ -152,6 +165,11 @@ public class HeatGeneratorMenu
             currentGeneration = value;
           } else if (index == MODE_INDEX) {
             currentMode = HeatGeneratorMode.byOrdinal(value);
+          } else if (index >= ITEM_FACE_MODE_DATA_START) {
+            faceMenuHelper.setItemData(
+              index - ITEM_FACE_MODE_DATA_START,
+              value
+            );
           } else if (index >= FACE_MODE_DATA_START) {
             faceMenuHelper.setData(index - FACE_MODE_DATA_START, value);
           } else {
@@ -276,6 +294,11 @@ public class HeatGeneratorMenu
   }
 
   @Override
+  public List<FaceConfigCategory> getSupportedFaceCategories() {
+    return List.of(FaceConfigCategory.ENERGY, FaceConfigCategory.ITEM);
+  }
+
+  @Override
   public EnergyFaceMode getFaceMode(EnergyRelativeFace face) {
     return this.faceMenuHelper.getFaceMode(
       this.data,
@@ -285,10 +308,26 @@ public class HeatGeneratorMenu
   }
 
   @Override
+  public EnergyFaceMode getFaceMode(
+    FaceConfigCategory category,
+    EnergyRelativeFace face
+  ) {
+    if (category == FaceConfigCategory.ITEM) {
+      return this.faceMenuHelper.getItemFaceMode(
+        this.data,
+        ITEM_FACE_MODE_DATA_START,
+        face
+      );
+    }
+    return getFaceMode(face);
+  }
+
+  @Override
   public boolean clickMenuButton(Player player, int id) {
     return this.faceMenuHelper.handleButtonClick(
       player,
       id,
+      this.blockEntity,
       this.blockEntity,
       this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,
       stillValid(player),

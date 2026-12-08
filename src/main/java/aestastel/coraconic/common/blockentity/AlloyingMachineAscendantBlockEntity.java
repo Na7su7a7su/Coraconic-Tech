@@ -14,8 +14,15 @@ import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyFaceModeHolder;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
+import aestastel.coraconic.common.item.ItemFaceConfigurable;
+import aestastel.coraconic.common.item.ItemFaceModeHolder;
+import aestastel.coraconic.common.item.ItemFaceTransfer;
 import aestastel.coraconic.common.machine.AlloyingMachineProfile;
 import aestastel.coraconic.common.machine.MachineProfiles;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.menu.AlloyingMachineAscendantMenu;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import aestastel.coraconic.common.recipe.AlloyingRecipeInput;
@@ -43,6 +50,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,7 +69,12 @@ import org.jetbrains.annotations.Nullable;
  */
 public class AlloyingMachineAscendantBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider, EnergyFaceConfigurable
+  implements
+    Container,
+    MenuProvider,
+    EnergyFaceConfigurable,
+    ItemFaceConfigurable,
+    MachineUpgradeConfigurable
 {
 
   public static final int LINE_COUNT =
@@ -77,6 +90,8 @@ public class AlloyingMachineAscendantBlockEntity
   private final AlloyingMachineProfile profile;
   private final ModEnergyStorage energyStorage;
   private final EnergyFaceModeHolder faceModes;
+  private final ItemFaceModeHolder itemFaceModes;
+  private final MachineUpgradeHolder upgrades;
 
   private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
     @Override
@@ -106,10 +121,31 @@ public class AlloyingMachineAscendantBlockEntity
       this.energyStorage,
       this::setChanged
     );
+    this.itemFaceModes = new ItemFaceModeHolder(
+      this,
+      EnergyFaceMode.INPUT_OUTPUT,
+      this.inventory,
+      0,
+      INPUT_SLOT_COUNT,
+      OUTPUT_SLOT_START,
+      OUTPUT_SLOT_COUNT,
+      this::setChanged
+    );
+    this.upgrades = new MachineUpgradeHolder(this::onUpgradesChanged);
     this.lines = new Line[profile.processingCapacity()];
     for (int index = 0; index < this.lines.length; index++) {
       this.lines[index] = new Line();
     }
+  }
+
+  private void onUpgradesChanged() {
+    this.energyStorage.setCapacity(getCapacity());
+    setChanged();
+  }
+
+  @Override
+  public MachineUpgradeHolder getUpgradeHolder() {
+    return this.upgrades;
   }
 
   /** {@return 该机器的固定规格} */
@@ -127,10 +163,21 @@ public class AlloyingMachineAscendantBlockEntity
     if (this.level == null || this.level.isClientSide) {
       return;
     }
+    this.upgrades.tryInstallFromSlot();
     for (int lineIndex = 0; lineIndex < this.lines.length; lineIndex++) {
       processLine(lineIndex);
     }
     dischargeSlot();
+    ItemFaceTransfer.transferFaces(
+      this.level,
+      this.worldPosition,
+      this,
+      this.inventory,
+      0,
+      INPUT_SLOT_COUNT,
+      OUTPUT_SLOT_START,
+      OUTPUT_SLOT_COUNT
+    );
   }
 
   private void processLine(int lineIndex) {
@@ -145,7 +192,12 @@ public class AlloyingMachineAscendantBlockEntity
         this.level,
         ModRecipes.ALLOYING_TYPE.get(),
         input,
-        recipe -> recipe.time() * this.profile.speedDenominator()
+        recipe ->
+          MachineUpgradeTable.effectiveProcessTime(
+            recipe.time(),
+            this.upgrades.getCount(MachineUpgradeType.SPEED)
+          ) *
+          this.profile.speedDenominator()
       );
     }
 
@@ -167,7 +219,11 @@ public class AlloyingMachineAscendantBlockEntity
       }
       state.select(
         holder,
-        holder.value().time() * this.profile.speedDenominator()
+        MachineUpgradeTable.effectiveProcessTime(
+          holder.value().time(),
+          this.upgrades.getCount(MachineUpgradeType.SPEED)
+        ) *
+          this.profile.speedDenominator()
       );
       setChanged();
     }
@@ -181,10 +237,9 @@ public class AlloyingMachineAscendantBlockEntity
       return;
     }
 
-    int energyPerTick = energyForTick(
-      recipe,
-      state.getProgress(),
-      state.getMaxProgress()
+    int energyPerTick = MachineUpgradeTable.effectiveEnergyPerTick(
+      energyForTick(recipe, state.getProgress(), state.getMaxProgress()),
+      this.upgrades.getCount(MachineUpgradeType.ENERGY_CONSUMPTION)
     );
     if (this.energyStorage.getEnergyStoredLong() < energyPerTick) {
       return;
@@ -357,6 +412,23 @@ public class AlloyingMachineAscendantBlockEntity
     return this.faceModes.getStorageForSide(side);
   }
 
+  public IItemHandler getItemHandlerForSide(@Nullable Direction side) {
+    return this.itemFaceModes.getHandlerForSide(side);
+  }
+
+  @Override
+  public EnergyFaceMode getRelativeItemFaceMode(EnergyRelativeFace face) {
+    return this.itemFaceModes.get(face);
+  }
+
+  @Override
+  public void setRelativeItemFaceMode(
+    EnergyRelativeFace face,
+    EnergyFaceMode mode
+  ) {
+    this.itemFaceModes.set(face, mode);
+  }
+
   @Override
   public Direction getFacing() {
     return getBlockState()
@@ -392,7 +464,10 @@ public class AlloyingMachineAscendantBlockEntity
   }
 
   public long getCapacity() {
-    return this.profile.energyCapacity();
+    return MachineUpgradeTable.effectiveEnergyCapacity(
+      this.profile.energyCapacity(),
+      this.upgrades.getCount(MachineUpgradeType.ENERGY_STORAGE)
+    );
   }
 
   public void setEnergyStored(long value) {
@@ -504,7 +579,9 @@ public class AlloyingMachineAscendantBlockEntity
       this.energyStorage.getEnergyStoredLong() <= 0L &&
       isEmpty() &&
       !hasProgress() &&
-      !hasNonDefaultFaceModes()
+      !hasNonDefaultFaceModes() &&
+      !this.itemFaceModes.hasNonDefaultModes() &&
+      !this.upgrades.hasNonDefaultState()
     ) {
       return;
     }
@@ -533,6 +610,8 @@ public class AlloyingMachineAscendantBlockEntity
       tag.remove("progress" + lineIndex);
     }
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
+    tag.remove(ItemFaceModeHolder.TAG_KEY);
+    tag.remove(MachineUpgradeHolder.TAG_KEY);
   }
 
   @Override
@@ -551,6 +630,8 @@ public class AlloyingMachineAscendantBlockEntity
       );
     }
     this.faceModes.save(tag);
+    this.itemFaceModes.save(tag);
+    this.upgrades.save(tag, registries);
   }
 
   @Override
@@ -559,11 +640,10 @@ public class AlloyingMachineAscendantBlockEntity
     HolderLookup.Provider registries
   ) {
     super.loadAdditional(tag, registries);
+    this.upgrades.load(tag, registries);
+    this.energyStorage.setCapacity(getCapacity());
     this.energyStorage.setEnergyStored(
-      MachineStateSupport.clampEnergy(
-        tag.getLong("energy"),
-        this.profile.energyCapacity()
-      )
+      MachineStateSupport.clampEnergy(tag.getLong("energy"), getCapacity())
     );
     if (tag.contains("inventory")) {
       this.inventory.deserializeNBT(registries, tag.getCompound("inventory"));
@@ -577,6 +657,7 @@ public class AlloyingMachineAscendantBlockEntity
       );
     }
     this.faceModes.load(tag);
+    this.itemFaceModes.load(tag);
   }
 
   private static final class Line {

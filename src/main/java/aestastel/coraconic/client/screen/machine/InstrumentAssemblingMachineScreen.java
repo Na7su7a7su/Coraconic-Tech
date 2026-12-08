@@ -46,11 +46,12 @@ public class InstrumentAssemblingMachineScreen
   private static final int BAR_HEIGHT = 54;
   private static final int ENERGY_COLOR = 0x9A4FD784;
 
-  private static final int PROGRESS_X = 63;
-  private static final int PROGRESS_Y = 42;
-  private static final int PROGRESS_WIDTH = 30;
-  private static final int PROGRESS_HEIGHT = 8;
-  private static final int PROGRESS_COLOR = 0xFF4FD784;
+  private static final ResourceLocation BURN_PROGRESS_SPRITE =
+    ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
+  private static final int PROGRESS_X = 66;
+  private static final int PROGRESS_Y = 38;
+  private static final int PROGRESS_WIDTH = 24;
+  private static final int PROGRESS_HEIGHT = 16;
 
   public InstrumentAssemblingMachineScreen(
     InstrumentAssemblingMachineMenu menu,
@@ -143,12 +144,16 @@ public class InstrumentAssemblingMachineScreen
       PROGRESS_WIDTH * progressRatio
     );
     if (progressFilled > 0) {
-      graphics.fill(
+      graphics.blitSprite(
+        BURN_PROGRESS_SPRITE,
+        PROGRESS_WIDTH,
+        PROGRESS_HEIGHT,
+        0,
+        0,
         progressX,
         progressY,
-        progressX + progressFilled,
-        progressY + PROGRESS_HEIGHT,
-        PROGRESS_COLOR
+        progressFilled,
+        PROGRESS_HEIGHT
       );
     }
   }

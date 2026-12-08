@@ -17,6 +17,9 @@ import aestastel.coraconic.common.energy.EnergyFaceModeHolder;
 import aestastel.coraconic.common.energy.EnergyFaceTransfer;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
+import aestastel.coraconic.common.item.ItemFaceConfigurable;
+import aestastel.coraconic.common.item.ItemFaceModeHolder;
+import aestastel.coraconic.common.item.ItemFaceTransfer;
 import aestastel.coraconic.common.machine.HeatGeneratorProfile;
 import aestastel.coraconic.common.menu.HeatGeneratorMenu;
 import net.minecraft.core.BlockPos;
@@ -45,6 +48,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,7 +64,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class HeatGeneratorBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider, EnergyFaceConfigurable
+  implements Container, MenuProvider, EnergyFaceConfigurable, ItemFaceConfigurable
 {
 
   public static final int OUTPUT_SLOT = 0;
@@ -70,11 +74,17 @@ public class HeatGeneratorBlockEntity
   private final HeatGeneratorProfile profile;
   private final ModEnergyStorage energyStorage;
   private final EnergyFaceModeHolder faceModes;
+  private final ItemFaceModeHolder itemFaceModes;
 
   private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
     @Override
     protected void onContentsChanged(int slot) {
       HeatGeneratorBlockEntity.this.setChanged();
+    }
+
+    @Override
+    public boolean isItemValid(int slot, ItemStack stack) {
+      return slot != FUEL_SLOT || isFuelItem(stack);
     }
   };
 
@@ -103,6 +113,17 @@ public class HeatGeneratorBlockEntity
       this.energyStorage,
       this::setChanged
     );
+    this.itemFaceModes = new ItemFaceModeHolder(
+      this,
+      EnergyFaceMode.INPUT_OUTPUT,
+      this.inventory,
+      FUEL_SLOT,
+      1,
+      0,
+      0,
+      true,
+      this::setChanged
+    );
   }
 
   /** {@return 该机器的固定规格} */
@@ -125,6 +146,17 @@ public class HeatGeneratorBlockEntity
     updateLitState();
     chargeOutputItem();
     transferFaces();
+    ItemFaceTransfer.transferFaces(
+      this.level,
+      this.worldPosition,
+      this,
+      this.inventory,
+      FUEL_SLOT,
+      1,
+      0,
+      0,
+      true
+    );
     setChanged();
   }
 
@@ -384,6 +416,43 @@ public class HeatGeneratorBlockEntity
     return this.faceModes.getStorageForSide(side);
   }
 
+  public IItemHandler getItemHandlerForSide(@Nullable Direction side) {
+    return this.itemFaceModes.getHandlerForSide(side);
+  }
+
+  private static boolean isFuelItem(ItemStack stack) {
+    if (stack.isEmpty()) {
+      return false;
+    }
+    if (stack.getBurnTime(RecipeType.SMELTING) > 0) {
+      return true;
+    }
+    IFluidHandlerItem handler = stack.getCapability(
+      Capabilities.FluidHandler.ITEM
+    );
+    if (handler == null) {
+      return false;
+    }
+    int tank = FuelFluidHelper.findFuelTank(handler);
+    return (
+      tank >= 0 &&
+      FuelFluidHelper.getBurnTime(handler.getFluidInTank(tank)) > 0
+    );
+  }
+
+  @Override
+  public EnergyFaceMode getRelativeItemFaceMode(EnergyRelativeFace face) {
+    return this.itemFaceModes.get(face);
+  }
+
+  @Override
+  public void setRelativeItemFaceMode(
+    EnergyRelativeFace face,
+    EnergyFaceMode mode
+  ) {
+    this.itemFaceModes.set(face, mode);
+  }
+
   @Override
   public Direction getFacing() {
     return getBlockState()
@@ -527,7 +596,8 @@ public class HeatGeneratorBlockEntity
       this.energyStorage.getEnergyStoredLong() <= 0L &&
       this.heat <= 0 &&
       isEmpty() &&
-      !hasNonDefaultFaceModes()
+      !hasNonDefaultFaceModes() &&
+      !this.itemFaceModes.hasNonDefaultModes()
     ) {
       return;
     }
@@ -553,6 +623,7 @@ public class HeatGeneratorBlockEntity
     tag.remove("heat");
     tag.remove("inventory");
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
+    tag.remove(ItemFaceModeHolder.TAG_KEY);
   }
 
   @Override
@@ -565,6 +636,7 @@ public class HeatGeneratorBlockEntity
     tag.putInt("heat", this.heat);
     tag.put("inventory", this.inventory.serializeNBT(registries));
     this.faceModes.save(tag);
+    this.itemFaceModes.save(tag);
   }
 
   @Override
@@ -588,5 +660,6 @@ public class HeatGeneratorBlockEntity
     }
     MachineStateSupport.sanitizeInventory(this.inventory, SLOT_COUNT);
     this.faceModes.load(tag);
+    this.itemFaceModes.load(tag);
   }
 }

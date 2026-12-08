@@ -1,0 +1,128 @@
+/*
+ * Copyright (c) 2026 Aestastel
+ *
+ * This file is part of Coraconic Tech and is licensed under the MIT License.
+ * See the LICENSE file in the project root for the full license text.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+package aestastel.coraconic.common.machine.upgrade;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * 机器插件数值查表（按升级项枚举与已安装数量索引）。
+ *
+ * <p>各数组下标 {@code 0..N} 对应已加装 {@code 0..N} 个该类型插件时的倍率：
+ * <ul>
+ *   <li>{@link MachineUpgradeType#SPEED}：速度倍率（越大耗时越短，实际耗时 = 基础耗时 / 倍率）；</li>
+ *   <li>{@link MachineUpgradeType#ENERGY_STORAGE}：容量倍率（实际容量 = 基础容量 × 倍率）；</li>
+ *   <li>{@link MachineUpgradeType#ENERGY_CONSUMPTION}：能耗倍率（越小越省电，实际能耗 = 基础能耗 × 倍率）。</li>
+ * </ul>
+ *
+ * <p>当前先使用 {@code 1.0D} 无加成占位表，后续设计具体数值时只需直接修改下方数组即可全局生效。
+ *
+ * <p>Lookup table mapping {@link MachineUpgradeType} and installed counts to
+ * runtime performance multipliers. Currently populated with {@code 1.0D}
+ * placeholder entries so tuning only requires editing these tables.
+ */
+public final class MachineUpgradeTable {
+
+  private static final Map<MachineUpgradeType, double[]> MULTIPLIER_TABLES =
+    new EnumMap<>(MachineUpgradeType.class);
+
+  static {
+    // 下标 0..8 对应安装 0..8 个插件时的倍率（当前为 1.0x 占位值，待后续填表）
+    MULTIPLIER_TABLES.put(
+      MachineUpgradeType.SPEED,
+      new double[] { 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D }
+    );
+    MULTIPLIER_TABLES.put(
+      MachineUpgradeType.ENERGY_STORAGE,
+      new double[] { 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D }
+    );
+    MULTIPLIER_TABLES.put(
+      MachineUpgradeType.ENERGY_CONSUMPTION,
+      new double[] { 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D }
+    );
+  }
+
+  private MachineUpgradeTable() {}
+
+  /** {@return 指定升级项允许加装的最大数量} */
+  public static int maxCount(MachineUpgradeType type) {
+    double[] table = MULTIPLIER_TABLES.get(type);
+    return table != null && table.length > 0
+      ? table.length - 1
+      : type.defaultMaxCount();
+  }
+
+  /** {@return 指定升级项在已加装 {@code count} 个时的查表倍率} */
+  public static double multiplier(MachineUpgradeType type, int count) {
+    double[] table = MULTIPLIER_TABLES.get(type);
+    if (table == null || table.length == 0) {
+      return 1.0D;
+    }
+    int clamped = Math.max(0, Math.min(count, table.length - 1));
+    return table[clamped];
+  }
+
+  /** {@return 经运行速度插件调整后的实际加工耗时（tick，至少为 1）} */
+  public static int effectiveProcessTime(int baseTime, int speedCount) {
+    if (baseTime <= 0) {
+      return 0;
+    }
+    double speedMult = Math.max(
+      0.01D,
+      multiplier(MachineUpgradeType.SPEED, speedCount)
+    );
+    return Math.max(1, (int) Math.round(baseTime / speedMult));
+  }
+
+  /** {@return 经能量存储插件调整后的实际能量容量（FE，至少为 1）} */
+  public static long effectiveEnergyCapacity(
+    long baseCapacity,
+    int storageCount
+  ) {
+    if (baseCapacity <= 0L) {
+      return 0L;
+    }
+    double storageMult = Math.max(
+      0.01D,
+      multiplier(MachineUpgradeType.ENERGY_STORAGE, storageCount)
+    );
+    return Math.max(1L, Math.round(baseCapacity * storageMult));
+  }
+
+  /** {@return 经能量消耗插件调整后的配方总耗能（FE，至少为 1）} */
+  public static long effectiveEnergyCost(
+    long baseEnergy,
+    int consumptionCount
+  ) {
+    if (baseEnergy <= 0L) {
+      return 0L;
+    }
+    double energyMult = Math.max(
+      0.01D,
+      multiplier(MachineUpgradeType.ENERGY_CONSUMPTION, consumptionCount)
+    );
+    return Math.max(1L, Math.round(baseEnergy * energyMult));
+  }
+
+  /** {@return 经能量消耗插件调整后的每 tick 耗能（FE/t，至少为 1）} */
+  public static int effectiveEnergyPerTick(
+    int baseEnergyPerTick,
+    int consumptionCount
+  ) {
+    if (baseEnergyPerTick <= 0) {
+      return 0;
+    }
+    double energyMult = Math.max(
+      0.01D,
+      multiplier(MachineUpgradeType.ENERGY_CONSUMPTION, consumptionCount)
+    );
+    return Math.max(1, (int) Math.round(baseEnergyPerTick * energyMult));
+  }
+}
