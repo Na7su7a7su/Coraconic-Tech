@@ -19,6 +19,7 @@ import aestastel.coraconic.client.screen.machine.AlloyingMachineEnhancedScreen;
 import aestastel.coraconic.client.screen.machine.CircuitEtchingMachineScreen;
 import aestastel.coraconic.client.screen.machine.CrushingMachineScreen;
 import aestastel.coraconic.client.screen.machine.InstrumentAssemblingMachineScreen;
+import aestastel.coraconic.client.screen.machine.MultiLineProcessingMachineScreen;
 import aestastel.coraconic.client.screen.machine.ResonanceCrystallizingMachineScreen;
 import aestastel.coraconic.client.screen.machine.SmeltingMetallurgyMachineScreen;
 import aestastel.coraconic.client.screen.storage.EnergyStorageUnitScreen;
@@ -215,6 +216,10 @@ public class CoraconicTechClient {
       AlloyingMachineAscendantScreen::new
     );
     event.register(
+      ModMenuType.ALLOYING_MACHINE_SUPERIOR.get(),
+      AlloyingMachineAscendantScreen::new
+    );
+    event.register(
       ModMenuType.RESONANCE_CRYSTALLIZING_MACHINE.get(),
       ResonanceCrystallizingMachineScreen::new
     );
@@ -233,6 +238,10 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.SMELTING_METALLURGY_MACHINE.get(),
       SmeltingMetallurgyMachineScreen::new
+    );
+    event.register(
+      ModMenuType.MULTI_LINE_PROCESSING_MACHINE.get(),
+      MultiLineProcessingMachineScreen::new
     );
   }
 }

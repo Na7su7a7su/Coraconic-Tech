@@ -42,11 +42,14 @@ public final class CoraconicTechMachineCreativeTab {
           // 熔炼冶金仪 / Smelting-Metallurgy Machines
           output.accept(ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get());
           output.accept(ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get());
+          output.accept(ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get());
+          output.accept(ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get());
 
           // 合金仪 / Alloying Machines
           output.accept(ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get());
           output.accept(ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
           output.accept(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get());
+          output.accept(ModBlocks.ALLOYING_MACHINE_SUPERIOR.get());
 
           // 共振晶化仪 / Resonance Crystallizing Machines
           output.accept(
@@ -55,19 +58,34 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(
             ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
           );
+          output.accept(
+            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT.get()
+          );
+          output.accept(
+            ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR.get()
+          );
 
           // 器械组合仪 / Instrument Assembling Machines
           output.accept(
             ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
           );
           output.accept(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get());
+          output.accept(
+            ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT.get()
+          );
+          output.accept(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get());
 
           // 电路蚀刻仪 / Circuit Etching Machines
           output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get());
           output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get());
+          output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT.get());
+          output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get());
 
           // 粉碎仪 / Crushing Machines
           output.accept(ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get());
+          output.accept(ModBlocks.CRUSHING_MACHINE_ENHANCED.get());
+          output.accept(ModBlocks.CRUSHING_MACHINE_ASCENDANT.get());
+          output.accept(ModBlocks.CRUSHING_MACHINE_SUPERIOR.get());
 
           // 热力发电机 / Heat Generators
           output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());

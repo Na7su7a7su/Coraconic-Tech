@@ -77,6 +77,11 @@ public final class ModCapabilities {
     );
     event.registerBlockEntity(
       Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.ALLOYING_MACHINE_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
       ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
     );
@@ -98,6 +103,11 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.ItemHandler.BLOCK,
       ModBlockEntityType.SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
     );
     event.registerBlockEntity(
@@ -159,6 +169,16 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.ALLOYING_MACHINE_ASCENDANT_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.ALLOYING_MACHINE_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(

@@ -59,23 +59,25 @@ public class AlloyingMachineAscendantMenu
   private static final int ENERGY_LOW_INDEX = 0;
   private static final int ENERGY_HIGH_INDEX = 1;
   private static final int PROGRESS_START_INDEX = 2;
-  private static final int MAX_PROGRESS_START_INDEX = 5;
-  private static final int FACE_MODE_DATA_START = 8;
-  private static final int ITEM_FACE_MODE_DATA_START =
-    FACE_MODE_DATA_START + FACE_MODE_COUNT;
-  private static final int UPGRADE_DATA_START =
-    ITEM_FACE_MODE_DATA_START + FACE_MODE_COUNT;
-  private static final int DATA_COUNT =
-    UPGRADE_DATA_START + UPGRADE_DATA_COUNT;
 
   private final AlloyingMachineAscendantBlockEntity blockEntity;
   private final long capacity;
+  private final int lineCount;
+  private final int inputSlots;
+  private final int outputSlotStart;
+  private final int dischargeSlot;
+  private final int machineSlots;
+  private final int maxProgressStartIndex;
+  private final int faceModeDataStart;
+  private final int itemFaceModeDataStart;
+  private final int upgradeDataStart;
+  private final int dataCount;
   private final ContainerData data;
   private final boolean clientSide;
   private final EnergyFaceMenuHelper faceMenuHelper;
   private final MachineUpgradeMenuHelper upgradeMenuHelper;
-  private final int[] progress = new int[LINE_COUNT];
-  private final int[] maxProgress = new int[LINE_COUNT];
+  private final int[] progress;
+  private final int[] maxProgress;
   private int energyLow;
   private int energyHigh;
 
@@ -100,8 +102,43 @@ public class AlloyingMachineAscendantMenu
     AlloyingMachineAscendantBlockEntity blockEntity,
     long capacity
   ) {
-    super(ModMenuType.ALLOYING_MACHINE_ASCENDANT.get(), containerId);
-    checkContainerSize(container, MACHINE_SLOTS);
+    this(
+      blockEntity != null && blockEntity.getLineCount() > LINE_COUNT
+        ? ModMenuType.ALLOYING_MACHINE_SUPERIOR.get()
+        : ModMenuType.ALLOYING_MACHINE_ASCENDANT.get(),
+      containerId,
+      playerInventory,
+      container,
+      blockEntity,
+      capacity,
+      blockEntity != null ? blockEntity.getLineCount() : LINE_COUNT
+    );
+  }
+
+  private AlloyingMachineAscendantMenu(
+    net.minecraft.world.inventory.MenuType<?> menuType,
+    int containerId,
+    Inventory playerInventory,
+    Container container,
+    AlloyingMachineAscendantBlockEntity blockEntity,
+    long capacity,
+    int lineCount
+  ) {
+    super(menuType, containerId);
+    this.lineCount = lineCount;
+    this.inputSlots =
+      lineCount * AlloyingMachineAscendantBlockEntity.INPUTS_PER_LINE;
+    this.outputSlotStart = this.inputSlots;
+    this.dischargeSlot = this.outputSlotStart + lineCount;
+    this.machineSlots = this.dischargeSlot + 1;
+    this.maxProgressStartIndex = PROGRESS_START_INDEX + lineCount;
+    this.faceModeDataStart = this.maxProgressStartIndex + lineCount;
+    this.itemFaceModeDataStart = this.faceModeDataStart + FACE_MODE_COUNT;
+    this.upgradeDataStart = this.itemFaceModeDataStart + FACE_MODE_COUNT;
+    this.dataCount = this.upgradeDataStart + UPGRADE_DATA_COUNT;
+    this.progress = new int[lineCount];
+    this.maxProgress = new int[lineCount];
+    checkContainerSize(container, this.machineSlots);
     this.blockEntity = blockEntity;
     this.capacity = capacity;
     this.clientSide = playerInventory.player.level().isClientSide;
@@ -117,7 +154,7 @@ public class AlloyingMachineAscendantMenu
       long stored = blockEntity.getEnergyStoredLong();
       this.energyLow = (int) stored;
       this.energyHigh = (int) (stored >>> 32);
-      for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
+      for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
         this.progress[lineIndex] = blockEntity.getProgress(lineIndex);
         this.maxProgress[lineIndex] = blockEntity.getMaxProgress(lineIndex);
       }
@@ -137,35 +174,35 @@ public class AlloyingMachineAscendantMenu
           }
           if (
             index >= PROGRESS_START_INDEX &&
-            index < PROGRESS_START_INDEX + LINE_COUNT
+            index < maxProgressStartIndex
           ) {
             int lineIndex = index - PROGRESS_START_INDEX;
             return clientSide
               ? progress[lineIndex]
               : blockEntity.getProgress(lineIndex);
           }
-          if (index >= UPGRADE_DATA_START) {
+          if (index >= upgradeDataStart) {
             return upgradeMenuHelper.getData(
-              index - UPGRADE_DATA_START,
+              index - upgradeDataStart,
               clientSide,
               blockEntity
             );
           }
-          if (index >= ITEM_FACE_MODE_DATA_START) {
+          if (index >= itemFaceModeDataStart) {
             return faceMenuHelper.getItemData(
-              index - ITEM_FACE_MODE_DATA_START,
+              index - itemFaceModeDataStart,
               clientSide,
               blockEntity
             );
           }
-          if (index >= FACE_MODE_DATA_START) {
+          if (index >= faceModeDataStart) {
             return faceMenuHelper.getData(
-              index - FACE_MODE_DATA_START,
+              index - faceModeDataStart,
               clientSide,
               blockEntity
             );
           }
-          int lineIndex = index - MAX_PROGRESS_START_INDEX;
+          int lineIndex = index - maxProgressStartIndex;
           return clientSide
             ? maxProgress[lineIndex]
             : blockEntity.getMaxProgress(lineIndex);
@@ -185,38 +222,44 @@ public class AlloyingMachineAscendantMenu
             }
           } else if (
             index >= PROGRESS_START_INDEX &&
-            index < PROGRESS_START_INDEX + LINE_COUNT
+            index < maxProgressStartIndex
           ) {
             progress[index - PROGRESS_START_INDEX] = value;
           } else if (
-            index >= MAX_PROGRESS_START_INDEX &&
-            index < MAX_PROGRESS_START_INDEX + LINE_COUNT
+            index >= maxProgressStartIndex &&
+            index < faceModeDataStart
           ) {
-            maxProgress[index - MAX_PROGRESS_START_INDEX] = value;
-          } else if (index >= UPGRADE_DATA_START) {
-            upgradeMenuHelper.setData(index - UPGRADE_DATA_START, value);
-          } else if (index >= ITEM_FACE_MODE_DATA_START) {
+            maxProgress[index - maxProgressStartIndex] = value;
+          } else if (index >= upgradeDataStart) {
+            upgradeMenuHelper.setData(index - upgradeDataStart, value);
+          } else if (index >= itemFaceModeDataStart) {
             faceMenuHelper.setItemData(
-              index - ITEM_FACE_MODE_DATA_START,
+              index - itemFaceModeDataStart,
               value
             );
-          } else if (index >= FACE_MODE_DATA_START) {
-            faceMenuHelper.setData(index - FACE_MODE_DATA_START, value);
+          } else if (index >= faceModeDataStart) {
+            faceMenuHelper.setData(index - faceModeDataStart, value);
           }
         }
 
         @Override
         public int getCount() {
-          return DATA_COUNT;
+          return dataCount;
         }
       };
     } else {
-      this.data = new SimpleContainerData(DATA_COUNT);
+      this.data = new SimpleContainerData(this.dataCount);
     }
 
-    for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
+    boolean superior = this.lineCount >= 5;
+    int lineSpacing = superior ? 23 : 28;
+    int dischargeY = superior ? 112 : 74;
+    int playerInventoryY = superior ? 148 : PLAYER_INVENTORY_Y;
+    int hotbarY = superior ? 206 : HOTBAR_Y;
+
+    for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       int inputBase = lineIndex * 3;
-      int rowY = 19 + lineIndex * 28;
+      int rowY = 19 + lineIndex * lineSpacing;
       addSlot(new Slot(container, inputBase, 22, rowY) {
         @Override
         public boolean mayPlace(ItemStack stack) {
@@ -236,7 +279,7 @@ public class AlloyingMachineAscendantMenu
         }
       });
       addSlot(
-        new Slot(container, OUTPUT_SLOT_START + lineIndex, 118, rowY) {
+        new Slot(container, this.outputSlotStart + lineIndex, 118, rowY) {
           @Override
           public boolean mayPlace(ItemStack stack) {
             return false;
@@ -245,7 +288,7 @@ public class AlloyingMachineAscendantMenu
       );
     }
 
-    addSlot(new Slot(container, DISCHARGE_SLOT, 148, 74) {
+    addSlot(new Slot(container, this.dischargeSlot, 148, dischargeY) {
       @Override
       public boolean mayPlace(ItemStack stack) {
         return canDischarge(stack);
@@ -259,7 +302,7 @@ public class AlloyingMachineAscendantMenu
             playerInventory,
             column + row * 9 + 9,
             8 + column * 18,
-            PLAYER_INVENTORY_Y + row * 18
+            playerInventoryY + row * 18
           )
         );
       }
@@ -271,7 +314,7 @@ public class AlloyingMachineAscendantMenu
           playerInventory,
           column,
           8 + column * 18,
-          HOTBAR_Y
+          hotbarY
         )
       );
     }
@@ -285,6 +328,23 @@ public class AlloyingMachineAscendantMenu
     Inventory playerInventory,
     RegistryFriendlyByteBuf buffer
   ) {
+    return fromNetwork(containerId, playerInventory, buffer, LINE_COUNT);
+  }
+
+  public static AlloyingMachineAscendantMenu fromNetworkSuperior(
+    int containerId,
+    Inventory playerInventory,
+    RegistryFriendlyByteBuf buffer
+  ) {
+    return fromNetwork(containerId, playerInventory, buffer, 5);
+  }
+
+  private static AlloyingMachineAscendantMenu fromNetwork(
+    int containerId,
+    Inventory playerInventory,
+    RegistryFriendlyByteBuf buffer,
+    int defaultLines
+  ) {
     BlockPos pos = buffer.readBlockPos();
     long capacity = buffer.readLong();
     AlloyingMachineAscendantBlockEntity blockEntity =
@@ -292,16 +352,27 @@ public class AlloyingMachineAscendantMenu
         instanceof AlloyingMachineAscendantBlockEntity machine
         ? machine
         : null;
+    int lineCount = blockEntity != null
+      ? blockEntity.getLineCount()
+      : defaultLines;
     Container container = blockEntity != null
       ? blockEntity
-      : new SimpleContainer(MACHINE_SLOTS);
+      : new SimpleContainer(lineCount * 4 + 1);
     return new AlloyingMachineAscendantMenu(
+      lineCount >= 5
+        ? ModMenuType.ALLOYING_MACHINE_SUPERIOR.get()
+        : ModMenuType.ALLOYING_MACHINE_ASCENDANT.get(),
       containerId,
       playerInventory,
       container,
       blockEntity,
-      capacity
+      capacity,
+      lineCount
     );
+  }
+
+  public int getLineCount() {
+    return this.lineCount;
   }
 
   public long getEnergy() {
@@ -320,7 +391,7 @@ public class AlloyingMachineAscendantMenu
   }
 
   public int getMaxProgress(int lineIndex) {
-    return this.data.get(MAX_PROGRESS_START_INDEX + lineIndex);
+    return this.data.get(this.maxProgressStartIndex + lineIndex);
   }
 
   @Override
@@ -332,7 +403,7 @@ public class AlloyingMachineAscendantMenu
   public EnergyFaceMode getFaceMode(EnergyRelativeFace face) {
     return this.faceMenuHelper.getFaceMode(
       this.data,
-      FACE_MODE_DATA_START,
+      this.faceModeDataStart,
       face
     );
   }
@@ -345,7 +416,7 @@ public class AlloyingMachineAscendantMenu
     if (category == FaceConfigCategory.ITEM) {
       return this.faceMenuHelper.getItemFaceMode(
         this.data,
-        ITEM_FACE_MODE_DATA_START,
+        this.itemFaceModeDataStart,
         face
       );
     }
@@ -356,7 +427,7 @@ public class AlloyingMachineAscendantMenu
   public int getUpgradeCount(MachineUpgradeType type) {
     return this.upgradeMenuHelper.getUpgradeCount(
       this.data,
-      UPGRADE_DATA_START,
+      this.upgradeDataStart,
       type
     );
   }
@@ -410,17 +481,29 @@ public class AlloyingMachineAscendantMenu
     ItemStack stack = slot.getItem();
     ItemStack moved = stack.copy();
 
-    if (index < MACHINE_SLOTS || index >= MACHINE_SLOTS + 36) {
-      if (!moveItemStackTo(stack, MACHINE_SLOTS, MACHINE_SLOTS + 36, true)) {
+    if (index < this.machineSlots || index >= this.machineSlots + 36) {
+      if (
+        !moveItemStackTo(
+          stack,
+          this.machineSlots,
+          this.machineSlots + 36,
+          true
+        )
+      ) {
         return ItemStack.EMPTY;
       }
     } else {
       boolean movedToDischarge =
         canDischarge(stack) &&
-        moveItemStackTo(stack, DISCHARGE_SLOT, DISCHARGE_SLOT + 1, false);
+        moveItemStackTo(
+          stack,
+          this.dischargeSlot,
+          this.dischargeSlot + 1,
+          false
+        );
       if (
         !movedToDischarge &&
-        !moveItemStackTo(stack, 0, INPUT_SLOTS, false)
+        !moveItemStackTo(stack, 0, this.inputSlots, false)
       ) {
         return ItemStack.EMPTY;
       }

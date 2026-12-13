@@ -223,8 +223,19 @@ public record CircuitEtchingRecipe(
    * matching, preventing the two phases from choosing different items.
    */
   public void consume(Container container) {
+    consume(container, 0);
+  }
+
+  /**
+   * 从指定起始下标开始的连续五个原料槽扣除本配方所需的物品。
+   *
+   * <p>Consumes this recipe's ingredients from five consecutive input slots
+   * starting at {@code startSlot}.
+   */
+  public void consume(Container container, int startSlot) {
     List<ItemStack> stacks = new ArrayList<>(5);
-    for (int slot = 0; slot < 5; slot++) {
+    for (int offset = 0; offset < 5; offset++) {
+      int slot = startSlot + offset;
       stacks.add(
         slot < container.getContainerSize()
           ? container.getItem(slot)
@@ -237,13 +248,13 @@ public record CircuitEtchingRecipe(
       return;
     }
 
-    for (int slot = 0; slot < 5; slot++) {
+    for (int offset = 0; offset < 5; offset++) {
       int amount = 0;
       for (int index = 0; index < this.ingredients.size(); index++) {
-        amount += allocation[slot][index];
+        amount += allocation[offset][index];
       }
       if (amount > 0) {
-        container.removeItem(slot, amount);
+        container.removeItem(startSlot + offset, amount);
       }
     }
   }

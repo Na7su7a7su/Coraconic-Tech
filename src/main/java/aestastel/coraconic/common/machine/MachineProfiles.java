@@ -50,6 +50,16 @@ public final class MachineProfiles {
       5
     );
 
+  public static final AlloyingMachineProfile ALLOYING_SUPERIOR =
+    new AlloyingMachineProfile(
+      MachineTier.SUPERIOR,
+      4_000_000L,
+      160_000L,
+      5,
+      3,
+      2
+    );
+
   public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_PRIMITIVE =
     new SimpleMachineProfile(
       MachineType.RESONANCE_CRYSTALLIZING,
@@ -72,6 +82,28 @@ public final class MachineProfiles {
       1
     );
 
+  public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_ASCENDANT =
+    new SimpleMachineProfile(
+      MachineType.RESONANCE_CRYSTALLIZING,
+      MachineTier.ASCENDANT,
+      2_080_000L,
+      4_000L,
+      0L,
+      1.2D,
+      3
+    );
+
+  public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_SUPERIOR =
+    new SimpleMachineProfile(
+      MachineType.RESONANCE_CRYSTALLIZING,
+      MachineTier.SUPERIOR,
+      8_000_000L,
+      16_000L,
+      0L,
+      1.5D,
+      5
+    );
+
   public static final SmeltingMetallurgyMachineProfile
     SMELTING_METALLURGY_PRIMITIVE = new SmeltingMetallurgyMachineProfile(
       MachineTier.PRIMITIVE,
@@ -85,6 +117,28 @@ public final class MachineProfiles {
       MachineTier.ENHANCED,
       320_000L,
       10_000L,
+      2
+    );
+
+  public static final SmeltingMetallurgyMachineProfile
+    SMELTING_METALLURGY_ASCENDANT = new SmeltingMetallurgyMachineProfile(
+      MachineTier.ASCENDANT,
+      1_040_000L,
+      40_000L,
+      2,
+      3,
+      6,
+      5
+    );
+
+  public static final SmeltingMetallurgyMachineProfile
+    SMELTING_METALLURGY_SUPERIOR = new SmeltingMetallurgyMachineProfile(
+      MachineTier.SUPERIOR,
+      4_000_000L,
+      160_000L,
+      2,
+      5,
+      3,
       2
     );
 
@@ -110,6 +164,28 @@ public final class MachineProfiles {
       1
     );
 
+  public static final SimpleMachineProfile INSTRUMENT_ASSEMBLING_ASCENDANT =
+    new SimpleMachineProfile(
+      MachineType.INSTRUMENT_ASSEMBLING,
+      MachineTier.ASCENDANT,
+      832_000_000L,
+      78_400L,
+      0L,
+      1.2D,
+      3
+    );
+
+  public static final SimpleMachineProfile INSTRUMENT_ASSEMBLING_SUPERIOR =
+    new SimpleMachineProfile(
+      MachineType.INSTRUMENT_ASSEMBLING,
+      MachineTier.SUPERIOR,
+      3_200_000_000L,
+      313_600L,
+      0L,
+      1.5D,
+      5
+    );
+
   public static final SimpleMachineProfile CIRCUIT_ETCHING_PRIMITIVE =
     new SimpleMachineProfile(
       MachineType.CIRCUIT_ETCHING,
@@ -132,6 +208,28 @@ public final class MachineProfiles {
       1
     );
 
+  public static final SimpleMachineProfile CIRCUIT_ETCHING_ASCENDANT =
+    new SimpleMachineProfile(
+      MachineType.CIRCUIT_ETCHING,
+      MachineTier.ASCENDANT,
+      832_000_000L,
+      78_400L,
+      0L,
+      1.2D,
+      3
+    );
+
+  public static final SimpleMachineProfile CIRCUIT_ETCHING_SUPERIOR =
+    new SimpleMachineProfile(
+      MachineType.CIRCUIT_ETCHING,
+      MachineTier.SUPERIOR,
+      3_200_000_000L,
+      313_600L,
+      0L,
+      1.5D,
+      5
+    );
+
   public static final SimpleMachineProfile CRUSHING_PRIMITIVE =
     new SimpleMachineProfile(
       MachineType.CRUSHING,
@@ -141,6 +239,39 @@ public final class MachineProfiles {
       0L,
       1.0D,
       1
+    );
+
+  public static final SimpleMachineProfile CRUSHING_ENHANCED =
+    new SimpleMachineProfile(
+      MachineType.CRUSHING,
+      MachineTier.ENHANCED,
+      320_000L,
+      10_000L,
+      0L,
+      1.0D,
+      1
+    );
+
+  public static final SimpleMachineProfile CRUSHING_ASCENDANT =
+    new SimpleMachineProfile(
+      MachineType.CRUSHING,
+      MachineTier.ASCENDANT,
+      1_040_000L,
+      40_000L,
+      0L,
+      1.2D,
+      3
+    );
+
+  public static final SimpleMachineProfile CRUSHING_SUPERIOR =
+    new SimpleMachineProfile(
+      MachineType.CRUSHING,
+      MachineTier.SUPERIOR,
+      4_000_000L,
+      160_000L,
+      0L,
+      1.5D,
+      5
     );
 
   public static final EnergyStorageUnitProfile ENERGY_STORAGE_PRIMITIVE =

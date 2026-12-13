@@ -91,6 +91,17 @@ public class ModMenuType {
 
   public static final DeferredHolder<
     MenuType<?>,
+    MenuType<AlloyingMachineAscendantMenu>
+  > ALLOYING_MACHINE_SUPERIOR = MENU_TYPES.register(
+    "alloying_machine_superior",
+    () ->
+      IMenuTypeExtension.create(
+        AlloyingMachineAscendantMenu::fromNetworkSuperior
+      )
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
     MenuType<HeatGeneratorMenu>
   > HEAT_GENERATOR = MENU_TYPES.register(
     "heat_generator",
@@ -149,6 +160,17 @@ public class ModMenuType {
     () ->
       IMenuTypeExtension.create(
         CrushingMachineMenu::fromNetwork
+      )
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<MultiLineProcessingMachineMenu>
+  > MULTI_LINE_PROCESSING_MACHINE = MENU_TYPES.register(
+    "multi_line_processing_machine",
+    () ->
+      IMenuTypeExtension.create(
+        MultiLineProcessingMachineMenu::fromNetwork
       )
   );
 

@@ -222,8 +222,34 @@ public final class MachineTierGameTests {
       "Crushing Machine Primitive must expose a profile"
     );
     helper.assertTrue(
+      ModBlocks.CRUSHING_MACHINE_ENHANCED.get() instanceof TieredMachine &&
+        ModBlocks.CRUSHING_MACHINE_ASCENDANT.get() instanceof TieredMachine &&
+        ModBlocks.CRUSHING_MACHINE_SUPERIOR.get() instanceof TieredMachine &&
+        ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get() instanceof
+          TieredMachine &&
+        ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get() instanceof
+          TieredMachine &&
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT.get() instanceof
+          TieredMachine &&
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR.get() instanceof
+          TieredMachine &&
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT.get() instanceof
+          TieredMachine &&
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get() instanceof
+          TieredMachine &&
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT.get() instanceof
+          TieredMachine &&
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get() instanceof
+          TieredMachine,
+      "All working machine tiers must implement TieredMachine"
+    );
+    helper.assertTrue(
       ModBlocks.ALLOYING_MACHINE_ASCENDANT.get() instanceof TieredMachine,
       "Alloying Machine Ascendant must expose a profile"
+    );
+    helper.assertTrue(
+      ModBlocks.ALLOYING_MACHINE_SUPERIOR.get() instanceof TieredMachine,
+      "Alloying Machine Superior must expose a profile"
     );
     helper.assertTrue(
       ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get() instanceof TieredMachine,
@@ -1730,7 +1756,80 @@ public final class MachineTierGameTests {
       "Extracting upgrade via menu must decrement count and spawn plugin item in extract slot"
     );
 
-    // 4. 验证 NBT 持久化保留计数与槽位物品
+    // 4. 验证手持插件必须按住 Shift 对着机器右键才能批量安装（一次安装多个，最多安装 8 个并保留多余）
+    ItemStack handPlugins = new ItemStack(
+      ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get(),
+      5
+    );
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, handPlugins);
+    BlockHitResult machineHit = new BlockHitResult(
+      Vec3.atCenterOf(helper.absolutePos(pos)),
+      Direction.UP,
+      helper.absolutePos(pos),
+      false
+    );
+    player.setShiftKeyDown(false);
+    var nonShiftUse = handPlugins.onItemUseFirst(
+      new net.minecraft.world.item.context.UseOnContext(
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        machineHit
+      )
+    );
+    helper.assertTrue(
+      nonShiftUse == net.minecraft.world.InteractionResult.PASS &&
+        crusher.getUpgradeCount(MachineUpgradeType.ENERGY_STORAGE) == 0 &&
+        handPlugins.getCount() == 5,
+      "Right-clicking machine without Shift must not install upgrade plugins"
+    );
+
+    player.setShiftKeyDown(true);
+    var firstUse = handPlugins.onItemUseFirst(
+      new net.minecraft.world.item.context.UseOnContext(
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        machineHit
+      )
+    );
+    helper.assertTrue(
+      firstUse.consumesAction() &&
+        crusher.getUpgradeCount(MachineUpgradeType.ENERGY_STORAGE) == 5 &&
+        handPlugins.isEmpty(),
+      "Shift-right-clicking machine with 5 upgrade plugins must install all 5 at once"
+    );
+
+    ItemStack overflowHandPlugins = new ItemStack(
+      ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get(),
+      6
+    );
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      overflowHandPlugins
+    );
+    var secondUse = overflowHandPlugins.onItemUseFirst(
+      new net.minecraft.world.item.context.UseOnContext(
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        machineHit
+      )
+    );
+    helper.assertTrue(
+      secondUse.consumesAction() &&
+        crusher.getUpgradeCount(MachineUpgradeType.ENERGY_STORAGE) == 8 &&
+        overflowHandPlugins.getCount() == 3,
+      "Shift-right-clicking machine with 6 more plugins must cap at 8 and leave 3 in hand"
+    );
+    player.setShiftKeyDown(false);
+
+    // 5. 验证数值查表与机器容量倍率生效（8 级速度 24x、8 级容量 10x、8 级能耗 0.1x）
+    helper.assertTrue(
+      MachineUpgradeTable.effectiveProcessTime(240, 8) == 10 &&
+        MachineUpgradeTable.effectiveEnergyCapacity(10_000L, 8) == 100_000L &&
+        MachineUpgradeTable.effectiveEnergyPerTick(100, 8) == 10,
+      "Max-level upgrade multipliers must apply 24x speed, 10x capacity, and 0.1x consumption"
+    );
+
+    // 6. 验证 NBT 持久化保留计数与槽位物品
     CompoundTag saved = new CompoundTag();
     crusher.saveAdditional(saved, helper.getLevel().registryAccess());
     BlockPos restoredPos = new BlockPos(2, 0, 1);
@@ -1748,5 +1847,168 @@ public final class MachineTierGameTests {
     );
 
     helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void superiorAlloyingMachineFiveLines(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 0, 1);
+    helper.setBlock(pos, ModBlocks.ALLOYING_MACHINE_SUPERIOR.get());
+    AlloyingMachineAscendantBlockEntity machine = helper.getBlockEntity(pos);
+
+    helper.assertTrue(
+      machine.getLineCount() == 5 &&
+        machine.getSlotCount() == 21 &&
+        machine.getCapacity() == 4_000_000L &&
+        machine.getProfile().processingSpeed() == 1.5D,
+      "Superior alloying machine must expose 5 lines, 21 slots, 4M FE, and 1.5x speed"
+    );
+
+    Player player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    var menu = machine.createMenu(1, player.getInventory(), player);
+    helper.assertTrue(
+      menu.getLineCount() == 5 &&
+        menu.slots.size() == 21 + 36 + 2 &&
+        menu.getSupportedFaceCategories().contains(FaceConfigCategory.ENERGY) &&
+        menu.getSupportedFaceCategories().contains(FaceConfigCategory.ITEM),
+      "Superior alloying menu must expose 5 lines, popup upgrade slots, and ENERGY/ITEM face categories"
+    );
+
+    // 充能并在 5 条产线同时放入熔炼配方（金锭 * 2 + 下界合金碎片 * 4 -> 下界合金锭）
+    machine.setEnergyStored(100_000L);
+    for (int line = 0; line < 5; line++) {
+      int base = line * AlloyingMachineAscendantBlockEntity.INPUTS_PER_LINE;
+      machine.setItem(base, new ItemStack(Items.GOLD_INGOT, 2));
+      machine.setItem(base + 1, new ItemStack(Items.NETHERITE_SCRAP, 4));
+    }
+
+    helper.runAfterDelay(10, () -> {
+      for (int line = 0; line < 5; line++) {
+        ItemStack out = machine.getItem(machine.getOutputSlotStart() + line);
+        helper.assertTrue(
+          out.is(Items.NETHERITE_INGOT) && out.getCount() == 1,
+          "Line " + line + " of superior alloying machine must finish concurrently"
+        );
+      }
+      helper.assertTrue(
+        machine.getEnergyStoredLong() < 100_000L,
+        "Superior alloying machine must consume energy across active lines"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void allWorkingMachineTiersMultiLineProcessing(GameTestHelper helper) {
+    // 1. Crushing Enhanced（1 线 320k FE）与 Crushing Superior（5 线并发 1.5x），间隔摆放避免相邻面自动传输物品
+    BlockPos enhancedPos = new BlockPos(0, 0, 0);
+    helper.setBlock(enhancedPos, ModBlocks.CRUSHING_MACHINE_ENHANCED.get());
+    CrushingMachineBlockEntity crushingEnhanced = helper.getBlockEntity(
+      enhancedPos
+    );
+    helper.assertTrue(
+      crushingEnhanced.getCapacity() == 320_000L &&
+        crushingEnhanced.getProfile().maxEnergyInput() == 10_000L,
+      "Crushing Enhanced must expose 320,000 FE capacity and 10,000 FE/t input"
+    );
+
+    // 2. Crushing Superior（5 线并发 1.5x）
+    BlockPos crushSupPos = new BlockPos(2, 0, 0);
+    helper.setBlock(crushSupPos, ModBlocks.CRUSHING_MACHINE_SUPERIOR.get());
+    aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
+      crushSup = helper.getBlockEntity(crushSupPos);
+    crushSup.setEnergyStored(100_000L);
+    for (int line = 0; line < 5; line++) {
+      crushSup.setItem(line, new ItemStack(Items.COBBLESTONE, 1));
+    }
+
+    // 3. Smelting Ascendant（3 线并发 1.2x）、Resonance Ascendant（3 线）、
+    //    Circuit Etching Superior（5 线）和 Instrument Assembling Superior（5 线）菜单布局验证
+    Player player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    BlockPos smeltAscPos = new BlockPos(0, 0, 2);
+    helper.setBlock(
+      smeltAscPos,
+      ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get()
+    );
+    aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
+      smeltAsc = helper.getBlockEntity(smeltAscPos);
+    smeltAsc.setEnergyStored(100_000L);
+    for (int line = 0; line < 3; line++) {
+      smeltAsc.setItem(line, new ItemStack(Items.COBBLESTONE, 1));
+    }
+
+    BlockPos resAscPos = new BlockPos(2, 0, 2);
+    helper.setBlock(
+      resAscPos,
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT.get()
+    );
+    aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
+      resAsc = helper.getBlockEntity(resAscPos);
+    var resMenu = resAsc.createMenu(2, player.getInventory(), player);
+    helper.assertTrue(
+      resAsc.getLineCount() == 3 &&
+        resAsc.getSlotCount() == 10 &&
+        resMenu.slots.size() == 10 + 36 + 2,
+      "Resonance Crystallizing Ascendant must expose 3 lines (10 slots)"
+    );
+
+    BlockPos circuitSupPos = new BlockPos(1, 1, 1);
+    helper.setBlock(
+      circuitSupPos,
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get()
+    );
+    aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
+      circuitSup = helper.getBlockEntity(circuitSupPos);
+    var circuitMenu = circuitSup.createMenu(3, player.getInventory(), player);
+    helper.assertTrue(
+      circuitSup.getLineCount() == 5 &&
+        circuitSup.getSlotCount() == 31 &&
+        circuitSup.getCapacity() == 3_200_000_000L &&
+        circuitMenu.slots.size() == 31 + 36 + 2,
+      "Circuit Etching Superior must expose 5 lines (31 slots) and 3.2G FE capacity"
+    );
+
+    BlockPos instSupPos = new BlockPos(1, 2, 1);
+    helper.setBlock(
+      instSupPos,
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get()
+    );
+    aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
+      instSup = helper.getBlockEntity(instSupPos);
+    helper.assertTrue(
+      instSup.getLineCount() == 5 &&
+        instSup.getSlotCount() == 31 &&
+        instSup.getProfile().processingSpeed() == 1.5D,
+      "Instrument Assembling Superior must expose 5 lines and 1.5x speed"
+    );
+
+    helper.runAfterDelay(10, () -> {
+      for (int line = 0; line < 5; line++) {
+        ItemStack out = crushSup.getItem(crushSup.getOutputSlotStart() + line);
+        helper.assertTrue(
+          out.is(Items.GRAVEL) && out.getCount() == 1,
+          "Line " + line + " of Crushing Superior must finish concurrently"
+        );
+      }
+      for (int line = 0; line < 3; line++) {
+        helper.assertTrue(
+          smeltAsc.getProgress(line) > 0,
+          "Line " + line + " of Smelting Ascendant must advance concurrently"
+        );
+      }
+      helper.succeed();
+    });
   }
 }

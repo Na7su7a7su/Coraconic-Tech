@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.15a`
-- 最近版本提交：`0.0.15a_A_261208_c`
-- 最后更新：2026-12-08
+- `mod_version`：`0.0.15b`
+- 最近版本提交：`0.0.15b_A_261213_a`
+- 最后更新：2026-12-13
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.15b_A_261213_a`：将全部加工机器扩展至卓越（合金仪、共振晶化仪、熔炼冶金仪、器械组合仪、电路蚀刻仪、粉碎仪），新增跃升 3 线 / 卓越 5 线的通用多线机器框架与对应 GUI；机器升级插件倍率表改为指数成长（速度最高 24×、容量最高 10×、能耗最低 0.1×）；补齐新等级方块、掉落、模型、GUI 与四语名称；版本标记为 `0.0.15b_A_261213_a`。
 - `0.0.15a_A_261208_c`：新增机器升级插件系统（速度、能量存储、能量消耗三种插件，单机最多 8 个；机器 GUI 插件悬浮窗支持安装/取出与 NBT 持久化，倍率查表已预留，当前为 1.0 占位倍率）；新增机器物品面 I/O 配置（按相对面设置物品输入/输出/双向/阻断，并接入面配置弹窗分类标签）；提取 JEI 通用进度箭头并更新机器 GUI 贴图；补充升级系统 GameTest；主版本号提升为 `0.0.15a`。
 - `0.0.14e_A_261208_b`：新增太阳能、地磁与热力发电机全等级器械组合仪合成配方（支持消耗上一级发电机时继承内部能量与相对面配置数据）；重构存储单元双向（`输入/输出`）面传输逻辑，取消相邻单元半数均分并改为优先填满直接相邻的更高等级单元（同级停传、创造单元不参与双向等级排序）；使用 Minecraft 原版风格窗体与按钮贴图重构面配置小窗，支持按机器类型分栏展示与 3×3 展开式六面切换；主版本号提升为 `0.0.14e`。
 - `0.0.14d_A_261208_a`：将 `ResonanceCrystallizingRecipe` 输出迁移为 `ItemStackReference` 并修复生成 AE2 赛特斯石英晶体共振晶化兼容配方；新增强化/跃升/卓越物品、能量与流体存储单元的器械组合仪配方；新增黄昏矿石（`c:ores/dusk`）熔炼/高炉烧制黄昏羽毛配方；更新流体存储单元（初始–创造）方块贴图；主版本号提升为 `0.0.14d`。
@@ -290,14 +291,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.15a`
-- Latest version commit: `0.0.15a_A_261208_c`
-- Last updated: 2026-12-08
+- `mod_version`: `0.0.15b`
+- Latest version commit: `0.0.15b_A_261213_a`
+- Last updated: 2026-12-13
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.15b_A_261213_a`: extended all processing machines to Superior (Alloying, Resonance Crystallizing, Smelting-Metallurgy, Instrument Assembling, Circuit Etching, and Crushing), added a generic Ascendant 3-line / Superior 5-line machine framework with dedicated GUIs; changed machine upgrade multipliers to exponential curves (speed up to 24×, capacity up to 10×, energy use down to 0.1×); added the new tiers' blocks, loot, models, GUIs, and four-language names; version marked as `0.0.15b_A_261213_a`.
 - `0.0.15a_A_261208_c`: added the machine upgrade plugin system (speed, energy storage, and energy consumption plugins, up to 8 per machine, with a floating install/extract panel and NBT persistence; multiplier tables are reserved and currently use 1.0 placeholders); added per-relative-face item I/O configuration for machines (input/output/both/blocked) integrated into the face-config tabs; extracted a shared JEI progress arrow and refreshed machine GUI textures; added upgrade-system GameTests; raised the main mod version to `0.0.15a`.
 - `0.0.14e_A_261208_b`: added Instrument Assembling recipes for all Solar, Geomagnetic, and Heat Generator tiers with `inheritData` NBT/component preservation; replaced storage-unit bidirectional (`INPUT_OUTPUT`) half-balancing with direct-neighbor tier priority filling higher-tier units first (same-tier stops transferring, creative units excluded); refactored the face-configuration popup with vanilla-style panel/tab textures, vanilla `widget/button` sprites, extensible category tabs, and a 3x3 unfolded face grid; raised the main mod version to `0.0.14e`.
 - `0.0.14d_A_261208_a`: migrated `ResonanceCrystallizingRecipe` results to `ItemStackReference` and restored AE2 Certus Quartz Crystal compat recipe generation; added Instrument Assembling recipes for Enhanced, Ascendant, and Superior Item, Energy, and Fluid Storage Units; added smelting/blasting recipes from Dusk Ores (`c:ores/dusk`) to Plume of Dusk; refreshed Fluid Storage Unit block textures (Primitive–Creative); raised the main mod version to `0.0.14d`.

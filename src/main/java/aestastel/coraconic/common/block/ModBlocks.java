@@ -16,6 +16,7 @@ import aestastel.coraconic.common.item.FluidStorageUnitItem;
 import aestastel.coraconic.common.item.ItemStorageUnitItem;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
+import aestastel.coraconic.common.machine.MultiLineMachineKind;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import net.minecraft.world.effect.MobEffects;
@@ -468,6 +469,16 @@ public class ModBlocks {
         MachineProfiles.ALLOYING_ASCENDANT
       )
     );
+  public static final DeferredBlock<Block> ALLOYING_MACHINE_SUPERIOR =
+    registerBlocks("alloying_machine_superior", () ->
+      new AlloyingMachineAscendantBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.ALLOYING_MACHINE_SUPERIOR_ENTITY.get(),
+        MachineProfiles.ALLOYING_SUPERIOR
+      )
+    );
   public static final DeferredBlock<Block> RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE =
     registerBlocks("resonance_crystallizing_machine_primitive", () ->
       new ResonanceCrystallizingMachineBlock(
@@ -486,6 +497,28 @@ public class ModBlocks {
           .sound(SoundType.METAL),
         () -> ModBlockEntityType.RESONANCE_CRYSTALLIZING_MACHINE_ENTITY.get(),
         MachineProfiles.RESONANCE_CRYSTALLIZING_ENHANCED
+      )
+    );
+  public static final DeferredBlock<Block> RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT =
+    registerBlocks("resonance_crystallizing_machine_ascendant", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.RESONANCE_CRYSTALLIZING,
+        MachineProfiles.RESONANCE_CRYSTALLIZING_ASCENDANT
+      )
+    );
+  public static final DeferredBlock<Block> RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR =
+    registerBlocks("resonance_crystallizing_machine_superior", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.RESONANCE_CRYSTALLIZING,
+        MachineProfiles.RESONANCE_CRYSTALLIZING_SUPERIOR
       )
     );
   public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_PRIMITIVE =
@@ -510,6 +543,28 @@ public class ModBlocks {
         MachineProfiles.SMELTING_METALLURGY_ENHANCED
       )
     );
+  public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_ASCENDANT =
+    registerBlocks("smelting_metallurgy_machine_ascendant", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.SMELTING_METALLURGY,
+        MachineProfiles.SMELTING_METALLURGY_ASCENDANT
+      )
+    );
+  public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_SUPERIOR =
+    registerBlocks("smelting_metallurgy_machine_superior", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.SMELTING_METALLURGY,
+        MachineProfiles.SMELTING_METALLURGY_SUPERIOR
+      )
+    );
   public static final DeferredBlock<Block> INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE =
     registerBlocks("instrument_assembling_machine_primitive", () ->
       new InstrumentAssemblingMachineBlock(
@@ -528,6 +583,28 @@ public class ModBlocks {
           .sound(SoundType.METAL),
         () -> ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
         MachineProfiles.INSTRUMENT_ASSEMBLING_ENHANCED
+      )
+    );
+  public static final DeferredBlock<Block> INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT =
+    registerBlocks("instrument_assembling_machine_ascendant", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.INSTRUMENT_ASSEMBLING,
+        MachineProfiles.INSTRUMENT_ASSEMBLING_ASCENDANT
+      )
+    );
+  public static final DeferredBlock<Block> INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR =
+    registerBlocks("instrument_assembling_machine_superior", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.INSTRUMENT_ASSEMBLING,
+        MachineProfiles.INSTRUMENT_ASSEMBLING_SUPERIOR
       )
     );
   public static final DeferredBlock<Block> CIRCUIT_ETCHING_MACHINE_PRIMITIVE =
@@ -550,6 +627,28 @@ public class ModBlocks {
         MachineProfiles.CIRCUIT_ETCHING_ENHANCED
       )
     );
+  public static final DeferredBlock<Block> CIRCUIT_ETCHING_MACHINE_ASCENDANT =
+    registerBlocks("circuit_etching_machine_ascendant", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.CIRCUIT_ETCHING,
+        MachineProfiles.CIRCUIT_ETCHING_ASCENDANT
+      )
+    );
+  public static final DeferredBlock<Block> CIRCUIT_ETCHING_MACHINE_SUPERIOR =
+    registerBlocks("circuit_etching_machine_superior", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.CIRCUIT_ETCHING,
+        MachineProfiles.CIRCUIT_ETCHING_SUPERIOR
+      )
+    );
   public static final DeferredBlock<Block> CRUSHING_MACHINE_PRIMITIVE =
     registerBlocks("crushing_machine_primitive", () ->
       new CrushingMachineBlock(
@@ -558,6 +657,38 @@ public class ModBlocks {
           .sound(SoundType.METAL),
         () -> ModBlockEntityType.CRUSHING_MACHINE_ENTITY.get(),
         MachineProfiles.CRUSHING_PRIMITIVE
+      )
+    );
+  public static final DeferredBlock<Block> CRUSHING_MACHINE_ENHANCED =
+    registerBlocks("crushing_machine_enhanced", () ->
+      new CrushingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.CRUSHING_MACHINE_ENTITY.get(),
+        MachineProfiles.CRUSHING_ENHANCED
+      )
+    );
+  public static final DeferredBlock<Block> CRUSHING_MACHINE_ASCENDANT =
+    registerBlocks("crushing_machine_ascendant", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.CRUSHING,
+        MachineProfiles.CRUSHING_ASCENDANT
+      )
+    );
+  public static final DeferredBlock<Block> CRUSHING_MACHINE_SUPERIOR =
+    registerBlocks("crushing_machine_superior", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.CRUSHING,
+        MachineProfiles.CRUSHING_SUPERIOR
       )
     );
   public static final DeferredBlock<Block> HEAT_GENERATOR_PRIMITIVE =

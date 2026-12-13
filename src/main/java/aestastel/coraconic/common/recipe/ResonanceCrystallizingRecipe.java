@@ -113,10 +113,20 @@ public record ResonanceCrystallizingRecipe(
    * <p>Consumes this recipe's ingredients from the two input slots.
    */
   public void consume(Container container) {
-    int inputSlots = Math.min(2, container.getContainerSize());
+    consume(container, 0);
+  }
+
+  /**
+   * 从指定起始下标开始的连续两个原料槽扣除本配方所需的物品。
+   *
+   * <p>Consumes this recipe's ingredients from two consecutive input slots
+   * starting at {@code startSlot}.
+   */
+  public void consume(Container container, int startSlot) {
+    int inputSlots = Math.min(startSlot + 2, container.getContainerSize());
     for (AlloyingIngredient required : this.ingredients) {
       int remaining = required.count();
-      for (int slot = 0; slot < inputSlots && remaining > 0; slot++) {
+      for (int slot = startSlot; slot < inputSlots && remaining > 0; slot++) {
         ItemStack stack = container.getItem(slot);
         if (stack.isEmpty() || !required.test(stack)) {
           continue;

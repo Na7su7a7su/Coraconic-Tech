@@ -88,17 +88,18 @@ public class AlloyingMachineAscendantBlockEntity
   public static final int MAX_PROGRESS = 100;
 
   private final AlloyingMachineProfile profile;
+  private final int lineCount;
+  private final int inputSlotCount;
+  private final int outputSlotStart;
+  private final int outputSlotCount;
+  private final int dischargeSlot;
+  private final int slotCount;
   private final ModEnergyStorage energyStorage;
   private final EnergyFaceModeHolder faceModes;
   private final ItemFaceModeHolder itemFaceModes;
   private final MachineUpgradeHolder upgrades;
 
-  private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
-    @Override
-    protected void onContentsChanged(int slot) {
-      AlloyingMachineAscendantBlockEntity.this.setChanged();
-    }
-  };
+  private final ItemStackHandler inventory;
 
   private final Line[] lines;
 
@@ -110,6 +111,18 @@ public class AlloyingMachineAscendantBlockEntity
   ) {
     super(type, pos, state);
     this.profile = profile;
+    this.lineCount = profile.processingCapacity();
+    this.inputSlotCount = this.lineCount * INPUTS_PER_LINE;
+    this.outputSlotStart = this.inputSlotCount;
+    this.outputSlotCount = this.lineCount;
+    this.dischargeSlot = this.outputSlotStart + this.outputSlotCount;
+    this.slotCount = this.dischargeSlot + 1;
+    this.inventory = new ItemStackHandler(this.slotCount) {
+      @Override
+      protected void onContentsChanged(int slot) {
+        AlloyingMachineAscendantBlockEntity.this.setChanged();
+      }
+    };
     this.energyStorage = new ModEnergyStorage(
       profile.energyCapacity(),
       profile.maxEnergyInput(),
@@ -126,13 +139,13 @@ public class AlloyingMachineAscendantBlockEntity
       EnergyFaceMode.INPUT_OUTPUT,
       this.inventory,
       0,
-      INPUT_SLOT_COUNT,
-      OUTPUT_SLOT_START,
-      OUTPUT_SLOT_COUNT,
+      this.inputSlotCount,
+      this.outputSlotStart,
+      this.outputSlotCount,
       this::setChanged
     );
     this.upgrades = new MachineUpgradeHolder(this::onUpgradesChanged);
-    this.lines = new Line[profile.processingCapacity()];
+    this.lines = new Line[this.lineCount];
     for (int index = 0; index < this.lines.length; index++) {
       this.lines[index] = new Line();
     }
@@ -146,6 +159,31 @@ public class AlloyingMachineAscendantBlockEntity
   @Override
   public MachineUpgradeHolder getUpgradeHolder() {
     return this.upgrades;
+  }
+
+  /** {@return 该机器的生产线数量} */
+  public int getLineCount() {
+    return this.lineCount;
+  }
+
+  /** {@return 原料槽数量} */
+  public int getInputSlotCount() {
+    return this.inputSlotCount;
+  }
+
+  /** {@return 成品槽起始下标} */
+  public int getOutputSlotStart() {
+    return this.outputSlotStart;
+  }
+
+  /** {@return 放电槽下标} */
+  public int getDischargeSlot() {
+    return this.dischargeSlot;
+  }
+
+  /** {@return 容器总槽位数} */
+  public int getSlotCount() {
+    return this.slotCount;
   }
 
   /** {@return 该机器的固定规格} */
@@ -174,9 +212,9 @@ public class AlloyingMachineAscendantBlockEntity
       this,
       this.inventory,
       0,
-      INPUT_SLOT_COUNT,
-      OUTPUT_SLOT_START,
-      OUTPUT_SLOT_COUNT
+      this.inputSlotCount,
+      this.outputSlotStart,
+      this.outputSlotCount
     );
   }
 
@@ -305,7 +343,7 @@ public class AlloyingMachineAscendantBlockEntity
     }
     ItemStack result = recipe.getResultItem(this.level.registryAccess());
     ItemStack output = this.inventory.getStackInSlot(
-      OUTPUT_SLOT_START + lineIndex
+      this.outputSlotStart + lineIndex
     );
     if (output.isEmpty()) {
       return true;
@@ -329,7 +367,7 @@ public class AlloyingMachineAscendantBlockEntity
       input,
       this.level.registryAccess()
     );
-    int outputSlot = OUTPUT_SLOT_START + lineIndex;
+    int outputSlot = this.outputSlotStart + lineIndex;
     ItemStack output = this.inventory.getStackInSlot(outputSlot);
     if (output.isEmpty()) {
       this.inventory.setStackInSlot(outputSlot, result);
@@ -364,7 +402,7 @@ public class AlloyingMachineAscendantBlockEntity
   }
 
   private void dischargeSlot() {
-    ItemStack stack = this.inventory.getStackInSlot(DISCHARGE_SLOT);
+    ItemStack stack = this.inventory.getStackInSlot(this.dischargeSlot);
     if (stack.isEmpty()) {
       return;
     }
@@ -376,7 +414,7 @@ public class AlloyingMachineAscendantBlockEntity
     }
 
     long space =
-      this.profile.energyCapacity() -
+      getCapacity() -
       this.energyStorage.getEnergyStoredLong();
     if (space <= 0L) {
       return;
@@ -475,14 +513,14 @@ public class AlloyingMachineAscendantBlockEntity
   }
 
   public int getProgress(int lineIndex) {
-    if (lineIndex < 0 || lineIndex >= LINE_COUNT) {
+    if (lineIndex < 0 || lineIndex >= this.lineCount) {
       return 0;
     }
     return this.lines[lineIndex].state.getProgress();
   }
 
   public int getMaxProgress(int lineIndex) {
-    if (lineIndex < 0 || lineIndex >= LINE_COUNT) {
+    if (lineIndex < 0 || lineIndex >= this.lineCount) {
       return MAX_PROGRESS;
     }
     return this.lines[lineIndex].state.getMaxProgress();
@@ -503,12 +541,12 @@ public class AlloyingMachineAscendantBlockEntity
 
   @Override
   public int getContainerSize() {
-    return SLOT_COUNT;
+    return this.slotCount;
   }
 
   @Override
   public boolean isEmpty() {
-    for (int slot = 0; slot < SLOT_COUNT; slot++) {
+    for (int slot = 0; slot < this.slotCount; slot++) {
       if (!this.inventory.getStackInSlot(slot).isEmpty()) {
         return false;
       }
@@ -547,7 +585,7 @@ public class AlloyingMachineAscendantBlockEntity
 
   @Override
   public void clearContent() {
-    for (int slot = 0; slot < SLOT_COUNT; slot++) {
+    for (int slot = 0; slot < this.slotCount; slot++) {
       this.inventory.setStackInSlot(slot, ItemStack.EMPTY);
     }
   }
@@ -605,7 +643,7 @@ public class AlloyingMachineAscendantBlockEntity
   public void removeComponentsFromTag(CompoundTag tag) {
     tag.remove("energy");
     tag.remove("inventory");
-    for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
+    for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       tag.remove("recipe" + lineIndex);
       tag.remove("progress" + lineIndex);
     }
@@ -622,7 +660,7 @@ public class AlloyingMachineAscendantBlockEntity
     super.saveAdditional(tag, registries);
     tag.putLong("energy", this.energyStorage.getEnergyStoredLong());
     tag.put("inventory", this.inventory.serializeNBT(registries));
-    for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
+    for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       this.lines[lineIndex].state.saveTo(
         tag,
         "recipe" + lineIndex,
@@ -648,8 +686,8 @@ public class AlloyingMachineAscendantBlockEntity
     if (tag.contains("inventory")) {
       this.inventory.deserializeNBT(registries, tag.getCompound("inventory"));
     }
-    MachineStateSupport.sanitizeInventory(this.inventory, SLOT_COUNT);
-    for (int lineIndex = 0; lineIndex < LINE_COUNT; lineIndex++) {
+    MachineStateSupport.sanitizeInventory(this.inventory, this.slotCount);
+    for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       this.lines[lineIndex].state.loadFrom(
         tag,
         "recipe" + lineIndex,

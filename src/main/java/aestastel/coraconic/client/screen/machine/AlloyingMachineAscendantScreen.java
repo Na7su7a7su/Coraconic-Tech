@@ -33,25 +33,36 @@ public class AlloyingMachineAscendantScreen
   extends EnergyConfigurableScreen<AlloyingMachineAscendantMenu>
 {
 
-  private static final ResourceLocation TEXTURE =
+  private static final ResourceLocation ASCENDANT_TEXTURE =
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
       "textures/gui/alloying_machine_ascendant.png"
+    );
+  private static final ResourceLocation SUPERIOR_TEXTURE =
+    ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "textures/gui/alloying_machine_superior.png"
     );
 
   private static final int BAR_X = 149;
   private static final int BAR_Y = 17;
   private static final int BAR_WIDTH = 14;
-  private static final int BAR_HEIGHT = 54;
+  private static final int ASCENDANT_BAR_HEIGHT = 54;
+  private static final int SUPERIOR_BAR_HEIGHT = 90;
   private static final int ENERGY_COLOR = 0x9A4FD784;
 
   private static final ResourceLocation BURN_PROGRESS_SPRITE =
     ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
   private static final int PROGRESS_X = 86;
   private static final int PROGRESS_START_Y = 19;
-  private static final int PROGRESS_LINE_SPACING = 28;
+  private static final int ASCENDANT_LINE_SPACING = 28;
+  private static final int SUPERIOR_LINE_SPACING = 23;
   private static final int PROGRESS_WIDTH = 24;
   private static final int PROGRESS_HEIGHT = 16;
+
+  private final ResourceLocation texture;
+  private final int barHeight;
+  private final int progressLineSpacing;
 
   public AlloyingMachineAscendantScreen(
     AlloyingMachineAscendantMenu menu,
@@ -59,8 +70,14 @@ public class AlloyingMachineAscendantScreen
     Component title
   ) {
     super(menu, playerInventory, title);
+    boolean superior = menu.getLineCount() >= 5;
+    this.texture = superior ? SUPERIOR_TEXTURE : ASCENDANT_TEXTURE;
+    this.barHeight = superior ? SUPERIOR_BAR_HEIGHT : ASCENDANT_BAR_HEIGHT;
+    this.progressLineSpacing = superior
+      ? SUPERIOR_LINE_SPACING
+      : ASCENDANT_LINE_SPACING;
     this.imageWidth = 176;
-    this.imageHeight = 192;
+    this.imageHeight = superior ? 230 : 192;
     this.inventoryLabelY = this.imageHeight - 94;
   }
 
@@ -75,7 +92,7 @@ public class AlloyingMachineAscendantScreen
 
     this.renderTooltip(graphics, mouseX, mouseY);
 
-    if (isHovering(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)) {
+    if (isHovering(BAR_X, BAR_Y, BAR_WIDTH, this.barHeight, mouseX, mouseY)) {
       graphics.renderTooltip(
         this.font,
         Component.literal(energyText()),
@@ -95,7 +112,7 @@ public class AlloyingMachineAscendantScreen
     int mouseY
   ) {
     graphics.blit(
-      TEXTURE,
+      this.texture,
       this.leftPos,
       this.topPos,
       0f,
@@ -117,28 +134,28 @@ public class AlloyingMachineAscendantScreen
           1.0D
         );
     int energyFilled = (int) Math.round(
-      (BAR_HEIGHT - 2) * energyRatio
+      (this.barHeight - 2) * energyRatio
     );
     if (energyFilled > 0) {
       graphics.fill(
         energyX,
-        energyY + BAR_HEIGHT - 2 - energyFilled,
+        energyY + this.barHeight - 2 - energyFilled,
         energyX + BAR_WIDTH,
-        energyY + BAR_HEIGHT,
+        energyY + this.barHeight,
         ENERGY_COLOR
       );
     }
 
     for (
       int lineIndex = 0;
-      lineIndex < AlloyingMachineAscendantMenu.LINE_COUNT;
+      lineIndex < menu.getLineCount();
       lineIndex++
     ) {
       int progressX = this.leftPos + PROGRESS_X;
       int progressY =
         this.topPos +
         PROGRESS_START_Y +
-        lineIndex * PROGRESS_LINE_SPACING;
+        lineIndex * this.progressLineSpacing;
       int maxProgress = menu.getMaxProgress(lineIndex);
       double progressRatio = maxProgress <= 0
         ? 0.0D

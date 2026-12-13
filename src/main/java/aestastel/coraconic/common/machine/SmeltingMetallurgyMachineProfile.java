@@ -23,8 +23,20 @@ public record SmeltingMetallurgyMachineProfile(
   MachineTier tier,
   long energyCapacity,
   long maxEnergyInput,
-  int energyPerTick
+  int energyPerTick,
+  int lineCount,
+  int speedNumerator,
+  int speedDenominator
 ) implements MachineProfile {
+
+  public SmeltingMetallurgyMachineProfile(
+    MachineTier tier,
+    long energyCapacity,
+    long maxEnergyInput,
+    int energyPerTick
+  ) {
+    this(tier, energyCapacity, maxEnergyInput, energyPerTick, 1, 1, 1);
+  }
 
   public SmeltingMetallurgyMachineProfile {
     Objects.requireNonNull(tier, "tier");
@@ -43,6 +55,14 @@ public record SmeltingMetallurgyMachineProfile(
         "energyPerTick must not be negative"
       );
     }
+    if (lineCount < 1) {
+      throw new IllegalArgumentException("lineCount must be positive");
+    }
+    if (speedNumerator < 1 || speedDenominator < 1) {
+      throw new IllegalArgumentException(
+        "speed numerator and denominator must be positive"
+      );
+    }
   }
 
   @Override
@@ -57,11 +77,11 @@ public record SmeltingMetallurgyMachineProfile(
 
   @Override
   public double processingSpeed() {
-    return 1.0D;
+    return (double) this.speedNumerator / (double) this.speedDenominator;
   }
 
   @Override
   public int processingCapacity() {
-    return 1;
+    return this.lineCount;
   }
 }

@@ -194,6 +194,10 @@ public class CoraconicJeiPlugin implements IModPlugin {
       ALLOYING_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.ALLOYING_MACHINE_SUPERIOR.get()),
+      ALLOYING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
       new ItemStack(
         ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
       ),
@@ -201,6 +205,16 @@ public class CoraconicJeiPlugin implements IModPlugin {
     );
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()),
+      RESONANCE_CRYSTALLIZING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT.get()
+      ),
+      RESONANCE_CRYSTALLIZING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR.get()),
       RESONANCE_CRYSTALLIZING_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
@@ -212,6 +226,14 @@ public class CoraconicJeiPlugin implements IModPlugin {
       INSTRUMENT_ASSEMBLING_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT.get()),
+      INSTRUMENT_ASSEMBLING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get()),
+      INSTRUMENT_ASSEMBLING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()),
       CIRCUIT_ETCHING_RECIPE_TYPE
     );
@@ -220,7 +242,27 @@ public class CoraconicJeiPlugin implements IModPlugin {
       CIRCUIT_ETCHING_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT.get()),
+      CIRCUIT_ETCHING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get()),
+      CIRCUIT_ETCHING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get()),
+      CRUSHING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.CRUSHING_MACHINE_ENHANCED.get()),
+      CRUSHING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.CRUSHING_MACHINE_ASCENDANT.get()),
+      CRUSHING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.CRUSHING_MACHINE_SUPERIOR.get()),
       CRUSHING_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
@@ -232,11 +274,27 @@ public class CoraconicJeiPlugin implements IModPlugin {
       RecipeTypes.SMELTING
     );
     registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get()),
+      RecipeTypes.SMELTING
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get()),
+      RecipeTypes.SMELTING
+    );
+    registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get()),
       SMELTING_METALLURGY_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()),
+      SMELTING_METALLURGY_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get()),
+      SMELTING_METALLURGY_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get()),
       SMELTING_METALLURGY_RECIPE_TYPE
     );
   }

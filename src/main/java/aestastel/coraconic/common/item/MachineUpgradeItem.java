@@ -9,18 +9,30 @@
 
 package aestastel.coraconic.common.item;
 
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 
 /**
- * 机器升级插件物品：放入工作机器悬浮插件窗口的加装槽后即可消耗并提升对应升级计数。
+ * 机器升级插件物品：可放入工作机器悬浮插件窗口的加装槽，也可手持并按住 Shift
+ * 对着工作机器右键批量安装（单次消耗手中整组，最多安装至该升级项上限 8 个）。
  *
- * <p>Machine upgrade plugin item. Placing it in a working machine's upgrade
- * install slot consumes it and increments the corresponding upgrade count.
+ * <p>Machine upgrade plugin item. Can be placed into a working machine's
+ * install slot or Shift-right-clicked onto a working machine to install
+ * multiple plugins at once, up to the upgrade cap (8).
  */
 public class MachineUpgradeItem extends Item {
 
@@ -37,6 +49,85 @@ public class MachineUpgradeItem extends Item {
   /** {@return 该插件对应的升级项目枚举} */
   public MachineUpgradeType getUpgradeType() {
     return this.upgradeType;
+  }
+
+  @Override
+  public InteractionResult onItemUseFirst(
+    ItemStack stack,
+    UseOnContext context
+  ) {
+    Player player = context.getPlayer();
+    if (player == null || !player.isShiftKeyDown()) {
+      return InteractionResult.PASS;
+    }
+
+    Level level = context.getLevel();
+    BlockPos pos = context.getClickedPos();
+    if (
+      !(level.getBlockEntity(pos) instanceof MachineUpgradeConfigurable machine)
+    ) {
+      return InteractionResult.PASS;
+    }
+
+    if (!level.mayInteract(player, pos)) {
+      return InteractionResult.PASS;
+    }
+    if (level.isClientSide) {
+      return InteractionResult.SUCCESS;
+    }
+
+    Component blockName = level.getBlockState(pos).getBlock().getName();
+    Component upgradeName = Component.translatable(
+      this.upgradeType.translationKey()
+    );
+    int max = MachineUpgradeTable.maxCount(this.upgradeType);
+    int installed = machine
+      .getUpgradeHolder()
+      .tryInstall(this.upgradeType, stack.getCount());
+    int now = machine.getUpgradeCount(this.upgradeType);
+
+    if (installed <= 0) {
+      if (player != null) {
+        player.displayClientMessage(
+          Component.translatable(
+            "message.coraconic.upgrade.already_max",
+            blockName,
+            upgradeName,
+            now,
+            max
+          ).withStyle(ChatFormatting.GRAY),
+          true
+        );
+      }
+      return InteractionResult.CONSUME;
+    }
+
+    if (player == null || !player.hasInfiniteMaterials()) {
+      stack.shrink(installed);
+    }
+
+    level.playSound(
+      null,
+      pos,
+      SoundEvents.ITEM_PICKUP,
+      SoundSource.BLOCKS,
+      0.5F,
+      1.1F
+    );
+    if (player != null) {
+      player.displayClientMessage(
+        Component.translatable(
+          "message.coraconic.upgrade.installed",
+          blockName,
+          installed,
+          upgradeName,
+          now,
+          max
+        ).withStyle(ChatFormatting.GREEN),
+        true
+      );
+    }
+    return InteractionResult.CONSUME;
   }
 
   @Override

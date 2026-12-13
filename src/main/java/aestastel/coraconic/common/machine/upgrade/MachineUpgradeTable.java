@@ -22,11 +22,15 @@ import java.util.Map;
  *   <li>{@link MachineUpgradeType#ENERGY_CONSUMPTION}：能耗倍率（越小越省电，实际能耗 = 基础能耗 × 倍率）。</li>
  * </ul>
  *
- * <p>当前先使用 {@code 1.0D} 无加成占位表，后续设计具体数值时只需直接修改下方数组即可全局生效。
+ * <p>采用经典指数成长曲线（0..8 个插件）：
+ * <ul>
+ *   <li>{@link MachineUpgradeType#SPEED}：按 {@code 24^(n/8)} 成长，满级 8 个为 {@code 24.00x}；</li>
+ *   <li>{@link MachineUpgradeType#ENERGY_STORAGE}：按 {@code 10^(n/8)} 成长，满级 8 个为 {@code 10.00x}；</li>
+ *   <li>{@link MachineUpgradeType#ENERGY_CONSUMPTION}：按 {@code 10^(-n/8)} 递减，满级 8 个为 {@code 0.10x}（省电 90%）。</li>
+ * </ul>
  *
- * <p>Lookup table mapping {@link MachineUpgradeType} and installed counts to
- * runtime performance multipliers. Currently populated with {@code 1.0D}
- * placeholder entries so tuning only requires editing these tables.
+ * <p>Lookup table mapping {@link MachineUpgradeType} and installed counts (0..8)
+ * to exponential runtime performance multipliers.
  */
 public final class MachineUpgradeTable {
 
@@ -34,18 +38,48 @@ public final class MachineUpgradeTable {
     new EnumMap<>(MachineUpgradeType.class);
 
   static {
-    // 下标 0..8 对应安装 0..8 个插件时的倍率（当前为 1.0x 占位值，待后续填表）
+    // 下标 0..8 对应安装 0..8 个插件时的倍率（方案 B 指数成长，速度 8 级上限 24.00x）
     MULTIPLIER_TABLES.put(
       MachineUpgradeType.SPEED,
-      new double[] { 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D }
+      new double[] {
+        1.00D,
+        1.49D,
+        2.21D,
+        3.29D,
+        4.90D,
+        7.29D,
+        10.84D,
+        16.13D,
+        24.00D
+      }
     );
     MULTIPLIER_TABLES.put(
       MachineUpgradeType.ENERGY_STORAGE,
-      new double[] { 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D }
+      new double[] {
+        1.00D,
+        1.33D,
+        1.78D,
+        2.37D,
+        3.16D,
+        4.22D,
+        5.62D,
+        7.50D,
+        10.00D
+      }
     );
     MULTIPLIER_TABLES.put(
       MachineUpgradeType.ENERGY_CONSUMPTION,
-      new double[] { 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D }
+      new double[] {
+        1.00D,
+        0.75D,
+        0.56D,
+        0.42D,
+        0.32D,
+        0.24D,
+        0.18D,
+        0.13D,
+        0.10D
+      }
     );
   }
 

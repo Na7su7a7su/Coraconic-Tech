@@ -159,6 +159,10 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get())
     );
     add(
+      ModBlocks.ALLOYING_MACHINE_SUPERIOR.get(),
+      createBlockEntityDataDrop(ModBlocks.ALLOYING_MACHINE_SUPERIOR.get())
+    );
+    add(
       ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
       createBlockEntityDataDrop(
         ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
@@ -168,6 +172,18 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get(),
       createBlockEntityDataDrop(
         ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
+      )
+    );
+    add(
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT.get()
+      )
+    );
+    add(
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR.get()
       )
     );
     add(
@@ -183,6 +199,18 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       )
     );
     add(
+      ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get()
+      )
+    );
+    add(
+      ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get()
+      )
+    );
+    add(
       ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get(),
       createBlockEntityDataDrop(
         ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
@@ -192,6 +220,18 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get(),
       createBlockEntityDataDrop(
         ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
+      )
+    );
+    add(
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT.get()
+      )
+    );
+    add(
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get()
       )
     );
     add(
@@ -207,8 +247,32 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       )
     );
     add(
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT.get()
+      )
+    );
+    add(
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get()
+      )
+    );
+    add(
       ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get(),
       createBlockEntityDataDrop(ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get())
+    );
+    add(
+      ModBlocks.CRUSHING_MACHINE_ENHANCED.get(),
+      createBlockEntityDataDrop(ModBlocks.CRUSHING_MACHINE_ENHANCED.get())
+    );
+    add(
+      ModBlocks.CRUSHING_MACHINE_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.CRUSHING_MACHINE_ASCENDANT.get())
+    );
+    add(
+      ModBlocks.CRUSHING_MACHINE_SUPERIOR.get(),
+      createBlockEntityDataDrop(ModBlocks.CRUSHING_MACHINE_SUPERIOR.get())
     );
     add(
       ModBlocks.HEAT_GENERATOR_PRIMITIVE.get(),

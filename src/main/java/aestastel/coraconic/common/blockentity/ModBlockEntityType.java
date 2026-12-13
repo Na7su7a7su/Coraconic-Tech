@@ -23,6 +23,7 @@ import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.InstrumentAssemblingMachineBlock;
 import aestastel.coraconic.common.block.ItemStorageUnitBlock;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.MultiLineProcessingMachineBlock;
 import aestastel.coraconic.common.block.ResonanceCrystallizingMachineBlock;
 import aestastel.coraconic.common.block.SmeltingMetallurgyMachineBlock;
 import aestastel.coraconic.common.block.SolarGeneratorBlock;
@@ -330,6 +331,23 @@ public class ModBlockEntityType {
   );
 
   /**
+   * 合金仪 卓越。
+   *
+   * <p>Alloying Machine Superior.
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<AlloyingMachineAscendantBlockEntity>
+  > ALLOYING_MACHINE_SUPERIOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "alloying_machine_superior_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createAlloyingMachineAscendantBlockEntity,
+        ModBlocks.ALLOYING_MACHINE_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /**
    * 共振晶化仪（初始 / 强化）。
    *
    * <p>Resonance Crystallizing Machine (Primitive / Enhanced).
@@ -384,9 +402,9 @@ public class ModBlockEntityType {
   );
 
   /**
-   * 粉碎仪 初始。
+   * 粉碎仪（初始 / 强化）。
    *
-   * <p>Crushing Machine Primitive.
+   * <p>Crushing Machine (Primitive / Enhanced).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -396,7 +414,34 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createCrushingMachineBlockEntity,
-        ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get()
+        ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get(),
+        ModBlocks.CRUSHING_MACHINE_ENHANCED.get()
+      ).build(null)
+  );
+
+  /**
+   * 多线程工作机器（各家族跃升 / 卓越等级）。
+   *
+   * <p>Generic multi-line processing machine block entity (Ascendant / Superior).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<MultiLineProcessingMachineBlockEntity>
+  > MULTI_LINE_PROCESSING_MACHINE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "multi_line_processing_machine_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createMultiLineProcessingMachineBlockEntity,
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT.get(),
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR.get(),
+        ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get(),
+        ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get(),
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT.get(),
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get(),
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT.get(),
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get(),
+        ModBlocks.CRUSHING_MACHINE_ASCENDANT.get(),
+        ModBlocks.CRUSHING_MACHINE_SUPERIOR.get()
       ).build(null)
   );
 
@@ -813,6 +858,27 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for circuit etching machine block entity: " + state
+    );
+  }
+
+  private static MultiLineProcessingMachineBlockEntity createMultiLineProcessingMachineBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (
+      state.getBlock() instanceof MultiLineProcessingMachineBlock machineBlock
+    ) {
+      return new MultiLineProcessingMachineBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.getKind(),
+        machineBlock.machineProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for multi-line processing machine block entity: " +
+        state
     );
   }
 

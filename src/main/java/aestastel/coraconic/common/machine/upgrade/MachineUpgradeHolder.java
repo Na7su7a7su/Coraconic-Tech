@@ -87,6 +87,28 @@ public final class MachineUpgradeHolder {
   }
 
   /**
+   * 尝试直接加装指定数量的插件，返回实际安装的数量（不超过该升级项上限）。
+   *
+   * <p>Attempts to install up to {@code amount} plugins of the given type,
+   * capped by {@link MachineUpgradeTable#maxCount(MachineUpgradeType)}.
+   */
+  public int tryInstall(MachineUpgradeType type, int amount) {
+    if (amount <= 0) {
+      return 0;
+    }
+    int max = MachineUpgradeTable.maxCount(type);
+    int current = this.counts[type.ordinal()];
+    int space = max - current;
+    if (space <= 0) {
+      return 0;
+    }
+    int installed = Math.min(space, amount);
+    this.counts[type.ordinal()] = current + installed;
+    this.onChanged.run();
+    return installed;
+  }
+
+  /**
    * 尝试消耗 {@link #INSTALL_SLOT} 中的插件物品并累加对应升级项计数。
    *
    * <p>若当前升级项已达上限，多余物品保留在加装槽中不消耗。
