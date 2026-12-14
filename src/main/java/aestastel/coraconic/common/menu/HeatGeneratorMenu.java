@@ -62,8 +62,10 @@ public class HeatGeneratorMenu
   private static final int FACE_MODE_DATA_START = 5;
   private static final int ITEM_FACE_MODE_DATA_START =
     FACE_MODE_DATA_START + FACE_MODE_COUNT;
-  private static final int DATA_COUNT =
+  private static final int FLUID_FACE_MODE_DATA_START =
     ITEM_FACE_MODE_DATA_START + FACE_MODE_COUNT;
+  private static final int DATA_COUNT =
+    FLUID_FACE_MODE_DATA_START + FACE_MODE_COUNT;
 
   private final HeatGeneratorBlockEntity blockEntity;
   private final ContainerData data;
@@ -102,7 +104,9 @@ public class HeatGeneratorMenu
       blockEntity,
       EnergyFaceMode.OUTPUT,
       blockEntity,
-      EnergyFaceMode.INPUT_OUTPUT
+      EnergyFaceMode.INPUT_OUTPUT,
+      blockEntity,
+      EnergyFaceMode.INPUT
     );
 
     if (blockEntity != null) {
@@ -132,6 +136,13 @@ public class HeatGeneratorMenu
             return (
               clientSide ? currentMode : blockEntity.getCurrentMode()
             ).ordinal();
+          }
+          if (index >= FLUID_FACE_MODE_DATA_START) {
+            return faceMenuHelper.getFluidData(
+              index - FLUID_FACE_MODE_DATA_START,
+              clientSide,
+              blockEntity
+            );
           }
           if (index >= ITEM_FACE_MODE_DATA_START) {
             return faceMenuHelper.getItemData(
@@ -165,6 +176,11 @@ public class HeatGeneratorMenu
             currentGeneration = value;
           } else if (index == MODE_INDEX) {
             currentMode = HeatGeneratorMode.byOrdinal(value);
+          } else if (index >= FLUID_FACE_MODE_DATA_START) {
+            faceMenuHelper.setFluidData(
+              index - FLUID_FACE_MODE_DATA_START,
+              value
+            );
           } else if (index >= ITEM_FACE_MODE_DATA_START) {
             faceMenuHelper.setItemData(
               index - ITEM_FACE_MODE_DATA_START,
@@ -295,7 +311,11 @@ public class HeatGeneratorMenu
 
   @Override
   public List<FaceConfigCategory> getSupportedFaceCategories() {
-    return List.of(FaceConfigCategory.ENERGY, FaceConfigCategory.ITEM);
+    return List.of(
+      FaceConfigCategory.ENERGY,
+      FaceConfigCategory.ITEM,
+      FaceConfigCategory.FLUID
+    );
   }
 
   @Override
@@ -319,7 +339,28 @@ public class HeatGeneratorMenu
         face
       );
     }
+    if (category == FaceConfigCategory.FLUID) {
+      return this.faceMenuHelper.getFluidFaceMode(
+        this.data,
+        FLUID_FACE_MODE_DATA_START,
+        face
+      );
+    }
     return getFaceMode(face);
+  }
+
+  @Override
+  public int faceModeButtonId(
+    FaceConfigCategory category,
+    EnergyRelativeFace face,
+    boolean reverse
+  ) {
+    if (category == FaceConfigCategory.FLUID) {
+      return (
+        FLUID_BUTTON_OFFSET + face.ordinal() + (reverse ? FACE_MODE_COUNT : 0)
+      );
+    }
+    return EnergyFaceMenu.super.faceModeButtonId(category, face, reverse);
   }
 
   @Override
@@ -327,6 +368,7 @@ public class HeatGeneratorMenu
     return this.faceMenuHelper.handleButtonClick(
       player,
       id,
+      this.blockEntity,
       this.blockEntity,
       this.blockEntity,
       this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO,

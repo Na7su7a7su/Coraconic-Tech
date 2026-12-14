@@ -11,6 +11,7 @@ package aestastel.coraconic.common.fluid;
 
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
+import java.util.function.Function;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -28,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 public final class FluidFaceStorage implements IFluidHandler {
 
   private final IFluidHandler delegate;
-  private final EnergyFaceConfigurable config;
+  private final Function<@Nullable Direction, EnergyFaceMode> modeLookup;
   @Nullable
   private final Direction side;
 
@@ -37,13 +38,29 @@ public final class FluidFaceStorage implements IFluidHandler {
     EnergyFaceConfigurable config,
     @Nullable Direction side
   ) {
+    this(delegate, config::getFaceMode, side);
+  }
+
+  public FluidFaceStorage(
+    IFluidHandler delegate,
+    FluidIOConfigurable config,
+    @Nullable Direction side
+  ) {
+    this(delegate, config::getFluidFaceMode, side);
+  }
+
+  private FluidFaceStorage(
+    IFluidHandler delegate,
+    Function<@Nullable Direction, EnergyFaceMode> modeLookup,
+    @Nullable Direction side
+  ) {
     this.delegate = delegate;
-    this.config = config;
+    this.modeLookup = modeLookup;
     this.side = side;
   }
 
   private EnergyFaceMode mode() {
-    return this.config.getFaceMode(this.side);
+    return this.modeLookup.apply(this.side);
   }
 
   @Override

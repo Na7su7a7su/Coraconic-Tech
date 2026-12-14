@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:block/cube",
   "textures": {
-    "down": "coraconic:block/primitive_machine_bottom",
-    "east": "coraconic:block/primitive_machine_left",
-    "north": "coraconic:block/primitive_resonance_crystallizing_machine_front",
-    "particle": "coraconic:block/primitive_resonance_crystallizing_machine_front",
-    "south": "coraconic:block/primitive_machine_back",
-    "up": "coraconic:block/primitive_machine_top",
-    "west": "coraconic:block/primitive_machine_right"
+    "down": "coraconic:block/ascendant_machine_bottom",
+    "east": "coraconic:block/ascendant_machine_left",
+    "north": "coraconic:block/ascendant_resonance_crystallizing_machine_front",
+    "particle": "coraconic:block/ascendant_resonance_crystallizing_machine_front",
+    "south": "coraconic:block/ascendant_machine_back",
+    "up": "coraconic:block/ascendant_machine_top",
+    "west": "coraconic:block/ascendant_machine_right"
   }
 }

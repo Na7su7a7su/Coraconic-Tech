@@ -310,6 +310,26 @@ public final class ModCapabilities {
       ModBlockEntityType.FLUID_STORAGE_UNIT_CREATIVE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
     );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_PRIMITIVE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_ENHANCED_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_ASCENDANT_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.HEAT_GENERATOR_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_ASCENDANT.get());

@@ -37,6 +37,7 @@ import aestastel.coraconic.common.machine.TieredMachine;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
+import aestastel.coraconic.common.menu.HeatGeneratorMenu;
 import aestastel.coraconic.common.menu.ItemStorageUnitMenu;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput;
@@ -2066,6 +2067,164 @@ public final class MachineTierGameTests {
           netheriteOut.getCount() == 5 &&
           alloy.getEnergyStoredLong() == 10_000L - 5L * 20L,
         "Superior alloying machine with batch plugins must dynamically process 5 available batches using 5x energy"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void heatGeneratorFluidFaceConfigAndConversion(GameTestHelper helper) {
+    BlockPos genPos = new BlockPos(0, 0, 0);
+    helper.setBlock(
+      genPos,
+      ModBlocks.HEAT_GENERATOR_PRIMITIVE
+        .get()
+        .defaultBlockState()
+        .setValue(HeatGeneratorBlock.FACING, Direction.NORTH)
+    );
+    HeatGeneratorBlockEntity generator = helper.getBlockEntity(genPos);
+
+    // 1. 验证菜单支持 ENERGY/ITEM/FLUID 分栏，且 FLUID 仅在 INPUT 与 BLOCKED 间切换
+    Player player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    player.setPos(
+      helper.absolutePos(genPos).getX() + 0.5D,
+      helper.absolutePos(genPos).getY() + 1.0D,
+      helper.absolutePos(genPos).getZ() + 0.5D
+    );
+    HeatGeneratorMenu menu = new HeatGeneratorMenu(
+      1,
+      player.getInventory(),
+      generator
+    );
+    helper.assertTrue(
+      menu.getSupportedFaceCategories().equals(
+        java.util.List.of(
+          FaceConfigCategory.ENERGY,
+          FaceConfigCategory.ITEM,
+          FaceConfigCategory.FLUID
+        )
+      ),
+      "HeatGeneratorMenu must expose ENERGY, ITEM, FLUID tabs"
+    );
+    helper.assertTrue(
+      menu.getFaceMode(FaceConfigCategory.FLUID, EnergyRelativeFace.FRONT) ==
+        EnergyFaceMode.INPUT,
+      "Default fluid face mode on HeatGenerator must be INPUT"
+    );
+    helper.assertTrue(
+      menu.clickMenuButton(
+        player,
+        menu.faceModeButtonId(
+          FaceConfigCategory.FLUID,
+          EnergyRelativeFace.FRONT,
+          false
+        )
+      ) &&
+        generator.getRelativeFluidFaceMode(EnergyRelativeFace.FRONT) ==
+          EnergyFaceMode.BLOCKED,
+      "Cycling FLUID face once from INPUT must switch to BLOCKED"
+    );
+    helper.assertTrue(
+      menu.clickMenuButton(
+        player,
+        menu.faceModeButtonId(
+          FaceConfigCategory.FLUID,
+          EnergyRelativeFace.FRONT,
+          false
+        )
+      ) &&
+        generator.getRelativeFluidFaceMode(EnergyRelativeFace.FRONT) ==
+          EnergyFaceMode.INPUT,
+      "Cycling FLUID face again from BLOCKED must return to INPUT"
+    );
+
+    // 将正面(NORTH)和顶面(UP)分别设为 BLOCKED 和 INPUT 进行能力门控验证
+    generator.setRelativeFluidFaceMode(
+      EnergyRelativeFace.FRONT,
+      EnergyFaceMode.BLOCKED
+    );
+
+    IFluidHandler upFluid = helper.getLevel().getCapability(
+      Capabilities.FluidHandler.BLOCK,
+      helper.absolutePos(genPos),
+      Direction.UP
+    );
+    IFluidHandler northFluid = helper.getLevel().getCapability(
+      Capabilities.FluidHandler.BLOCK,
+      helper.absolutePos(genPos),
+      Direction.NORTH
+    );
+    helper.assertTrue(
+      upFluid != null && northFluid != null,
+      "HeatGenerator must expose FluidHandler capability on all faces"
+    );
+
+    FluidStack water = new FluidStack(Fluids.WATER, 1_000);
+    FluidStack quarterLava = new FluidStack(Fluids.LAVA, 250);
+    helper.assertTrue(
+      !upFluid.isFluidValid(0, water) &&
+        upFluid.fill(water, IFluidHandler.FluidAction.EXECUTE) == 0 &&
+        generator.getHeat() == 0,
+      "INPUT fluid face must reject non-combustible fluids like water"
+    );
+    helper.assertTrue(
+      !northFluid.isFluidValid(0, quarterLava) &&
+        northFluid.fill(quarterLava, IFluidHandler.FluidAction.EXECUTE) == 0,
+      "BLOCKED fluid face must reject even combustible fluids"
+    );
+    helper.assertTrue(
+      upFluid.isFluidValid(0, quarterLava) &&
+        upFluid.fill(quarterLava, IFluidHandler.FluidAction.EXECUTE) == 250 &&
+        generator.getHeat() == 5_000 &&
+        upFluid.getFluidInTank(0).isEmpty(),
+      "250 mB lava must instantly convert to 5000 heat with no internal fluid buffer"
+    );
+
+    // 验证 NBT 持久化保留流体面模式
+    CompoundTag saved = new CompoundTag();
+    generator.saveAdditional(saved, helper.getLevel().registryAccess());
+    generator.setRelativeFluidFaceMode(
+      EnergyRelativeFace.FRONT,
+      EnergyFaceMode.INPUT
+    );
+    generator.loadAdditional(saved, helper.getLevel().registryAccess());
+    helper.assertTrue(
+      generator.getRelativeFluidFaceMode(EnergyRelativeFace.FRONT) ==
+        EnergyFaceMode.BLOCKED,
+      "HeatGenerator NBT must persist fluid face modes"
+    );
+
+    // 2. 验证从相邻流体存储单元主动抽取可燃流体并忽略不可燃流体
+    BlockPos lavaTankPos = new BlockPos(1, 0, 0);
+    helper.setBlock(lavaTankPos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    FluidStorageUnitBlockEntity lavaTank = helper.getBlockEntity(lavaTankPos);
+    lavaTank
+      .getFluidHandlerForSide(Direction.UP)
+      .fill(new FluidStack(Fluids.LAVA, 1_000), IFluidHandler.FluidAction.EXECUTE);
+
+    BlockPos waterTankPos = new BlockPos(0, 0, 1);
+    helper.setBlock(waterTankPos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    FluidStorageUnitBlockEntity waterTank = helper.getBlockEntity(waterTankPos);
+    waterTank
+      .getFluidHandlerForSide(Direction.UP)
+      .fill(new FluidStack(Fluids.WATER, 1_000), IFluidHandler.FluidAction.EXECUTE);
+
+    // 清空热量并将能量填满，便于精确观测抽取转热后的增量
+    generator.setHeat(0);
+    generator.setEnergyStored(generator.getCapacity());
+
+    helper.runAfterDelay(5, () -> {
+      helper.assertTrue(
+        lavaTank.getFluidAmount() == 0 &&
+          generator.getHeat() == 20_000 &&
+          waterTank.getFluidAmount() == 1_000,
+        "HeatGenerator must actively pull combustible lava (20000 heat) while leaving water untouched"
       );
       helper.succeed();
     });

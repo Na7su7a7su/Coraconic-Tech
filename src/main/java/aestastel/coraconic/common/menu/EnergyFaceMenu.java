@@ -29,6 +29,8 @@ public interface EnergyFaceMenu {
 
   int FACE_MODE_COUNT = EnergyRelativeFace.COUNT;
   int ITEM_BUTTON_OFFSET = FACE_MODE_COUNT * 2;
+  /** 流体分栏按钮偏移：避开能量面（0..11）、物品面（12..23）及插件取出按钮（24..35）。 */
+  int FLUID_BUTTON_OFFSET = 36;
 
   /** {@return 当前客户端同步到的指定相对面模式} */
   EnergyFaceMode getFaceMode(EnergyRelativeFace face);

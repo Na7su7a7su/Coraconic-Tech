@@ -109,18 +109,13 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         continue;
       }
 
-      // 加工机器与发电机支持水平朝向：初始与强化等级使用对应等级贴图，
-      // 跃升/卓越暂复用初始级占位。加工机器共用等级五面 + 专属正面；
-      // 发电机拥有各自专属立面（热力保留公共 top/bottom；太阳能差分 top；地磁差分 bottom）。
-      // Processing machines and generators use horizontal facing with primitive/enhanced
-      // tier textures (ascendant/superior fall back to primitive). Processing machines
-      // share tier chassis faces + dedicated front; generators use dedicated side faces
-      // plus solar top and geomagnetic bottom variants.
+      // 加工机器与发电机支持水平朝向，全等级（primitive/enhanced/ascendant/superior）均使用专属等级贴图。
+      // 加工机器共用等级五面 + 专属正面；发电机拥有各自专属立面（热力保留公共 bottom；太阳能差分 top；地磁差分 bottom）。
+      // Processing machines and generators use horizontal facing with dedicated textures for all
+      // four tiers. Processing machines share tier chassis faces + dedicated front; generators
+      // use dedicated side faces plus solar top and geomagnetic bottom variants.
       if (blockObject instanceof TieredMachine tieredMachine) {
-        String tierPrefix = resolveTierTexturePrefix(
-          path,
-          tieredMachine.tier()
-        );
+        String tierPrefix = resolveTierTexturePrefix(tieredMachine.tier());
         ResourceLocation top = resolveMachineTopTexture(path, tierPrefix);
         ResourceLocation bottom = resolveMachineBottomTexture(path, tierPrefix);
         ResourceLocation front = resolveMachineFrontTexture(path, tierPrefix);
@@ -206,28 +201,18 @@ public class ModBlockStatesProvider extends BlockStateProvider {
   }
 
   /**
-   * 解析机器或发电机等级对应的贴图前缀：
-   * 太阳能与地磁发电机已实装全部四档（{@code primitive/enhanced/ascendant/superior}）；
-   * 加工机器与热力发电机当前实装 {@code primitive/enhanced}，更高档暂回退至 {@code primitive}。
+   * 解析机器或发电机等级对应的贴图前缀（{@code primitive/enhanced/ascendant/superior}）。
    *
-   * <p>Resolves the texture tier prefix: solar and geomagnetic generators support all four
-   * tiers ({@code primitive/enhanced/ascendant/superior}); processing machines and heat
-   * generators currently support {@code primitive/enhanced} with higher tiers falling back.
+   * <p>Resolves the texture tier prefix across all four tiers
+   * ({@code primitive/enhanced/ascendant/superior}).
    */
-  private String resolveTierTexturePrefix(String path, MachineTier tier) {
-    if (
-      path.startsWith("heat_generator_") ||
-      path.startsWith("solar_generator_") ||
-      path.startsWith("geomagnetic_generator_")
-    ) {
-      return switch (tier) {
-        case PRIMITIVE -> "primitive";
-        case ENHANCED -> "enhanced";
-        case ASCENDANT -> "ascendant";
-        case SUPERIOR -> "superior";
-      };
-    }
-    return tier == MachineTier.ENHANCED ? "enhanced" : "primitive";
+  private String resolveTierTexturePrefix(MachineTier tier) {
+    return switch (tier) {
+      case PRIMITIVE -> "primitive";
+      case ENHANCED -> "enhanced";
+      case ASCENDANT -> "ascendant";
+      case SUPERIOR -> "superior";
+    };
   }
 
   /**

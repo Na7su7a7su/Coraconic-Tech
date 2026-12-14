@@ -17,6 +17,9 @@ import aestastel.coraconic.common.energy.EnergyFaceModeHolder;
 import aestastel.coraconic.common.energy.EnergyFaceTransfer;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
+import aestastel.coraconic.common.fluid.FluidFaceModeHolder;
+import aestastel.coraconic.common.fluid.FluidFaceTransfer;
+import aestastel.coraconic.common.fluid.FluidIOConfigurable;
 import aestastel.coraconic.common.item.ItemFaceConfigurable;
 import aestastel.coraconic.common.item.ItemFaceModeHolder;
 import aestastel.coraconic.common.item.ItemFaceTransfer;
@@ -64,7 +67,12 @@ import org.jetbrains.annotations.Nullable;
  */
 public class HeatGeneratorBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider, EnergyFaceConfigurable, ItemFaceConfigurable
+  implements
+    Container,
+    MenuProvider,
+    EnergyFaceConfigurable,
+    ItemFaceConfigurable,
+    FluidIOConfigurable
 {
 
   public static final int OUTPUT_SLOT = 0;
@@ -75,6 +83,44 @@ public class HeatGeneratorBlockEntity
   private final ModEnergyStorage energyStorage;
   private final EnergyFaceModeHolder faceModes;
   private final ItemFaceModeHolder itemFaceModes;
+  private final FluidFaceModeHolder fluidFaceModes;
+
+  private final IFluidHandler fuelFluidHandler = new IFluidHandler() {
+    @Override
+    public int getTanks() {
+      return 1;
+    }
+
+    @Override
+    public FluidStack getFluidInTank(int tank) {
+      return FluidStack.EMPTY;
+    }
+
+    @Override
+    public int getTankCapacity(int tank) {
+      return tank == 0 ? getFluidTransferLimit() : 0;
+    }
+
+    @Override
+    public boolean isFluidValid(int tank, FluidStack stack) {
+      return tank == 0 && FuelFluidHelper.getBurnTime(stack) > 0;
+    }
+
+    @Override
+    public int fill(FluidStack resource, FluidAction action) {
+      return fillCombustibleFluid(resource, action);
+    }
+
+    @Override
+    public FluidStack drain(FluidStack resource, FluidAction action) {
+      return FluidStack.EMPTY;
+    }
+
+    @Override
+    public FluidStack drain(int maxDrain, FluidAction action) {
+      return FluidStack.EMPTY;
+    }
+  };
 
   private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
     @Override
@@ -89,6 +135,7 @@ public class HeatGeneratorBlockEntity
   };
 
   private int heat;
+  private int fluidHeatRemainder;
   private int currentGeneration;
   private HeatGeneratorMode currentMode = HeatGeneratorMode.NULL;
 
@@ -124,6 +171,11 @@ public class HeatGeneratorBlockEntity
       true,
       this::setChanged
     );
+    this.fluidFaceModes = FluidFaceModeHolder.inputOnly(
+      this,
+      this.fuelFluidHandler,
+      this::setChanged
+    );
   }
 
   /** {@return 该机器的固定规格} */
@@ -156,6 +208,13 @@ public class HeatGeneratorBlockEntity
       0,
       0,
       true
+    );
+    FluidFaceTransfer.transferFluidFaces(
+      this.level,
+      this.worldPosition,
+      this,
+      getFluidTransferLimit(),
+      this::getFluidHandlerForSide
     );
     setChanged();
   }
@@ -420,6 +479,55 @@ public class HeatGeneratorBlockEntity
     return this.itemFaceModes.getHandlerForSide(side);
   }
 
+  public IFluidHandler getFluidHandlerForSide(@Nullable Direction side) {
+    return this.fluidFaceModes.getHandlerForSide(side);
+  }
+
+  private int getFluidTransferLimit() {
+    return FuelFluidHelper.BUCKET_VOLUME << this.profile.tier().index();
+  }
+
+  private int fillCombustibleFluid(
+    FluidStack resource,
+    IFluidHandler.FluidAction action
+  ) {
+    if (resource.isEmpty()) {
+      return 0;
+    }
+    int burnTime = FuelFluidHelper.getBurnTime(resource);
+    if (burnTime <= 0) {
+      return 0;
+    }
+    int availableHeat = this.profile.heatCapacity() - this.heat;
+    if (availableHeat <= 0) {
+      return 0;
+    }
+    long numeratorRoom =
+      (long) availableHeat * FuelFluidHelper.BUCKET_VOLUME -
+      this.fluidHeatRemainder;
+    if (numeratorRoom <= 0L) {
+      return 0;
+    }
+    long maxMb = numeratorRoom / burnTime;
+    if (maxMb <= 0L) {
+      return 0;
+    }
+    int accepted = (int) Math.min(resource.getAmount(), maxMb);
+    if (accepted <= 0) {
+      return 0;
+    }
+    if (action.execute()) {
+      long totalNumerator =
+        (long) accepted * burnTime + this.fluidHeatRemainder;
+      int heatAdded = (int) (totalNumerator / FuelFluidHelper.BUCKET_VOLUME);
+      this.fluidHeatRemainder =
+        (int) (totalNumerator % FuelFluidHelper.BUCKET_VOLUME);
+      this.heat = Math.min(this.profile.heatCapacity(), this.heat + heatAdded);
+      setChanged();
+    }
+    return accepted;
+  }
+
   private static boolean isFuelItem(ItemStack stack) {
     if (stack.isEmpty()) {
       return false;
@@ -451,6 +559,29 @@ public class HeatGeneratorBlockEntity
     EnergyFaceMode mode
   ) {
     this.itemFaceModes.set(face, mode);
+  }
+
+  @Override
+  public EnergyFaceMode getRelativeFluidFaceMode(EnergyRelativeFace face) {
+    return this.fluidFaceModes.get(face);
+  }
+
+  @Override
+  public void setRelativeFluidFaceMode(
+    EnergyRelativeFace face,
+    EnergyFaceMode mode
+  ) {
+    this.fluidFaceModes.set(face, mode);
+  }
+
+  @Override
+  public EnergyFaceMode getDefaultFluidFaceMode() {
+    return this.fluidFaceModes.getDefaultMode();
+  }
+
+  @Override
+  public boolean allowsFluidMode(EnergyFaceMode mode) {
+    return this.fluidFaceModes.allowsMode(mode);
   }
 
   @Override
@@ -595,9 +726,11 @@ public class HeatGeneratorBlockEntity
     if (
       this.energyStorage.getEnergyStoredLong() <= 0L &&
       this.heat <= 0 &&
+      this.fluidHeatRemainder <= 0 &&
       isEmpty() &&
       !hasNonDefaultFaceModes() &&
-      !this.itemFaceModes.hasNonDefaultModes()
+      !this.itemFaceModes.hasNonDefaultModes() &&
+      !this.fluidFaceModes.hasNonDefaultModes()
     ) {
       return;
     }
@@ -621,9 +754,11 @@ public class HeatGeneratorBlockEntity
   public void removeComponentsFromTag(CompoundTag tag) {
     tag.remove("energy");
     tag.remove("heat");
+    tag.remove("fluid_heat_remainder");
     tag.remove("inventory");
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
     tag.remove(ItemFaceModeHolder.TAG_KEY);
+    tag.remove(FluidFaceModeHolder.TAG_KEY);
   }
 
   @Override
@@ -634,9 +769,13 @@ public class HeatGeneratorBlockEntity
     super.saveAdditional(tag, registries);
     tag.putLong("energy", this.energyStorage.getEnergyStoredLong());
     tag.putInt("heat", this.heat);
+    if (this.fluidHeatRemainder > 0) {
+      tag.putInt("fluid_heat_remainder", this.fluidHeatRemainder);
+    }
     tag.put("inventory", this.inventory.serializeNBT(registries));
     this.faceModes.save(tag);
     this.itemFaceModes.save(tag);
+    this.fluidFaceModes.save(tag);
   }
 
   @Override
@@ -655,11 +794,19 @@ public class HeatGeneratorBlockEntity
       0,
       Math.min(tag.getInt("heat"), this.profile.heatCapacity())
     );
+    this.fluidHeatRemainder = Math.max(
+      0,
+      Math.min(
+        tag.getInt("fluid_heat_remainder"),
+        FuelFluidHelper.BUCKET_VOLUME - 1
+      )
+    );
     if (tag.contains("inventory")) {
       this.inventory.deserializeNBT(registries, tag.getCompound("inventory"));
     }
     MachineStateSupport.sanitizeInventory(this.inventory, SLOT_COUNT);
     this.faceModes.load(tag);
     this.itemFaceModes.load(tag);
+    this.fluidFaceModes.load(tag);
   }
 }

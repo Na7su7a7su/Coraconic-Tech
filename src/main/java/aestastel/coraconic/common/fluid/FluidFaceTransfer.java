@@ -44,7 +44,7 @@ public final class FluidFaceTransfer {
     Direction side
   ) {
     BlockPos neighbourPos = pos.relative(side);
-    if (!(level.getBlockEntity(neighbourPos) instanceof FluidFaceConfigurable)) {
+    if (!isFluidFaceConfigurable(level.getBlockEntity(neighbourPos))) {
       return true;
     }
     return pos.asLong() < neighbourPos.asLong();
@@ -62,6 +62,38 @@ public final class FluidFaceTransfer {
     int maxTransfer,
     Function<Direction, IFluidHandler> selfHandlerForSide
   ) {
+    transferFaces(level, pos, config::getFaceMode, maxTransfer, selfHandlerForSide);
+  }
+
+  /**
+   * 执行实现 {@link FluidIOConfigurable} 的六面主动流体传输。
+   *
+   * <p>Runs active six-face fluid transfer for a {@link FluidIOConfigurable}
+   * block entity (e.g., generators with separate energy/item/fluid tabs).
+   */
+  public static void transferFluidFaces(
+    @Nullable Level level,
+    BlockPos pos,
+    FluidIOConfigurable config,
+    int maxTransfer,
+    Function<Direction, IFluidHandler> selfHandlerForSide
+  ) {
+    transferFaces(
+      level,
+      pos,
+      config::getFluidFaceMode,
+      maxTransfer,
+      selfHandlerForSide
+    );
+  }
+
+  private static void transferFaces(
+    @Nullable Level level,
+    BlockPos pos,
+    Function<Direction, EnergyFaceMode> modeForSide,
+    int maxTransfer,
+    Function<Direction, IFluidHandler> selfHandlerForSide
+  ) {
     if (level == null || maxTransfer <= 0) {
       return;
     }
@@ -71,7 +103,7 @@ public final class FluidFaceTransfer {
         continue;
       }
 
-      EnergyFaceMode mode = config.getFaceMode(side);
+      EnergyFaceMode mode = modeForSide.apply(side);
       if (mode == EnergyFaceMode.BLOCKED) {
         continue;
       }
@@ -89,6 +121,27 @@ public final class FluidFaceTransfer {
     }
   }
 
+  private static boolean isFluidFaceConfigurable(@Nullable BlockEntity entity) {
+    return (
+      entity instanceof FluidFaceConfigurable ||
+      entity instanceof FluidIOConfigurable
+    );
+  }
+
+  @Nullable
+  private static EnergyFaceMode getNeighbourFluidFaceMode(
+    @Nullable BlockEntity entity,
+    Direction side
+  ) {
+    if (entity instanceof FluidFaceConfigurable fluidConfig) {
+      return fluidConfig.getFaceMode(side);
+    }
+    if (entity instanceof FluidIOConfigurable fluidIoConfig) {
+      return fluidIoConfig.getFluidFaceMode(side);
+    }
+    return null;
+  }
+
   private static void transferBidirectional(
     Level level,
     BlockPos pos,
@@ -99,10 +152,11 @@ public final class FluidFaceTransfer {
     BlockEntity selfEntity = level.getBlockEntity(pos);
     BlockEntity neighbourEntity = level.getBlockEntity(pos.relative(side));
 
-    if (neighbourEntity instanceof FluidFaceConfigurable neighbourConfig) {
-      EnergyFaceMode neighbourMode = neighbourConfig.getFaceMode(
-        side.getOpposite()
-      );
+    EnergyFaceMode neighbourMode = getNeighbourFluidFaceMode(
+      neighbourEntity,
+      side.getOpposite()
+    );
+    if (neighbourMode != null) {
       if (neighbourMode == EnergyFaceMode.BLOCKED) {
         return;
       }

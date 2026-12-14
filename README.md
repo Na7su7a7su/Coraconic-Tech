@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.16a`
-- 最近版本提交：`0.0.16a_A_261214_a`
+- `mod_version`：`0.0.16b`
+- 最近版本提交：`0.0.16b_A_261214_b`
 - 最后更新：2026-12-14
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.16b_A_261214_b`：跃升与卓越机器补齐专属分面贴图（不再复用初始级机壳）；热力发电机支持流体燃料能力与独立流体面 I/O；面配置弹窗接入流体分栏与 `FluidIOConfigurable` 支持；更新铅矿、深板岩铅矿与升级插件贴图；补充相关 GameTest；版本标记为 `0.0.16b_A_261214_b`。
 - `0.0.16a_A_261214_a`：将合金仪更名为合金炉、熔炼冶金仪更名为熔炼冶金炉，并同步方块 ID、合成配方、贴图、模型与四语名称；新增批处理升级插件与批处理支持，可在单次加工中同时处理多份配方；更新升级面板贴图；版本标记为 `0.0.16a_A_261214_a`。
 - `0.0.15b_A_261213_a`：将全部加工机器扩展至卓越（合金炉、共振晶化仪、熔炼冶金炉、器械组合仪、电路蚀刻仪、粉碎仪），新增跃升 3 线 / 卓越 5 线的通用多线机器框架与对应 GUI；机器升级插件倍率表改为指数成长（速度最高 24×、容量最高 10×、能耗最低 0.1×）；补齐新等级方块、掉落、模型、GUI 与四语名称；版本标记为 `0.0.15b_A_261213_a`。
 - `0.0.15a_A_261208_c`：新增机器升级插件系统（速度、能量存储、能量消耗三种插件，单机最多 8 个；机器 GUI 插件悬浮窗支持安装/取出与 NBT 持久化，倍率查表已预留，当前为 1.0 占位倍率）；新增机器物品面 I/O 配置（按相对面设置物品输入/输出/双向/阻断，并接入面配置弹窗分类标签）；提取 JEI 通用进度箭头并更新机器 GUI 贴图；补充升级系统 GameTest；主版本号提升为 `0.0.15a`。
@@ -292,14 +293,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.16a`
-- Latest version commit: `0.0.16a_A_261214_a`
+- `mod_version`: `0.0.16b`
+- Latest version commit: `0.0.16b_A_261214_b`
 - Last updated: 2026-12-14
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.16b_A_261214_b`: added dedicated multi-face textures for Ascendant and Superior machines; heat generators now expose fluid fuel capability with independent per-face fluid I/O; integrated the fluid tab and `FluidIOConfigurable` support into the face-config popup; refreshed lead/deepslate lead ore and upgrade plugin textures; added related GameTests; version marked as `0.0.16b_A_261214_b`.
 - `0.0.16a_A_261214_a`: renamed the Alloying Machine to Alloying Furnace and the Smelting-Metallurgy Machine to Smelting-Metallurgy Furnace, updating block IDs, recipes, textures, models, and four-language names; added the Batch Upgrade Plugin and batch processing so one cycle can process multiple recipe batches; refreshed the upgrade panel texture; version marked as `0.0.16a_A_261214_a`.
 - `0.0.15b_A_261213_a`: extended all processing machines to Superior (Alloying, Resonance Crystallizing, Smelting-Metallurgy, Instrument Assembling, Circuit Etching, and Crushing), added a generic Ascendant 3-line / Superior 5-line machine framework with dedicated GUIs; changed machine upgrade multipliers to exponential curves (speed up to 24×, capacity up to 10×, energy use down to 0.1×); added the new tiers' blocks, loot, models, GUIs, and four-language names; version marked as `0.0.15b_A_261213_a`.
 - `0.0.15a_A_261208_c`: added the machine upgrade plugin system (speed, energy storage, and energy consumption plugins, up to 8 per machine, with a floating install/extract panel and NBT persistence; multiplier tables are reserved and currently use 1.0 placeholders); added per-relative-face item I/O configuration for machines (input/output/both/blocked) integrated into the face-config tabs; extracted a shared JEI progress arrow and refreshed machine GUI textures; added upgrade-system GameTests; raised the main mod version to `0.0.15a`.
