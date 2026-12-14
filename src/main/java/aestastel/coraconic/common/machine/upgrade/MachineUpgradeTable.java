@@ -26,7 +26,8 @@ import java.util.Map;
  * <ul>
  *   <li>{@link MachineUpgradeType#SPEED}：按 {@code 24^(n/8)} 成长，满级 8 个为 {@code 24.00x}；</li>
  *   <li>{@link MachineUpgradeType#ENERGY_STORAGE}：按 {@code 10^(n/8)} 成长，满级 8 个为 {@code 10.00x}；</li>
- *   <li>{@link MachineUpgradeType#ENERGY_CONSUMPTION}：按 {@code 10^(-n/8)} 递减，满级 8 个为 {@code 0.10x}（省电 90%）。</li>
+ *   <li>{@link MachineUpgradeType#ENERGY_CONSUMPTION}：按 {@code 10^(-n/8)} 递减，满级 8 个为 {@code 0.10x}（省电 90%）；</li>
+ *   <li>{@link MachineUpgradeType#BATCH}：阶梯批处理数量 {@code 1, 2, 4, 8, 12, 16, 24, 32, 64}，满级单次最多同时处理 64 个。</li>
  * </ul>
  *
  * <p>Lookup table mapping {@link MachineUpgradeType} and installed counts (0..8)
@@ -81,7 +82,33 @@ public final class MachineUpgradeTable {
         0.10D
       }
     );
+    MULTIPLIER_TABLES.put(
+      MachineUpgradeType.BATCH,
+      new double[] {
+        1.0D,
+        2.0D,
+        4.0D,
+        8.0D,
+        12.0D,
+        16.0D,
+        24.0D,
+        32.0D,
+        64.0D
+      }
+    );
   }
+
+  private static final int[] BATCH_COUNTS = {
+    1,
+    2,
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    64
+  };
 
   private MachineUpgradeTable() {}
 
@@ -143,6 +170,12 @@ public final class MachineUpgradeTable {
       multiplier(MachineUpgradeType.ENERGY_CONSUMPTION, consumptionCount)
     );
     return Math.max(1L, Math.round(baseEnergy * energyMult));
+  }
+
+  /** {@return 安装 {@code batchCount} 个批处理插件时单线程单次最多同时处理的物品数量} */
+  public static int batchSize(int batchCount) {
+    int clamped = Math.max(0, Math.min(batchCount, BATCH_COUNTS.length - 1));
+    return BATCH_COUNTS[clamped];
   }
 
   /** {@return 经能量消耗插件调整后的每 tick 耗能（FE/t，至少为 1）} */

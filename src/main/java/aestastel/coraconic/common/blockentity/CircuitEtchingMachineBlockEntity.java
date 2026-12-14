@@ -18,6 +18,7 @@ import aestastel.coraconic.common.item.ItemFaceConfigurable;
 import aestastel.coraconic.common.item.ItemFaceModeHolder;
 import aestastel.coraconic.common.item.ItemFaceTransfer;
 import aestastel.coraconic.common.machine.SimpleMachineProfile;
+import aestastel.coraconic.common.machine.upgrade.MachineBatchSupport;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
@@ -96,6 +97,7 @@ public class CircuitEtchingMachineBlockEntity
     InstrumentAssemblingRecipeInput,
     CircuitEtchingRecipe
   > processState = new RecipeProcessState<>(0);
+  private int batchSize = 1;
 
   public CircuitEtchingMachineBlockEntity(
     BlockEntityType<?> type,
@@ -182,11 +184,15 @@ public class CircuitEtchingMachineBlockEntity
       );
     }
 
-    if (
-      this.processState.hasRecipe() &&
-      !this.processState.getRecipe().matches(input, this.level)
-    ) {
-      resetProcessing();
+    if (this.processState.hasRecipe()) {
+      CircuitEtchingRecipe active = this.processState.getRecipe();
+      boolean valid = active.matches(input, this.level);
+      if (valid && this.batchSize > 1) {
+        valid = availableInputBatches(active, this.batchSize) >= this.batchSize;
+      }
+      if (!valid) {
+        resetProcessing();
+      }
     }
 
     if (!this.processState.hasRecipe()) {
@@ -202,10 +208,34 @@ public class CircuitEtchingMachineBlockEntity
         resetProgressOnly();
         return;
       }
+      CircuitEtchingRecipe matched = holder.value();
+      ItemStack preview = matched.assemble(input, this.level.registryAccess());
+      int outCap = MachineBatchSupport.outputCapacityBatches(
+        this.inventory.getStackInSlot(OUTPUT_SLOT),
+        preview
+      );
+      if (outCap <= 0) {
+        resetProgressOnly();
+        return;
+      }
+      int maxBatch = MachineUpgradeTable.batchSize(
+        this.upgrades.getCount(MachineUpgradeType.BATCH)
+      );
+      int inputBatches = maxBatch <= 1
+        ? 1
+        : availableInputBatches(matched, Math.min(maxBatch, outCap));
+      if (inputBatches <= 0) {
+        resetProgressOnly();
+        return;
+      }
+      this.batchSize = Math.max(
+        1,
+        Math.min(maxBatch, Math.min(inputBatches, outCap))
+      );
       this.processState.select(
         holder,
         MachineUpgradeTable.effectiveProcessTime(
-          holder.value().time(),
+          matched.time(),
           this.upgrades.getCount(MachineUpgradeType.SPEED)
         )
       );
@@ -222,7 +252,7 @@ public class CircuitEtchingMachineBlockEntity
     }
 
     int energyForTick = MachineUpgradeTable.effectiveEnergyPerTick(
-      recipe.energyForTick(this.processState.getProgress()),
+      recipe.energyForTick(this.processState.getProgress()) * this.batchSize,
       this.upgrades.getCount(MachineUpgradeType.ENERGY_CONSUMPTION)
     );
     if (
@@ -258,18 +288,37 @@ public class CircuitEtchingMachineBlockEntity
     );
   }
 
+  private int availableInputBatches(CircuitEtchingRecipe recipe, int limit) {
+    return MachineBatchSupport.countAvailableBatches(
+      limit,
+      INPUT_SLOT_COUNT,
+      this.inventory::getStackInSlot,
+      dryRun ->
+        recipe.matches(
+          new InstrumentAssemblingRecipeInput(
+            List.of(
+              dryRun.getItem(0),
+              dryRun.getItem(1),
+              dryRun.getItem(2),
+              dryRun.getItem(3),
+              dryRun.getItem(4)
+            )
+          ),
+          this.level
+        ),
+      dryRun -> recipe.consume(dryRun, 0)
+    );
+  }
+
   private boolean canAcceptResult(CircuitEtchingRecipe recipe) {
     if (this.level == null) {
       return false;
     }
     ItemStack result = recipe.getResultItem(this.level.registryAccess());
     ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
-    if (output.isEmpty()) {
-      return true;
-    }
     return (
-      ItemStack.isSameItemSameComponents(output, result) &&
-      output.getCount() + result.getCount() <= output.getMaxStackSize()
+      MachineBatchSupport.outputCapacityBatches(output, result) >=
+      this.batchSize
     );
   }
 
@@ -282,15 +331,15 @@ public class CircuitEtchingMachineBlockEntity
       input,
       this.level.registryAccess()
     );
-    ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
-    if (output.isEmpty()) {
-      this.inventory.setStackInSlot(OUTPUT_SLOT, result);
-    } else {
-      output.grow(result.getCount());
-      this.inventory.setStackInSlot(OUTPUT_SLOT, output);
+    MachineBatchSupport.insertBatchOutput(
+      this.inventory,
+      OUTPUT_SLOT,
+      result,
+      this.batchSize
+    );
+    for (int i = 0; i < this.batchSize; i++) {
+      recipe.consume(this);
     }
-
-    recipe.consume(this);
     resetProcessing();
   }
 
@@ -298,9 +347,11 @@ public class CircuitEtchingMachineBlockEntity
     if (
       this.processState.hasRecipe() ||
       this.processState.hasProgress() ||
-      this.processState.getMaxProgress() != 0
+      this.processState.getMaxProgress() != 0 ||
+      this.batchSize != 1
     ) {
       this.processState.reset();
+      this.batchSize = 1;
       setChanged();
     }
   }
@@ -308,9 +359,11 @@ public class CircuitEtchingMachineBlockEntity
   private void resetProgressOnly() {
     if (
       this.processState.hasProgress() ||
-      this.processState.getMaxProgress() != 0
+      this.processState.getMaxProgress() != 0 ||
+      this.batchSize != 1
     ) {
       this.processState.resetProgressOnly();
+      this.batchSize = 1;
       setChanged();
     }
   }
@@ -546,6 +599,7 @@ public class CircuitEtchingMachineBlockEntity
     tag.remove("inventory");
     tag.remove("recipe");
     tag.remove("progress");
+    tag.remove("batch");
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
     tag.remove(ItemFaceModeHolder.TAG_KEY);
     tag.remove(MachineUpgradeHolder.TAG_KEY);
@@ -560,6 +614,9 @@ public class CircuitEtchingMachineBlockEntity
     tag.putLong("energy", this.energyStorage.getEnergyStoredLong());
     tag.put("inventory", this.inventory.serializeNBT(registries));
     this.processState.saveTo(tag, "recipe", "progress");
+    if (this.batchSize > 1) {
+      tag.putInt("batch", this.batchSize);
+    }
     this.faceModes.save(tag);
     this.itemFaceModes.save(tag);
     this.upgrades.save(tag, registries);
@@ -581,6 +638,7 @@ public class CircuitEtchingMachineBlockEntity
     }
     MachineStateSupport.sanitizeInventory(this.inventory, SLOT_COUNT);
     this.processState.loadFrom(tag, "recipe", "progress");
+    this.batchSize = Math.max(1, tag.getInt("batch"));
     this.faceModes.load(tag);
     this.itemFaceModes.load(tag);
   }

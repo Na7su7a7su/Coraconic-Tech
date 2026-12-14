@@ -18,6 +18,7 @@ import aestastel.coraconic.common.item.ItemFaceConfigurable;
 import aestastel.coraconic.common.item.ItemFaceModeHolder;
 import aestastel.coraconic.common.item.ItemFaceTransfer;
 import aestastel.coraconic.common.machine.SmeltingMetallurgyMachineProfile;
+import aestastel.coraconic.common.machine.upgrade.MachineBatchSupport;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
@@ -94,6 +95,7 @@ public class SmeltingMetallurgyMachineBlockEntity
     SingleRecipeInput,
     SmeltingRecipe
   > processState = new RecipeProcessState<>(DEFAULT_COOK_TIME);
+  private int batchSize = 1;
 
   public SmeltingMetallurgyMachineBlockEntity(
     BlockEntityType<?> type,
@@ -184,11 +186,14 @@ public class SmeltingMetallurgyMachineBlockEntity
       );
     }
 
-    if (
-      this.processState.hasRecipe() &&
-      !this.processState.getRecipe().matches(input, this.level)
-    ) {
-      resetProcessing();
+    if (this.processState.hasRecipe()) {
+      SmeltingRecipe active = this.processState.getRecipe();
+      boolean valid =
+        active.matches(input, this.level) &&
+        this.inventory.getStackInSlot(INPUT_SLOT).getCount() >= this.batchSize;
+      if (!valid) {
+        resetProcessing();
+      }
     }
 
     if (!this.processState.hasRecipe()) {
@@ -200,10 +205,25 @@ public class SmeltingMetallurgyMachineBlockEntity
         resetProgressOnly();
         return;
       }
+      SmeltingRecipe matched = holder.value();
+      int maxBatch = MachineUpgradeTable.batchSize(
+        this.upgrades.getCount(MachineUpgradeType.BATCH)
+      );
+      int computed = MachineBatchSupport.computeSingleSlotBatch(
+        maxBatch,
+        this.inventory.getStackInSlot(INPUT_SLOT),
+        this.inventory.getStackInSlot(OUTPUT_SLOT),
+        matched.assemble(input, this.level.registryAccess())
+      );
+      if (computed <= 0) {
+        resetProgressOnly();
+        return;
+      }
+      this.batchSize = computed;
       this.processState.select(
         holder,
         MachineUpgradeTable.effectiveProcessTime(
-          holder.value().getCookingTime(),
+          matched.getCookingTime(),
           this.upgrades.getCount(MachineUpgradeType.SPEED)
         )
       );
@@ -220,7 +240,7 @@ public class SmeltingMetallurgyMachineBlockEntity
     }
 
     int energyPerTick = MachineUpgradeTable.effectiveEnergyPerTick(
-      this.profile.energyPerTick(),
+      this.profile.energyPerTick() * this.batchSize,
       this.upgrades.getCount(MachineUpgradeType.ENERGY_CONSUMPTION)
     );
     if (this.energyStorage.getEnergyStoredLong() < energyPerTick) {
@@ -249,12 +269,9 @@ public class SmeltingMetallurgyMachineBlockEntity
     }
     ItemStack result = recipe.getResultItem(this.level.registryAccess());
     ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
-    if (output.isEmpty()) {
-      return true;
-    }
     return (
-      ItemStack.isSameItemSameComponents(output, result) &&
-      output.getCount() + result.getCount() <= output.getMaxStackSize()
+      MachineBatchSupport.outputCapacityBatches(output, result) >=
+      this.batchSize
     );
   }
 
@@ -267,15 +284,14 @@ public class SmeltingMetallurgyMachineBlockEntity
       input,
       this.level.registryAccess()
     );
-    ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
-    if (output.isEmpty()) {
-      this.inventory.setStackInSlot(OUTPUT_SLOT, result);
-    } else {
-      output.grow(result.getCount());
-      this.inventory.setStackInSlot(OUTPUT_SLOT, output);
-    }
-
-    this.inventory.extractItem(INPUT_SLOT, 1, false);
+    MachineBatchSupport.insertBatchOutput(
+      this.inventory,
+      OUTPUT_SLOT,
+      result,
+      this.batchSize
+    );
+    this.inventory.extractItem(INPUT_SLOT, this.batchSize, false);
+    this.batchSize = 1;
     resetProcessing();
   }
 
@@ -333,9 +349,11 @@ public class SmeltingMetallurgyMachineBlockEntity
     if (
       this.processState.hasRecipe() ||
       this.processState.hasProgress() ||
-      this.processState.getMaxProgress() != DEFAULT_COOK_TIME
+      this.processState.getMaxProgress() != DEFAULT_COOK_TIME ||
+      this.batchSize != 1
     ) {
       this.processState.reset();
+      this.batchSize = 1;
       setChanged();
     }
   }
@@ -343,9 +361,11 @@ public class SmeltingMetallurgyMachineBlockEntity
   private void resetProgressOnly() {
     if (
       this.processState.hasProgress() ||
-      this.processState.getMaxProgress() != DEFAULT_COOK_TIME
+      this.processState.getMaxProgress() != DEFAULT_COOK_TIME ||
+      this.batchSize != 1
     ) {
       this.processState.resetProgressOnly();
+      this.batchSize = 1;
       setChanged();
     }
   }
@@ -539,6 +559,7 @@ public class SmeltingMetallurgyMachineBlockEntity
     tag.remove("inventory");
     tag.remove("recipe");
     tag.remove("progress");
+    tag.remove("batch");
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
     tag.remove(ItemFaceModeHolder.TAG_KEY);
     tag.remove(MachineUpgradeHolder.TAG_KEY);
@@ -553,6 +574,9 @@ public class SmeltingMetallurgyMachineBlockEntity
     tag.putLong("energy", this.energyStorage.getEnergyStoredLong());
     tag.put("inventory", this.inventory.serializeNBT(registries));
     this.processState.saveTo(tag, "recipe", "progress");
+    if (this.batchSize > 1) {
+      tag.putInt("batch", this.batchSize);
+    }
     this.faceModes.save(tag);
     this.itemFaceModes.save(tag);
     this.upgrades.save(tag, registries);
@@ -574,6 +598,7 @@ public class SmeltingMetallurgyMachineBlockEntity
     }
     MachineStateSupport.sanitizeInventory(this.inventory, SLOT_COUNT);
     this.processState.loadFrom(tag, "recipe", "progress");
+    this.batchSize = Math.max(1, tag.getInt("batch"));
     this.faceModes.load(tag);
     this.itemFaceModes.load(tag);
   }

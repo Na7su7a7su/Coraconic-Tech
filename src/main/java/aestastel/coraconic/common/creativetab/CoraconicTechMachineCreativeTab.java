@@ -109,6 +109,7 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModItems.SPEED_UPGRADE_PLUGIN.get());
           output.accept(ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get());
           output.accept(ModItems.ENERGY_CONSUMPTION_UPGRADE_PLUGIN.get());
+          output.accept(ModItems.BATCH_UPGRADE_PLUGIN.get());
         })
         .build()
     );

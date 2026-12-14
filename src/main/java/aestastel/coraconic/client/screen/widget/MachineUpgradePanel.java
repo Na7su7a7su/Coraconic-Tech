@@ -58,9 +58,9 @@ public final class MachineUpgradePanel {
   private static final int TOGGLE_OFFSET_Y = 22;
 
   private static final int PANEL_WIDTH = 98;
-  private static final int PANEL_HEIGHT = 132;
+  private static final int PANEL_HEIGHT = 148;
   private static final int PANEL_OFFSET_X = PANEL_WIDTH + 4;
-  private static final int PANEL_OFFSET_Y = 40;
+  private static final int PANEL_OFFSET_Y = 24;
 
   private static final int CLOSE_SIZE = 11;
   private static final int CLOSE_OFFSET_X = PANEL_WIDTH - 16;
@@ -72,13 +72,13 @@ public final class MachineUpgradePanel {
   private static final int ROW_HEIGHT = 16;
 
   private static final int EXTRACT_BTN_X = 7;
-  private static final int EXTRACT_BTN_Y = 74;
+  private static final int EXTRACT_BTN_Y = 90;
   private static final int EXTRACT_BTN_WIDTH = 84;
   private static final int EXTRACT_BTN_HEIGHT = 16;
 
   private static final int INSTALL_WELL_X = 18;
   private static final int EXTRACT_WELL_X = 62;
-  private static final int SLOT_WELL_Y = 106;
+  private static final int SLOT_WELL_Y = 122;
   private static final int SLOT_WELL_SIZE = 18;
 
   private static final int VANILLA_TITLE_COLOR = 0xFF404040;
@@ -265,7 +265,7 @@ public final class MachineUpgradePanel {
       font,
       installLabel,
       panelX + INSTALL_WELL_X + (SLOT_WELL_SIZE - font.width(installLabel)) / 2,
-      panelY + 95,
+      panelY + 111,
       VANILLA_TITLE_COLOR,
       false
     );
@@ -273,7 +273,7 @@ public final class MachineUpgradePanel {
       font,
       extractLabel,
       panelX + EXTRACT_WELL_X + (SLOT_WELL_SIZE - font.width(extractLabel)) / 2,
-      panelY + 95,
+      panelY + 111,
       VANILLA_TITLE_COLOR,
       false
     );
@@ -313,6 +313,15 @@ public final class MachineUpgradePanel {
         int count = this.menu.getUpgradeCount(type);
         int max = MachineUpgradeTable.maxCount(type);
         double mult = MachineUpgradeTable.multiplier(type, count);
+        Component detailLine = type == MachineUpgradeType.BATCH
+          ? Component.translatable(
+              "gui.coraconic.upgrade.batch_limit_hint",
+              MachineUpgradeTable.batchSize(count)
+            ).withStyle(ChatFormatting.GRAY)
+          : Component.translatable(
+              "gui.coraconic.upgrade.multiplier_hint",
+              String.format("%.2fx", mult)
+            ).withStyle(ChatFormatting.GRAY);
         List<Component> lines = List.of(
           Component.translatable(
             "gui.coraconic.upgrade.row_hint",
@@ -320,10 +329,7 @@ public final class MachineUpgradePanel {
             count,
             max
           ),
-          Component.translatable(
-            "gui.coraconic.upgrade.multiplier_hint",
-            String.format("%.2fx", mult)
-          ).withStyle(ChatFormatting.GRAY)
+          detailLine
         );
         graphics.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
         return;

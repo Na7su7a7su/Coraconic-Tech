@@ -27,7 +27,9 @@ public enum MachineUpgradeType {
   /** 能量存储：提升机器内部能量缓存上限。 */
   ENERGY_STORAGE("energy_storage", 8),
   /** 能量消耗：降低配方加工的能量消耗。 */
-  ENERGY_CONSUMPTION("energy_consumption", 8);
+  ENERGY_CONSUMPTION("energy_consumption", 8),
+  /** 批处理：允许单个线程单次同时处理多个物品。 */
+  BATCH("batch", 8);
 
   public static final int COUNT = values().length;
 
@@ -60,6 +62,7 @@ public enum MachineUpgradeType {
       case SPEED -> ModItems.SPEED_UPGRADE_PLUGIN.get();
       case ENERGY_STORAGE -> ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get();
       case ENERGY_CONSUMPTION -> ModItems.ENERGY_CONSUMPTION_UPGRADE_PLUGIN.get();
+      case BATCH -> ModItems.BATCH_UPGRADE_PLUGIN.get();
     };
   }
 

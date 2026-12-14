@@ -23,15 +23,16 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.15b`
-- 最近版本提交：`0.0.15b_A_261213_a`
-- 最后更新：2026-12-13
+- `mod_version`：`0.0.16a`
+- 最近版本提交：`0.0.16a_A_261214_a`
+- 最后更新：2026-12-14
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
-- `0.0.15b_A_261213_a`：将全部加工机器扩展至卓越（合金仪、共振晶化仪、熔炼冶金仪、器械组合仪、电路蚀刻仪、粉碎仪），新增跃升 3 线 / 卓越 5 线的通用多线机器框架与对应 GUI；机器升级插件倍率表改为指数成长（速度最高 24×、容量最高 10×、能耗最低 0.1×）；补齐新等级方块、掉落、模型、GUI 与四语名称；版本标记为 `0.0.15b_A_261213_a`。
+- `0.0.16a_A_261214_a`：将合金仪更名为合金炉、熔炼冶金仪更名为熔炼冶金炉，并同步方块 ID、合成配方、贴图、模型与四语名称；新增批处理升级插件与批处理支持，可在单次加工中同时处理多份配方；更新升级面板贴图；版本标记为 `0.0.16a_A_261214_a`。
+- `0.0.15b_A_261213_a`：将全部加工机器扩展至卓越（合金炉、共振晶化仪、熔炼冶金炉、器械组合仪、电路蚀刻仪、粉碎仪），新增跃升 3 线 / 卓越 5 线的通用多线机器框架与对应 GUI；机器升级插件倍率表改为指数成长（速度最高 24×、容量最高 10×、能耗最低 0.1×）；补齐新等级方块、掉落、模型、GUI 与四语名称；版本标记为 `0.0.15b_A_261213_a`。
 - `0.0.15a_A_261208_c`：新增机器升级插件系统（速度、能量存储、能量消耗三种插件，单机最多 8 个；机器 GUI 插件悬浮窗支持安装/取出与 NBT 持久化，倍率查表已预留，当前为 1.0 占位倍率）；新增机器物品面 I/O 配置（按相对面设置物品输入/输出/双向/阻断，并接入面配置弹窗分类标签）；提取 JEI 通用进度箭头并更新机器 GUI 贴图；补充升级系统 GameTest；主版本号提升为 `0.0.15a`。
 - `0.0.14e_A_261208_b`：新增太阳能、地磁与热力发电机全等级器械组合仪合成配方（支持消耗上一级发电机时继承内部能量与相对面配置数据）；重构存储单元双向（`输入/输出`）面传输逻辑，取消相邻单元半数均分并改为优先填满直接相邻的更高等级单元（同级停传、创造单元不参与双向等级排序）；使用 Minecraft 原版风格窗体与按钮贴图重构面配置小窗，支持按机器类型分栏展示与 3×3 展开式六面切换；主版本号提升为 `0.0.14e`。
 - `0.0.14d_A_261208_a`：将 `ResonanceCrystallizingRecipe` 输出迁移为 `ItemStackReference` 并修复生成 AE2 赛特斯石英晶体共振晶化兼容配方；新增强化/跃升/卓越物品、能量与流体存储单元的器械组合仪配方；新增黄昏矿石（`c:ores/dusk`）熔炼/高炉烧制黄昏羽毛配方；更新流体存储单元（初始–创造）方块贴图；主版本号提升为 `0.0.14d`。
@@ -39,23 +40,23 @@
 - `0.0.14c_A_261207_c`：新增青铜锭/块/粒、青铜粉及完整标签与压缩/分解、粉碎、熔炼/高炉、合金炉配方；新增粗锡/粗铅/粗银块及压缩/分解配方；新增流体存储单元 创造（空态销毁输入、满态无限输出并可选择全部已注册流体）；新增存储单元统一 tooltip 与等级名称配色；主版本号提升为 `0.0.14c`。
 - `0.0.14b_A_261207_b`：新增能量存储单元 创造（空 / 满两态、充放电槽、相对面 I/O、创造栏双物品、恒定电量与 NBT）；拆分「核龙科技 存储单元」创造栏；所有机器的能源/放电/电源槽统一为从物品抽电；配置手柄支持创造能量单元；更新机器顶部与流体存储单元贴图；新增 `clientDebug` 运行配置（`suspend=n`、5005 端口）；主版本号提升为 `0.0.14b`。
 - `0.0.14a_A_261207_a`：能量存储单元补齐卓越级（32,000,000,000 FE / 256,000,000 FE/t）；新增流体存储单元初始至卓越（25,600–20,480,000 mB），支持单流体、六面推拉、容器槽与便携流体能力；新增方块内流体观察窗渲染与按比例平铺的 GUI 流体显示；`.gitignore` 忽略 `plan/`；主版本号提升为 `0.0.14a`。
-- `0.0.13a_A_261205-261206_a-a`：新增 12 种金属粉物品（含核龙、腾龙、烬龙金属粉）与 `c:dusts/*` 标签；通过粉碎仪实现金属锭 → 金属粉 1:1，通过熔炉、高炉与熔炼冶金仪实现金属粉 → 金属锭 1:1；修正能量面主动传输仲裁，使加工机器可被相邻发电机与能量存储单元主动供能；更新部分机器贴图；新增正版登录客户端运行配置 `runClientAuth`；主版本号提升为 `0.0.13a`。
+- `0.0.13a_A_261205-261206_a-a`：新增 12 种金属粉物品（含核龙、腾龙、烬龙金属粉）与 `c:dusts/*` 标签；通过粉碎仪实现金属锭 → 金属粉 1:1，通过熔炉、高炉与熔炼冶金炉实现金属粉 → 金属锭 1:1；修正能量面主动传输仲裁，使加工机器可被相邻发电机与能量存储单元主动供能；更新部分机器贴图；新增正版登录客户端运行配置 `runClientAuth`；主版本号提升为 `0.0.13a`。
 - `0.0.12a_A_261205_a`：热力发电机扩展至强化、跃升与卓越，跃升及卓越支持更多热源；新增黄昏花与盆栽黄昏花并接入世界生成；重构机器与发电机贴图为分等级分面模型（含热力发电机点亮模型），拆分机器创造栏；统一 CLI `Generation` 等级名称为首字母大写；补充配方、标签、掉落、四语名称与 GameTest；主版本号提升为 `0.0.12a`。
 - `0.0.11a_D_261202_e`：四种黄昏矿石方块增加光照等级 `14` 的自发光。
 - `0.0.11a_C_261202_d`：调整末地黄昏矿生成：替换目标改为精确匹配末地石，每区块尝试次数提升为 `12`，生成高度收紧为 `Y = 20 ~ 72`。
 - `0.0.11a_B_261202_c`：注册并实现主世界、深板岩、下界、末地四种黄昏矿石；掉落黄昏羽毛，受时运影响，精准采集掉落矿石本身；补齐 `c:ores/dusk`、岩层、镐挖掘与铁镐等级标签及四语名称；接入主世界普通/稀有、下界与末地黄昏矿世界生成与群系修饰器；修复放置特征重复注册并补齐双语注释。
 - `0.0.11a_A_261202_b`：新增主世界锡矿石（含深板岩锡矿石）自然生成系统，完成 `ModConfiguredFeatures`、`ModPlacementFeature`、`ModBiomeModifiers` 与 `ModWorldgenProvider` Datagen 接入（矿脉大小 `12`、每区块 `12` 次、`Y = -64 ~ 128` 均匀分布），生成世界生成与群系修饰器 JSON 并补全双语注释；主版本号提升为 `0.0.11a`。
 - `0.0.10b_A_261202_a`：实现粉碎仪 初始（方块、方块实体、菜单、界面、合成配方、`coraconic:crushing` 配方类型与 JEI 分类）；为全部加工机器与发电机补全水平朝向（`FACING`）及初始级分面占位贴图；将能量输入/输出调控重构为基于相对面（上/下/左/右/前/后）的通用系统并接入全部加工机器、热力发电机与配置手柄；同步更新 GameTest 与文档；主版本号提升为 `0.0.10b`。
-- `0.0.10a_A_261201_g`：新增能量中心芯片 初始、热力发电机 初始、合金仪 初始、器械组合仪 初始与电路蚀刻仪 初始的合成配方；补充合成配方生成器注释；主版本号提升为 `0.0.10a`。
+- `0.0.10a_A_261201_g`：新增能量中心芯片 初始、热力发电机 初始、合金炉 初始、器械组合仪 初始与电路蚀刻仪 初始的合成配方；补充合成配方生成器注释；主版本号提升为 `0.0.10a`。
 - `0.0.9e_A_261201_f`：重构客户端包结构，将界面按机器、存储、发电机与组件归入 `client.screen.machine`、`client.screen.storage`、`client.screen.generator`、`client.screen.widget`，JEI 分类与 `CoraconicJeiPlugin` 归入 `client.jei`，客户端事件归入 `client.event`；主版本号提升为 `0.0.9e`。
 - `0.0.9c_C_261201_e`：新增 AE2 兼容配方生成器，提供逻辑、计算与工程处理器电路蚀刻配方；扩展 Mekanism 电路蚀刻兼容链为基础 → 高级 → 精英 → 终极控制电路；补齐 AE2 生成器注释；版本标记为 `0.0.9c_C_261201_e`。
 - `0.0.9c_B_261201_d`：分离电路蚀刻原料与器械组合原料，新增 `CircuitEtchingIngredient`；电路蚀刻配方结果改为 `ItemStackReference`，支持无目标模组依赖的跨模组输出；新增 Mekanism 电路蚀刻兼容配方（1 锇锭 + 1 红石 → 1 基础控制电路）；版本标记为 `0.0.9c_B_261201_d`。
 - `0.0.9d_A_261201_c`：改造跨模组兼容配方 Datagen，使用 ResourceLocation 表示跨模组输入与输出，支持未安装目标模组时生成完整配方；新增 Mekanism 灌注合金与强化合金兼容配方，并保留 `mod_loaded` 运行时条件；主版本号提升为 `0.0.9d`。
-- `0.0.9c_A_261201_b`：注册钢锭、钢粒与钢块；加入钢块/钢锭/钢粒的压缩与分解配方，以及合金仪炼钢配方；钢块接入信标底座、镐挖掘与铁工具等级标签；补齐四语名称、创造栏、模型、掉落表与文档；主版本号提升为 `0.0.9c`。
+- `0.0.9c_A_261201_b`：注册钢锭、钢粒与钢块；加入钢块/钢锭/钢粒的压缩与分解配方，以及合金炉炼钢配方；钢块接入信标底座、镐挖掘与铁工具等级标签；补齐四语名称、创造栏、模型、掉落表与文档；主版本号提升为 `0.0.9c`。
 
 ### 快速开始
 
-1. 在创造模式中打开 `核龙科技`、`核龙科技 机器`、`核龙科技 存储单元` 创造栏，可分别找到材料、晶体与矿石方块，全部加工机器与发电机（合金仪、共振晶化仪、熔炼冶金仪、器械组合仪、电路蚀刻仪、粉碎仪、热力发电机、太阳能发电机与地磁发电机），以及物品、能量（含创造）与流体三类存储单元。
+1. 在创造模式中打开 `核龙科技`、`核龙科技 机器`、`核龙科技 存储单元` 创造栏，可分别找到材料、晶体与矿石方块，全部加工机器与发电机（合金炉、共振晶化仪、熔炼冶金炉、器械组合仪、电路蚀刻仪、粉碎仪、热力发电机、太阳能发电机与地磁发电机），以及物品、能量（含创造）与流体三类存储单元。
 2. `核龙科技工具` 创造栏包含四种材料的完整五件套工具与 `配置手柄`。
 3. 所有加工机器、发电机与存储单元放置时正面均朝向玩家，可使用 `配置手柄` 旋转、扳手拆除或配置能量面；也可直接在机器 GUI 左侧外部上方的 `I/O` 弹窗中配置上、下、左、右、前、后六个相对面的能量模式。
 4. 能量单元物品既可以直接放置，也可以放入其他能量单元、加工机器或发电机的充/放电槽位中交互；悬浮物品即可查看电量。
@@ -104,7 +105,7 @@
 - **按机器类型的模式与传输规则**：
   - **能量存储单元**：默认全面 `输入/输出`，支持 `输入 / 输出 / 输入/输出 / 阻断` 四态切换；在 tick 中按面主动推拉，当常规存储单元通过双向（`输入/输出`）面直接相邻联通时，不再均分平衡存量，而是由低等级优先填满直接相邻的更高等级单元（同级停传；创造单元不参与双向等级排序）
   - **发电机（太阳能 / 地磁 / 热力）**：默认全面 `输出`，支持 `输入 / 输出 / 输入/输出 / 阻断` 四态切换，并在 tick 中按面主动向相邻方块供电（`输入/输出` 与单向接口全速匹配，不再半数均分）
-  - **加工机器（合金仪 / 共振晶化仪 / 熔炼冶金仪 / 器械组合仪 / 电路蚀刻仪 / 粉碎仪）**：默认全面 `输入`，仅在 `输入 ↔ 阻断` 间切换；仅通过 `Capabilities.EnergyStorage.BLOCK` 进行被动接收门控，不主动向相邻方块抽电
+  - **加工机器（合金炉 / 共振晶化仪 / 熔炼冶金炉 / 器械组合仪 / 电路蚀刻仪 / 粉碎仪）**：默认全面 `输入`，仅在 `输入 ↔ 阻断` 间切换；仅通过 `Capabilities.EnergyStorage.BLOCK` 进行被动接收门控，不主动向相邻方块抽电
 
 #### 物品存储单元
 
@@ -161,13 +162,13 @@
 
 | 机器       | 等级 |         能量缓存 |      最大输入 | 槽位构成                           | 配方类型 / 备注                                             |
 | ---------- | ---- | ---------------: | ------------: | ---------------------------------- | ----------------------------------------------------------- |
-| 合金仪     | 初始 |     `160,000 FE` |  `5,000 FE/t` | 3 原料 + 1 成品 + 1 放电槽         | `coraconic:alloying`；初始级已有合成配方                    |
-| 合金仪     | 强化 |     `320,000 FE` | `10,000 FE/t` | 3 原料 + 1 成品 + 1 放电槽         | 同上                                                        |
-| 合金仪     | 跃升 |   `1,040,000 FE` | `40,000 FE/t` | 3 条生产线（各 3+1）+ 1 共享放电槽 | 并行 3 线，速度为强化版 `1.2x`，单次配方总耗能不变          |
+| 合金炉     | 初始 |     `160,000 FE` |  `5,000 FE/t` | 3 原料 + 1 成品 + 1 放电槽         | `coraconic:alloying`；初始级已有合成配方                    |
+| 合金炉     | 强化 |     `320,000 FE` | `10,000 FE/t` | 3 原料 + 1 成品 + 1 放电槽         | 同上                                                        |
+| 合金炉     | 跃升 |   `1,040,000 FE` | `40,000 FE/t` | 3 条生产线（各 3+1）+ 1 共享放电槽 | 并行 3 线，速度为强化版 `1.2x`，单次配方总耗能不变          |
 | 共振晶化仪 | 初始 |     `320,000 FE` |    `500 FE/t` | 2 原料 + 1 成品 + 1 放电槽         | `coraconic:resonance_crystallizing`；放电槽向缓存供电       |
 | 共振晶化仪 | 强化 |     `640,000 FE` |  `1,000 FE/t` | 2 原料 + 1 成品 + 1 放电槽         | 同上                                                        |
-| 熔炼冶金仪 | 初始 |     `160,000 FE` |  `5,000 FE/t` | 1 原料 + 1 成品 + 1 电源槽         | 复用原版 `smelting` 配方，固定 `2 FE/t`，无燃料无经验       |
-| 熔炼冶金仪 | 强化 |     `320,000 FE` | `10,000 FE/t` | 1 原料 + 1 成品 + 1 电源槽         | 同上                                                        |
+| 熔炼冶金炉 | 初始 |     `160,000 FE` |  `5,000 FE/t` | 1 原料 + 1 成品 + 1 电源槽         | 复用原版 `smelting` 配方，固定 `2 FE/t`，无燃料无经验       |
+| 熔炼冶金炉 | 强化 |     `320,000 FE` | `10,000 FE/t` | 1 原料 + 1 成品 + 1 电源槽         | 同上                                                        |
 | 器械组合仪 | 初始 | `128,000,000 FE` |  `9,800 FE/t` | 5 原料 + 1 成品 + 1 放电槽         | `coraconic:instrument_assembling`；初始级已有合成配方       |
 | 器械组合仪 | 强化 | `256,000,000 FE` | `19,600 FE/t` | 5 原料 + 1 成品 + 1 放电槽         | 同上；采用最大流匹配处理竞争原料                            |
 | 电路蚀刻仪 | 初始 | `128,000,000 FE` |  `9,800 FE/t` | 5 原料 + 1 成品 + 1 放电槽         | `coraconic:circuit_etching`；初始级已有合成配方             |
@@ -201,15 +202,15 @@
   - 金属块 ↔ 金属锭（9:1）、金属锭 ↔ 金属粒（1:9）
   - 粗矿与矿石（锡/铅/银及深板岩变种）熔炉/高炉冶炼（`0.7` 经验）；黄昏矿石（含深板岩、下界、末地）熔炉/高炉冶炼为黄昏羽毛（`0.7` 经验）；晶圆熔炼/高炉烧制澄澈晶圆（`0.2` 经验，`300 ticks`）
   - 核心、元素、金属锭、工具、`hcv2`、`配置手柄`、`能量中心芯片 初始` 与初始级加工/发电机器合成配方（详细数值与配方清单见 [VALUE_LIST.md](VALUE_LIST.md)）
-  - 合金仪配方：下界合金锭、核龙/腾龙/烬龙金属锭、玫瑰金锭/块、琥珀金锭/块、青铜锭/块、钢锭（木炭/煤炭）
+  - 合金炉配方：下界合金锭、核龙/腾龙/烬龙金属锭、玫瑰金锭/块、琥珀金锭/块、青铜锭/块、钢锭（木炭/煤炭）
   - 共振晶化仪配方：钻石/石英/绿宝石增殖、核龙/腾龙金刚晶体
   - 器械组合仪配方：`太阳能发电机 初始`
   - 电路蚀刻仪配方：晶圆/澄澈晶圆蚀刻运算电路 初始、四阶运算电路与四阶能量中心芯片升级链
   - 粉碎仪配方：圆石 → 沙砾（测试配方）
 - **跨模组兼容配方（无编译依赖，按 `mod_loaded` 运行时条件加载）**：
   - **AE2 兼容**：电路蚀刻仪合成逻辑、计算与工程处理器（`ae2_compat/*`）
-  - **Mekanism 兼容**：合金仪合成灌注合金、强化合金、原子合金；电路蚀刻仪合成基础 → 高级 → 精英 → 终极控制电路（`mekanism_compat/*`）
-- **JEI 集成**：[CoraconicJeiPlugin](src/main/java/aestastel/coraconic/client/jei/CoraconicJeiPlugin.java) 已实现合金仪、共振晶化仪、器械组合仪、电路蚀刻仪、粉碎仪与熔炼冶金仪共 6 个配方分类与催化剂注册（熔炼冶金仪同时注册为原版熔炼催化剂）
+  - **Mekanism 兼容**：合金炉合成灌注合金、强化合金、原子合金；电路蚀刻仪合成基础 → 高级 → 精英 → 终极控制电路（`mekanism_compat/*`）
+- **JEI 集成**：[CoraconicJeiPlugin](src/main/java/aestastel/coraconic/client/jei/CoraconicJeiPlugin.java) 已实现合金炉、共振晶化仪、器械组合仪、电路蚀刻仪、粉碎仪与熔炼冶金炉共 6 个配方分类与催化剂注册（熔炼冶金炉同时注册为原版熔炼催化剂）
 - **标签与全局战利品规则**：
   - 通用标签：`c:ingots`、`c:nuggets`、`c:raw_materials`、`c:ores`、`c:ores_in_ground`、`c:storage_blocks`、`c:elements`、`c:gems`、`c:silicon`、`c:wafer`、`c:wafers`、`c:circuits`、`c:tools`、`c:foods`
   - 工具同步接入原版 `minecraft:swords`、`pickaxes`、`axes`、`shovels`、`hoes`
@@ -231,7 +232,7 @@
 | 能量存储       | 完成         | 四级容量、GUI、多段能量、相对面 I/O、线缆能力与物品充放电                  |
 | 流体存储       | 完成         | 四级容量、GUI 流体平铺、相对面推拉、容器槽与便携流体能力                   |
 | 发电机         | 完成         | 热力（初始）、太阳能（初始–卓越）、地磁（初始–卓越）与相对面 I/O           |
-| 加工机器       | 完成核心框架 | 合金仪、共振晶化仪、熔炼冶金仪、器械组合仪、电路蚀刻仪、粉碎仪与相对面 I/O |
+| 加工机器       | 完成核心框架 | 合金炉、共振晶化仪、熔炼冶金炉、器械组合仪、电路蚀刻仪、粉碎仪与相对面 I/O |
 | 配方与兼容     | 大部分完成   | 各类机器、基础合成与 AE2/Mekanism 兼容就绪；部分机器/存储缺生存配方        |
 | JEI 支持       | 完成         | 6 个独立配方分类、耗时/耗能展示与催化剂注册                                |
 | 本地化与生成   | 完成         | 四语本地化、`runData` 全量生成与 NeoForge GameTest 校验                    |
@@ -241,8 +242,8 @@
 ### 已知问题
 
 - 铅矿与银矿尚未自然生成（锡矿石已可在主世界自然生成），铅、银矿石目前只能通过创造模式或调试手段获取。
-- 三类存储单元、五个特殊核心、共振晶化仪、熔炼冶金仪、地磁发电机及强化/跃升/卓越等级机器与发电机尚未补齐生存模式合成配方。
-- 加工机器与发电机当前使用初始级分面占位贴图，部分专属正面与高等级贴图尚未绘制；粉碎仪 GUI 贴图暂复用熔炼冶金仪布局。
+- 三类存储单元、五个特殊核心、共振晶化仪、熔炼冶金炉、地磁发电机及强化/跃升/卓越等级机器与发电机尚未补齐生存模式合成配方。
+- 加工机器与发电机当前使用初始级分面占位贴图，部分专属正面与高等级贴图尚未绘制；粉碎仪 GUI 贴图暂复用熔炼冶金炉布局。
 - 工具攻击力、攻击速度、等级与耐久仍处于早期平衡阶段。
 - 本版本不兼容过去存档（包括相对面 I/O 存储结构变更）。
 - 能量与物品存储单元允许嵌套存放；这是当前设计行为，不提供防嵌套限制。
@@ -291,14 +292,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.15b`
-- Latest version commit: `0.0.15b_A_261213_a`
-- Last updated: 2026-12-13
+- `mod_version`: `0.0.16a`
+- Latest version commit: `0.0.16a_A_261214_a`
+- Last updated: 2026-12-14
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.16a_A_261214_a`: renamed the Alloying Machine to Alloying Furnace and the Smelting-Metallurgy Machine to Smelting-Metallurgy Furnace, updating block IDs, recipes, textures, models, and four-language names; added the Batch Upgrade Plugin and batch processing so one cycle can process multiple recipe batches; refreshed the upgrade panel texture; version marked as `0.0.16a_A_261214_a`.
 - `0.0.15b_A_261213_a`: extended all processing machines to Superior (Alloying, Resonance Crystallizing, Smelting-Metallurgy, Instrument Assembling, Circuit Etching, and Crushing), added a generic Ascendant 3-line / Superior 5-line machine framework with dedicated GUIs; changed machine upgrade multipliers to exponential curves (speed up to 24×, capacity up to 10×, energy use down to 0.1×); added the new tiers' blocks, loot, models, GUIs, and four-language names; version marked as `0.0.15b_A_261213_a`.
 - `0.0.15a_A_261208_c`: added the machine upgrade plugin system (speed, energy storage, and energy consumption plugins, up to 8 per machine, with a floating install/extract panel and NBT persistence; multiplier tables are reserved and currently use 1.0 placeholders); added per-relative-face item I/O configuration for machines (input/output/both/blocked) integrated into the face-config tabs; extracted a shared JEI progress arrow and refreshed machine GUI textures; added upgrade-system GameTests; raised the main mod version to `0.0.15a`.
 - `0.0.14e_A_261208_b`: added Instrument Assembling recipes for all Solar, Geomagnetic, and Heat Generator tiers with `inheritData` NBT/component preservation; replaced storage-unit bidirectional (`INPUT_OUTPUT`) half-balancing with direct-neighbor tier priority filling higher-tier units first (same-tier stops transferring, creative units excluded); refactored the face-configuration popup with vanilla-style panel/tab textures, vanilla `widget/button` sprites, extensible category tabs, and a 3x3 unfolded face grid; raised the main mod version to `0.0.14e`.
@@ -307,14 +309,14 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 - `0.0.14c_A_261207_c`: added bronze ingot/block/nugget and bronze dust with tags, packing, crushing, smelting/blasting, and alloying recipes; added raw tin/lead/silver blocks with packing recipes; added the Fluid Storage Unit Creative (voids input when empty, infinite output when full, with selectable registered fluids); added shared storage-unit tooltips and tier-colored item names; raised the main mod version to `0.0.14c`.
 - `0.0.14b_A_261207_b`: added Energy Storage Unit Creative with empty/full states, charge/discharge slots, relative-face I/O, two creative-tab items, fixed energy, and NBT persistence; split the Coraconic Tech Storage Units creative tab; unified all machine energy/discharge/power slots to drain inserted items; added Configurance Handle support for the creative unit; refreshed machine top and fluid storage unit textures; added the clientDebug run configuration (`suspend=n`, port 5005); raised the main mod version to `0.0.14b`.
 - `0.0.14a_A_261207_a`: added Energy Storage Unit Superior (32,000,000,000 FE / 256,000,000 FE/t); added Fluid Storage Units Primitive–Superior (25,600–20,480,000 mB) with single-fluid storage, six-face push/pull, container slots, and portable fluid capability; added in-world fluid chamber rendering and ratio-tiled fluid GUI rendering; ignored `plan/`; raised the main mod version to `0.0.14a`.
-- `0.0.13a_A_261205-261206_a-a`: added 12 metal dust items (including Coraconic, Aviraconic, and Emberaconic Dust) with `c:dusts/*` tags; added 1:1 ingot-to-dust crushing and 1:1 dust-to-ingot smelting through the furnace, blast furnace, and Smelting-Metallurgy Machine; fixed active energy-face transfer arbitration so processing machines can be supplied by adjacent generators and energy storage units; refreshed several machine textures; added the authenticated `runClientAuth` run configuration; raised the main mod version to `0.0.13a`.
+- `0.0.13a_A_261205-261206_a-a`: added 12 metal dust items (including Coraconic, Aviraconic, and Emberaconic Dust) with `c:dusts/*` tags; added 1:1 ingot-to-dust crushing and 1:1 dust-to-ingot smelting through the furnace, blast furnace, and Smelting-Metallurgy Furnace; fixed active energy-face transfer arbitration so processing machines can be supplied by adjacent generators and energy storage units; refreshed several machine textures; added the authenticated `runClientAuth` run configuration; raised the main mod version to `0.0.13a`.
 - `0.0.12a_A_261205_a`: extended Heat Generators to Enhanced, Ascendant, and Superior, with extended heat sources on the upper tiers; added Dusk Flower and Potted Dusk Flower with world generation; reworked machine and generator textures into per-tier multi-face models (including lit Heat Generator models) and split the machines creative tab; normalized CLI `Generation` tier names to title case; added recipes, tags, loot, four-language names, and GameTests; raised the main mod version to `0.0.12a`.
 - `0.0.11a_D_261202_e`: made all four dusk ore variants emit light level `14`.
 - `0.0.11a_C_261202_d`: tuned end dusk ore generation to match End Stone exactly, raised the attempt count to `12` per chunk, and narrowed the height range to `Y = 20..72`.
 - `0.0.11a_B_261202_c`: registered the overworld, deepslate, nether, and end Dusk Ore variants; they drop a Plume of Dusk with fortune bonus, or the ore itself with silk touch; added `c:ores/dusk`, host-stone, pickaxe, and iron-tool tags plus four-language names; added overworld normal/rare, nether, and end dusk ore world generation and biome modifiers; fixed duplicate placed-feature registration and completed bilingual comments.
 - `0.0.11a_A_261202_b`: added natural overworld generation for Tin Ore and Deepslate Tin Ore (`ModConfiguredFeatures`, `ModPlacementFeature`, `ModBiomeModifiers`, and `ModWorldgenProvider` datagen integration; vein size `12`, `12` attempts per chunk, uniform `Y = -64..128`), generated worldgen and biome modifier JSONs, and completed bilingual documentation comments; raised the main mod version to `0.0.11a`.
 - `0.0.10b_A_261202_a`: implemented Crushing Machine Primitive (block, block entity, menu, screen, crafting recipe, `coraconic:crushing` recipe type, and JEI category); added horizontal `FACING` and primitive multi-face placeholder textures across all processing machines and generators; migrated energy face I/O configuration to relative faces (`Top/Bottom/Left/Right/Front/Back`) across all processing machines, generators, energy storage units, and the Configurance Handle; added GameTests and refreshed documentation; raised the main mod version to `0.0.10b`.
-- `0.0.10a_A_261201_g`: added crafting recipes for the Primitive Energy Center Chip, Heat Generator, Alloying Machine, Instrument Assembling Machine, and Circuit Etching Machine; documented the crafting recipe provider; raised the main mod version to `0.0.10a`.
+- `0.0.10a_A_261201_g`: added crafting recipes for the Primitive Energy Center Chip, Heat Generator, Alloying Furnace, Instrument Assembling Machine, and Circuit Etching Machine; documented the crafting recipe provider; raised the main mod version to `0.0.10a`.
 - `0.0.9e_A_261201_f`: reorganized the client package, grouping screens under `client.screen.machine`, `client.screen.storage`, `client.screen.generator`, and `client.screen.widget`, moving JEI categories and `CoraconicJeiPlugin` to `client.jei`, and moving client events to `client.event`; raised the main mod version to `0.0.9e`.
 - `0.0.9c_C_261201_e`: added the AE2 compatibility recipe provider with logic, calculation, and engineering processor circuit etching recipes; extended the Mekanism circuit etching compatibility chain from basic through advanced, elite, and ultimate control circuits; documented the AE2 provider; version marked as `0.0.9c_C_261201_e`.
 - `0.0.9c_B_261201_d`: separated the circuit etching ingredient from the instrument assembling ingredient by adding `CircuitEtchingIngredient`; changed the circuit etching recipe result to `ItemStackReference` so compatibility outputs work without the target mod installed; added a Mekanism circuit etching compatibility recipe (1 Osmium Ingot + 1 Redstone → 1 Basic Control Circuit); version marked as `0.0.9c_B_261201_d`.
@@ -471,7 +473,7 @@ All four tiers use a fixed 9 rows; the column count grows with the tier:
   - Crushing: cobblestone → gravel (test recipe)
 - **Cross-Mod Compatibility Recipes** (dependency-free datagen, gated at runtime by `mod_loaded`):
   - **AE2**: Logic, Calculation, and Engineering Processors in the Circuit Etching Machine (`ae2_compat/*`)
-  - **Mekanism**: Infused, Reinforced, and Atomic Alloys in the Alloying Machine; Basic → Advanced → Elite → Ultimate Control Circuits in the Circuit Etching Machine (`mekanism_compat/*`)
+  - **Mekanism**: Infused, Reinforced, and Atomic Alloys in the Alloying Furnace; Basic → Advanced → Elite → Ultimate Control Circuits in the Circuit Etching Machine (`mekanism_compat/*`)
 - **JEI Integration**: [CoraconicJeiPlugin](src/main/java/aestastel/coraconic/client/jei/CoraconicJeiPlugin.java) registers six full JEI recipe categories and catalysts (Alloying, Resonance Crystallizing, Instrument Assembling, Circuit Etching, Crushing, and Smelting-Metallurgy, plus vanilla smelting catalysts)
 - **Tags & Global Loot Modifiers**:
   - Common tags: `c:ingots`, `c:nuggets`, `c:raw_materials`, `c:ores`, `c:ores_in_ground`, `c:storage_blocks`, `c:elements`, `c:gems`, `c:silicon`, `c:wafer`, `c:wafers`, `c:circuits`, `c:tools`, `c:foods`

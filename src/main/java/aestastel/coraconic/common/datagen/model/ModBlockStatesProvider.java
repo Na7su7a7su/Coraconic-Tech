@@ -301,17 +301,17 @@ public class ModBlockStatesProvider extends BlockStateProvider {
     String path,
     String tierPrefix
   ) {
-    if (path.startsWith("alloying_machine_")) {
-      return modLoc("block/" + tierPrefix + "_alloying_machine_front");
+    if (path.startsWith("alloying_furnace_")) {
+      return modLoc("block/" + tierPrefix + "_alloying_furnace_front");
     }
     if (path.startsWith("resonance_crystallizing_machine_")) {
       return modLoc(
         "block/" + tierPrefix + "_resonance_crystallizing_machine_front"
       );
     }
-    if (path.startsWith("smelting_metallurgy_machine_")) {
+    if (path.startsWith("smelting_metallurgy_furnace_")) {
       return modLoc(
-        "block/" + tierPrefix + "_smelting_metallurgy_machine_front"
+        "block/" + tierPrefix + "_smelting_metallurgy_furnace_front"
       );
     }
     if (path.startsWith("instrument_assembling_machine_")) {
@@ -334,6 +334,6 @@ public class ModBlockStatesProvider extends BlockStateProvider {
     if (path.startsWith("geomagnetic_generator_")) {
       return modLoc("block/" + tierPrefix + "_geomagnetic_generator_front");
     }
-    return modLoc("block/" + tierPrefix + "_smelting_metallurgy_machine_front");
+    return modLoc("block/" + tierPrefix + "_smelting_metallurgy_furnace_front");
   }
 }

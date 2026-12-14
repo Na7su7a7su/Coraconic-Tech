@@ -440,7 +440,7 @@ public class ModBlocks {
       )
     );
   public static final DeferredBlock<Block> ALLOYING_MACHINE_PRIMITIVE =
-    registerBlocks("alloying_machine_primitive", () ->
+    registerBlocks("alloying_furnace_primitive", () ->
       new AlloyingMachineEnhancedBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -450,7 +450,7 @@ public class ModBlocks {
       )
     );
   public static final DeferredBlock<Block> ALLOYING_MACHINE_ENHANCED =
-    registerBlocks("alloying_machine_enhanced", () ->
+    registerBlocks("alloying_furnace_enhanced", () ->
       new AlloyingMachineEnhancedBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -460,7 +460,7 @@ public class ModBlocks {
       )
     );
   public static final DeferredBlock<Block> ALLOYING_MACHINE_ASCENDANT =
-    registerBlocks("alloying_machine_ascendant", () ->
+    registerBlocks("alloying_furnace_ascendant", () ->
       new AlloyingMachineAscendantBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -470,7 +470,7 @@ public class ModBlocks {
       )
     );
   public static final DeferredBlock<Block> ALLOYING_MACHINE_SUPERIOR =
-    registerBlocks("alloying_machine_superior", () ->
+    registerBlocks("alloying_furnace_superior", () ->
       new AlloyingMachineAscendantBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -522,7 +522,7 @@ public class ModBlocks {
       )
     );
   public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_PRIMITIVE =
-    registerBlocks("smelting_metallurgy_machine_primitive", () ->
+    registerBlocks("smelting_metallurgy_furnace_primitive", () ->
       new SmeltingMetallurgyMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -533,7 +533,7 @@ public class ModBlocks {
       )
     );
   public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_ENHANCED =
-    registerBlocks("smelting_metallurgy_machine_enhanced", () ->
+    registerBlocks("smelting_metallurgy_furnace_enhanced", () ->
       new SmeltingMetallurgyMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -544,7 +544,7 @@ public class ModBlocks {
       )
     );
   public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_ASCENDANT =
-    registerBlocks("smelting_metallurgy_machine_ascendant", () ->
+    registerBlocks("smelting_metallurgy_furnace_ascendant", () ->
       new MultiLineProcessingMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)
@@ -555,7 +555,7 @@ public class ModBlocks {
       )
     );
   public static final DeferredBlock<Block> SMELTING_METALLURGY_MACHINE_SUPERIOR =
-    registerBlocks("smelting_metallurgy_machine_superior", () ->
+    registerBlocks("smelting_metallurgy_furnace_superior", () ->
       new MultiLineProcessingMachineBlock(
         BlockBehaviour.Properties.of()
           .strength(3.5F, 6.0F)

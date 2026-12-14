@@ -304,7 +304,7 @@ public class ModBlockEntityType {
     BlockEntityType<?>,
     BlockEntityType<AlloyingMachineEnhancedBlockEntity>
   > ALLOYING_MACHINE_ENHANCED_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "alloying_machine_enhanced_entity",
+    "alloying_furnace_enhanced_entity",
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createAlloyingMachineEnhancedBlockEntity,
@@ -322,7 +322,7 @@ public class ModBlockEntityType {
     BlockEntityType<?>,
     BlockEntityType<AlloyingMachineAscendantBlockEntity>
   > ALLOYING_MACHINE_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "alloying_machine_ascendant_entity",
+    "alloying_furnace_ascendant_entity",
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createAlloyingMachineAscendantBlockEntity,
@@ -339,7 +339,7 @@ public class ModBlockEntityType {
     BlockEntityType<?>,
     BlockEntityType<AlloyingMachineAscendantBlockEntity>
   > ALLOYING_MACHINE_SUPERIOR_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "alloying_machine_superior_entity",
+    "alloying_furnace_superior_entity",
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createAlloyingMachineAscendantBlockEntity,
@@ -454,7 +454,7 @@ public class ModBlockEntityType {
     BlockEntityType<?>,
     BlockEntityType<SmeltingMetallurgyMachineBlockEntity>
   > SMELTING_METALLURGY_MACHINE_ENHANCED_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "smelting_metallurgy_machine_enhanced_entity",
+    "smelting_metallurgy_furnace_enhanced_entity",
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createSmeltingMetallurgyMachineBlockEntity,

@@ -2011,4 +2011,63 @@ public final class MachineTierGameTests {
       helper.succeed();
     });
   }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void batchUpgradePluginProcessing(GameTestHelper helper) {
+    // 1. 验证阶梯批处理数量表 0..8 -> {1, 2, 4, 8, 12, 16, 24, 32, 64}
+    int[] expected = { 1, 2, 4, 8, 12, 16, 24, 32, 64 };
+    for (int i = 0; i < expected.length; i++) {
+      helper.assertTrue(
+        MachineUpgradeTable.batchSize(i) == expected[i],
+        "Batch size for " + i + " plugins must equal " + expected[i]
+      );
+    }
+
+    // 2. 安装 8 个批处理插件后：64 个圆石在单次 10 tick 耗时内全部粉碎，且总耗能 = 64 * 20 = 1280 FE
+    BlockPos crusherPos = new BlockPos(0, 0, 0);
+    helper.setBlock(crusherPos, ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get());
+    CrushingMachineBlockEntity crusher = helper.getBlockEntity(crusherPos);
+    crusher.getUpgradeHolder().tryInstall(MachineUpgradeType.BATCH, 8);
+    helper.assertTrue(
+      crusher.getUpgradeCount(MachineUpgradeType.BATCH) == 8,
+      "Batch upgrade count must reach cap 8"
+    );
+    crusher.setEnergyStored(10_000L);
+    crusher.setItem(CrushingMachineBlockEntity.INPUT_SLOT, new ItemStack(Items.COBBLESTONE, 64));
+
+    // 3. 多线程机器（5 线卓越合金仪）部分输入动态批处理：第 0 线放 5 份配方，耗时仍为 1 倍但消耗 5 倍能量
+    BlockPos alloyPos = new BlockPos(2, 0, 0);
+    helper.setBlock(alloyPos, ModBlocks.ALLOYING_MACHINE_SUPERIOR.get());
+    AlloyingMachineAscendantBlockEntity alloy = helper.getBlockEntity(alloyPos);
+    alloy.getUpgradeHolder().tryInstall(MachineUpgradeType.BATCH, 8);
+    alloy.setEnergyStored(10_000L);
+    alloy.setItem(0, new ItemStack(Items.GOLD_INGOT, 10));
+    alloy.setItem(1, new ItemStack(Items.NETHERITE_SCRAP, 20));
+
+    helper.runAfterDelay(12, () -> {
+      ItemStack gravelOut = crusher.getItem(CrushingMachineBlockEntity.OUTPUT_SLOT);
+      helper.assertTrue(
+        crusher.getItem(CrushingMachineBlockEntity.INPUT_SLOT).isEmpty() &&
+          gravelOut.is(Items.GRAVEL) &&
+          gravelOut.getCount() == 64 &&
+          crusher.getEnergyStoredLong() == 10_000L - 64L * 20L,
+        "8 batch plugins must crush 64 cobblestone in single recipe time using 64x energy"
+      );
+
+      ItemStack netheriteOut = alloy.getItem(alloy.getOutputSlotStart());
+      helper.assertTrue(
+        alloy.getItem(0).isEmpty() &&
+          alloy.getItem(1).isEmpty() &&
+          netheriteOut.is(Items.NETHERITE_INGOT) &&
+          netheriteOut.getCount() == 5 &&
+          alloy.getEnergyStoredLong() == 10_000L - 5L * 20L,
+        "Superior alloying machine with batch plugins must dynamically process 5 available batches using 5x energy"
+      );
+      helper.succeed();
+    });
+  }
 }

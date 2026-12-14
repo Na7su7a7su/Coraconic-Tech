@@ -19,6 +19,7 @@ import aestastel.coraconic.common.item.ItemFaceModeHolder;
 import aestastel.coraconic.common.item.ItemFaceTransfer;
 import aestastel.coraconic.common.machine.AlloyingMachineProfile;
 import aestastel.coraconic.common.machine.MachineProfiles;
+import aestastel.coraconic.common.machine.upgrade.MachineBatchSupport;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
@@ -239,11 +240,16 @@ public class AlloyingMachineAscendantBlockEntity
       );
     }
 
-    if (
-      state.hasRecipe() &&
-      !state.getRecipe().matches(input, this.level)
-    ) {
-      resetLine(line);
+    if (state.hasRecipe()) {
+      AlloyingRecipe active = state.getRecipe();
+      boolean valid = active.matches(input, this.level);
+      if (valid && line.batchSize > 1) {
+        int available = availableInputBatches(lineIndex, active, line.batchSize);
+        valid = available >= line.batchSize;
+      }
+      if (!valid) {
+        resetLine(line);
+      }
     }
 
     if (!state.hasRecipe()) {
@@ -255,10 +261,38 @@ public class AlloyingMachineAscendantBlockEntity
         resetLineProgressOnly(line);
         return;
       }
+      AlloyingRecipe matched = holder.value();
+      ItemStack preview = matched.assemble(input, this.level.registryAccess());
+      int outCap = MachineBatchSupport.outputCapacityBatches(
+        this.inventory.getStackInSlot(this.outputSlotStart + lineIndex),
+        preview
+      );
+      if (outCap <= 0) {
+        resetLineProgressOnly(line);
+        return;
+      }
+      int maxBatch = MachineUpgradeTable.batchSize(
+        this.upgrades.getCount(MachineUpgradeType.BATCH)
+      );
+      int inputBatches = maxBatch <= 1
+        ? 1
+        : availableInputBatches(
+            lineIndex,
+            matched,
+            Math.min(maxBatch, outCap)
+          );
+      if (inputBatches <= 0) {
+        resetLineProgressOnly(line);
+        return;
+      }
+      line.batchSize = Math.max(
+        1,
+        Math.min(maxBatch, Math.min(inputBatches, outCap))
+      );
       state.select(
         holder,
         MachineUpgradeTable.effectiveProcessTime(
-          holder.value().time(),
+          matched.time(),
           this.upgrades.getCount(MachineUpgradeType.SPEED)
         ) *
           this.profile.speedDenominator()
@@ -271,12 +305,17 @@ public class AlloyingMachineAscendantBlockEntity
       resetLine(line);
       return;
     }
-    if (!canAcceptResult(lineIndex, recipe)) {
+    if (!canAcceptResult(lineIndex, recipe, line.batchSize)) {
       return;
     }
 
     int energyPerTick = MachineUpgradeTable.effectiveEnergyPerTick(
-      energyForTick(recipe, state.getProgress(), state.getMaxProgress()),
+      energyForTick(
+        recipe,
+        line.batchSize,
+        state.getProgress(),
+        state.getMaxProgress()
+      ),
       this.upgrades.getCount(MachineUpgradeType.ENERGY_CONSUMPTION)
     );
     if (this.energyStorage.getEnergyStoredLong() < energyPerTick) {
@@ -300,6 +339,7 @@ public class AlloyingMachineAscendantBlockEntity
    */
   private int energyForTick(
     AlloyingRecipe recipe,
+    int batchSize,
     int progress,
     int maxProgress
   ) {
@@ -312,7 +352,7 @@ public class AlloyingMachineAscendantBlockEntity
       progress / this.profile.speedNumerator(),
       totalTicks - 1
     );
-    long totalEnergy = Math.max(0L, recipe.energy());
+    long totalEnergy = Math.max(0L, (long) recipe.energy() * batchSize);
     long before =
       totalEnergy * tickIndex / totalTicks;
     long after =
@@ -334,9 +374,31 @@ public class AlloyingMachineAscendantBlockEntity
     );
   }
 
+  private int availableInputBatches(
+    int lineIndex,
+    AlloyingRecipe recipe,
+    int limit
+  ) {
+    int first = lineIndex * INPUTS_PER_LINE;
+    return MachineBatchSupport.countAvailableBatches(
+      limit,
+      INPUTS_PER_LINE,
+      slot -> this.inventory.getStackInSlot(first + slot),
+      dryRun ->
+        recipe.matches(
+          new AlloyingRecipeInput(
+            List.of(dryRun.getItem(0), dryRun.getItem(1), dryRun.getItem(2))
+          ),
+          this.level
+        ),
+      dryRun -> recipe.consume(dryRun, 0)
+    );
+  }
+
   private boolean canAcceptResult(
     int lineIndex,
-    AlloyingRecipe recipe
+    AlloyingRecipe recipe,
+    int batchSize
   ) {
     if (this.level == null) {
       return false;
@@ -345,12 +407,8 @@ public class AlloyingMachineAscendantBlockEntity
     ItemStack output = this.inventory.getStackInSlot(
       this.outputSlotStart + lineIndex
     );
-    if (output.isEmpty()) {
-      return true;
-    }
     return (
-      ItemStack.isSameItemSameComponents(output, result) &&
-      output.getCount() + result.getCount() <= output.getMaxStackSize()
+      MachineBatchSupport.outputCapacityBatches(output, result) >= batchSize
     );
   }
 
@@ -367,16 +425,15 @@ public class AlloyingMachineAscendantBlockEntity
       input,
       this.level.registryAccess()
     );
-    int outputSlot = this.outputSlotStart + lineIndex;
-    ItemStack output = this.inventory.getStackInSlot(outputSlot);
-    if (output.isEmpty()) {
-      this.inventory.setStackInSlot(outputSlot, result);
-    } else {
-      output.grow(result.getCount());
-      this.inventory.setStackInSlot(outputSlot, output);
+    MachineBatchSupport.insertBatchOutput(
+      this.inventory,
+      this.outputSlotStart + lineIndex,
+      result,
+      line.batchSize
+    );
+    for (int i = 0; i < line.batchSize; i++) {
+      recipe.consume(this, lineIndex * INPUTS_PER_LINE);
     }
-
-    recipe.consume(this, lineIndex * INPUTS_PER_LINE);
     resetLine(line);
   }
 
@@ -384,9 +441,11 @@ public class AlloyingMachineAscendantBlockEntity
     if (
       line.state.hasRecipe() ||
       line.state.hasProgress() ||
-      line.state.getMaxProgress() != MAX_PROGRESS
+      line.state.getMaxProgress() != MAX_PROGRESS ||
+      line.batchSize != 1
     ) {
       line.state.reset();
+      line.batchSize = 1;
       setChanged();
     }
   }
@@ -394,9 +453,11 @@ public class AlloyingMachineAscendantBlockEntity
   private void resetLineProgressOnly(Line line) {
     if (
       line.state.hasProgress() ||
-      line.state.getMaxProgress() != MAX_PROGRESS
+      line.state.getMaxProgress() != MAX_PROGRESS ||
+      line.batchSize != 1
     ) {
       line.state.resetProgressOnly();
+      line.batchSize = 1;
       setChanged();
     }
   }
@@ -646,6 +707,7 @@ public class AlloyingMachineAscendantBlockEntity
     for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       tag.remove("recipe" + lineIndex);
       tag.remove("progress" + lineIndex);
+      tag.remove("batch" + lineIndex);
     }
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
     tag.remove(ItemFaceModeHolder.TAG_KEY);
@@ -666,6 +728,9 @@ public class AlloyingMachineAscendantBlockEntity
         "recipe" + lineIndex,
         "progress" + lineIndex
       );
+      if (this.lines[lineIndex].batchSize > 1) {
+        tag.putInt("batch" + lineIndex, this.lines[lineIndex].batchSize);
+      }
     }
     this.faceModes.save(tag);
     this.itemFaceModes.save(tag);
@@ -693,6 +758,10 @@ public class AlloyingMachineAscendantBlockEntity
         "recipe" + lineIndex,
         "progress" + lineIndex
       );
+      this.lines[lineIndex].batchSize = Math.max(
+        1,
+        tag.getInt("batch" + lineIndex)
+      );
     }
     this.faceModes.load(tag);
     this.itemFaceModes.load(tag);
@@ -704,5 +773,6 @@ public class AlloyingMachineAscendantBlockEntity
       AlloyingRecipeInput,
       AlloyingRecipe
     > state = new RecipeProcessState<>(MAX_PROGRESS);
+    private int batchSize = 1;
   }
 }

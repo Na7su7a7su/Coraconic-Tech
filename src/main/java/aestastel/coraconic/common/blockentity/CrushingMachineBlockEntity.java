@@ -18,6 +18,7 @@ import aestastel.coraconic.common.item.ItemFaceConfigurable;
 import aestastel.coraconic.common.item.ItemFaceModeHolder;
 import aestastel.coraconic.common.item.ItemFaceTransfer;
 import aestastel.coraconic.common.machine.SimpleMachineProfile;
+import aestastel.coraconic.common.machine.upgrade.MachineBatchSupport;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
@@ -95,6 +96,7 @@ public class CrushingMachineBlockEntity
     SingleRecipeInput,
     CrushingRecipe
   > processState = new RecipeProcessState<>(DEFAULT_TIME);
+  private int batchSize = 1;
 
   public CrushingMachineBlockEntity(
     BlockEntityType<?> type,
@@ -186,11 +188,14 @@ public class CrushingMachineBlockEntity
       );
     }
 
-    if (
-      this.processState.hasRecipe() &&
-      !this.processState.getRecipe().matches(input, this.level)
-    ) {
-      resetProcessing();
+    if (this.processState.hasRecipe()) {
+      CrushingRecipe active = this.processState.getRecipe();
+      boolean valid =
+        active.matches(input, this.level) &&
+        this.inventory.getStackInSlot(INPUT_SLOT).getCount() >= this.batchSize;
+      if (!valid) {
+        resetProcessing();
+      }
     }
 
     if (!this.processState.hasRecipe()) {
@@ -202,10 +207,25 @@ public class CrushingMachineBlockEntity
         resetProgressOnly();
         return;
       }
+      CrushingRecipe matched = holder.value();
+      int maxBatch = MachineUpgradeTable.batchSize(
+        this.upgrades.getCount(MachineUpgradeType.BATCH)
+      );
+      int computed = MachineBatchSupport.computeSingleSlotBatch(
+        maxBatch,
+        this.inventory.getStackInSlot(INPUT_SLOT),
+        this.inventory.getStackInSlot(OUTPUT_SLOT),
+        matched.assemble(input, this.level.registryAccess())
+      );
+      if (computed <= 0) {
+        resetProgressOnly();
+        return;
+      }
+      this.batchSize = computed;
       this.processState.select(
         holder,
         MachineUpgradeTable.effectiveProcessTime(
-          holder.value().time(),
+          matched.time(),
           this.upgrades.getCount(MachineUpgradeType.SPEED)
         )
       );
@@ -222,7 +242,7 @@ public class CrushingMachineBlockEntity
     }
 
     int energyPerTick = MachineUpgradeTable.effectiveEnergyPerTick(
-      recipe.energyPerTick(),
+      recipe.energyPerTick() * this.batchSize,
       this.upgrades.getCount(MachineUpgradeType.ENERGY_CONSUMPTION)
     );
     if (this.energyStorage.getEnergyStoredLong() < energyPerTick) {
@@ -251,12 +271,9 @@ public class CrushingMachineBlockEntity
     }
     ItemStack result = recipe.getResultItem(this.level.registryAccess());
     ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
-    if (output.isEmpty()) {
-      return true;
-    }
     return (
-      ItemStack.isSameItemSameComponents(output, result) &&
-      output.getCount() + result.getCount() <= output.getMaxStackSize()
+      MachineBatchSupport.outputCapacityBatches(output, result) >=
+      this.batchSize
     );
   }
 
@@ -269,15 +286,14 @@ public class CrushingMachineBlockEntity
       input,
       this.level.registryAccess()
     );
-    ItemStack output = this.inventory.getStackInSlot(OUTPUT_SLOT);
-    if (output.isEmpty()) {
-      this.inventory.setStackInSlot(OUTPUT_SLOT, result);
-    } else {
-      output.grow(result.getCount());
-      this.inventory.setStackInSlot(OUTPUT_SLOT, output);
-    }
-
-    this.inventory.extractItem(INPUT_SLOT, 1, false);
+    MachineBatchSupport.insertBatchOutput(
+      this.inventory,
+      OUTPUT_SLOT,
+      result,
+      this.batchSize
+    );
+    this.inventory.extractItem(INPUT_SLOT, this.batchSize, false);
+    this.batchSize = 1;
     resetProcessing();
   }
 
@@ -335,9 +351,11 @@ public class CrushingMachineBlockEntity
     if (
       this.processState.hasRecipe() ||
       this.processState.hasProgress() ||
-      this.processState.getMaxProgress() != DEFAULT_TIME
+      this.processState.getMaxProgress() != DEFAULT_TIME ||
+      this.batchSize != 1
     ) {
       this.processState.reset();
+      this.batchSize = 1;
       setChanged();
     }
   }
@@ -345,9 +363,11 @@ public class CrushingMachineBlockEntity
   private void resetProgressOnly() {
     if (
       this.processState.hasProgress() ||
-      this.processState.getMaxProgress() != DEFAULT_TIME
+      this.processState.getMaxProgress() != DEFAULT_TIME ||
+      this.batchSize != 1
     ) {
       this.processState.resetProgressOnly();
+      this.batchSize = 1;
       setChanged();
     }
   }
@@ -542,6 +562,7 @@ public class CrushingMachineBlockEntity
     tag.remove("inventory");
     tag.remove("recipe");
     tag.remove("progress");
+    tag.remove("batch");
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
     tag.remove(ItemFaceModeHolder.TAG_KEY);
     tag.remove(MachineUpgradeHolder.TAG_KEY);
@@ -556,6 +577,9 @@ public class CrushingMachineBlockEntity
     tag.putLong("energy", this.energyStorage.getEnergyStoredLong());
     tag.put("inventory", this.inventory.serializeNBT(registries));
     this.processState.saveTo(tag, "recipe", "progress");
+    if (this.batchSize > 1) {
+      tag.putInt("batch", this.batchSize);
+    }
     this.faceModes.save(tag);
     this.itemFaceModes.save(tag);
     this.upgrades.save(tag, registries);
@@ -577,6 +601,7 @@ public class CrushingMachineBlockEntity
     }
     MachineStateSupport.sanitizeInventory(this.inventory, SLOT_COUNT);
     this.processState.loadFrom(tag, "recipe", "progress");
+    this.batchSize = Math.max(1, tag.getInt("batch"));
     this.faceModes.load(tag);
     this.itemFaceModes.load(tag);
   }

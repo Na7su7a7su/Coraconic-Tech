@@ -565,6 +565,13 @@ public class ModItems {
         new Item.Properties().stacksTo(8)
       )
     );
+  public static final DeferredItem<MachineUpgradeItem> BATCH_UPGRADE_PLUGIN =
+    ITEMS.register("batch_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.BATCH,
+        new Item.Properties().stacksTo(8)
+      )
+    );
 
   /**
    * 将物品延迟注册器挂到模组事件总线。

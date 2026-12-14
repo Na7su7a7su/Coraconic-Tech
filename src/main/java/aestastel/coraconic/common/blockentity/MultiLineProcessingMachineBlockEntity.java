@@ -197,6 +197,9 @@ public class MultiLineProcessingMachineBlockEntity
     int energyCount = this.upgrades.getCount(
       MachineUpgradeType.ENERGY_CONSUMPTION
     );
+    int maxBatch = MachineUpgradeTable.batchSize(
+      this.upgrades.getCount(MachineUpgradeType.BATCH)
+    );
     for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       this.lines[lineIndex].processTick(
         this.level,
@@ -209,6 +212,7 @@ public class MultiLineProcessingMachineBlockEntity
         this.speedDenominator,
         speedCount,
         energyCount,
+        maxBatch,
         this::tryConsumeEnergy,
         this::setChanged
       );
@@ -480,6 +484,7 @@ public class MultiLineProcessingMachineBlockEntity
     for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       tag.remove("recipe" + lineIndex);
       tag.remove("progress" + lineIndex);
+      tag.remove("batch" + lineIndex);
     }
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
     tag.remove(ItemFaceModeHolder.TAG_KEY);
@@ -498,7 +503,8 @@ public class MultiLineProcessingMachineBlockEntity
       this.lines[lineIndex].saveTo(
         tag,
         "recipe" + lineIndex,
-        "progress" + lineIndex
+        "progress" + lineIndex,
+        "batch" + lineIndex
       );
     }
     this.faceModes.save(tag);
@@ -525,7 +531,8 @@ public class MultiLineProcessingMachineBlockEntity
       this.lines[lineIndex].loadFrom(
         tag,
         "recipe" + lineIndex,
-        "progress" + lineIndex
+        "progress" + lineIndex,
+        "batch" + lineIndex
       );
     }
     this.faceModes.load(tag);

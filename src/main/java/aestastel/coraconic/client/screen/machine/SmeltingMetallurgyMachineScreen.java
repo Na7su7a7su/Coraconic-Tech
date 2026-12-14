@@ -35,7 +35,7 @@ public class SmeltingMetallurgyMachineScreen
   private static final ResourceLocation TEXTURE =
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
-      "textures/gui/smelting-metallurgy_machine.png"
+      "textures/gui/smelting_metallurgy_furnace.png"
     );
 
   private static final int BAR_X = 149;

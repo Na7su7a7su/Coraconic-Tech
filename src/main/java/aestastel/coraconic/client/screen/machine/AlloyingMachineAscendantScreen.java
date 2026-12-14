@@ -36,12 +36,12 @@ public class AlloyingMachineAscendantScreen
   private static final ResourceLocation ASCENDANT_TEXTURE =
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
-      "textures/gui/alloying_machine_ascendant.png"
+      "textures/gui/alloying_furnace_ascendant.png"
     );
   private static final ResourceLocation SUPERIOR_TEXTURE =
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
-      "textures/gui/alloying_machine_superior.png"
+      "textures/gui/alloying_furnace_superior.png"
     );
 
   private static final int BAR_X = 149;

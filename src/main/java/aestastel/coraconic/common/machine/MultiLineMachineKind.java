@@ -10,6 +10,8 @@
 package aestastel.coraconic.common.machine;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.machine.upgrade.MachineBatchSupport;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.CrushingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
@@ -58,11 +60,12 @@ public enum MultiLineMachineKind {
     public LineState createLineState() {
       return new TypedLineState<>(
         ModRecipes.CRUSHING_TYPE.get(),
+        1,
         10,
-        (inv, first) -> new SingleRecipeInput(inv.getStackInSlot(first)),
+        (reader, first) -> new SingleRecipeInput(reader.get(first)),
         CrushingRecipe::time,
-        (recipe, profile, progress, maxProgress, speedNum) ->
-          recipe.energyPerTick(),
+        (recipe, profile, progress, maxProgress, speedNum, batchSize) ->
+          recipe.energyPerTick() * batchSize,
         (recipe, input, reg) -> recipe.assemble(input, reg),
         (recipe, container, first) -> container.removeItem(first, 1)
       );
@@ -77,20 +80,21 @@ public enum MultiLineMachineKind {
     149,
     148,
     8,
-    "textures/gui/smelting_metallurgy_machine_ascendant.png",
-    "textures/gui/smelting_metallurgy_machine_superior.png"
+    "textures/gui/smelting_metallurgy_furnace_ascendant.png",
+    "textures/gui/smelting_metallurgy_furnace_superior.png"
   ) {
     @Override
     public LineState createLineState() {
       return new TypedLineState<>(
         RecipeType.SMELTING,
+        1,
         200,
-        (inv, first) -> new SingleRecipeInput(inv.getStackInSlot(first)),
+        (reader, first) -> new SingleRecipeInput(reader.get(first)),
         SmeltingRecipe::getCookingTime,
-        (recipe, profile, progress, maxProgress, speedNum) ->
-          profile instanceof SmeltingMetallurgyMachineProfile smelt
+        (recipe, profile, progress, maxProgress, speedNum, batchSize) ->
+          (profile instanceof SmeltingMetallurgyMachineProfile smelt
             ? smelt.energyPerTick()
-            : 2,
+            : 2) * batchSize,
         (recipe, input, reg) -> recipe.assemble(input, reg),
         (recipe, container, first) -> container.removeItem(first, 1)
       );
@@ -112,14 +116,20 @@ public enum MultiLineMachineKind {
     public LineState createLineState() {
       return new TypedLineState<>(
         ModRecipes.RESONANCE_CRYSTALLIZING_TYPE.get(),
+        2,
         0,
-        (inv, first) ->
+        (reader, first) ->
           new ResonanceCrystallizingRecipeInput(
-            List.of(inv.getStackInSlot(first), inv.getStackInSlot(first + 1))
+            List.of(reader.get(first), reader.get(first + 1))
           ),
         ResonanceCrystallizingRecipe::time,
-        (recipe, profile, progress, maxProgress, speedNum) ->
-          totalEnergyForTick(recipe.energy(), progress, maxProgress, speedNum),
+        (recipe, profile, progress, maxProgress, speedNum, batchSize) ->
+          totalEnergyForTick(
+            (long) recipe.energy() * batchSize,
+            progress,
+            maxProgress,
+            speedNum
+          ),
         (recipe, input, reg) -> recipe.assemble(input, reg),
         (recipe, container, first) -> recipe.consume(container, first)
       );
@@ -141,11 +151,17 @@ public enum MultiLineMachineKind {
     public LineState createLineState() {
       return new TypedLineState<>(
         ModRecipes.CIRCUIT_ETCHING_TYPE.get(),
+        5,
         0,
-        (inv, first) -> createFiveInput(inv, first),
+        (reader, first) -> createFiveInput(reader, first),
         CircuitEtchingRecipe::time,
-        (recipe, profile, progress, maxProgress, speedNum) ->
-          totalEnergyForTick(recipe.energy(), progress, maxProgress, speedNum),
+        (recipe, profile, progress, maxProgress, speedNum, batchSize) ->
+          totalEnergyForTick(
+            (long) recipe.energy() * batchSize,
+            progress,
+            maxProgress,
+            speedNum
+          ),
         (recipe, input, reg) -> recipe.assemble(input, reg),
         (recipe, container, first) -> recipe.consume(container, first)
       );
@@ -167,11 +183,17 @@ public enum MultiLineMachineKind {
     public LineState createLineState() {
       return new TypedLineState<>(
         ModRecipes.INSTRUMENT_ASSEMBLING_TYPE.get(),
+        5,
         0,
-        (inv, first) -> createFiveInput(inv, first),
+        (reader, first) -> createFiveInput(reader, first),
         InstrumentAssemblingRecipe::time,
-        (recipe, profile, progress, maxProgress, speedNum) ->
-          totalEnergyForTick(recipe.energy(), progress, maxProgress, speedNum),
+        (recipe, profile, progress, maxProgress, speedNum, batchSize) ->
+          totalEnergyForTick(
+            (long) recipe.energy() * batchSize,
+            progress,
+            maxProgress,
+            speedNum
+          ),
         (recipe, input, reg) -> recipe.assemble(input, reg),
         (recipe, container, first) -> recipe.consume(container, first)
       );
@@ -258,12 +280,12 @@ public enum MultiLineMachineKind {
   }
 
   private static InstrumentAssemblingRecipeInput createFiveInput(
-    ItemStackHandler inv,
+    SlotReader reader,
     int first
   ) {
     List<ItemStack> stacks = new ArrayList<>(5);
     for (int i = 0; i < 5; i++) {
-      stacks.add(inv.getStackInSlot(first + i));
+      stacks.add(reader.get(first + i));
     }
     return new InstrumentAssemblingRecipeInput(stacks);
   }
@@ -312,13 +334,14 @@ public enum MultiLineMachineKind {
       int speedDenominator,
       int speedUpgradeCount,
       int energyUpgradeCount,
+      int maxBatchSize,
       EnergyConsumer energyConsumer,
       Runnable onChanged
     );
 
-    void saveTo(CompoundTag tag, String recipeKey, String progressKey);
+    void saveTo(CompoundTag tag, String recipeKey, String progressKey, String batchKey);
 
-    void loadFrom(CompoundTag tag, String recipeKey, String progressKey);
+    void loadFrom(CompoundTag tag, String recipeKey, String progressKey, String batchKey);
   }
 
   @FunctionalInterface
@@ -327,8 +350,13 @@ public enum MultiLineMachineKind {
   }
 
   @FunctionalInterface
+  private interface SlotReader {
+    ItemStack get(int slot);
+  }
+
+  @FunctionalInterface
   private interface InputFactory<I extends RecipeInput> {
-    I create(ItemStackHandler inventory, int firstInputSlot);
+    I create(SlotReader reader, int firstInputSlot);
   }
 
   @FunctionalInterface
@@ -343,7 +371,8 @@ public enum MultiLineMachineKind {
       MachineProfile profile,
       int progress,
       int maxProgress,
-      int speedNumerator
+      int speedNumerator,
+      int batchSize
     );
   }
 
@@ -363,6 +392,7 @@ public enum MultiLineMachineKind {
   > implements LineState {
 
     private final RecipeType<R> recipeType;
+    private final int inputsPerLine;
     private final int defaultMaxProgress;
     private final InputFactory<I> inputFactory;
     private final BaseTimeProvider<R> timeProvider;
@@ -370,9 +400,11 @@ public enum MultiLineMachineKind {
     private final ResultAssembler<I, R> assembler;
     private final IngredientConsumer<R> consumer;
     private final RecipeProcessState<I, R> state;
+    private int batchSize = 1;
 
     private TypedLineState(
       RecipeType<R> recipeType,
+      int inputsPerLine,
       int defaultMaxProgress,
       InputFactory<I> inputFactory,
       BaseTimeProvider<R> timeProvider,
@@ -381,6 +413,7 @@ public enum MultiLineMachineKind {
       IngredientConsumer<R> consumer
     ) {
       this.recipeType = recipeType;
+      this.inputsPerLine = inputsPerLine;
       this.defaultMaxProgress = defaultMaxProgress;
       this.inputFactory = inputFactory;
       this.timeProvider = timeProvider;
@@ -427,17 +460,19 @@ public enum MultiLineMachineKind {
       int speedDenominator,
       int speedUpgradeCount,
       int energyUpgradeCount,
+      int maxBatchSize,
       EnergyConsumer energyConsumer,
       Runnable onChanged
     ) {
-      I input = this.inputFactory.create(inventory, firstInputSlot);
+      SlotReader liveReader = inventory::getStackInSlot;
+      I input = this.inputFactory.create(liveReader, firstInputSlot);
       if (!this.state.hasRecipe() && this.state.getRecipeId() != null) {
         this.state.restore(
           level,
           this.recipeType,
           input,
           recipe ->
-            aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable.effectiveProcessTime(
+            MachineUpgradeTable.effectiveProcessTime(
               this.timeProvider.getTime(recipe),
               speedUpgradeCount
             ) *
@@ -445,11 +480,22 @@ public enum MultiLineMachineKind {
         );
       }
 
-      if (
-        this.state.hasRecipe() &&
-        !this.state.getRecipe().matches(input, level)
-      ) {
-        reset(onChanged);
+      if (this.state.hasRecipe()) {
+        R active = this.state.getRecipe();
+        boolean valid = active.matches(input, level);
+        if (valid && this.batchSize > 1) {
+          int available = availableInputBatches(
+            level,
+            active,
+            inventory,
+            firstInputSlot,
+            this.batchSize
+          );
+          valid = available >= this.batchSize;
+        }
+        if (!valid) {
+          reset(onChanged);
+        }
       }
 
       if (!this.state.hasRecipe()) {
@@ -461,10 +507,41 @@ public enum MultiLineMachineKind {
           resetProgressOnly(onChanged);
           return false;
         }
-        int baseTime = this.timeProvider.getTime(holder.value());
+        R matched = holder.value();
+        ItemStack preview = this.assembler.assemble(
+          matched,
+          input,
+          level.registryAccess()
+        );
+        int outCap = MachineBatchSupport.outputCapacityBatches(
+          inventory.getStackInSlot(outputSlot),
+          preview
+        );
+        if (outCap <= 0) {
+          resetProgressOnly(onChanged);
+          return false;
+        }
+        int inputBatches = maxBatchSize <= 1
+          ? 1
+          : availableInputBatches(
+              level,
+              matched,
+              inventory,
+              firstInputSlot,
+              Math.min(maxBatchSize, outCap)
+            );
+        if (inputBatches <= 0) {
+          resetProgressOnly(onChanged);
+          return false;
+        }
+        this.batchSize = Math.max(
+          1,
+          Math.min(maxBatchSize, Math.min(inputBatches, outCap))
+        );
+        int baseTime = this.timeProvider.getTime(matched);
         this.state.select(
           holder,
-          aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable.effectiveProcessTime(
+          MachineUpgradeTable.effectiveProcessTime(
             baseTime,
             speedUpgradeCount
           ) *
@@ -484,26 +561,26 @@ public enum MultiLineMachineKind {
         input,
         level.registryAccess()
       );
-      ItemStack output = inventory.getStackInSlot(outputSlot);
-      boolean canAccept = output.isEmpty() ||
-        (ItemStack.isSameItemSameComponents(output, previewResult) &&
-          output.getCount() + previewResult.getCount() <=
-            output.getMaxStackSize());
-      if (!canAccept) {
+      if (
+        MachineBatchSupport.outputCapacityBatches(
+          inventory.getStackInSlot(outputSlot),
+          previewResult
+        ) < this.batchSize
+      ) {
         return false;
       }
 
-      int energyPerTick =
-        aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable.effectiveEnergyPerTick(
-          this.energyProvider.getEnergyForTick(
-            recipe,
-            profile,
-            this.state.getProgress(),
-            this.state.getMaxProgress(),
-            speedNumerator
-          ),
-          energyUpgradeCount
-        );
+      int energyPerTick = MachineUpgradeTable.effectiveEnergyPerTick(
+        this.energyProvider.getEnergyForTick(
+          recipe,
+          profile,
+          this.state.getProgress(),
+          this.state.getMaxProgress(),
+          speedNumerator,
+          this.batchSize
+        ),
+        energyUpgradeCount
+      );
       if (energyPerTick > 0 && !energyConsumer.tryConsume(energyPerTick)) {
         return false;
       }
@@ -517,26 +594,49 @@ public enum MultiLineMachineKind {
           input,
           level.registryAccess()
         );
-        ItemStack currentOut = inventory.getStackInSlot(outputSlot);
-        if (currentOut.isEmpty()) {
-          inventory.setStackInSlot(outputSlot, result);
-        } else {
-          currentOut.grow(result.getCount());
-          inventory.setStackInSlot(outputSlot, currentOut);
+        MachineBatchSupport.insertBatchOutput(
+          inventory,
+          outputSlot,
+          result,
+          this.batchSize
+        );
+        for (int i = 0; i < this.batchSize; i++) {
+          this.consumer.consume(recipe, container, firstInputSlot);
         }
-        this.consumer.consume(recipe, container, firstInputSlot);
         reset(onChanged);
       }
       return true;
+    }
+
+    private int availableInputBatches(
+      Level level,
+      R recipe,
+      ItemStackHandler inventory,
+      int firstInputSlot,
+      int limit
+    ) {
+      if (this.inputsPerLine == 1) {
+        ItemStack stack = inventory.getStackInSlot(firstInputSlot);
+        return stack.isEmpty() ? 0 : Math.min(limit, stack.getCount());
+      }
+      return MachineBatchSupport.countAvailableBatches(
+        limit,
+        this.inputsPerLine,
+        slot -> inventory.getStackInSlot(firstInputSlot + slot),
+        dryRun -> recipe.matches(this.inputFactory.create(dryRun::getItem, 0), level),
+        dryRun -> this.consumer.consume(recipe, dryRun, 0)
+      );
     }
 
     private void reset(Runnable onChanged) {
       if (
         this.state.hasRecipe() ||
         this.state.hasProgress() ||
-        this.state.getMaxProgress() != this.defaultMaxProgress
+        this.state.getMaxProgress() != this.defaultMaxProgress ||
+        this.batchSize != 1
       ) {
         this.state.reset();
+        this.batchSize = 1;
         onChanged.run();
       }
     }
@@ -544,21 +644,37 @@ public enum MultiLineMachineKind {
     private void resetProgressOnly(Runnable onChanged) {
       if (
         this.state.hasProgress() ||
-        this.state.getMaxProgress() != this.defaultMaxProgress
+        this.state.getMaxProgress() != this.defaultMaxProgress ||
+        this.batchSize != 1
       ) {
         this.state.resetProgressOnly();
+        this.batchSize = 1;
         onChanged.run();
       }
     }
 
     @Override
-    public void saveTo(CompoundTag tag, String recipeKey, String progressKey) {
+    public void saveTo(
+      CompoundTag tag,
+      String recipeKey,
+      String progressKey,
+      String batchKey
+    ) {
       this.state.saveTo(tag, recipeKey, progressKey);
+      if (this.batchSize > 1) {
+        tag.putInt(batchKey, this.batchSize);
+      }
     }
 
     @Override
-    public void loadFrom(CompoundTag tag, String recipeKey, String progressKey) {
+    public void loadFrom(
+      CompoundTag tag,
+      String recipeKey,
+      String progressKey,
+      String batchKey
+    ) {
       this.state.loadFrom(tag, recipeKey, progressKey);
+      this.batchSize = Math.max(1, tag.getInt(batchKey));
     }
   }
 }

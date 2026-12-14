@@ -77,7 +77,7 @@ public class ModMenuType {
     MenuType<?>,
     MenuType<AlloyingMachineEnhancedMenu>
   > ALLOYING_MACHINE = MENU_TYPES.register(
-    "alloying_machine",
+    "alloying_furnace",
     () -> IMenuTypeExtension.create(AlloyingMachineEnhancedMenu::fromNetwork)
   );
 
@@ -85,7 +85,7 @@ public class ModMenuType {
     MenuType<?>,
     MenuType<AlloyingMachineAscendantMenu>
   > ALLOYING_MACHINE_ASCENDANT = MENU_TYPES.register(
-    "alloying_machine_ascendant",
+    "alloying_furnace_ascendant",
     () -> IMenuTypeExtension.create(AlloyingMachineAscendantMenu::fromNetwork)
   );
 
@@ -93,7 +93,7 @@ public class ModMenuType {
     MenuType<?>,
     MenuType<AlloyingMachineAscendantMenu>
   > ALLOYING_MACHINE_SUPERIOR = MENU_TYPES.register(
-    "alloying_machine_superior",
+    "alloying_furnace_superior",
     () ->
       IMenuTypeExtension.create(
         AlloyingMachineAscendantMenu::fromNetworkSuperior
@@ -112,7 +112,7 @@ public class ModMenuType {
     MenuType<?>,
     MenuType<SmeltingMetallurgyMachineMenu>
   > SMELTING_METALLURGY_MACHINE = MENU_TYPES.register(
-    "smelting_metallurgy_machine",
+    "smelting_metallurgy_furnace",
     () ->
       IMenuTypeExtension.create(
         SmeltingMetallurgyMachineMenu::fromNetwork
