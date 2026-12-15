@@ -327,8 +327,10 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.SOLAR_GENERATOR_SUPERIOR.get())
     );
 
-    // 转运传递系统节点：Phase 1 基础自身掉落
-    ModBlocks.allTransferNodes().forEach(block -> dropSelf(block.get()));
+    // 转运传递系统节点：掉落自身并复制方块实体数据（端子模式、能量/流体/物品缓存、转发子频道等）
+    ModBlocks.allTransferNodes().forEach(block ->
+      add(block.get(), createBlockEntityDataDrop(block.get()))
+    );
 
     // 锡矿石：精准采集掉落矿石本身，否则掉落 2-5 个粗锡；深层变种规则相同。
     // Tin ores: silk touch drops the ore itself; otherwise 2-5 raw tin. The deepslate variant

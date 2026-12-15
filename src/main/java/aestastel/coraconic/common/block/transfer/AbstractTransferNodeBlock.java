@@ -20,15 +20,19 @@ import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -98,6 +102,55 @@ public abstract class AbstractTransferNodeBlock
       }
     }
     super.onRemove(state, level, pos, newState, movedByPiston);
+  }
+
+  @Override
+  public BlockState playerWillDestroy(
+    Level level,
+    BlockPos pos,
+    BlockState state,
+    Player player
+  ) {
+    if (
+      !level.isClientSide &&
+      player.isCreative() &&
+      level.getBlockEntity(pos) instanceof
+        AbstractTransferNodeBlockEntity nodeEntity &&
+      nodeEntity.hasNonDefaultDropData()
+    ) {
+      nodeEntity.unlinkAllNodes();
+      ItemStack stack = new ItemStack(this);
+      nodeEntity.saveToItem(stack, level.registryAccess());
+      ItemEntity entity = new ItemEntity(
+        level,
+        pos.getX() + 0.5D,
+        pos.getY() + 0.5D,
+        pos.getZ() + 0.5D,
+        stack
+      );
+      entity.setDefaultPickUpDelay();
+      level.addFreshEntity(entity);
+    }
+    return super.playerWillDestroy(level, pos, state, player);
+  }
+
+  @Override
+  public ItemStack getCloneItemStack(
+    BlockState state,
+    HitResult target,
+    LevelReader level,
+    BlockPos pos,
+    Player player
+  ) {
+    ItemStack stack = new ItemStack(this);
+    if (
+      level.getBlockEntity(pos) instanceof
+        AbstractTransferNodeBlockEntity nodeEntity &&
+      nodeEntity.hasNonDefaultDropData()
+    ) {
+      nodeEntity.saveToItem(stack, level.registryAccess());
+    }
+    return stack;
   }
 
   @Override

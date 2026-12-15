@@ -26,6 +26,7 @@ import aestastel.coraconic.client.screen.storage.EnergyStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.FluidStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.ItemStorageUnitScreen;
 import aestastel.coraconic.client.screen.transfer.TransferForwarderScreen;
+import aestastel.coraconic.client.screen.transfer.TransferTerminalScreen;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.item.ModItems;
@@ -247,6 +248,10 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.TRANSFER_FORWARDER.get(),
       TransferForwarderScreen::new
+    );
+    event.register(
+      ModMenuType.TRANSFER_TERMINAL.get(),
+      TransferTerminalScreen::new
     );
   }
 }

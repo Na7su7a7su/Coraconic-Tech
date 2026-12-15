@@ -11,6 +11,7 @@ package aestastel.coraconic.common.blockentity.transfer;
 
 import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
+import aestastel.coraconic.common.menu.TransferTerminalMenu;
 import aestastel.coraconic.common.transfer.TransferExecutors;
 import aestastel.coraconic.common.transfer.TransferNetworkManager;
 import aestastel.coraconic.common.transfer.TransferNodeProfile;
@@ -23,8 +24,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -48,6 +54,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class TransferTerminalBlockEntity
   extends AbstractTransferNodeBlockEntity
+  implements MenuProvider
 {
 
   private static final String MODE_TAG = "terminal_mode";
@@ -69,6 +76,7 @@ public class TransferTerminalBlockEntity
   private final FluidTank fluidBuffer;
   @Nullable
   private final IFluidHandler fluidCapabilityView;
+  private FluidStack lastSyncedFluid = FluidStack.EMPTY;
 
   @Nullable
   private final ItemStackHandler itemBuffer;
@@ -106,6 +114,16 @@ public class TransferTerminalBlockEntity
         @Override
         protected void onContentsChanged() {
           TransferTerminalBlockEntity.this.setChanged();
+          FluidStack current = this.getFluid();
+          if (
+            !FluidStack.isSameFluidSameComponents(
+              TransferTerminalBlockEntity.this.lastSyncedFluid,
+              current
+            )
+          ) {
+            TransferTerminalBlockEntity.this.lastSyncedFluid = current.copy();
+            TransferTerminalBlockEntity.this.markSynced();
+          }
         }
       };
       this.fluidCapabilityView = createFluidView(this.fluidBuffer);
@@ -310,6 +328,35 @@ public class TransferTerminalBlockEntity
     return this.fluidBuffer != null
       ? this.fluidBuffer.getFluid()
       : FluidStack.EMPTY;
+  }
+
+  public void setFluidAmountClient(int amount) {
+    if (this.fluidBuffer == null) {
+      return;
+    }
+    FluidStack current = this.fluidBuffer.getFluid();
+    int cap = this.fluidBuffer.getCapacity();
+    if (amount <= 0) {
+      this.fluidBuffer.setFluid(FluidStack.EMPTY);
+    } else if (!current.isEmpty()) {
+      this.fluidBuffer.setFluid(
+        current.copyWithAmount(Math.min(cap, amount))
+      );
+    }
+  }
+
+  @Override
+  public Component getDisplayName() {
+    return getBlockState().getBlock().getName();
+  }
+
+  @Override
+  public @Nullable AbstractContainerMenu createMenu(
+    int containerId,
+    Inventory playerInventory,
+    Player player
+  ) {
+    return new TransferTerminalMenu(containerId, playerInventory, this);
   }
 
   @Nullable
@@ -545,6 +592,37 @@ public class TransferTerminalBlockEntity
   }
 
   @Override
+  public boolean hasNonDefaultDropData() {
+    return (
+      this.mode != TransferTerminalMode.INPUT ||
+      getEnergyStoredLong() > 0L ||
+      getFluidAmount() > 0 ||
+      hasStoredItems()
+    );
+  }
+
+  private boolean hasStoredItems() {
+    if (this.itemBuffer == null) {
+      return false;
+    }
+    for (int i = 0; i < this.itemBuffer.getSlots(); i++) {
+      if (!this.itemBuffer.getStackInSlot(i).isEmpty()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Deprecated
+  @Override
+  public void removeComponentsFromTag(CompoundTag tag) {
+    tag.remove(MODE_TAG);
+    tag.remove(ENERGY_TAG);
+    tag.remove("Fluid");
+    tag.remove(ITEMS_TAG);
+  }
+
+  @Override
   public void saveAdditional(
     CompoundTag tag,
     HolderLookup.Provider registries
@@ -560,8 +638,30 @@ public class TransferTerminalBlockEntity
     if (this.fluidBuffer != null && !this.fluidBuffer.isEmpty()) {
       this.fluidBuffer.writeToNBT(registries, tag);
     }
-    if (this.itemBuffer != null) {
+    if (this.itemBuffer != null && hasStoredItems()) {
       tag.put(ITEMS_TAG, this.itemBuffer.serializeNBT(registries));
+    }
+  }
+
+  @Override
+  public void onLoad() {
+    super.onLoad();
+    syncModeBlockState();
+  }
+
+  private void syncModeBlockState() {
+    if (this.level != null && !this.level.isClientSide) {
+      BlockState state = getBlockState();
+      if (
+        state.hasProperty(TransferTerminalBlock.MODE) &&
+        state.getValue(TransferTerminalBlock.MODE) != this.mode
+      ) {
+        this.level.setBlock(
+          this.worldPosition,
+          state.setValue(TransferTerminalBlock.MODE, this.mode),
+          Block.UPDATE_ALL
+        );
+      }
     }
   }
 
@@ -579,9 +679,11 @@ public class TransferTerminalBlockEntity
     }
     if (this.fluidBuffer != null) {
       this.fluidBuffer.readFromNBT(registries, tag);
+      this.lastSyncedFluid = this.fluidBuffer.getFluid().copy();
     }
     if (this.itemBuffer != null && tag.contains(ITEMS_TAG)) {
       this.itemBuffer.deserializeNBT(registries, tag.getCompound(ITEMS_TAG));
     }
+    syncModeBlockState();
   }
 }

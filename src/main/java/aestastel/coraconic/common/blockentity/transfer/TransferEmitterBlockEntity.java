@@ -71,6 +71,12 @@ public class TransferEmitterBlockEntity
   }
 
   @Override
+  public void unlinkAllNodes() {
+    this.targetFaces.clear();
+    super.unlinkAllNodes();
+  }
+
+  @Override
   public void saveAdditional(
     CompoundTag tag,
     HolderLookup.Provider registries

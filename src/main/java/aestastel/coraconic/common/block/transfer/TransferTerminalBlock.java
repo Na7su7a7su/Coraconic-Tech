@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.block.transfer;
 
 import aestastel.coraconic.common.blockentity.transfer.TransferTerminalBlockEntity;
+import aestastel.coraconic.common.menu.TransferTerminalMenu;
 import aestastel.coraconic.common.transfer.TransferNodeProfile;
 import aestastel.coraconic.common.transfer.TransferTerminalMode;
 import java.util.EnumMap;
@@ -17,6 +18,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -162,22 +166,25 @@ public class TransferTerminalBlock extends AbstractTransferNodeBlock {
   }
 
   @Override
-  protected void onRemove(
+  protected InteractionResult useWithoutItem(
     BlockState state,
     Level level,
     BlockPos pos,
-    BlockState newState,
-    boolean movedByPiston
+    Player player,
+    BlockHitResult hitResult
   ) {
-    if (!state.is(newState.getBlock()) && !level.isClientSide) {
-      if (
-        level.getBlockEntity(pos) instanceof
-          TransferTerminalBlockEntity terminal
-      ) {
-        terminal.dropBufferedItems(level, pos);
-      }
+    if (level.isClientSide) {
+      return InteractionResult.SUCCESS;
     }
-    super.onRemove(state, level, pos, newState, movedByPiston);
+    if (
+      level.getBlockEntity(pos) instanceof
+        TransferTerminalBlockEntity terminal
+    ) {
+      player.openMenu(terminal, buffer ->
+        TransferTerminalMenu.writeOpenData(buffer, terminal)
+      );
+    }
+    return InteractionResult.CONSUME;
   }
 
   @Override

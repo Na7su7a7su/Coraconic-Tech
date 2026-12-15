@@ -53,6 +53,7 @@ import aestastel.coraconic.common.transfer.TransferChannelKey;
 import aestastel.coraconic.common.transfer.TransferChannelScope;
 import aestastel.coraconic.common.transfer.TransferLinkResult;
 import aestastel.coraconic.common.transfer.TransferLinkService;
+import aestastel.coraconic.common.menu.TransferTerminalMenu;
 import aestastel.coraconic.common.transfer.TransferLinkerSelection;
 import aestastel.coraconic.common.transfer.TransferNetworkManager;
 import aestastel.coraconic.common.transfer.TransferNetworkSavedData;
@@ -3310,5 +3311,478 @@ public final class MachineTierGameTests {
         helper.succeed();
       });
     });
+  }
+
+  @GameTest(template = TEMPLATE, timeoutTicks = 40)
+  public static void transferRelayPhase5TerminalMenuModeAndPagination(
+    GameTestHelper helper
+  ) {
+    BlockPos itemTermPos = new BlockPos(0, 1, 0);
+    BlockPos energyTermPos = new BlockPos(1, 1, 0);
+    BlockPos fluidTermPos = new BlockPos(0, 1, 1);
+
+    helper.setBlock(
+      itemTermPos,
+      ModBlocks.getTransferNode(
+        TransferType.ITEM,
+        TransferNodeRole.TERMINAL,
+        MachineTier.SUPERIOR
+      ).get()
+    );
+    helper.setBlock(
+      energyTermPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.TERMINAL,
+        MachineTier.ENHANCED
+      ).get()
+    );
+    helper.setBlock(
+      fluidTermPos,
+      ModBlocks.getTransferNode(
+        TransferType.FLUID,
+        TransferNodeRole.TERMINAL,
+        MachineTier.ASCENDANT
+      ).get()
+    );
+
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    TransferTerminalBlockEntity itemTerm = helper.getBlockEntity(itemTermPos);
+    TransferTerminalBlockEntity energyTerm = helper.getBlockEntity(
+      energyTermPos
+    );
+    TransferTerminalBlockEntity fluidTerm = helper.getBlockEntity(fluidTermPos);
+
+    TransferTerminalMenu itemMenu = new TransferTerminalMenu(
+      1,
+      player.getInventory(),
+      itemTerm
+    );
+    helper.assertTrue(
+      itemMenu.getPageCount() == 3 &&
+        itemMenu.getPageSlots() == 48 &&
+        itemMenu.getActiveSlotsOnCurrentPage() == 48,
+      "Superior item terminal (128 slots) must expose 3 pages of 48 slots"
+    );
+
+    // Page 0 -> Page 2 (page #3 has 128 - 96 = 32 active slots)
+    helper.assertTrue(
+      itemMenu.clickMenuButton(player, TransferTerminalMenu.BUTTON_NEXT_PAGE) &&
+        itemMenu.clickMenuButton(player, TransferTerminalMenu.BUTTON_NEXT_PAGE) &&
+        itemMenu.getCurrentPage() == 2 &&
+        itemMenu.getActiveSlotsOnCurrentPage() == 32 &&
+        itemMenu.isSlotIndexActive(31) &&
+        !itemMenu.isSlotIndexActive(32),
+      "Page 3 of 128-slot terminal must expose exactly 32 active slots (indices 0..31)"
+    );
+
+    // Verify placing into slot index 31 on page 2 writes to global slot 127 (96 + 31)
+    ItemStack diamond = new ItemStack(net.minecraft.world.item.Items.DIAMOND, 5);
+    itemMenu.getSlot(31).set(diamond.copy());
+    helper.assertTrue(
+      itemTerm.getItemBuffer() != null &&
+        itemTerm.getItemBuffer().getStackInSlot(127).getCount() == 5,
+      "Page 3 local slot 31 must write into backing buffer slot 127"
+    );
+
+    // Mode switching buttons update BE & BlockState
+    helper.assertTrue(
+      itemMenu.clickMenuButton(player, TransferTerminalMenu.BUTTON_MODE_OUTPUT) &&
+        itemTerm.getMode() == TransferTerminalMode.OUTPUT &&
+        helper
+          .getBlockState(itemTermPos)
+          .getValue(TransferTerminalBlock.MODE) ==
+          TransferTerminalMode.OUTPUT,
+      "Menu OUTPUT button must update terminal mode and BlockState"
+    );
+    helper.assertTrue(
+      itemMenu.clickMenuButton(player, TransferTerminalMenu.BUTTON_MODE_BLOCKED) &&
+        itemTerm.getMode() == TransferTerminalMode.BLOCKED,
+      "Menu BLOCKED button must update terminal mode to BLOCKED"
+    );
+
+    // Verify Energy & Fluid terminal menus mirror capacity, rate, and live buffer values
+    var eCap = energyTerm.getEnergyCapability();
+    helper.assertTrue(eCap != null, "Energy terminal must expose capability");
+    eCap.receiveEnergy(12_345, false);
+    TransferTerminalMenu energyMenu = new TransferTerminalMenu(
+      2,
+      player.getInventory(),
+      energyTerm
+    );
+    helper.assertTrue(
+      energyMenu.getEnergy() == 12_345L &&
+        energyMenu.getCapacity() == 720_000L &&
+        energyMenu.getTransferRate() == 128_000L,
+      "Enhanced energy terminal menu must mirror 12,345 / 720,000 FE and 128k FE/t"
+    );
+
+    var fCap = fluidTerm.getFluidCapability();
+    helper.assertTrue(fCap != null, "Fluid terminal must expose capability");
+    fCap.fill(
+      new net.neoforged.neoforge.fluids.FluidStack(
+        net.minecraft.world.level.material.Fluids.WATER,
+        4_500
+      ),
+      net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+    );
+    TransferTerminalMenu fluidMenu = new TransferTerminalMenu(
+      3,
+      player.getInventory(),
+      fluidTerm
+    );
+    helper.assertTrue(
+      fluidMenu.getFluidAmount() == 4_500 &&
+        fluidMenu.getCapacity() == 64_000L &&
+        fluidMenu.getTransferRate() == 16_000L,
+      "Ascendant fluid terminal menu must mirror 4,500 / 64,000 mB and 16,000 mB/t"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE, timeoutTicks = 40)
+  public static void transferRelayPhase6DataPreservationAndTags(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    // 1. Bare-hand harvest + pickaxe speedup tag verification across all 48 nodes
+    BlockPos checkPos = new BlockPos(0, 1, 0);
+    BlockPos absCheck = helper.absolutePos(checkPos);
+    for (int fx = 0; fx <= 2; fx++) {
+      for (int fz = 0; fz <= 1; fz++) {
+        helper.setBlock(
+          new BlockPos(fx, 0, fz),
+          net.minecraft.world.level.block.Blocks.STONE
+        );
+      }
+    }
+    ModBlocks.allTransferNodes().forEach(holder -> {
+      BlockState s = holder.get().defaultBlockState();
+      helper.assertTrue(
+        s.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE) &&
+          s.canHarvestBlock(level, absCheck, player),
+        "All transfer nodes must be pickaxe-mineable yet harvestable bare-handed: " +
+          holder.getId()
+      );
+    });
+
+    // 2. Energy Terminal preserves mode & energy while clearing stale world links
+    BlockPos ePos = new BlockPos(0, 1, 0);
+    BlockPos relayPos = new BlockPos(1, 1, 0);
+    helper.setBlock(
+      ePos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.TERMINAL,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    helper.setBlock(
+      relayPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.RELAY,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    TransferTerminalBlockEntity eTerm = helper.getBlockEntity(ePos);
+    TransferRelayBlockEntity eRelay = helper.getBlockEntity(relayPos);
+    TransferLinkService.toggleNodeLink(eTerm, eRelay);
+    eTerm.setMode(TransferTerminalMode.INPUT);
+    eTerm.getEnergyCapability().receiveEnergy(12_345, false);
+    eTerm.setMode(TransferTerminalMode.OUTPUT);
+
+    BlockPos absE = helper.absolutePos(ePos);
+    BlockState eStateBefore = level.getBlockState(absE);
+    level.removeBlock(absE, false);
+    var eDrops = net.minecraft.world.level.block.Block.getDrops(
+      eStateBefore,
+      level,
+      absE,
+      eTerm,
+      player,
+      ItemStack.EMPTY
+    );
+    helper.assertTrue(
+      eDrops.size() == 1 && eRelay.getLinkedNodes().isEmpty(),
+      "Breaking terminal bare-handed must yield 1 item and unlink neighbors"
+    );
+
+    // Re-place dropped terminal onto base floor (0, 0, 0) UP face
+    BlockPos absFloor0 = helper.absolutePos(new BlockPos(0, 0, 0));
+    eDrops.get(0).useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        eDrops.get(0).copy(),
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absFloor0).add(0, 0.5, 0),
+          Direction.UP,
+          absFloor0,
+          false
+        )
+      )
+    );
+    TransferTerminalBlockEntity eRestored = helper.getBlockEntity(ePos);
+    helper.assertTrue(
+      eRestored.getMode() == TransferTerminalMode.OUTPUT &&
+        helper
+          .getBlockState(ePos)
+          .getValue(TransferTerminalBlock.MODE) ==
+          TransferTerminalMode.OUTPUT &&
+        eRestored.getEnergyStoredLong() == 12_345L &&
+        eRestored.getLinkedNodes().isEmpty(),
+      "Re-placed energy terminal must keep OUTPUT mode and 12,345 FE with zero stale links"
+    );
+
+    // 3. Fluid & Item Terminals preserve fluid/item buffers (zero ground drops)
+    BlockPos fPos = new BlockPos(0, 1, 1);
+    BlockPos iPos = new BlockPos(1, 1, 1);
+    helper.setBlock(
+      fPos,
+      ModBlocks.getTransferNode(
+        TransferType.FLUID,
+        TransferNodeRole.TERMINAL,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    helper.setBlock(
+      iPos,
+      ModBlocks.getTransferNode(
+        TransferType.ITEM,
+        TransferNodeRole.TERMINAL,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    TransferTerminalBlockEntity fTerm = helper.getBlockEntity(fPos);
+    TransferTerminalBlockEntity iTerm = helper.getBlockEntity(iPos);
+    fTerm
+      .getFluidCapability()
+      .fill(
+        new net.neoforged.neoforge.fluids.FluidStack(
+          net.minecraft.world.level.material.Fluids.WATER,
+          3_500
+        ),
+        net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+      );
+    iTerm
+      .getItemBuffer()
+      .setStackInSlot(
+        3,
+        new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7)
+      );
+
+    BlockPos absF = helper.absolutePos(fPos);
+    BlockState fStateBefore = level.getBlockState(absF);
+    level.removeBlock(absF, false);
+    var fDrops = net.minecraft.world.level.block.Block.getDrops(
+      fStateBefore,
+      level,
+      absF,
+      fTerm,
+      player,
+      ItemStack.EMPTY
+    );
+    BlockPos absFloorF = helper.absolutePos(new BlockPos(0, 0, 1));
+    fDrops.get(0).useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        fDrops.get(0).copy(),
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absFloorF).add(0, 0.5, 0),
+          Direction.UP,
+          absFloorF,
+          false
+        )
+      )
+    );
+    TransferTerminalBlockEntity fRestored = helper.getBlockEntity(fPos);
+    helper.assertTrue(
+      fRestored.getFluidAmount() == 3_500 &&
+        fRestored.getFluid().getFluid() ==
+          net.minecraft.world.level.material.Fluids.WATER,
+      "Re-placed fluid terminal must keep 3,500 mB Water"
+    );
+
+    BlockPos absI = helper.absolutePos(iPos);
+    BlockState iStateBefore = level.getBlockState(absI);
+    level.removeBlock(absI, false);
+    var looseItems = level.getEntitiesOfClass(
+      net.minecraft.world.entity.item.ItemEntity.class,
+      new net.minecraft.world.phys.AABB(absI).inflate(2.0D)
+    );
+    helper.assertTrue(
+      looseItems.isEmpty(),
+      "Breaking item terminal must NOT scatter buffered items onto ground"
+    );
+    var iDrops = net.minecraft.world.level.block.Block.getDrops(
+      iStateBefore,
+      level,
+      absI,
+      iTerm,
+      player,
+      ItemStack.EMPTY
+    );
+    BlockPos absFloorI = helper.absolutePos(new BlockPos(1, 0, 1));
+    iDrops.get(0).useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        iDrops.get(0).copy(),
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absFloorI).add(0, 0.5, 0),
+          Direction.UP,
+          absFloorI,
+          false
+        )
+      )
+    );
+    TransferTerminalBlockEntity iRestored = helper.getBlockEntity(iPos);
+    helper.assertTrue(
+      iRestored.getItemBuffer() != null &&
+        iRestored.getItemBuffer().getStackInSlot(3).is(net.minecraft.world.item.Items.DIAMOND) &&
+        iRestored.getItemBuffer().getStackInSlot(3).getCount() == 7,
+      "Re-placed item terminal must preserve 7 Diamonds in slot 3"
+    );
+
+    // 4. Forwarder preserves channel binding & re-registers in active peer table; Emitter clears targetFaces
+    BlockPos fwdPos = new BlockPos(2, 1, 0);
+    BlockPos emitPos = new BlockPos(2, 1, 1);
+    helper.setBlock(
+      fwdPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.FORWARDER,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    helper.setBlock(
+      emitPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.EMITTER,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    TransferForwarderBlockEntity fwd = helper.getBlockEntity(fwdPos);
+    TransferEmitterBlockEntity emitter = helper.getBlockEntity(emitPos);
+    UUID owner = player.getUUID();
+    String chName = "phase6_persist_" + System.nanoTime();
+    try {
+      TransferNetworkManager.createAndBindChannel(
+        fwd,
+        owner,
+        TransferChannelScope.PUBLIC,
+        chName
+      );
+      TransferLinkService.toggleEmitterTarget(
+        emitter,
+        helper.absolutePos(ePos),
+        Direction.UP
+      );
+
+      BlockPos absFwd = helper.absolutePos(fwdPos);
+      BlockState fwdStateBefore = level.getBlockState(absFwd);
+      level.removeBlock(absFwd, false);
+      helper.assertTrue(
+        TransferNetworkManager.getLoadedChannelPeers(
+          level.getServer(),
+          null,
+          fwd.getChannelKey()
+        ).isEmpty(),
+        "Broken forwarder must unregister from active peers"
+      );
+      var fwdDrops = net.minecraft.world.level.block.Block.getDrops(
+        fwdStateBefore,
+        level,
+        absFwd,
+        fwd,
+        player,
+        ItemStack.EMPTY
+      );
+      BlockPos absFloorFwd = helper.absolutePos(new BlockPos(2, 0, 0));
+      fwdDrops.get(0).useOn(
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          fwdDrops.get(0).copy(),
+          new net.minecraft.world.phys.BlockHitResult(
+            Vec3.atCenterOf(absFloorFwd).add(0, 0.5, 0),
+            Direction.UP,
+            absFloorFwd,
+            false
+          )
+        )
+      );
+      TransferForwarderBlockEntity fwdRestored = helper.getBlockEntity(fwdPos);
+      helper.assertTrue(
+        fwdRestored.getChannelKey() != null &&
+          fwdRestored.getChannelKey().name().equals(chName) &&
+          TransferNetworkManager.getLoadedChannelPeers(
+            level.getServer(),
+            null,
+            fwdRestored.getChannelKey()
+          ).contains(
+            net.minecraft.core.GlobalPos.of(level.dimension(), absFwd)
+          ),
+        "Re-placed forwarder must restore channelKey and rejoin active peers"
+      );
+
+      BlockPos absEmit = helper.absolutePos(emitPos);
+      BlockState emitStateBefore = level.getBlockState(absEmit);
+      level.removeBlock(absEmit, false);
+      var emitDrops = net.minecraft.world.level.block.Block.getDrops(
+        emitStateBefore,
+        level,
+        absEmit,
+        emitter,
+        player,
+        ItemStack.EMPTY
+      );
+      BlockPos absFloorEmit = helper.absolutePos(new BlockPos(2, 0, 1));
+      emitDrops.get(0).useOn(
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          emitDrops.get(0).copy(),
+          new net.minecraft.world.phys.BlockHitResult(
+            Vec3.atCenterOf(absFloorEmit).add(0, 0.5, 0),
+            Direction.UP,
+            absFloorEmit,
+            false
+          )
+        )
+      );
+      TransferEmitterBlockEntity emitRestored = helper.getBlockEntity(emitPos);
+      helper.assertTrue(
+        emitRestored.getTargetFaces().isEmpty() &&
+          emitRestored.getLinkedNodes().isEmpty(),
+        "Re-placed emitter must start with cleared targetFaces and linkedNodes"
+      );
+    } finally {
+      TransferNetworkManager.deleteChannel(
+        level.getServer(),
+        owner,
+        TransferType.ENERGY,
+        TransferChannelScope.PUBLIC,
+        chName
+      );
+    }
+
+    helper.succeed();
   }
 }

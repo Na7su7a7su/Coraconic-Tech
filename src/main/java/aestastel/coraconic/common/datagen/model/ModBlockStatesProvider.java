@@ -126,6 +126,10 @@ public class ModBlockStatesProvider extends BlockStateProvider {
             modLoc("block/transfer_core_" + transferNode.transferType().id())
           )
           .texture(
+            "trim",
+            modLoc("block/transfer_trim_" + transferNode.role().id())
+          )
+          .texture(
             "particle",
             modLoc("block/transfer_core_" + transferNode.transferType().id())
           );

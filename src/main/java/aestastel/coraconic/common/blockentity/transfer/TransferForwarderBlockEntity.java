@@ -76,7 +76,11 @@ public class TransferForwarderBlockEntity
   @Override
   public void onLoad() {
     super.onLoad();
-    if (this.level instanceof ServerLevel serverLevel) {
+    syncChannelStateOnServer();
+  }
+
+  private void syncChannelStateOnServer() {
+    if (this.level instanceof ServerLevel serverLevel && !serverLevel.isClientSide) {
       if (this.channelKey != null) {
         if (
           !TransferNetworkSavedData.get(serverLevel.getServer()).contains(
@@ -87,6 +91,7 @@ public class TransferForwarderBlockEntity
           markSynced();
         } else {
           TransferNetworkManager.updateLoadedForwarder(this);
+          TransferNetworkManager.bumpTopologyVersion();
         }
       }
     }
@@ -102,6 +107,17 @@ public class TransferForwarderBlockEntity
   public void unlinkAllNodes() {
     TransferNetworkManager.unregisterLoadedForwarder(this);
     super.unlinkAllNodes();
+  }
+
+  @Override
+  public boolean hasNonDefaultDropData() {
+    return this.channelKey != null;
+  }
+
+  @Deprecated
+  @Override
+  public void removeComponentsFromTag(CompoundTag tag) {
+    tag.remove(CHANNEL_TAG);
   }
 
   @Override
@@ -130,6 +146,7 @@ public class TransferForwarderBlockEntity
     } else {
       this.channelKey = null;
     }
+    syncChannelStateOnServer();
   }
 
   @Override

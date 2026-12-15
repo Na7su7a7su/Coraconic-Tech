@@ -20,11 +20,14 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -183,6 +186,29 @@ public abstract class AbstractTransferNodeBlockEntity extends BlockEntity {
   @Override
   public Packet<ClientGamePacketListener> getUpdatePacket() {
     return ClientboundBlockEntityDataPacket.create(this);
+  }
+
+  public boolean hasNonDefaultDropData() {
+    return false;
+  }
+
+  @Override
+  protected void collectImplicitComponents(
+    DataComponentMap.Builder components
+  ) {
+    super.collectImplicitComponents(components);
+    if (!hasNonDefaultDropData() || this.level == null) {
+      return;
+    }
+    CompoundTag tag = new CompoundTag();
+    saveAdditional(tag, this.level.registryAccess());
+    // 无线节点连接与外部目标面绑定属于世界坐标拓扑，不随掉落物品迁移
+    tag.remove(LINKED_NODES_TAG);
+    tag.remove("target_faces");
+    if (!tag.isEmpty()) {
+      BlockEntity.addEntityType(tag, this.getType());
+      components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
+    }
   }
 
   @Override

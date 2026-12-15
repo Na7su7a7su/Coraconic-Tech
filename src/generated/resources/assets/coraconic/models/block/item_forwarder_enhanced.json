@@ -3,6 +3,7 @@
   "textures": {
     "core": "coraconic:block/transfer_core_item",
     "particle": "coraconic:block/transfer_core_item",
-    "shell": "coraconic:block/transfer_shell_enhanced"
+    "shell": "coraconic:block/transfer_shell_enhanced",
+    "trim": "coraconic:block/transfer_trim_forwarder"
   }
 }
