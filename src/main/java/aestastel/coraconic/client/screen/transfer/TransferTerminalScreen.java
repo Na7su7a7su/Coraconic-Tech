@@ -71,8 +71,8 @@ public class TransferTerminalScreen
   private static final int PAGE_TEXT_GAP = 4;
 
   private static final int TITLE_COLOR = 0xFF404040;
-  private static final int ENERGY_BAR_FILL = 0xFFCC2828;
-  private static final int ENERGY_BAR_HIGHLIGHT = 0xFFFF6E4A;
+  private static final int ENERGY_BAR_FILL = 0xFF42D40A;
+  private static final int ENERGY_BAR_HIGHLIGHT = 0xFF9BFF70;
 
   public TransferTerminalScreen(
     TransferTerminalMenu menu,

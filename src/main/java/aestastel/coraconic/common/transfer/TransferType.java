@@ -18,9 +18,9 @@ package aestastel.coraconic.common.transfer;
  * fluid, item). Networks are strictly isolated by type.
  */
 public enum TransferType {
-  ENERGY("energy", 0xFFEF5350),
-  FLUID("fluid", 0xFFB200FF),
-  ITEM("item", 0xFF0094FF);
+  ENERGY("energy", 0xFF54FB0D),
+  FLUID("fluid", 0xFFEA8B47),
+  ITEM("item", 0xFF0993F8);
 
   private final String id;
   private final int accentColor;

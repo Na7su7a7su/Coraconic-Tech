@@ -140,7 +140,7 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
             ResourceLocationIngredient.of(
               ResourceLocation.fromNamespaceAndPath("mekanism", "ingot_osmium")
             ),
-            1
+            8
           ),
           new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1)
         ),
@@ -149,9 +149,9 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
             "mekanism",
             "basic_control_circuit"
           ),
-          1
+          8
         ),
-        6_400,
+        51200,
         50
       ),
       null
@@ -170,7 +170,7 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
                 "basic_control_circuit"
               )
             ),
-            1
+            8
           ),
           new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1)
         ),
@@ -179,9 +179,9 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
             "mekanism",
             "advanced_control_circuit"
           ),
-          1
+          8
         ),
-        6_400,
+        51200,
         50
       ),
       null
@@ -200,7 +200,7 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
                 "advanced_control_circuit"
               )
             ),
-            1
+            8
           ),
           new CircuitEtchingIngredient(Ingredient.of(Items.DIAMOND), 1)
         ),
@@ -209,9 +209,9 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
             "mekanism",
             "elite_control_circuit"
           ),
-          1
+          8
         ),
-        6_400,
+        51200,
         50
       ),
       null
@@ -230,7 +230,7 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
                 "elite_control_circuit"
               )
             ),
-            1
+            8
           ),
           new CircuitEtchingIngredient(
             ResourceLocationIngredient.of(
@@ -247,9 +247,9 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
             "mekanism",
             "ultimate_control_circuit"
           ),
-          1
+          8
         ),
-        6_400,
+        51200,
         50
       ),
       null

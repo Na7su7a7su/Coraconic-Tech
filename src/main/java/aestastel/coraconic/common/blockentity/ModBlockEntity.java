@@ -16,12 +16,14 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -93,12 +95,15 @@ public class ModBlockEntity
   // ---------------------------------------------------------------------------
 
   /**
-   * 把当前内容写入 {@code minecraft:container} 组件。
+   * 把当前内容写入 {@code minecraft:block_entity_data} 组件。
    *
-   * <p>组件用于在挖掘、创造模式选取或战利品表复制时，把库存随物品一起带走。
+   * <p>原版 {@code minecraft:container}（{@link ItemContainerContents}）硬编码了
+   * 256 格上限，会导致 486 格卓越物品存储单元在 256 格后存放物品时直接崩溃；
+   * 改为 {@code BLOCK_ENTITY_DATA} 统一保存全容量库存。
    *
-   * <p>Writes the current contents into the {@code minecraft:container} component
-   * so the inventory travels with the item when mined or picked.
+   * <p>Writes the inventory into {@code minecraft:block_entity_data} instead of
+   * {@code minecraft:container}, avoiding vanilla's 256-slot hard cap on
+   * {@link ItemContainerContents}.
    */
   @Override
   protected void collectImplicitComponents(
@@ -108,65 +113,57 @@ public class ModBlockEntity
     // 空容器不写入组件，使空单元仍能与新合成单元正常堆叠。
     // Empty containers do not get the component, so empty units still stack
     // with freshly crafted ones.
-    if (!isEmpty()) {
+    if (isEmpty() || this.level == null) {
+      return;
+    }
+    CompoundTag tag = new CompoundTag();
+    saveAdditional(tag, this.level.registryAccess());
+    if (!tag.isEmpty()) {
+      BlockEntity.addEntityType(tag, this.getType());
       components.set(
-        DataComponents.CONTAINER,
-        ItemContainerContents.fromItems(createItemList())
+        DataComponents.BLOCK_ENTITY_DATA,
+        CustomData.of(tag)
       );
     }
   }
 
   /**
-   * 放置方块时从物品组件恢复内容。
+   * 放置方块时兼容恢复旧存档的 {@code minecraft:container} 组件内容。
    *
-   * <p>由 {@code BlockItem} 在放置后自动调用，组件缺失时按空容器处理。
+   * <p>新版本内容通过 {@code BLOCK_ENTITY_DATA} 经由 {@link #loadAdditional} 恢复；
+   * 仅当物品上显式带有旧版 {@code CONTAINER} 组件时才写入，避免覆盖已加载的库存。
    *
-   * <p>Restores the contents from the item component when the block is placed.
-   * A missing component is treated as an empty container.
+   * <p>Restores legacy {@code minecraft:container} components if present without
+   * wiping inventories loaded via {@code minecraft:block_entity_data}.
    */
   @Override
   protected void applyImplicitComponents(
     BlockEntity.DataComponentInput componentInput
   ) {
     super.applyImplicitComponents(componentInput);
+    ItemContainerContents legacyContainer = componentInput.get(
+      DataComponents.CONTAINER
+    );
+    if (legacyContainer == null) {
+      return;
+    }
     NonNullList<ItemStack> items = NonNullList.withSize(
       slots,
       ItemStack.EMPTY
     );
-    componentInput
-      .getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-      .copyInto(items);
+    legacyContainer.copyInto(items);
     for (int slot = 0; slot < slots; slot++) {
       itemHandler.setStackInSlot(slot, items.get(slot));
     }
   }
 
   /**
-   * 保存到物品时移除 NBT 中的 inventory，避免与容器组件重复存储。
-   *
-   * <p>Removes the NBT inventory when saving to an item so it is not stored
-   * twice alongside the container component.
+   * 保存到物品时移除 NBT 中的 inventory。
    */
   @Deprecated
   @Override
   public void removeComponentsFromTag(CompoundTag tag) {
     tag.remove("inventory");
-  }
-
-  /**
-   * 构建与槽位一一对应的物品列表，供组件编码使用。
-   *
-   * <p>Builds a slot-aligned item list for component encoding.
-   */
-  private NonNullList<ItemStack> createItemList() {
-    NonNullList<ItemStack> items = NonNullList.withSize(
-      slots,
-      ItemStack.EMPTY
-    );
-    for (int slot = 0; slot < slots; slot++) {
-      items.set(slot, itemHandler.getStackInSlot(slot));
-    }
-    return items;
   }
 
   // ---------------------------------------------------------------------------
@@ -278,8 +275,15 @@ public class ModBlockEntity
     HolderLookup.Provider registries
   ) {
     super.loadAdditional(tag, registries);
-    if (tag.contains("inventory")) {
-      itemHandler.deserializeNBT(registries, tag.getCompound("inventory"));
+    if (tag.contains("inventory", Tag.TAG_COMPOUND)) {
+      // 使用临时处理器反序列化后再按当前容量逐格复制，防止跨等级升级继承 NBT 时 Size 被缩小
+      ItemStackHandler loaded = new ItemStackHandler();
+      loaded.deserializeNBT(registries, tag.getCompound("inventory"));
+      clearContent();
+      int copyCount = Math.min(this.slots, loaded.getSlots());
+      for (int slot = 0; slot < copyCount; slot++) {
+        this.itemHandler.setStackInSlot(slot, loaded.getStackInSlot(slot));
+      }
     }
   }
 }

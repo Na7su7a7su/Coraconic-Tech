@@ -6,10 +6,10 @@
     }
   ],
   "type": "coraconic:circuit_etching",
-  "energy": 6400,
+  "energy": 51200,
   "ingredients": [
     {
-      "count": 1,
+      "count": 8,
       "ingredient": {
         "type": "coraconic:resource_location",
         "id": "mekanism:elite_control_circuit"
@@ -24,7 +24,7 @@
     }
   ],
   "result": {
-    "count": 1,
+    "count": 8,
     "id": "mekanism:ultimate_control_circuit"
   },
   "time": 50

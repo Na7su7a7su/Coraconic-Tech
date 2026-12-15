@@ -16,9 +16,7 @@
               "function": "minecraft:copy_components",
               "include": [
                 "minecraft:custom_name",
-                "minecraft:container",
-                "minecraft:lock",
-                "minecraft:container_loot"
+                "minecraft:block_entity_data"
               ],
               "source": "block_entity"
             }

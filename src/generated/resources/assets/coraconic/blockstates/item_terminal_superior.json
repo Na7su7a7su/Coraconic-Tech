@@ -15,44 +15,44 @@
     "facing=east,mode=blocked": {
       "model": "coraconic:block/item_terminal_superior",
       "x": 90,
-      "y": 270
+      "y": 90
     },
     "facing=east,mode=input": {
       "model": "coraconic:block/item_terminal_superior",
       "x": 90,
-      "y": 270
+      "y": 90
     },
     "facing=east,mode=output": {
       "model": "coraconic:block/item_terminal_superior",
       "x": 90,
-      "y": 270
+      "y": 90
     },
     "facing=north,mode=blocked": {
       "model": "coraconic:block/item_terminal_superior",
-      "x": 90,
-      "y": 180
+      "x": 90
     },
     "facing=north,mode=input": {
       "model": "coraconic:block/item_terminal_superior",
-      "x": 90,
-      "y": 180
+      "x": 90
     },
     "facing=north,mode=output": {
       "model": "coraconic:block/item_terminal_superior",
-      "x": 90,
-      "y": 180
+      "x": 90
     },
     "facing=south,mode=blocked": {
       "model": "coraconic:block/item_terminal_superior",
-      "x": 90
+      "x": 90,
+      "y": 180
     },
     "facing=south,mode=input": {
       "model": "coraconic:block/item_terminal_superior",
-      "x": 90
+      "x": 90,
+      "y": 180
     },
     "facing=south,mode=output": {
       "model": "coraconic:block/item_terminal_superior",
-      "x": 90
+      "x": 90,
+      "y": 180
     },
     "facing=up,mode=blocked": {
       "model": "coraconic:block/item_terminal_superior"
@@ -66,17 +66,17 @@
     "facing=west,mode=blocked": {
       "model": "coraconic:block/item_terminal_superior",
       "x": 90,
-      "y": 90
+      "y": 270
     },
     "facing=west,mode=input": {
       "model": "coraconic:block/item_terminal_superior",
       "x": 90,
-      "y": 90
+      "y": 270
     },
     "facing=west,mode=output": {
       "model": "coraconic:block/item_terminal_superior",
       "x": 90,
-      "y": 90
+      "y": 270
     }
   }
 }

@@ -1,7 +1,65 @@
 {
-  "variants": {
-    "": {
-      "model": "coraconic:block/energy_emitter_ascendant"
+  "multipart": [
+    {
+      "apply": {
+        "model": "coraconic:block/energy_emitter_ascendant"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/energy_emitter_ascendant_strut"
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/energy_emitter_ascendant_strut",
+        "x": 180
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/energy_emitter_ascendant_strut",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/energy_emitter_ascendant_strut",
+        "x": 90
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/energy_emitter_ascendant_strut",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/energy_emitter_ascendant_strut",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "east": "true"
+      }
     }
-  }
+  ]
 }

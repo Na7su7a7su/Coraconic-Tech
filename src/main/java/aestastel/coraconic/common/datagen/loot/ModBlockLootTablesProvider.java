@@ -77,24 +77,23 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     dropSelf(ModBlocks.RAW_LEAD_BLOCK.get());
     dropSelf(ModBlocks.RAW_SILVER_BLOCK.get());
 
-    // 物品存储单元：掉落自身并把容器内容复制到物品组件（类似潜影盒）。
-    // Item storage units drop themselves and copy their contents into the item
-    // components (like shulker boxes).
+    // 物品存储单元：掉落自身并复制方块实体数据，避免原版 CONTAINER 组件 256 格上限导致卓越级崩溃。
+    // Item storage units drop themselves with BLOCK_ENTITY_DATA so capacities >256 (Superior 486) never crash.
     add(
       ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get(),
-      createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get())
+      createBlockEntityDataDrop(ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get())
     );
     add(
       ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get(),
-      createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get())
+      createBlockEntityDataDrop(ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get())
     );
     add(
       ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get(),
-      createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get())
+      createBlockEntityDataDrop(ModBlocks.ITEM_STORAGE_UNIT_ASCENDANT.get())
     );
     add(
       ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get(),
-      createShulkerBoxDrop(ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get())
+      createBlockEntityDataDrop(ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get())
     );
 
     // 能量存储单元：掉落自身并复制方块实体数据（能量与两个机器槽位）。

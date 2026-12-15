@@ -13,27 +13,25 @@ import aestastel.coraconic.common.blockentity.transfer.TransferRelayBlockEntity;
 import aestastel.coraconic.common.transfer.TransferNodeProfile;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 中继子方块：居中小型科幻中继支柱，无内部缓存，连接范围 48 格。
+ * 中继子方块：上下对称的悬空科幻晶核结构，无内部缓存，连接范围 48 格；
+ * 仅当周围存在完整方块时会在对应方向（共六向）生成固定支架。
  *
- * <p>Transfer Relay block: centered compact relay pylon with no buffer and a
- * 48-block connection range.
+ * <p>Transfer Relay block: vertically symmetric floating relay core with no
+ * buffer, 48-block range, and six-way dynamic mounting struts.
  */
-public class TransferRelayBlock extends AbstractTransferNodeBlock {
+public class TransferRelayBlock extends AbstractFloatingTransferNodeBlock {
 
-  private static final VoxelShape SHAPE = Shapes.or(
-    Block.box(5.0D, 0.0D, 5.0D, 11.0D, 2.0D, 11.0D),
-    Block.box(6.0D, 2.0D, 6.0D, 10.0D, 9.0D, 10.0D),
-    Block.box(5.0D, 9.0D, 5.0D, 11.0D, 14.0D, 11.0D)
+  private static final VoxelShape CORE_SHAPE = Shapes.or(
+    Block.box(4.5D, 4.0D, 4.5D, 11.5D, 12.0D, 11.5D),
+    Block.box(6.0D, 3.0D, 6.0D, 10.0D, 13.0D, 10.0D)
   );
 
   public TransferRelayBlock(
@@ -45,13 +43,8 @@ public class TransferRelayBlock extends AbstractTransferNodeBlock {
   }
 
   @Override
-  protected VoxelShape getShape(
-    BlockState state,
-    BlockGetter level,
-    BlockPos pos,
-    CollisionContext context
-  ) {
-    return SHAPE;
+  protected VoxelShape coreShape() {
+    return CORE_SHAPE;
   }
 
   @Override

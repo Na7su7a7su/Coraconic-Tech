@@ -13,28 +13,25 @@ import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntit
 import aestastel.coraconic.common.transfer.TransferNodeProfile;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 无线发信子方块：居中聚焦发射节点，仅由中继子接入，向 32 格内能力面无线发信。
+ * 无线发信子方块：上下对称的悬空双环谐振发射体，仅由中继子接入，向 32 格内能力面无线发信；
+ * 仅当周围存在完整方块时会在对应方向（共六向）生成固定支架。
  *
- * <p>Transfer Emitter block: centered wireless injector receiving only from
- * relays and pushing to capability faces within 32 blocks.
+ * <p>Transfer Emitter block: vertically symmetric floating dual-dish emitter
+ * with six-way dynamic mounting struts when adjacent to full blocks.
  */
-public class TransferEmitterBlock extends AbstractTransferNodeBlock {
+public class TransferEmitterBlock extends AbstractFloatingTransferNodeBlock {
 
-  private static final VoxelShape SHAPE = Shapes.or(
-    Block.box(4.0D, 0.0D, 4.0D, 12.0D, 3.0D, 12.0D),
-    Block.box(6.0D, 3.0D, 6.0D, 10.0D, 8.0D, 10.0D),
-    Block.box(4.0D, 8.0D, 4.0D, 12.0D, 11.0D, 12.0D),
-    Block.box(7.0D, 11.0D, 7.0D, 9.0D, 15.0D, 9.0D)
+  private static final VoxelShape CORE_SHAPE = Shapes.or(
+    Block.box(3.8D, 3.8D, 3.8D, 12.2D, 12.2D, 12.2D),
+    Block.box(6.3D, 1.8D, 6.3D, 9.7D, 14.2D, 9.7D)
   );
 
   public TransferEmitterBlock(
@@ -46,13 +43,8 @@ public class TransferEmitterBlock extends AbstractTransferNodeBlock {
   }
 
   @Override
-  protected VoxelShape getShape(
-    BlockState state,
-    BlockGetter level,
-    BlockPos pos,
-    CollisionContext context
-  ) {
-    return SHAPE;
+  protected VoxelShape coreShape() {
+    return CORE_SHAPE;
   }
 
   @Override

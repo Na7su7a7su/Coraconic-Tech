@@ -13,11 +13,14 @@ import aestastel.coraconic.common.block.ItemStorageUnitBlock;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 
@@ -79,16 +82,26 @@ public class ItemStorageUnitItem extends BlockItem {
   }
 
   /**
-   * 统计容器组件中的非空槽位（堆）数量。
+   * 统计已占用槽位（堆）数量：优先读取 {@code BLOCK_ENTITY_DATA} 中的库存，
+   * 并向下兼容旧存档物品上的 {@code minecraft:container} 组件。
    *
-   * <p>Counts non-empty slots (stacks) in the container component.
+   * <p>Counts occupied stacks from {@code BLOCK_ENTITY_DATA}, falling back to
+   * legacy {@code minecraft:container} components.
    */
   private static int getOccupiedSlots(ItemStack stack) {
+    CustomData entityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+    if (entityData != null) {
+      CompoundTag root = entityData.copyTag();
+      if (root.contains("inventory", Tag.TAG_COMPOUND)) {
+        CompoundTag inv = root.getCompound("inventory");
+        return inv.getList("Items", Tag.TAG_COMPOUND).size();
+      }
+    }
+
     ItemContainerContents contents = stack.getOrDefault(
       DataComponents.CONTAINER,
       ItemContainerContents.EMPTY
     );
-
     int occupiedSlots = 0;
     for (ItemStack ignored : contents.nonEmptyItems()) {
       occupiedSlots++;

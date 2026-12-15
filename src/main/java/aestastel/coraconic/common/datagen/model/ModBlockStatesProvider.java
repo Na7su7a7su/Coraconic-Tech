@@ -16,6 +16,7 @@ import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
 import aestastel.coraconic.common.machine.MachineTier;
@@ -142,10 +143,10 @@ public class ModBlockStatesProvider extends BlockStateProvider {
               case NORTH, SOUTH, WEST, EAST -> 90;
             };
             int yRot = switch (facing) {
-              case UP, DOWN, SOUTH -> 0;
-              case NORTH -> 180;
-              case WEST -> 90;
-              case EAST -> 270;
+              case UP, DOWN, NORTH -> 0;
+              case EAST -> 90;
+              case SOUTH -> 180;
+              case WEST -> 270;
             };
             return ConfiguredModel.builder()
               .modelFile(nodeModel)
@@ -153,6 +154,55 @@ public class ModBlockStatesProvider extends BlockStateProvider {
               .rotationY(yRot)
               .build();
           });
+          continue;
+        }
+        if (blockObject instanceof AbstractFloatingTransferNodeBlock) {
+          ModelFile strutModel = models()
+            .withExistingParent(
+              path + "_strut",
+              modLoc("block/transfer_node_strut_base")
+            )
+            .texture(
+              "shell",
+              modLoc("block/transfer_shell_" + transferNode.tier().id())
+            )
+            .texture(
+              "trim",
+              modLoc("block/transfer_trim_" + transferNode.role().id())
+            )
+            .texture(
+              "particle",
+              modLoc("block/transfer_core_" + transferNode.transferType().id())
+            );
+          var multipart = getMultipartBuilder(blockObject)
+            .part()
+            .modelFile(nodeModel)
+            .addModel()
+            .end();
+          for (Direction dir : Direction.values()) {
+            int xRot = switch (dir) {
+              case DOWN -> 0;
+              case UP -> 180;
+              case NORTH, SOUTH, WEST, EAST -> 90;
+            };
+            int yRot = switch (dir) {
+              case DOWN, UP, SOUTH -> 0;
+              case WEST -> 90;
+              case NORTH -> 180;
+              case EAST -> 270;
+            };
+            multipart
+              .part()
+              .modelFile(strutModel)
+              .rotationX(xRot)
+              .rotationY(yRot)
+              .addModel()
+              .condition(
+                AbstractFloatingTransferNodeBlock.STRUT_PROPERTIES.get(dir),
+                true
+              )
+              .end();
+          }
           continue;
         }
         simpleBlock(blockObject, nodeModel);

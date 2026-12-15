@@ -2530,16 +2530,29 @@ public final class MachineTierGameTests {
     );
     player.setShiftKeyDown(false);
 
-    // 右键 relayBase 完成绑定并自动清除选点
+    // 右键 relayBase 完成绑定后仍保留第一点记忆，直到玩家手动 Shift+右键清除
     linker.useOn(new net.minecraft.world.item.context.UseOnContext(
       player,
       net.minecraft.world.InteractionHand.MAIN_HAND,
       new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(relayBasePos)), Direction.UP, helper.absolutePos(relayBasePos), false)
     ));
+    TransferLinkerSelection retainedSelection = linker.get(
+      ModDataComponents.TRANSFER_LINKER_SELECTION.get()
+    );
     helper.assertTrue(
-      !linker.has(ModDataComponents.TRANSFER_LINKER_SELECTION.get()) &&
+      retainedSelection != null &&
+        retainedSelection.pos().pos().equals(helper.absolutePos(nearTerminalPos)) &&
         nearTerminal.isLinkedTo(helper.absolutePos(relayBasePos)),
-      "Second right-click on relay must establish link and clear selection"
+      "Second right-click on relay must establish link while keeping first selection"
+    );
+
+    // 手动 Shift+右键空气清除第一点记忆，之后才能选中新的起点 nearEmitter
+    player.setShiftKeyDown(true);
+    linker.use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+    player.setShiftKeyDown(false);
+    helper.assertTrue(
+      !linker.has(ModDataComponents.TRANSFER_LINKER_SELECTION.get()),
+      "Shift + right-click must manually clear remembered first point"
     );
 
     // 4. 发信子绑定外部方块能力面（支持可接收能力面、拒绝阻断面与错误类型方块、超出上限拒绝）
@@ -2549,7 +2562,7 @@ public final class MachineTierGameTests {
     energyUnit.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
     energyUnit.setRelativeFaceMode(EnergyRelativeFace.DOWN, EnergyFaceMode.BLOCKED);
 
-    // 选定 nearEmitter，先点 BLOCKED 底面失败，再点 INPUT 顶面成功绑定
+    // 选定 nearEmitter，先点 BLOCKED 底面失败，再点 INPUT 顶面成功绑定后仍记忆 nearEmitter
     linker.useOn(new net.minecraft.world.item.context.UseOnContext(
       player,
       net.minecraft.world.InteractionHand.MAIN_HAND,
@@ -2572,8 +2585,9 @@ public final class MachineTierGameTests {
     ));
     helper.assertTrue(
       nearEmitter.getTargetFaceCount() == 1 &&
-        nearEmitter.hasTargetFace(new TransferTargetFace(helper.absolutePos(energyUnitPos), Direction.UP)),
-      "Emitter must bind INPUT energy face and store target in NBT"
+        nearEmitter.hasTargetFace(new TransferTargetFace(helper.absolutePos(energyUnitPos), Direction.UP)) &&
+        linker.has(ModDataComponents.TRANSFER_LINKER_SELECTION.get()),
+      "Emitter must bind INPUT energy face, store target in NBT, and retain emitter selection"
     );
 
     // 验证 Emitter 目标数上限（初始为 4）：再绑 3 个不同侧面后，第 5 个方向失败
@@ -3773,6 +3787,69 @@ public final class MachineTierGameTests {
           emitRestored.getLinkedNodes().isEmpty(),
         "Re-placed emitter must start with cleared targetFaces and linkedNodes"
       );
+
+      // 5. Holding TransferLinker must suppress Terminal/Forwarder GUI and run onItemUseFirst directly
+      ItemStack heldLinker = new ItemStack(ModItems.TRANSFER_LINKER.get());
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, heldLinker);
+      var termHit = new net.minecraft.world.phys.BlockHitResult(
+        Vec3.atCenterOf(absE),
+        Direction.UP,
+        absE,
+        false
+      );
+      var fwdHit = new net.minecraft.world.phys.BlockHitResult(
+        Vec3.atCenterOf(absFwd),
+        Direction.UP,
+        absFwd,
+        false
+      );
+      helper.assertTrue(
+        level.getBlockState(absE).useItemOn(
+          heldLinker,
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          termHit
+        ) ==
+          net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION &&
+          level.getBlockState(absFwd).useItemOn(
+            heldLinker,
+            level,
+            player,
+            net.minecraft.world.InteractionHand.MAIN_HAND,
+            fwdHit
+          ) ==
+          net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION,
+        "Terminal & Forwarder must skip GUI opening when player holds TransferLinker"
+      );
+      var firstSelect = heldLinker.onItemUseFirst(
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          heldLinker,
+          termHit
+        )
+      );
+      var secondLink = heldLinker.onItemUseFirst(
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          heldLinker,
+          fwdHit
+        )
+      );
+      helper.assertTrue(
+        firstSelect.consumesAction() &&
+          secondLink.consumesAction() &&
+          eRestored.isLinkedTo(absFwd),
+        "onItemUseFirst with TransferLinker must select Terminal and bind it to Forwarder cleanly"
+      );
+      player.setItemInHand(
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        ItemStack.EMPTY
+      );
     } finally {
       TransferNetworkManager.deleteChannel(
         level.getServer(),
@@ -3782,6 +3859,344 @@ public final class MachineTierGameTests {
         chName
       );
     }
+
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE, timeoutTicks = 40)
+  public static void transferRelayFloatingStrutsAllSixDirections(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos center = new BlockPos(1, 2, 1);
+    BlockPos absCenter = helper.absolutePos(center);
+
+    // Clear 6 neighbor positions first
+    for (Direction dir : Direction.values()) {
+      level.removeBlock(absCenter.relative(dir), false);
+    }
+
+    var relayBlock = ModBlocks.getTransferNode(
+      TransferType.ENERGY,
+      TransferNodeRole.RELAY,
+      MachineTier.PRIMITIVE
+    ).get();
+    var emitterBlock = ModBlocks.getTransferNode(
+      TransferType.FLUID,
+      TransferNodeRole.EMITTER,
+      MachineTier.ENHANCED
+    ).get();
+
+    // 1. Floating in air: all 6 struts false and core VoxelShape elevated above y=0
+    helper.setBlock(center, relayBlock.defaultBlockState());
+    BlockState airRelay = level.getBlockState(absCenter);
+    for (Direction dir : Direction.values()) {
+      helper.assertTrue(
+        !airRelay.getValue(
+          aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.STRUT_PROPERTIES.get(
+            dir
+          )
+        ),
+        "Floating relay in air must have no strut on " + dir
+      );
+    }
+    var floatingShape = airRelay.getShape(level, absCenter);
+    helper.assertTrue(
+      floatingShape.min(Direction.Axis.Y) > 0.1D &&
+        floatingShape.max(Direction.Axis.Y) < 0.9D,
+      "Floating relay without struts must have suspended VoxelShape"
+    );
+
+    // 2. Non-full blocks (slab / pane) must NOT spawn struts
+    helper.setBlock(
+      center.relative(Direction.NORTH),
+      net.minecraft.world.level.block.Blocks.OAK_SLAB.defaultBlockState()
+    );
+    helper.setBlock(
+      center.relative(Direction.EAST),
+      net.minecraft.world.level.block.Blocks.GLASS_PANE.defaultBlockState()
+    );
+    BlockState nearPartial = level.getBlockState(absCenter);
+    helper.assertTrue(
+      !nearPartial.getValue(
+        aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.NORTH
+      ) &&
+        !nearPartial.getValue(
+          aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.EAST
+        ),
+      "Non-full neighbors must NOT trigger relay struts"
+    );
+
+    // 3. Full collision blocks (including Glass) on all 6 faces spawn all 6 struts
+    for (Direction dir : Direction.values()) {
+      helper.setBlock(
+        center.relative(dir),
+        dir == Direction.UP
+          ? net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState()
+          : net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+      );
+    }
+    BlockState allSix = level.getBlockState(absCenter);
+    for (Direction dir : Direction.values()) {
+      helper.assertTrue(
+        allSix.getValue(
+          aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.STRUT_PROPERTIES.get(
+            dir
+          )
+        ),
+        "Full neighbor must trigger strut on " + dir
+      );
+    }
+    var fullShape = allSix.getShape(level, absCenter);
+    helper.assertTrue(
+      fullShape.min(Direction.Axis.Y) == 0.0D &&
+        fullShape.max(Direction.Axis.Y) == 1.0D &&
+        fullShape.min(Direction.Axis.X) == 0.0D &&
+        fullShape.max(Direction.Axis.X) == 1.0D &&
+        fullShape.min(Direction.Axis.Z) == 0.0D &&
+        fullShape.max(Direction.Axis.Z) == 1.0D,
+      "All-6 strut relay must expand VoxelShape to touch all 6 full neighbors"
+    );
+
+    // 4. Breaking UP and WEST removes only UP and WEST struts
+    level.removeBlock(absCenter.relative(Direction.UP), false);
+    level.removeBlock(absCenter.relative(Direction.WEST), false);
+    BlockState fourLeft = level.getBlockState(absCenter);
+    helper.assertTrue(
+      !fourLeft.getValue(
+        aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.UP
+      ) &&
+        !fourLeft.getValue(
+          aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.WEST
+        ) &&
+        fourLeft.getValue(
+          aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.DOWN
+        ) &&
+        fourLeft.getValue(
+          aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.NORTH
+        ),
+      "Breaking neighbors must retract only the retracted struts"
+    );
+
+    // 5. Emitter inherits identical dynamic 6-way strut placement & neighbor updates
+    level.removeBlock(absCenter, false);
+    for (Direction dir : Direction.values()) {
+      level.removeBlock(absCenter.relative(dir), false);
+    }
+    helper.setBlock(
+      center.relative(Direction.DOWN),
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    helper.setBlock(
+      center.relative(Direction.SOUTH),
+      net.minecraft.world.level.block.Blocks.IRON_BLOCK.defaultBlockState()
+    );
+    var ctx = new net.minecraft.world.item.context.BlockPlaceContext(
+      level,
+      helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL),
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new ItemStack(emitterBlock),
+      new net.minecraft.world.phys.BlockHitResult(
+        Vec3.atCenterOf(absCenter),
+        Direction.UP,
+        absCenter.below(),
+        false
+      )
+    );
+    BlockState placedEmitter = emitterBlock.getStateForPlacement(ctx);
+    helper.setBlock(center, placedEmitter);
+    BlockState emitterState = level.getBlockState(absCenter);
+    helper.assertTrue(
+      emitterState.getValue(
+        aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.DOWN
+      ) &&
+        emitterState.getValue(
+          aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.SOUTH
+        ) &&
+        !emitterState.getValue(
+          aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock.UP
+        ),
+      "Placed emitter must dynamically sprout DOWN and SOUTH struts only"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE, timeoutTicks = 40)
+  public static void itemStorageUnitSuperiorExceeds256SlotsAndUpgrades(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    BlockPos floorPos = new BlockPos(0, 0, 0);
+    BlockPos unitPos = new BlockPos(0, 1, 0);
+    helper.setBlock(floorPos, net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(unitPos, ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get());
+
+    ModBlockEntity unit = helper.getBlockEntity(unitPos);
+    unit.setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 12));
+    unit.setItem(255, new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 8));
+    unit.setItem(359, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 16));
+    unit.setItem(485, new ItemStack(net.minecraft.world.item.Items.EMERALD, 4));
+
+    // 1. Pick-block / Jade getCloneItemStack must NOT crash when slot >= 256 is populated
+    BlockPos absUnit = helper.absolutePos(unitPos);
+    ItemStack picked = level
+      .getBlockState(absUnit)
+      .getCloneItemStack(
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absUnit),
+          Direction.NORTH,
+          absUnit,
+          false
+        ),
+        level,
+        absUnit,
+        player
+      );
+    helper.assertTrue(
+      picked.has(DataComponents.BLOCK_ENTITY_DATA) &&
+        !picked.has(DataComponents.CONTAINER) &&
+        picked.isBarVisible(),
+      "Picked 486-slot Superior item unit must use BLOCK_ENTITY_DATA and show occupied bar"
+    );
+
+    // 2. Survival loot table drop & re-placement must preserve slots past 256 cleanly
+    BlockState beforeState = level.getBlockState(absUnit);
+    level.removeBlock(absUnit, false);
+    var drops = net.minecraft.world.level.block.Block.getDrops(
+      beforeState,
+      level,
+      absUnit,
+      unit,
+      player,
+      ItemStack.EMPTY
+    );
+    helper.assertTrue(
+      drops.size() == 1 && drops.get(0).has(DataComponents.BLOCK_ENTITY_DATA),
+      "Survival drop of Superior item unit must carry BLOCK_ENTITY_DATA"
+    );
+    BlockPos absFloor = helper.absolutePos(floorPos);
+    drops.get(0).useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        drops.get(0).copy(),
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absFloor).add(0, 0.5, 0),
+          Direction.UP,
+          absFloor,
+          false
+        )
+      )
+    );
+    ModBlockEntity restored = helper.getBlockEntity(unitPos);
+    helper.assertTrue(
+      restored.getContainerSize() == 486 &&
+        restored.getItem(0).getCount() == 12 &&
+        restored.getItem(255).getCount() == 8 &&
+        restored.getItem(359).is(net.minecraft.world.item.Items.DIAMOND) &&
+        restored.getItem(359).getCount() == 16 &&
+        restored.getItem(485).is(net.minecraft.world.item.Items.EMERALD) &&
+        restored.getItem(485).getCount() == 4,
+      "Re-placed Superior item unit must restore slots 0, 255, 359, and 485"
+    );
+
+    // 3. Upgrade from Primitive (81 slots) NBT must NOT shrink Enhanced (162) capacity
+    BlockPos primPos = new BlockPos(1, 1, 0);
+    helper.setBlock(new BlockPos(1, 0, 0), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(primPos, ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get());
+    ModBlockEntity primUnit = helper.getBlockEntity(primPos);
+    primUnit.setItem(80, new ItemStack(net.minecraft.world.item.Items.REDSTONE, 32));
+    ItemStack primPicked = level
+      .getBlockState(helper.absolutePos(primPos))
+      .getCloneItemStack(
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(helper.absolutePos(primPos)),
+          Direction.NORTH,
+          helper.absolutePos(primPos),
+          false
+        ),
+        level,
+        helper.absolutePos(primPos),
+        player
+      );
+    ItemStack upgradedEnhanced = new ItemStack(
+      ModBlocks.ITEM_STORAGE_UNIT_ENHANCED.get()
+    );
+    var oldData = primPicked.get(DataComponents.BLOCK_ENTITY_DATA);
+    helper.assertTrue(oldData != null, "Primitive unit item must have BLOCK_ENTITY_DATA");
+    var copiedTag = oldData.copyTag();
+    net.minecraft.world.level.block.entity.BlockEntity.addEntityType(
+      copiedTag,
+      aestastel.coraconic.common.blockentity.ModBlockEntityType.ITEM_STORAGE_UNIT_ENHANCED_ENTITY.get()
+    );
+    upgradedEnhanced.set(
+      DataComponents.BLOCK_ENTITY_DATA,
+      net.minecraft.world.item.component.CustomData.of(copiedTag)
+    );
+    level.removeBlock(helper.absolutePos(primPos), false);
+    BlockPos absFloor1 = helper.absolutePos(new BlockPos(1, 0, 0));
+    upgradedEnhanced.useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        upgradedEnhanced.copy(),
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absFloor1).add(0, 0.5, 0),
+          Direction.UP,
+          absFloor1,
+          false
+        )
+      )
+    );
+    ModBlockEntity upgradedBe = helper.getBlockEntity(primPos);
+    helper.assertTrue(
+      upgradedBe.getContainerSize() == 162 &&
+        upgradedBe.getItemHandler().getSlots() == 162 &&
+        upgradedBe.getItem(80).is(net.minecraft.world.item.Items.REDSTONE) &&
+        upgradedBe.getItem(80).getCount() == 32,
+      "Upgraded Enhanced unit must retain 162-slot capacity and keep slot 80 item"
+    );
+
+    // 4. Legacy DataComponents.CONTAINER item still loads & renders occupied bar cleanly
+    ItemStack legacyItem = new ItemStack(ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE.get());
+    legacyItem.set(
+      DataComponents.CONTAINER,
+      net.minecraft.world.item.component.ItemContainerContents.fromItems(
+        java.util.List.of(new ItemStack(net.minecraft.world.item.Items.COAL, 10))
+      )
+    );
+    helper.assertTrue(
+      legacyItem.isBarVisible(),
+      "Legacy CONTAINER item must still show occupied slot bar"
+    );
+    level.removeBlock(helper.absolutePos(primPos), false);
+    legacyItem.useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        legacyItem.copy(),
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absFloor1).add(0, 0.5, 0),
+          Direction.UP,
+          absFloor1,
+          false
+        )
+      )
+    );
+    ModBlockEntity legacyRestored = helper.getBlockEntity(primPos);
+    helper.assertTrue(
+      legacyRestored.getItem(0).is(net.minecraft.world.item.Items.COAL) &&
+        legacyRestored.getItem(0).getCount() == 10,
+      "Legacy CONTAINER item must still restore contents on place"
+    );
 
     helper.succeed();
   }

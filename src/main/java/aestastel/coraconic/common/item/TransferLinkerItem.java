@@ -50,8 +50,27 @@ public class TransferLinkerItem extends Item {
     super(properties);
   }
 
+  public static boolean isHoldingLinker(Player player) {
+    return (
+      player.getMainHandItem().getItem() instanceof TransferLinkerItem ||
+      player.getOffhandItem().getItem() instanceof TransferLinkerItem
+    );
+  }
+
+  @Override
+  public InteractionResult onItemUseFirst(
+    ItemStack stack,
+    UseOnContext context
+  ) {
+    return interactWithBlock(context);
+  }
+
   @Override
   public InteractionResult useOn(UseOnContext context) {
+    return interactWithBlock(context);
+  }
+
+  private InteractionResult interactWithBlock(UseOnContext context) {
     Player player = context.getPlayer();
     if (player == null) {
       return InteractionResult.PASS;
@@ -75,6 +94,18 @@ public class TransferLinkerItem extends Item {
     TransferLinkerSelection selection = stack.get(
       ModDataComponents.TRANSFER_LINKER_SELECTION.get()
     );
+    if (player.isShiftKeyDown() && selection != null) {
+      if (!level.isClientSide) {
+        stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
+        player.displayClientMessage(
+          Component.translatable(
+            "message.coraconic.transfer_linker.cleared"
+          ).withStyle(ChatFormatting.YELLOW),
+          true
+        );
+      }
+      return InteractionResult.sidedSuccess(level.isClientSide);
+    }
     if (
       selection == null ||
       selection.role() != TransferNodeRole.EMITTER ||
@@ -125,7 +156,6 @@ public class TransferLinkerItem extends Item {
       context.getClickedFace()
     );
     if (result.isSuccess()) {
-      stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
       sendActionFeedback(
         player,
         Component.translatable(result.messageKey()).withStyle(
@@ -277,7 +307,6 @@ public class TransferLinkerItem extends Item {
       clickedNode
     );
     if (result.isSuccess()) {
-      stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
       sendActionFeedback(
         player,
         Component.translatable(result.messageKey()).withStyle(
