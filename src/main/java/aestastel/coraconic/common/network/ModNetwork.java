@@ -21,12 +21,21 @@ public final class ModNetwork {
   private ModNetwork() {}
 
   public static void register(RegisterPayloadHandlersEvent event) {
-    event
-      .registrar("1")
-      .playToServer(
-        ConfiguranceHandleModePayload.TYPE,
-        ConfiguranceHandleModePayload.STREAM_CODEC,
-        ConfiguranceHandleModePayload::handle
-      );
+    var registrar = event.registrar("1");
+    registrar.playToServer(
+      ConfiguranceHandleModePayload.TYPE,
+      ConfiguranceHandleModePayload.STREAM_CODEC,
+      ConfiguranceHandleModePayload::handle
+    );
+    registrar.playToServer(
+      TransferForwarderActionPayload.TYPE,
+      TransferForwarderActionPayload.STREAM_CODEC,
+      TransferForwarderActionPayload::handle
+    );
+    registrar.playToClient(
+      TransferForwarderSyncPayload.TYPE,
+      TransferForwarderSyncPayload.STREAM_CODEC,
+      TransferForwarderSyncPayload::handle
+    );
   }
 }

@@ -233,5 +233,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     // Register Dusk Flower and its potted variant under vanilla small flowers and flower pots tags.
     tag(BlockTags.SMALL_FLOWERS).add(ModBlocks.DUSK_FLOWER.get());
     tag(BlockTags.FLOWER_POTS).add(ModBlocks.POTTED_DUSK_FLOWER.get());
+
+    // 转运传递节点可由镐快速挖掘。
+    // Transfer relay nodes are mineable with a pickaxe.
+    ModBlocks.allTransferNodes().forEach(block ->
+      tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block.get())
+    );
   }
 }

@@ -27,6 +27,12 @@ import aestastel.coraconic.common.block.MultiLineProcessingMachineBlock;
 import aestastel.coraconic.common.block.ResonanceCrystallizingMachineBlock;
 import aestastel.coraconic.common.block.SmeltingMetallurgyMachineBlock;
 import aestastel.coraconic.common.block.SolarGeneratorBlock;
+import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
+import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferForwarderBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferRelayBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferTerminalBlockEntity;
+import aestastel.coraconic.common.transfer.TransferNodeRole;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -639,6 +645,54 @@ public class ModBlockEntityType {
       ).build(null)
   );
 
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<TransferTerminalBlockEntity>
+  > TRANSFER_TERMINAL_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "transfer_terminal_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createTransferTerminalBlockEntity,
+        ModBlocks.getTransferNodeBlocksByRole(TransferNodeRole.TERMINAL)
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<TransferRelayBlockEntity>
+  > TRANSFER_RELAY_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "transfer_relay_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createTransferRelayBlockEntity,
+        ModBlocks.getTransferNodeBlocksByRole(TransferNodeRole.RELAY)
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<TransferEmitterBlockEntity>
+  > TRANSFER_EMITTER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "transfer_emitter_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createTransferEmitterBlockEntity,
+        ModBlocks.getTransferNodeBlocksByRole(TransferNodeRole.EMITTER)
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<TransferForwarderBlockEntity>
+  > TRANSFER_FORWARDER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "transfer_forwarder_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createTransferForwarderBlockEntity,
+        ModBlocks.getTransferNodeBlocksByRole(TransferNodeRole.FORWARDER)
+      ).build(null)
+  );
+
   /**
    * 方块实体工厂：根据方块状态取得对应等级的类型与容量。
    *
@@ -991,6 +1045,74 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for geomagnetic generator block entity: " + state
+    );
+  }
+
+  private static TransferTerminalBlockEntity createTransferTerminalBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof AbstractTransferNodeBlock nodeBlock) {
+      return new TransferTerminalBlockEntity(
+        nodeBlock.getBlockEntityType(),
+        pos,
+        state,
+        nodeBlock.transferProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for transfer terminal block entity: " + state
+    );
+  }
+
+  private static TransferRelayBlockEntity createTransferRelayBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof AbstractTransferNodeBlock nodeBlock) {
+      return new TransferRelayBlockEntity(
+        nodeBlock.getBlockEntityType(),
+        pos,
+        state,
+        nodeBlock.transferProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for transfer relay block entity: " + state
+    );
+  }
+
+  private static TransferEmitterBlockEntity createTransferEmitterBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof AbstractTransferNodeBlock nodeBlock) {
+      return new TransferEmitterBlockEntity(
+        nodeBlock.getBlockEntityType(),
+        pos,
+        state,
+        nodeBlock.transferProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for transfer emitter block entity: " + state
+    );
+  }
+
+  private static TransferForwarderBlockEntity createTransferForwarderBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof AbstractTransferNodeBlock nodeBlock) {
+      return new TransferForwarderBlockEntity(
+        nodeBlock.getBlockEntityType(),
+        pos,
+        state,
+        nodeBlock.transferProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for transfer forwarder block entity: " + state
     );
   }
 

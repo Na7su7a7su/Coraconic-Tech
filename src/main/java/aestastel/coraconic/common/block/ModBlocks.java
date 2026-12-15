@@ -10,13 +10,29 @@
 package aestastel.coraconic.common.block;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
+import aestastel.coraconic.common.block.transfer.TransferEmitterBlock;
+import aestastel.coraconic.common.block.transfer.TransferForwarderBlock;
+import aestastel.coraconic.common.block.transfer.TransferRelayBlock;
+import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.item.EnergyStorageUnitItem;
 import aestastel.coraconic.common.item.FluidStorageUnitItem;
 import aestastel.coraconic.common.item.ItemStorageUnitItem;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
+import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.MultiLineMachineKind;
+import aestastel.coraconic.common.transfer.TransferNodeProfile;
+import aestastel.coraconic.common.transfer.TransferNodeRole;
+import aestastel.coraconic.common.transfer.TransferProfiles;
+import aestastel.coraconic.common.transfer.TransferType;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import net.minecraft.world.effect.MobEffects;
@@ -815,6 +831,89 @@ public class ModBlocks {
         SolarGeneratorTier.SUPERIOR
       )
     );
+
+  // 转运传递系统 48 个节点方块（3 类型 × 4 角色 × 4 等级）
+  private static final Map<
+    TransferType,
+    Map<TransferNodeRole, Map<MachineTier, DeferredBlock<AbstractTransferNodeBlock>>>
+  > TRANSFER_NODES = new EnumMap<>(TransferType.class);
+  private static final List<DeferredBlock<AbstractTransferNodeBlock>> ALL_TRANSFER_NODES =
+    new ArrayList<>(48);
+
+  static {
+    for (TransferType type : TransferType.values()) {
+      Map<TransferNodeRole, Map<MachineTier, DeferredBlock<AbstractTransferNodeBlock>>> roleMap =
+        new EnumMap<>(TransferNodeRole.class);
+      for (TransferNodeRole role : TransferNodeRole.values()) {
+        Map<MachineTier, DeferredBlock<AbstractTransferNodeBlock>> tierMap =
+          new EnumMap<>(MachineTier.class);
+        for (MachineTier tier : MachineTier.values()) {
+          TransferNodeProfile profile = TransferProfiles.get(type, role, tier);
+          DeferredBlock<AbstractTransferNodeBlock> block = registerBlocks(
+            profile.registryPath(),
+            () -> createTransferNodeBlock(profile)
+          );
+          tierMap.put(tier, block);
+          ALL_TRANSFER_NODES.add(block);
+        }
+        roleMap.put(role, Collections.unmodifiableMap(tierMap));
+      }
+      TRANSFER_NODES.put(type, Collections.unmodifiableMap(roleMap));
+    }
+  }
+
+  private static AbstractTransferNodeBlock createTransferNodeBlock(
+    TransferNodeProfile profile
+  ) {
+    BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
+      .strength(2.5F, 6.0F)
+      .sound(SoundType.METAL)
+      .noOcclusion();
+    return switch (profile.role()) {
+      case TERMINAL -> new TransferTerminalBlock(
+        props,
+        () -> ModBlockEntityType.TRANSFER_TERMINAL_ENTITY.get(),
+        profile
+      );
+      case RELAY -> new TransferRelayBlock(
+        props,
+        () -> ModBlockEntityType.TRANSFER_RELAY_ENTITY.get(),
+        profile
+      );
+      case EMITTER -> new TransferEmitterBlock(
+        props,
+        () -> ModBlockEntityType.TRANSFER_EMITTER_ENTITY.get(),
+        profile
+      );
+      case FORWARDER -> new TransferForwarderBlock(
+        props,
+        () -> ModBlockEntityType.TRANSFER_FORWARDER_ENTITY.get(),
+        profile
+      );
+    };
+  }
+
+  /** {@return 指定类型、角色与等级的转运传递节点方块} */
+  public static DeferredBlock<AbstractTransferNodeBlock> getTransferNode(
+    TransferType type,
+    TransferNodeRole role,
+    MachineTier tier
+  ) {
+    return TRANSFER_NODES.get(type).get(role).get(tier);
+  }
+
+  /** {@return 全部 48 个转运传递节点方块} */
+  public static Collection<DeferredBlock<AbstractTransferNodeBlock>> allTransferNodes() {
+    return Collections.unmodifiableList(ALL_TRANSFER_NODES);
+  }
+
+  /** {@return 指定角色的所有 12 个转运传递节点方块} */
+  public static Block[] getTransferNodeBlocksByRole(TransferNodeRole role) {
+    return ALL_TRANSFER_NODES.stream()
+      .map(DeferredBlock::get)
+      .filter(block -> block.role() == role)
+      .toArray(Block[]::new);
+  }
 
   /**
    * 将方块延迟注册器挂到模组事件总线。

@@ -174,6 +174,14 @@ public class ModMenuType {
       )
   );
 
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<TransferForwarderMenu>
+  > TRANSFER_FORWARDER = MENU_TYPES.register(
+    "transfer_forwarder",
+    () -> IMenuTypeExtension.create(TransferForwarderMenu::fromNetwork)
+  );
+
   /**
    * 将菜单类型注册器挂到模组事件总线。
    *

@@ -62,6 +62,7 @@ public final class CoraconicTechToolCreativeTab {
           output.accept(ModItems.AVIRACONIC_SHOVEL);
           output.accept(ModItems.AVIRACONIC_HOE);
           output.accept(ModItems.CONFIGURANCE_HANDLE);
+          output.accept(ModItems.TRANSFER_LINKER);
         })
         .build()
     );

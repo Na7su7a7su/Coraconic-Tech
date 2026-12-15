@@ -13,6 +13,8 @@ import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
+import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
 import aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity;
 import aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity;
 import aestastel.coraconic.common.blockentity.CircuitEtchingMachineBlockEntity;
@@ -26,10 +28,15 @@ import aestastel.coraconic.common.blockentity.InstrumentAssemblingMachineBlockEn
 import aestastel.coraconic.common.blockentity.ModBlockEntity;
 import aestastel.coraconic.common.blockentity.ResonanceCrystallizingMachineBlockEntity;
 import aestastel.coraconic.common.blockentity.SolarGeneratorBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferForwarderBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferRelayBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferTerminalBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.energy.FaceConfigCategory;
 import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
+import aestastel.coraconic.common.item.ModDataComponents;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
@@ -42,9 +49,28 @@ import aestastel.coraconic.common.menu.ItemStorageUnitMenu;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput;
 import aestastel.coraconic.common.recipe.ModRecipes;
+import aestastel.coraconic.common.transfer.TransferChannelKey;
+import aestastel.coraconic.common.transfer.TransferChannelScope;
+import aestastel.coraconic.common.transfer.TransferLinkResult;
+import aestastel.coraconic.common.transfer.TransferLinkService;
+import aestastel.coraconic.common.transfer.TransferLinkerSelection;
+import aestastel.coraconic.common.transfer.TransferNetworkManager;
+import aestastel.coraconic.common.transfer.TransferNetworkSavedData;
+import aestastel.coraconic.common.transfer.TransferNodeProfile;
+import aestastel.coraconic.common.transfer.TransferNodeRole;
+import aestastel.coraconic.common.transfer.TransferProfiles;
+import aestastel.coraconic.common.transfer.TransferRouter;
+import aestastel.coraconic.common.transfer.TransferTargetFace;
+import aestastel.coraconic.common.transfer.TransferTerminalMode;
+import aestastel.coraconic.common.transfer.TransferType;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -56,6 +82,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -2227,6 +2254,1061 @@ public final class MachineTierGameTests {
         "HeatGenerator must actively pull combustible lava (20000 heat) while leaving water untouched"
       );
       helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 20
+  )
+  public void transferRelayPhase1RegistrationAndProfiles(GameTestHelper helper) {
+    helper.assertTrue(
+      ModBlocks.allTransferNodes().size() == 48,
+      "Transfer Relay System must register all 48 node blocks (3 types x 4 roles x 4 tiers)"
+    );
+
+    // 1. 验证全部 48 个节点规格、速率、缓存及物品栏对应 BlockItem
+    long[] expectedEnergyRates = { 32_000L, 128_000L, 2_048_000L, 16_384_000L };
+    long[] expectedEnergyCaps = { 128_000L, 720_000L, 16_000_000L, 96_000_000L };
+    long[] expectedFluidRates = { 500L, 4_000L, 16_000L, 80_000L };
+    long[] expectedFluidCaps = { 4_000L, 16_000L, 64_000L, 256_000L };
+    long[] expectedItemPerCycle = { 2L, 8L, 18L, 64L };
+    int[] expectedItemSlots = { 8, 48, 96, 128 };
+    int[] expectedMaxLinks = { 4, 8, 16, 32 };
+
+    for (MachineTier tier : MachineTier.values()) {
+      int idx = tier.index();
+      for (TransferNodeRole role : TransferNodeRole.values()) {
+        TransferNodeProfile energy = TransferProfiles.get(TransferType.ENERGY, role, tier);
+        helper.assertTrue(
+          energy.transferRate() == expectedEnergyRates[idx] &&
+            energy.maxLinks() == expectedMaxLinks[idx] &&
+            energy.bufferCapacity() == (role == TransferNodeRole.TERMINAL ? expectedEnergyCaps[idx] : 0L),
+          "Energy transfer profile mismatch for " + role + "/" + tier
+        );
+        TransferNodeProfile fluid = TransferProfiles.get(TransferType.FLUID, role, tier);
+        helper.assertTrue(
+          fluid.transferRate() == expectedFluidRates[idx] &&
+            fluid.maxLinks() == expectedMaxLinks[idx] &&
+            fluid.bufferCapacity() == (role == TransferNodeRole.TERMINAL ? expectedFluidCaps[idx] : 0L),
+          "Fluid transfer profile mismatch for " + role + "/" + tier
+        );
+        TransferNodeProfile item = TransferProfiles.get(TransferType.ITEM, role, tier);
+        helper.assertTrue(
+          item.transferRate() == expectedItemPerCycle[idx] &&
+            item.tickInterval() == 5 &&
+            item.itemSlots() == (role == TransferNodeRole.TERMINAL ? expectedItemSlots[idx] : 0),
+          "Item transfer profile mismatch for " + role + "/" + tier
+        );
+
+        for (TransferType type : TransferType.values()) {
+          AbstractTransferNodeBlock block = ModBlocks.getTransferNode(type, role, tier).get();
+          helper.assertTrue(
+            block.asItem() != Items.AIR,
+            "Every transfer node block must have a registered BlockItem: " + block
+          );
+        }
+      }
+    }
+
+    // 2. 验证四类节点方块实体与贴面端子方向/模式持久化
+    BlockPos terminalPos = new BlockPos(0, 0, 0);
+    helper.setBlock(
+      terminalPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.ENHANCED)
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.EAST)
+    );
+    TransferTerminalBlockEntity terminal = helper.getBlockEntity(terminalPos);
+    helper.assertTrue(
+      terminal.getAttachedBlockFace() == Direction.EAST &&
+        terminal.getAttachedBlockPos().equals(helper.absolutePos(terminalPos).west()) &&
+        terminal.getMode() == TransferTerminalMode.INPUT,
+      "EAST-facing terminal must attach to WEST neighbor and default to INPUT mode"
+    );
+    terminal.setMode(TransferTerminalMode.OUTPUT);
+    helper.assertTrue(
+      helper.getBlockState(terminalPos).getValue(TransferTerminalBlock.MODE) == TransferTerminalMode.OUTPUT,
+      "Terminal setMode must synchronize blockstate MODE property"
+    );
+
+    helper.setBlock(
+      new BlockPos(1, 0, 0),
+      ModBlocks.getTransferNode(TransferType.FLUID, TransferNodeRole.RELAY, MachineTier.ASCENDANT).get()
+    );
+    helper.setBlock(
+      new BlockPos(2, 0, 0),
+      ModBlocks.getTransferNode(TransferType.ITEM, TransferNodeRole.EMITTER, MachineTier.SUPERIOR).get()
+    );
+    helper.setBlock(
+      new BlockPos(0, 0, 1),
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.FORWARDER, MachineTier.PRIMITIVE).get()
+    );
+    helper.assertTrue(
+      helper.getBlockEntity(new BlockPos(1, 0, 0)) instanceof TransferRelayBlockEntity &&
+        helper.getBlockEntity(new BlockPos(2, 0, 0)) instanceof TransferEmitterBlockEntity &&
+        helper.getBlockEntity(new BlockPos(0, 0, 1)) instanceof TransferForwarderBlockEntity,
+      "Relay, Emitter, and Forwarder blocks must instantiate matching BlockEntity subclasses"
+    );
+
+    // 3. 验证转运连接器选中数据组件写入与 Shift+右键空气清除
+    ItemStack linker = new ItemStack(ModItems.TRANSFER_LINKER.get());
+    TransferLinkerSelection selection = new TransferLinkerSelection(
+      GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(terminalPos)),
+      TransferType.ENERGY,
+      TransferNodeRole.TERMINAL
+    );
+    linker.set(ModDataComponents.TRANSFER_LINKER_SELECTION.get(), selection);
+    TransferLinkerSelection readBack = linker.get(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
+    helper.assertTrue(
+      selection.equals(readBack),
+      "TransferLinkerSelection DataComponent must round-trip cleanly"
+    );
+
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+    player.setShiftKeyDown(true);
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, linker);
+    linker.use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+    helper.assertTrue(
+      !linker.has(ModDataComponents.TRANSFER_LINKER_SELECTION.get()),
+      "Shift + right-click air with TransferLinker must clear selection"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 20
+  )
+  public void transferRelayPhase2LinkingAndTopologyRules(GameTestHelper helper) {
+    // 1. 距离上限验证（同一区块内沿 Y 轴检验中心距：端子 16、发信子 32、中继子 48）
+    BlockPos relayBasePos = new BlockPos(0, 0, 0);
+    helper.setBlock(
+      relayBasePos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.RELAY, MachineTier.ENHANCED).get()
+    );
+    TransferRelayBlockEntity relayBase = helper.getBlockEntity(relayBasePos);
+
+    BlockPos terminal16Pos = new BlockPos(0, 16, 0);
+    BlockPos terminal17Pos = new BlockPos(0, 17, 0);
+    helper.setBlock(
+      terminal16Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      terminal17Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
+    );
+    TransferTerminalBlockEntity terminal16 = helper.getBlockEntity(terminal16Pos);
+    TransferTerminalBlockEntity terminal17 = helper.getBlockEntity(terminal17Pos);
+
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(terminal16, relayBase) == TransferLinkResult.LINKED &&
+        terminal16.isLinkedTo(helper.absolutePos(relayBasePos)) &&
+        relayBase.isLinkedTo(helper.absolutePos(terminal16Pos)),
+      "Terminal <-> Relay at exact distance 16 must link bidirectionally"
+    );
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(terminal17, relayBase) == TransferLinkResult.OUT_OF_RANGE,
+      "Terminal <-> Relay at distance 17 must fail OUT_OF_RANGE"
+    );
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(terminal16, relayBase) == TransferLinkResult.UNLINKED &&
+        !terminal16.isLinkedTo(helper.absolutePos(relayBasePos)) &&
+        !relayBase.isLinkedTo(helper.absolutePos(terminal16Pos)),
+      "Re-linking an already linked pair must toggle to UNLINKED"
+    );
+
+    BlockPos relay48Pos = new BlockPos(0, 48, 0);
+    BlockPos relay49Pos = new BlockPos(0, 49, 0);
+    helper.setBlock(
+      relay48Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.RELAY, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      relay49Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.RELAY, MachineTier.PRIMITIVE).get()
+    );
+    TransferRelayBlockEntity relay48 = helper.getBlockEntity(relay48Pos);
+    TransferRelayBlockEntity relay49 = helper.getBlockEntity(relay49Pos);
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(relayBase, relay48) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relayBase, relay49) == TransferLinkResult.OUT_OF_RANGE,
+      "Relay <-> Relay must allow 48 blocks and reject 49 blocks"
+    );
+
+    BlockPos emitter32Pos = new BlockPos(0, 32, 0);
+    BlockPos emitter33Pos = new BlockPos(0, 33, 0);
+    helper.setBlock(
+      emitter32Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.EMITTER, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      emitter33Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.EMITTER, MachineTier.PRIMITIVE).get()
+    );
+    TransferEmitterBlockEntity emitter32 = helper.getBlockEntity(emitter32Pos);
+    TransferEmitterBlockEntity emitter33 = helper.getBlockEntity(emitter33Pos);
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(relayBase, emitter32) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relayBase, emitter33) == TransferLinkResult.OUT_OF_RANGE,
+      "Relay <-> Emitter must allow 32 blocks and reject 33 blocks"
+    );
+
+    // 2. 拓扑隔离校验：发信子仅可接中继子，且禁止跨介质类型互连/自连
+    BlockPos nearEmitterPos = new BlockPos(2, 0, 0);
+    BlockPos forwarderPos = new BlockPos(3, 0, 0);
+    BlockPos nearTerminalPos = new BlockPos(1, 0, 0);
+    BlockPos fluidRelayPos = new BlockPos(4, 0, 0);
+    helper.setBlock(
+      nearEmitterPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.EMITTER, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      forwarderPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.FORWARDER, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      nearTerminalPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      fluidRelayPos,
+      ModBlocks.getTransferNode(TransferType.FLUID, TransferNodeRole.RELAY, MachineTier.PRIMITIVE).get()
+    );
+    TransferEmitterBlockEntity nearEmitter = helper.getBlockEntity(nearEmitterPos);
+    TransferForwarderBlockEntity forwarder = helper.getBlockEntity(forwarderPos);
+    TransferTerminalBlockEntity nearTerminal = helper.getBlockEntity(nearTerminalPos);
+    TransferRelayBlockEntity fluidRelay = helper.getBlockEntity(fluidRelayPos);
+
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(nearTerminal, nearEmitter) == TransferLinkResult.EMITTER_REQUIRES_RELAY &&
+        TransferLinkService.toggleNodeLink(forwarder, nearEmitter) == TransferLinkResult.EMITTER_REQUIRES_RELAY &&
+        TransferLinkService.toggleNodeLink(nearEmitter, emitter32) == TransferLinkResult.EMITTER_REQUIRES_RELAY,
+      "Emitter must reject connections from terminals, forwarders, and other emitters"
+    );
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(relayBase, fluidRelay) == TransferLinkResult.TYPE_MISMATCH &&
+        TransferLinkService.toggleNodeLink(relayBase, relayBase) == TransferLinkResult.SELF_NODE,
+      "Transfer links must isolate types and reject self-linking"
+    );
+
+    // 3. 转运连接器 useOn 实机交互流（选点、Shift 切端子模式、配对成功、发信子绑定外部能力面）
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+    player.setPos(
+      helper.absolutePos(relayBasePos).getX() + 0.5D,
+      helper.absolutePos(relayBasePos).getY() + 1.0D,
+      helper.absolutePos(relayBasePos).getZ() + 0.5D
+    );
+    ItemStack linker = new ItemStack(ModItems.TRANSFER_LINKER.get());
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, linker);
+
+    // 选中 nearTerminal，并 Shift+右键切换其模式 INPUT -> OUTPUT
+    linker.useOn(new net.minecraft.world.item.context.UseOnContext(
+      player,
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(nearTerminalPos)), Direction.UP, helper.absolutePos(nearTerminalPos), false)
+    ));
+    helper.assertTrue(
+      linker.has(ModDataComponents.TRANSFER_LINKER_SELECTION.get()),
+      "First right-click on terminal must store selection on TransferLinker"
+    );
+    player.setShiftKeyDown(true);
+    linker.useOn(new net.minecraft.world.item.context.UseOnContext(
+      player,
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(nearTerminalPos)), Direction.UP, helper.absolutePos(nearTerminalPos), false)
+    ));
+    helper.assertTrue(
+      nearTerminal.getMode() == TransferTerminalMode.OUTPUT,
+      "Shift + right-click terminal with TransferLinker must cycle mode to OUTPUT"
+    );
+    player.setShiftKeyDown(false);
+
+    // 右键 relayBase 完成绑定并自动清除选点
+    linker.useOn(new net.minecraft.world.item.context.UseOnContext(
+      player,
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(relayBasePos)), Direction.UP, helper.absolutePos(relayBasePos), false)
+    ));
+    helper.assertTrue(
+      !linker.has(ModDataComponents.TRANSFER_LINKER_SELECTION.get()) &&
+        nearTerminal.isLinkedTo(helper.absolutePos(relayBasePos)),
+      "Second right-click on relay must establish link and clear selection"
+    );
+
+    // 4. 发信子绑定外部方块能力面（支持可接收能力面、拒绝阻断面与错误类型方块、超出上限拒绝）
+    BlockPos energyUnitPos = new BlockPos(2, 1, 0);
+    helper.setBlock(energyUnitPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    EnergyStorageUnitBlockEntity energyUnit = helper.getBlockEntity(energyUnitPos);
+    energyUnit.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+    energyUnit.setRelativeFaceMode(EnergyRelativeFace.DOWN, EnergyFaceMode.BLOCKED);
+
+    // 选定 nearEmitter，先点 BLOCKED 底面失败，再点 INPUT 顶面成功绑定
+    linker.useOn(new net.minecraft.world.item.context.UseOnContext(
+      player,
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(nearEmitterPos)), Direction.UP, helper.absolutePos(nearEmitterPos), false)
+    ));
+    linker.useOn(new net.minecraft.world.item.context.UseOnContext(
+      player,
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(energyUnitPos)), Direction.DOWN, helper.absolutePos(energyUnitPos), false)
+    ));
+    helper.assertTrue(
+      nearEmitter.getTargetFaceCount() == 0 &&
+        linker.has(ModDataComponents.TRANSFER_LINKER_SELECTION.get()),
+      "Emitter must reject BLOCKED energy face and preserve selection"
+    );
+    linker.useOn(new net.minecraft.world.item.context.UseOnContext(
+      player,
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(energyUnitPos)), Direction.UP, helper.absolutePos(energyUnitPos), false)
+    ));
+    helper.assertTrue(
+      nearEmitter.getTargetFaceCount() == 1 &&
+        nearEmitter.hasTargetFace(new TransferTargetFace(helper.absolutePos(energyUnitPos), Direction.UP)),
+      "Emitter must bind INPUT energy face and store target in NBT"
+    );
+
+    // 验证 Emitter 目标数上限（初始为 4）：再绑 3 个不同侧面后，第 5 个方向失败
+    helper.assertTrue(
+      TransferLinkService.toggleEmitterTarget(nearEmitter, helper.absolutePos(energyUnitPos), Direction.NORTH) == TransferLinkResult.TARGET_BOUND &&
+        TransferLinkService.toggleEmitterTarget(nearEmitter, helper.absolutePos(energyUnitPos), Direction.SOUTH) == TransferLinkResult.TARGET_BOUND &&
+        TransferLinkService.toggleEmitterTarget(nearEmitter, helper.absolutePos(energyUnitPos), Direction.EAST) == TransferLinkResult.TARGET_BOUND &&
+        TransferLinkService.toggleEmitterTarget(nearEmitter, helper.absolutePos(energyUnitPos), Direction.WEST) == TransferLinkResult.TARGET_LIMIT_REACHED,
+      "Primitive Emitter must enforce maxTargetFaces = 4"
+    );
+
+    // 5. 验证最大连接数上限（初始 relay48 maxLinks=4）与节点拆除自动断连 + 拓扑版本号递增
+    BlockPos extraTerminalAPos = new BlockPos(1, 48, 0);
+    BlockPos extraTerminalBPos = new BlockPos(2, 48, 0);
+    BlockPos extraTerminalCPos = new BlockPos(3, 48, 0);
+    BlockPos extraTerminalDPos = new BlockPos(4, 48, 0);
+    helper.setBlock(extraTerminalAPos, ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get());
+    helper.setBlock(extraTerminalBPos, ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get());
+    helper.setBlock(extraTerminalCPos, ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get());
+    helper.setBlock(extraTerminalDPos, ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get());
+    // relay48 已连接 relayBase (1/4)，再连 A,B,C 达到 4/4，第 5 个 D 必须超限
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(relay48, helper.getBlockEntity(extraTerminalAPos)) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relay48, helper.getBlockEntity(extraTerminalBPos)) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relay48, helper.getBlockEntity(extraTerminalCPos)) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relay48, helper.getBlockEntity(extraTerminalDPos)) == TransferLinkResult.SOURCE_LINK_LIMIT &&
+        TransferLinkService.toggleNodeLink(helper.getBlockEntity(extraTerminalDPos), relay48) == TransferLinkResult.TARGET_LINK_LIMIT,
+      "Primitive Relay must enforce maxLinks = 4"
+    );
+
+    // 拆除 relayBase 后，与其相连的 nearTerminal、relay48、emitter32 必须自动移除反向连接且递增拓扑版本
+    long versionBeforeRemoval = TransferNetworkManager.getTopologyVersion();
+    helper.getLevel().removeBlock(helper.absolutePos(relayBasePos), false);
+    helper.assertTrue(
+      TransferNetworkManager.getTopologyVersion() > versionBeforeRemoval &&
+        !nearTerminal.isLinkedTo(helper.absolutePos(relayBasePos)) &&
+        !relay48.isLinkedTo(helper.absolutePos(relayBasePos)) &&
+        !emitter32.isLinkedTo(helper.absolutePos(relayBasePos)),
+      "Breaking relay must clean up reciprocal links on peers and bump topology version"
+    );
+
+    // 6. NBT 持久化校验（target_faces 与 linked_nodes）
+    CompoundTag savedEmitter = new CompoundTag();
+    nearEmitter.saveAdditional(savedEmitter, helper.getLevel().registryAccess());
+    nearEmitter.removeTargetFaceInternal(new TransferTargetFace(helper.absolutePos(energyUnitPos), Direction.UP));
+    nearEmitter.loadAdditional(savedEmitter, helper.getLevel().registryAccess());
+    helper.assertTrue(
+      nearEmitter.getTargetFaceCount() == 4 &&
+        nearEmitter.hasTargetFace(new TransferTargetFace(helper.absolutePos(energyUnitPos), Direction.UP)),
+      "Emitter NBT must round-trip target_faces cleanly"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void transferRelayPhase3EnergyRoutingAndBottleneck(GameTestHelper helper) {
+    // 1. 源卓越能量单元 (500,000 FE) -> 卓越输入端子 -> [环路: 初始中继A (32k FE/t) <-> 卓越中继B] -> 卓越输出端子 -> 卓越接收单元1
+    //    同时 卓越中继B -> 卓越发信子 -> 卓越接收单元2 (验证瓶颈限速、环路安全、终端输出与无线发信双模式)
+    BlockPos sourcePos = new BlockPos(0, 0, 0);
+    BlockPos dest1Pos = new BlockPos(4, 0, 0);
+    BlockPos dest2Pos = new BlockPos(6, 0, 0);
+    helper.setBlock(sourcePos, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+    helper.setBlock(dest1Pos, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+    helper.setBlock(dest2Pos, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+
+    EnergyStorageUnitBlockEntity sourceUnit = helper.getBlockEntity(sourcePos);
+    EnergyStorageUnitBlockEntity dest1Unit = helper.getBlockEntity(dest1Pos);
+    EnergyStorageUnitBlockEntity dest2Unit = helper.getBlockEntity(dest2Pos);
+    sourceUnit.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.OUTPUT);
+    dest1Unit.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+    dest2Unit.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+    sourceUnit.setEnergyStored(500_000L);
+
+    BlockPos termInPos = new BlockPos(0, 1, 0);
+    BlockPos termOutPos = new BlockPos(4, 1, 0);
+    BlockPos relayAPos = new BlockPos(0, 5, 0);
+    BlockPos relayBPos = new BlockPos(4, 5, 0);
+    BlockPos emitterPos = new BlockPos(6, 5, 0);
+
+    helper.setBlock(
+      termInPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.SUPERIOR)
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      termOutPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.SUPERIOR)
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      relayAPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.RELAY, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      relayBPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.RELAY, MachineTier.SUPERIOR).get()
+    );
+    helper.setBlock(
+      emitterPos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.EMITTER, MachineTier.SUPERIOR).get()
+    );
+
+    TransferTerminalBlockEntity termIn = helper.getBlockEntity(termInPos);
+    TransferTerminalBlockEntity termOut = helper.getBlockEntity(termOutPos);
+    TransferRelayBlockEntity relayA = helper.getBlockEntity(relayAPos);
+    TransferRelayBlockEntity relayB = helper.getBlockEntity(relayBPos);
+    TransferEmitterBlockEntity emitter = helper.getBlockEntity(emitterPos);
+    termOut.setMode(TransferTerminalMode.OUTPUT);
+
+    // 故意构建环路 relayA <-> relayB，验证 BFS 不会死循环且保持正确瓶颈速率 32,000 FE/t
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(termIn, relayA) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relayA, relayB) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relayB, termOut) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relayB, emitter) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleEmitterTarget(emitter, helper.absolutePos(dest2Pos), Direction.UP) == TransferLinkResult.TARGET_BOUND,
+      "Phase 3 energy topology setup must succeed"
+    );
+
+    helper.runAfterDelay(5, () -> {
+      long dest1Energy = dest1Unit.getEnergyStoredLong() + termOut.getEnergyStoredLong();
+      long dest2Energy = dest2Unit.getEnergyStoredLong();
+      long totalStored = sourceUnit.getEnergyStoredLong() + termIn.getEnergyStoredLong() + dest1Energy + dest2Energy;
+      helper.assertTrue(
+        totalStored == 500_000L &&
+          dest1Energy > 0L &&
+          dest2Energy > 0L &&
+          dest1Energy <= 5L * 32_000L &&
+          dest2Energy <= 5L * 32_000L,
+        "Energy must transfer safely across cycle, conserve total 500k FE, and respect 32k FE/t relay bottleneck"
+      );
+
+      // 切换为 BLOCKED 后能量停止继续流动
+      termIn.setMode(TransferTerminalMode.BLOCKED);
+      long dest2BeforeBlocked = dest2Unit.getEnergyStoredLong();
+      helper.runAfterDelay(4, () -> {
+        helper.assertTrue(
+          dest2Unit.getEnergyStoredLong() == dest2BeforeBlocked,
+          "BLOCKED terminal must stop wireless transmission"
+        );
+        helper.succeed();
+      });
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void transferRelayPhase3FluidAndItemTransfer(GameTestHelper helper) {
+    // 1. 流体网络：源流体单元 (4,000 mB 水) -> 初始输入端子 (500 mB/t) -> 中继 -> 输出端子/发信子 -> 两个目标流体单元
+    BlockPos fSourcePos = new BlockPos(0, 0, 0);
+    BlockPos fDest1Pos = new BlockPos(3, 0, 0);
+    BlockPos fDest2Pos = new BlockPos(5, 0, 0);
+    helper.setBlock(fSourcePos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(fDest1Pos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(fDest2Pos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+
+    FluidStorageUnitBlockEntity fSource = helper.getBlockEntity(fSourcePos);
+    FluidStorageUnitBlockEntity fDest1 = helper.getBlockEntity(fDest1Pos);
+    FluidStorageUnitBlockEntity fDest2 = helper.getBlockEntity(fDest2Pos);
+    fSource.getFluidHandlerForSide(Direction.UP).fill(new FluidStack(Fluids.WATER, 4_000), IFluidHandler.FluidAction.EXECUTE);
+    fSource.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.OUTPUT);
+    fDest1.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+    fDest2.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+
+    BlockPos fTermInPos = new BlockPos(0, 1, 0);
+    BlockPos fTermOutPos = new BlockPos(3, 1, 0);
+    BlockPos fRelayPos = new BlockPos(2, 3, 0);
+    BlockPos fEmitterPos = new BlockPos(5, 3, 0);
+    helper.setBlock(
+      fTermInPos,
+      ModBlocks.getTransferNode(TransferType.FLUID, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE)
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      fTermOutPos,
+      ModBlocks.getTransferNode(TransferType.FLUID, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE)
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      fRelayPos,
+      ModBlocks.getTransferNode(TransferType.FLUID, TransferNodeRole.RELAY, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      fEmitterPos,
+      ModBlocks.getTransferNode(TransferType.FLUID, TransferNodeRole.EMITTER, MachineTier.PRIMITIVE).get()
+    );
+
+    TransferTerminalBlockEntity fTermIn = helper.getBlockEntity(fTermInPos);
+    TransferTerminalBlockEntity fTermOut = helper.getBlockEntity(fTermOutPos);
+    TransferRelayBlockEntity fRelay = helper.getBlockEntity(fRelayPos);
+    TransferEmitterBlockEntity fEmitter = helper.getBlockEntity(fEmitterPos);
+    fTermOut.setMode(TransferTerminalMode.OUTPUT);
+
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(fTermIn, fRelay) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(fRelay, fTermOut) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(fRelay, fEmitter) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleEmitterTarget(fEmitter, helper.absolutePos(fDest2Pos), Direction.UP) == TransferLinkResult.TARGET_BOUND,
+      "Phase 3 fluid topology setup must succeed"
+    );
+
+    // 2. 物品网络：源箱子 (64 个铁锭) -> 初始输入端子 (8/s = 2个/5t) -> 中继 -> 输出端子(箱1) + 发信子(箱2)
+    BlockPos iSourcePos = new BlockPos(0, 0, 3);
+    BlockPos iDest1Pos = new BlockPos(3, 0, 3);
+    BlockPos iDest2Pos = new BlockPos(5, 0, 3);
+    helper.setBlock(iSourcePos, Blocks.CHEST);
+    helper.setBlock(iDest1Pos, Blocks.CHEST);
+    helper.setBlock(iDest2Pos, Blocks.CHEST);
+
+    ChestBlockEntity iSource = helper.getBlockEntity(iSourcePos);
+    ChestBlockEntity iDest1 = helper.getBlockEntity(iDest1Pos);
+    ChestBlockEntity iDest2 = helper.getBlockEntity(iDest2Pos);
+    iSource.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+
+    BlockPos iTermInPos = new BlockPos(0, 1, 3);
+    BlockPos iTermOutPos = new BlockPos(3, 1, 3);
+    BlockPos iRelayPos = new BlockPos(2, 3, 3);
+    BlockPos iEmitterPos = new BlockPos(5, 3, 3);
+    helper.setBlock(
+      iTermInPos,
+      ModBlocks.getTransferNode(TransferType.ITEM, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE)
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      iTermOutPos,
+      ModBlocks.getTransferNode(TransferType.ITEM, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE)
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      iRelayPos,
+      ModBlocks.getTransferNode(TransferType.ITEM, TransferNodeRole.RELAY, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      iEmitterPos,
+      ModBlocks.getTransferNode(TransferType.ITEM, TransferNodeRole.EMITTER, MachineTier.PRIMITIVE).get()
+    );
+
+    TransferTerminalBlockEntity iTermIn = helper.getBlockEntity(iTermInPos);
+    TransferTerminalBlockEntity iTermOut = helper.getBlockEntity(iTermOutPos);
+    TransferRelayBlockEntity iRelay = helper.getBlockEntity(iRelayPos);
+    TransferEmitterBlockEntity iEmitter = helper.getBlockEntity(iEmitterPos);
+    iTermOut.setMode(TransferTerminalMode.OUTPUT);
+
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(iTermIn, iRelay) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(iRelay, iTermOut) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(iRelay, iEmitter) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleEmitterTarget(iEmitter, helper.absolutePos(iDest2Pos), Direction.UP) == TransferLinkResult.TARGET_BOUND,
+      "Phase 3 item topology setup must succeed"
+    );
+
+    // 20 tick = 1 秒：初始物品端执行 4 次 5-tick 周期（总计搬运 8 个物品）；流体单元及发信子同样接收流体
+    helper.runAfterDelay(21, () -> {
+      int totalFluid =
+        fSource.getFluidAmount() +
+        fTermIn.getFluidAmount() +
+        fTermOut.getFluidAmount() +
+        fDest1.getFluidAmount() +
+        fDest2.getFluidAmount();
+      helper.assertTrue(
+        totalFluid == 4_000 &&
+          fDest1.getFluidAmount() > 0 &&
+          fDest2.getFluidAmount() > 0,
+        "Fluid network must conserve 4000 mB and distribute via both OUTPUT terminal and Emitter"
+      );
+
+      int inSource = iSource.getItem(0).getCount();
+      int inDest1 = iDest1.getItem(0).getCount();
+      int inDest2 = iDest2.getItem(0).getCount();
+      int inBuffers =
+        iTermIn.getItemBuffer().getStackInSlot(0).getCount() +
+        iTermOut.getItemBuffer().getStackInSlot(0).getCount();
+      int movedOut = inDest1 + inDest2;
+      helper.assertTrue(
+        inSource + inBuffers + movedOut == 64 &&
+          movedOut > 0 &&
+          inDest1 > 0 &&
+          inDest2 > 0 &&
+          64 - inSource == 8,
+        "Item network must pump 8 items in 20 ticks (4 x 2/cycle), distribute round-robin to both chests, and conserve all 64 ingots"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void transferRelayPhase4ChannelIsolationAndDelete(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    MinecraftServer server = level.getServer();
+    UUID playerA = UUID.fromString("00000000-0000-4000-8000-00000000000a");
+    UUID playerB = UUID.fromString("00000000-0000-4000-8000-00000000000b");
+
+    BlockPos fwd1Pos = new BlockPos(1, 1, 1);
+    BlockPos fwd2Pos = new BlockPos(3, 1, 1);
+    BlockPos itemFwdPos = new BlockPos(5, 1, 1);
+    helper.setBlock(
+      fwd1Pos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.FORWARDER,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    helper.setBlock(
+      fwd2Pos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.FORWARDER,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    helper.setBlock(
+      itemFwdPos,
+      ModBlocks.getTransferNode(
+        TransferType.ITEM,
+        TransferNodeRole.FORWARDER,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+
+    TransferForwarderBlockEntity fwd1 = helper.getBlockEntity(fwd1Pos);
+    TransferForwarderBlockEntity fwd2 = helper.getBlockEntity(fwd2Pos);
+    TransferForwarderBlockEntity itemFwd = helper.getBlockEntity(itemFwdPos);
+
+    TransferChannelKey pubEnergy = TransferNetworkManager.createAndBindChannel(
+      fwd1,
+      playerA,
+      TransferChannelScope.PUBLIC,
+      "shared_grid"
+    );
+    TransferChannelKey privEnergyA =
+      TransferNetworkManager.createAndBindChannel(
+        fwd1,
+        playerA,
+        TransferChannelScope.PRIVATE,
+        "alpha_vault"
+      );
+    TransferChannelKey privEnergyB =
+      TransferNetworkManager.createAndBindChannel(
+        fwd2,
+        playerB,
+        TransferChannelScope.PRIVATE,
+        "beta_vault"
+      );
+
+    helper.assertTrue(
+      pubEnergy != null && privEnergyA != null && privEnergyB != null,
+      "Creating valid public and private channels must succeed"
+    );
+
+    // 1. 列表可见性：玩家 A 仅可见公共 + 自己的私有；介质类型严格隔离
+    var visibleForA = TransferNetworkManager.listVisibleChannels(
+      server,
+      TransferType.ENERGY,
+      playerA
+    );
+    var visibleForB = TransferNetworkManager.listVisibleChannels(
+      server,
+      TransferType.ENERGY,
+      playerB
+    );
+    var visibleItemForA = TransferNetworkManager.listVisibleChannels(
+      server,
+      TransferType.ITEM,
+      playerA
+    );
+    helper.assertTrue(
+      visibleForA.contains(pubEnergy) &&
+        visibleForA.contains(privEnergyA) &&
+        !visibleForA.contains(privEnergyB),
+      "Player A must see public + own private channels, never player B's private channel"
+    );
+    helper.assertTrue(
+      visibleForB.contains(pubEnergy) &&
+        visibleForB.contains(privEnergyB) &&
+        !visibleForB.contains(privEnergyA),
+      "Player B must not see player A's private channel"
+    );
+    helper.assertTrue(
+      visibleItemForA.isEmpty(),
+      "Energy channels must not appear in Item forwarder channel list"
+    );
+
+    // 2. 跨玩家权限校验：B 无法删除或加入 A 的私有频道；但可用其它频道覆盖绑定
+    helper.assertTrue(
+      !TransferNetworkManager.selectAndBindExistingChannel(
+        fwd2,
+        playerB,
+        TransferChannelScope.PRIVATE,
+        "alpha_vault"
+      ) &&
+        !TransferNetworkManager.deleteChannel(
+          server,
+          playerB,
+          TransferType.ENERGY,
+          TransferChannelScope.PRIVATE,
+          "alpha_vault"
+        ),
+      "Player B must not be able to join or delete Player A's private channel"
+    );
+
+    // 绑定 fwd2 到 A 的私有频道后（由 A 操作）再由 A 删除该频道，两台已加载转发子均立即解绑
+    helper.assertTrue(
+      TransferNetworkManager.selectAndBindExistingChannel(
+        fwd2,
+        playerA,
+        TransferChannelScope.PRIVATE,
+        "alpha_vault"
+      ),
+      "Owner A must be able to bind another forwarder to A's private channel"
+    );
+    helper.assertTrue(
+      TransferNetworkManager.countLoadedPeers(server, privEnergyA) == 2,
+      "Two loaded forwarders must be indexed under alpha_vault"
+    );
+
+    helper.assertTrue(
+      TransferNetworkManager.deleteChannel(
+        server,
+        playerA,
+        TransferType.ENERGY,
+        TransferChannelScope.PRIVATE,
+        "alpha_vault"
+      ),
+      "Owner A deleting alpha_vault must succeed"
+    );
+    helper.assertTrue(
+      fwd1.getChannelKey() == null &&
+        fwd2.getChannelKey() == null &&
+        !TransferNetworkSavedData.get(server).contains(privEnergyA) &&
+        itemFwd.getChannelKey() == null,
+      "Deleting channel must remove it from SavedData and immediately unbind loaded forwarders"
+    );
+
+    // 清理共享测试频道
+    TransferNetworkManager.deleteChannel(
+      server,
+      playerA,
+      TransferType.ENERGY,
+      TransferChannelScope.PUBLIC,
+      "shared_grid"
+    );
+    TransferNetworkManager.deleteChannel(
+      server,
+      playerB,
+      TransferType.ENERGY,
+      TransferChannelScope.PRIVATE,
+      "beta_vault"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 100
+  )
+  public void transferRelayPhase4CrossDimensionAndManyToMany(
+    GameTestHelper helper
+  ) {
+    ServerLevel overworld = helper.getLevel();
+    MinecraftServer server = overworld.getServer();
+    ServerLevel nether = server.getLevel(Level.NETHER);
+    helper.assertTrue(
+      nether != null,
+      "Nether level must exist in GameTest server"
+    );
+
+    UUID owner = UUID.fromString("00000000-0000-4000-8000-00000000000c");
+
+    // 预先开启下界目标区块（模拟下界有玩家加载该区块），绝不由转发子代码主动强制加载
+    nether.setChunkForced(0, 0, true);
+    BlockPos unloadedRemotePos = new BlockPos(50_000, 90, 50_000);
+    helper.assertTrue(
+      !nether.isLoaded(unloadedRemotePos),
+      "Far Nether position must start unloaded"
+    );
+
+    // 1. 主世界（严格控制在本测试格 0..2 内，避免跨出 1x1x1 empty 模板安全间距）
+    BlockPos srcUnitPos = new BlockPos(0, 0, 0);
+    BlockPos owDestUnitPos = new BlockPos(2, 0, 0);
+    helper.setBlock(srcUnitPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    helper.setBlock(
+      owDestUnitPos,
+      ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get()
+    );
+    EnergyStorageUnitBlockEntity srcUnit = helper.getBlockEntity(srcUnitPos);
+    EnergyStorageUnitBlockEntity owDestUnit = helper.getBlockEntity(
+      owDestUnitPos
+    );
+    srcUnit.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.OUTPUT);
+    srcUnit.setEnergyStored(100_000L);
+    owDestUnit.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+
+    BlockPos owTermInPos = new BlockPos(0, 1, 0);
+    BlockPos owFwdAPos = new BlockPos(0, 3, 0);
+    BlockPos owTermOutPos = new BlockPos(2, 1, 0);
+    BlockPos owFwdBPos = new BlockPos(2, 3, 0);
+
+    helper.setBlock(
+      owTermInPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.TERMINAL,
+        MachineTier.PRIMITIVE
+      )
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      owFwdAPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.FORWARDER,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    helper.setBlock(
+      owTermOutPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.TERMINAL,
+        MachineTier.PRIMITIVE
+      )
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      owFwdBPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.FORWARDER,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+
+    TransferTerminalBlockEntity owTermIn = helper.getBlockEntity(owTermInPos);
+    TransferTerminalBlockEntity owTermOut = helper.getBlockEntity(owTermOutPos);
+    TransferForwarderBlockEntity owFwdA = helper.getBlockEntity(owFwdAPos);
+    TransferForwarderBlockEntity owFwdB = helper.getBlockEntity(owFwdBPos);
+    owTermIn.setMode(TransferTerminalMode.BLOCKED);
+    owTermOut.setMode(TransferTerminalMode.OUTPUT);
+
+    TransferLinkResult r1 = TransferLinkService.toggleNodeLink(owTermIn, owFwdA);
+    TransferLinkResult r2 = TransferLinkService.toggleNodeLink(owFwdB, owTermOut);
+    helper.assertTrue(
+      r1 == TransferLinkResult.LINKED && r2 == TransferLinkResult.LINKED,
+      "Overworld terminal-to-forwarder links must succeed: r1=" +
+        r1 +
+        ", r2=" +
+        r2
+    );
+
+    BlockPos netherDestPos = new BlockPos(4, 90, 4);
+    BlockPos netherTermOutPos = new BlockPos(4, 91, 4);
+    BlockPos netherFwdPos = new BlockPos(4, 93, 4);
+    long netherChunkKey = net.minecraft.world.level.ChunkPos.asLong(
+      netherDestPos
+    );
+    java.util.concurrent.atomic.AtomicBoolean netherReady =
+      new java.util.concurrent.atomic.AtomicBoolean(false);
+    helper.onEachTick(() -> {
+      // GameTestServer 主循环默认只驱动 Overworld，这里同步推进下界 tick 以模拟双维度同时运行的多人/单人服务端环境
+      nether.tick(() -> true);
+      if (
+        !nether.shouldTickBlocksAt(netherDestPos) ||
+        !nether.shouldTickBlocksAt(netherTermOutPos) ||
+        !nether.areEntitiesLoaded(netherChunkKey) ||
+        !nether
+          .getChunkAt(netherDestPos)
+          .getFullStatus()
+          .isOrAfter(net.minecraft.server.level.FullChunkStatus.ENTITY_TICKING) ||
+        !netherReady.compareAndSet(false, true)
+      ) {
+        return;
+      }
+      // 2. 下界：先清理可能残留的测试方块，再在确认可 tick 的区块上放置接收侧节点
+      nether.removeBlock(netherFwdPos, false);
+      nether.removeBlock(netherTermOutPos, false);
+      nether.removeBlock(netherDestPos, false);
+
+      nether.setBlockAndUpdate(
+        netherDestPos,
+        ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get().defaultBlockState()
+      );
+      nether.setBlockAndUpdate(
+        netherTermOutPos,
+        ModBlocks.getTransferNode(
+          TransferType.ENERGY,
+          TransferNodeRole.TERMINAL,
+          MachineTier.PRIMITIVE
+        )
+          .get()
+          .defaultBlockState()
+          .setValue(TransferTerminalBlock.FACING, Direction.UP)
+      );
+      nether.setBlockAndUpdate(
+        netherFwdPos,
+        ModBlocks.getTransferNode(
+          TransferType.ENERGY,
+          TransferNodeRole.FORWARDER,
+          MachineTier.PRIMITIVE
+        )
+          .get()
+          .defaultBlockState()
+      );
+
+      EnergyStorageUnitBlockEntity netherDest = (EnergyStorageUnitBlockEntity)
+        nether.getBlockEntity(netherDestPos);
+      TransferTerminalBlockEntity netherTermOut = (TransferTerminalBlockEntity)
+        nether.getBlockEntity(netherTermOutPos);
+      TransferForwarderBlockEntity netherFwd = (TransferForwarderBlockEntity)
+        nether.getBlockEntity(netherFwdPos);
+      helper.assertTrue(
+        netherDest != null && netherTermOut != null && netherFwd != null,
+        "Nether transfer blocks must initialize"
+      );
+      netherDest.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+      netherTermOut.setMode(TransferTerminalMode.OUTPUT);
+
+      TransferLinkResult r3 = TransferLinkService.toggleNodeLink(
+        netherFwd,
+        netherTermOut
+      );
+      helper.assertTrue(
+        r3 == TransferLinkResult.LINKED,
+        "Nether forwarder-to-terminal link must succeed: r3=" + r3
+      );
+
+      // 将主世界 A、主世界 B 与下界 C 同时绑定至同一公共频道，验证一对多跨维度路由
+      String channelName = "cross_dim_power";
+      TransferChannelKey crossChannel =
+        TransferNetworkManager.createAndBindChannel(
+          owFwdA,
+          owner,
+          TransferChannelScope.PUBLIC,
+          channelName
+        );
+      helper.assertTrue(
+        crossChannel != null &&
+          TransferNetworkManager.selectAndBindExistingChannel(
+            owFwdB,
+            owner,
+            TransferChannelScope.PUBLIC,
+            channelName
+          ) &&
+          TransferNetworkManager.selectAndBindExistingChannel(
+            netherFwd,
+            owner,
+            TransferChannelScope.PUBLIC,
+            channelName
+          ),
+        "Binding all three forwarders to the same channel must succeed"
+      );
+
+      owTermIn.setMode(TransferTerminalMode.INPUT);
+      var routes = TransferRouter.resolveEndpoints(owTermIn);
+      helper.assertTrue(
+        routes.size() == 2 && !nether.isLoaded(unloadedRemotePos),
+        "Router must find both Overworld & Nether endpoints without force-loading far chunks"
+      );
+
+      helper.runAfterDelay(20, () -> {
+        try {
+          long owReceived = owDestUnit.getEnergyStoredLong();
+          long netherReceived = netherDest.getEnergyStoredLong();
+          long remaining =
+            srcUnit.getEnergyStoredLong() +
+            owTermIn.getEnergyStoredLong() +
+            owTermOut.getEnergyStoredLong() +
+            netherTermOut.getEnergyStoredLong();
+          helper.assertTrue(
+            owReceived > 0L &&
+              netherReceived > 0L &&
+              remaining + owReceived + netherReceived == 100_000L &&
+              !nether.isLoaded(unloadedRemotePos),
+            "Cross-dimension many-to-many failed: ow=" +
+              owReceived +
+              ", owBuf=" +
+              owTermOut.getEnergyStoredLong() +
+              ", n=" +
+              netherReceived +
+              ", nBuf=" +
+              netherTermOut.getEnergyStoredLong() +
+              ", entLoaded=" +
+              nether.areEntitiesLoaded(netherChunkKey) +
+              ", src=" +
+              srcUnit.getEnergyStoredLong() +
+              ", in=" +
+              owTermIn.getEnergyStoredLong() +
+              ", unloaded=" +
+              !nether.isLoaded(unloadedRemotePos)
+          );
+        } finally {
+          nether.removeBlock(netherFwdPos, false);
+          nether.removeBlock(netherTermOutPos, false);
+          nether.removeBlock(netherDestPos, false);
+          nether.setChunkForced(0, 0, false);
+          TransferNetworkManager.deleteChannel(
+            server,
+            owner,
+            TransferType.ENERGY,
+            TransferChannelScope.PUBLIC,
+            channelName
+          );
+        }
+        helper.succeed();
+      });
     });
   }
 }

@@ -110,6 +110,9 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get());
           output.accept(ModItems.ENERGY_CONSUMPTION_UPGRADE_PLUGIN.get());
           output.accept(ModItems.BATCH_UPGRADE_PLUGIN.get());
+
+          // 转运传递系统 / Transfer Relay System
+          ModBlocks.allTransferNodes().forEach(block -> output.accept(block.get()));
         })
         .build()
     );

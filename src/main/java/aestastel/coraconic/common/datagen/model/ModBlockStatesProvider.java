@@ -16,6 +16,8 @@ import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
+import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
 import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.TieredMachine;
 import net.minecraft.core.Direction;
@@ -106,6 +108,50 @@ public class ModBlockStatesProvider extends BlockStateProvider {
             )
             .build()
         );
+        continue;
+      }
+
+      if (blockObject instanceof AbstractTransferNodeBlock transferNode) {
+        ModelFile nodeModel = models()
+          .withExistingParent(
+            path,
+            modLoc("block/transfer_" + transferNode.role().id() + "_base")
+          )
+          .texture(
+            "shell",
+            modLoc("block/transfer_shell_" + transferNode.tier().id())
+          )
+          .texture(
+            "core",
+            modLoc("block/transfer_core_" + transferNode.transferType().id())
+          )
+          .texture(
+            "particle",
+            modLoc("block/transfer_core_" + transferNode.transferType().id())
+          );
+        if (blockObject instanceof TransferTerminalBlock) {
+          getVariantBuilder(blockObject).forAllStates(state -> {
+            Direction facing = state.getValue(TransferTerminalBlock.FACING);
+            int xRot = switch (facing) {
+              case UP -> 0;
+              case DOWN -> 180;
+              case NORTH, SOUTH, WEST, EAST -> 90;
+            };
+            int yRot = switch (facing) {
+              case UP, DOWN, SOUTH -> 0;
+              case NORTH -> 180;
+              case WEST -> 90;
+              case EAST -> 270;
+            };
+            return ConfiguredModel.builder()
+              .modelFile(nodeModel)
+              .rotationX(xRot)
+              .rotationY(yRot)
+              .build();
+          });
+          continue;
+        }
+        simpleBlock(blockObject, nodeModel);
         continue;
       }
 

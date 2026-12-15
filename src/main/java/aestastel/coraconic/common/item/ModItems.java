@@ -469,6 +469,10 @@ public class ModItems {
     "configurance_handle",
     () -> new ConfiguranceHandleItem(new Item.Properties().stacksTo(1))
   );
+  public static final DeferredItem<Item> TRANSFER_LINKER = ITEMS.register(
+    "transfer_linker",
+    () -> new TransferLinkerItem(new Item.Properties().stacksTo(1))
+  );
 
   public static final DeferredItem<Item> SILICON = ITEMS.register(
     "silicon",

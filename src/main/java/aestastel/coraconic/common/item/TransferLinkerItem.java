@@ -1,0 +1,416 @@
+/*
+ * Copyright (c) 2026 Aestastel
+ *
+ * This file is part of Coraconic Tech and is licensed under the MIT License.
+ * See the LICENSE file in the project root for the full license text.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+package aestastel.coraconic.common.item;
+
+import aestastel.coraconic.common.blockentity.transfer.AbstractTransferNodeBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferForwarderBlockEntity;
+import aestastel.coraconic.common.blockentity.transfer.TransferTerminalBlockEntity;
+import aestastel.coraconic.common.transfer.TransferChannelKey;
+import aestastel.coraconic.common.transfer.TransferLinkResult;
+import aestastel.coraconic.common.transfer.TransferLinkService;
+import aestastel.coraconic.common.transfer.TransferLinkerSelection;
+import aestastel.coraconic.common.transfer.TransferNodeRole;
+import aestastel.coraconic.common.transfer.TransferTerminalMode;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+/**
+ * 转运连接器：用于转运传递系统节点之间的无线配对、解绑与发信子目标面绑定。
+ *
+ * <p>Transfer Linker tool for pairing, unlinking, inspecting transfer nodes,
+ * and binding wireless emitter target capability faces.
+ */
+public class TransferLinkerItem extends Item {
+
+  public TransferLinkerItem(Properties properties) {
+    super(properties);
+  }
+
+  @Override
+  public InteractionResult useOn(UseOnContext context) {
+    Player player = context.getPlayer();
+    if (player == null) {
+      return InteractionResult.PASS;
+    }
+
+    Level level = context.getLevel();
+    BlockPos pos = context.getClickedPos();
+    ItemStack stack = context.getItemInHand();
+    BlockEntity blockEntity = level.getBlockEntity(pos);
+
+    if (blockEntity instanceof AbstractTransferNodeBlockEntity clickedNode) {
+      if (level.isClientSide) {
+        return InteractionResult.SUCCESS;
+      }
+      if (player.isShiftKeyDown()) {
+        return handleShiftInspectNode(player, level, pos, clickedNode);
+      }
+      return handleNodeSelectionOrLink(player, level, pos, stack, clickedNode);
+    }
+
+    TransferLinkerSelection selection = stack.get(
+      ModDataComponents.TRANSFER_LINKER_SELECTION.get()
+    );
+    if (
+      selection == null ||
+      selection.role() != TransferNodeRole.EMITTER ||
+      player.isShiftKeyDown()
+    ) {
+      return InteractionResult.PASS;
+    }
+
+    if (level.isClientSide) {
+      return InteractionResult.SUCCESS;
+    }
+
+    if (selection.pos().dimension() != level.dimension()) {
+      sendActionFeedback(
+        player,
+        Component.translatable(
+          TransferLinkResult.DIMENSION_MISMATCH.messageKey()
+        ).withStyle(ChatFormatting.RED),
+        level,
+        pos,
+        false
+      );
+      return InteractionResult.CONSUME;
+    }
+
+    BlockPos emitterPos = selection.pos().pos();
+    if (
+      !level.isLoaded(emitterPos) ||
+      !(level.getBlockEntity(emitterPos) instanceof
+        TransferEmitterBlockEntity emitter)
+    ) {
+      stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
+      sendActionFeedback(
+        player,
+        Component.translatable(
+          TransferLinkResult.SOURCE_MISSING.messageKey()
+        ).withStyle(ChatFormatting.RED),
+        level,
+        pos,
+        false
+      );
+      return InteractionResult.CONSUME;
+    }
+
+    TransferLinkResult result = TransferLinkService.toggleEmitterTarget(
+      emitter,
+      pos,
+      context.getClickedFace()
+    );
+    if (result.isSuccess()) {
+      stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
+      sendActionFeedback(
+        player,
+        Component.translatable(result.messageKey()).withStyle(
+          ChatFormatting.GREEN
+        ),
+        level,
+        pos,
+        true
+      );
+    } else {
+      sendActionFeedback(
+        player,
+        Component.translatable(result.messageKey()).withStyle(
+          ChatFormatting.RED
+        ),
+        level,
+        pos,
+        false
+      );
+    }
+    return InteractionResult.CONSUME;
+  }
+
+  private InteractionResult handleShiftInspectNode(
+    Player player,
+    Level level,
+    BlockPos pos,
+    AbstractTransferNodeBlockEntity node
+  ) {
+    node.pruneStaleLoadedLinks();
+    if (node instanceof TransferTerminalBlockEntity terminal) {
+      TransferTerminalMode next = terminal.getMode().next();
+      terminal.setMode(next);
+      player.displayClientMessage(
+        Component.translatable(
+          "message.coraconic.transfer_linker.terminal_mode",
+          Component.translatable(next.translationKey())
+        ).withStyle(ChatFormatting.AQUA),
+        true
+      );
+    } else if (node instanceof TransferEmitterBlockEntity emitter) {
+      player.displayClientMessage(
+        Component.translatable(
+          "message.coraconic.transfer_linker.emitter_status",
+          emitter.getLinkedNodeCount(),
+          emitter.getProfile().maxLinks(),
+          emitter.getTargetFaceCount(),
+          emitter.getProfile().maxTargetFaces()
+        ).withStyle(ChatFormatting.AQUA),
+        true
+      );
+    } else if (node instanceof TransferForwarderBlockEntity forwarder) {
+      TransferChannelKey channel = forwarder.getChannelKey();
+      Component channelText;
+      if (channel == null) {
+        channelText = Component.translatable(
+          "gui.coraconic.transfer_forwarder.unbound"
+        );
+      } else if (!channel.isVisibleTo(player.getUUID())) {
+        channelText = Component.translatable(
+          "gui.coraconic.transfer_forwarder.other_private"
+        );
+      } else {
+        channelText = Component.literal(channel.name()).append(" [").append(
+          Component.translatable(channel.scope().translationKey())
+        ).append("]");
+      }
+      player.displayClientMessage(
+        Component.translatable(
+          "message.coraconic.transfer_linker.forwarder_status",
+          forwarder.getLinkedNodeCount(),
+          forwarder.getProfile().maxLinks(),
+          channelText
+        ).withStyle(ChatFormatting.AQUA),
+        true
+      );
+    } else {
+      player.displayClientMessage(
+        Component.translatable(
+          "message.coraconic.transfer_linker.node_status",
+          node.getLinkedNodeCount(),
+          node.getProfile().maxLinks()
+        ).withStyle(ChatFormatting.AQUA),
+        true
+      );
+    }
+    level.playSound(
+      null,
+      pos,
+      SoundEvents.LEVER_CLICK,
+      SoundSource.BLOCKS,
+      0.4F,
+      1.0F
+    );
+    return InteractionResult.CONSUME;
+  }
+
+  private InteractionResult handleNodeSelectionOrLink(
+    Player player,
+    Level level,
+    BlockPos pos,
+    ItemStack stack,
+    AbstractTransferNodeBlockEntity clickedNode
+  ) {
+    TransferLinkerSelection selection = stack.get(
+      ModDataComponents.TRANSFER_LINKER_SELECTION.get()
+    );
+    if (selection == null) {
+      selectNode(player, level, pos, stack, clickedNode);
+      return InteractionResult.CONSUME;
+    }
+
+    if (selection.pos().dimension() != level.dimension()) {
+      sendActionFeedback(
+        player,
+        Component.translatable(
+          TransferLinkResult.DIMENSION_MISMATCH.messageKey()
+        ).withStyle(ChatFormatting.RED),
+        level,
+        pos,
+        false
+      );
+      return InteractionResult.CONSUME;
+    }
+
+    ServerLevel serverLevel = level instanceof ServerLevel sl ? sl : null;
+    BlockPos sourcePos = selection.pos().pos();
+    if (
+      serverLevel == null ||
+      !serverLevel.isLoaded(sourcePos) ||
+      !(serverLevel.getBlockEntity(sourcePos) instanceof
+        AbstractTransferNodeBlockEntity sourceNode)
+    ) {
+      stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
+      sendActionFeedback(
+        player,
+        Component.translatable(
+          TransferLinkResult.SOURCE_MISSING.messageKey()
+        ).withStyle(ChatFormatting.RED),
+        level,
+        pos,
+        false
+      );
+      return InteractionResult.CONSUME;
+    }
+
+    TransferLinkResult result = TransferLinkService.toggleNodeLink(
+      sourceNode,
+      clickedNode
+    );
+    if (result.isSuccess()) {
+      stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
+      sendActionFeedback(
+        player,
+        Component.translatable(result.messageKey()).withStyle(
+          result == TransferLinkResult.UNLINKED
+            ? ChatFormatting.YELLOW
+            : ChatFormatting.GREEN
+        ),
+        level,
+        pos,
+        true
+      );
+    } else {
+      sendActionFeedback(
+        player,
+        Component.translatable(result.messageKey()).withStyle(
+          ChatFormatting.RED
+        ),
+        level,
+        pos,
+        false
+      );
+    }
+    return InteractionResult.CONSUME;
+  }
+
+  private static void selectNode(
+    Player player,
+    Level level,
+    BlockPos pos,
+    ItemStack stack,
+    AbstractTransferNodeBlockEntity node
+  ) {
+    stack.set(
+      ModDataComponents.TRANSFER_LINKER_SELECTION.get(),
+      new TransferLinkerSelection(
+        GlobalPos.of(level.dimension(), pos.immutable()),
+        node.getTransferType(),
+        node.getRole()
+      )
+    );
+    player.displayClientMessage(
+      Component.translatable(
+        "message.coraconic.transfer_linker.selected",
+        Component.translatable(node.getTransferType().translationKey()),
+        Component.translatable(node.getRole().translationKey()),
+        pos.getX(),
+        pos.getY(),
+        pos.getZ()
+      ).withStyle(ChatFormatting.AQUA),
+      true
+    );
+    level.playSound(
+      null,
+      pos,
+      SoundEvents.EXPERIENCE_ORB_PICKUP,
+      SoundSource.BLOCKS,
+      0.35F,
+      1.25F
+    );
+  }
+
+  private static void sendActionFeedback(
+    Player player,
+    Component message,
+    Level level,
+    BlockPos pos,
+    boolean success
+  ) {
+    player.displayClientMessage(message, true);
+    level.playSound(
+      null,
+      pos,
+      success ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.VILLAGER_NO,
+      SoundSource.BLOCKS,
+      0.5F,
+      success ? 1.2F : 1.0F
+    );
+  }
+
+  @Override
+  public InteractionResultHolder<ItemStack> use(
+    Level level,
+    Player player,
+    InteractionHand hand
+  ) {
+    ItemStack stack = player.getItemInHand(hand);
+    if (player.isShiftKeyDown()) {
+      TransferLinkerSelection current = stack.get(
+        ModDataComponents.TRANSFER_LINKER_SELECTION.get()
+      );
+      if (current != null) {
+        if (!level.isClientSide) {
+          stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
+          player.displayClientMessage(
+            Component.translatable(
+              "message.coraconic.transfer_linker.cleared"
+            ).withStyle(ChatFormatting.YELLOW),
+            true
+          );
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+      }
+    }
+    return InteractionResultHolder.pass(stack);
+  }
+
+  @Override
+  public void appendHoverText(
+    ItemStack stack,
+    TooltipContext context,
+    List<Component> tooltip,
+    TooltipFlag flag
+  ) {
+    super.appendHoverText(stack, context, tooltip, flag);
+    tooltip.add(
+      Component.translatable(
+        "tooltip.coraconic.transfer_linker.usage"
+      ).withStyle(ChatFormatting.WHITE)
+    );
+    TransferLinkerSelection selection = stack.get(
+      ModDataComponents.TRANSFER_LINKER_SELECTION.get()
+    );
+    if (selection != null) {
+      tooltip.add(
+        Component.translatable(
+          "tooltip.coraconic.transfer_linker.selected",
+          Component.translatable(selection.type().translationKey()),
+          Component.translatable(selection.role().translationKey()),
+          selection.pos().pos().getX(),
+          selection.pos().pos().getY(),
+          selection.pos().pos().getZ()
+        ).withStyle(ChatFormatting.WHITE)
+      );
+    }
+  }
+}
