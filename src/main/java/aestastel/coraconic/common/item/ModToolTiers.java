@@ -26,19 +26,19 @@ public enum ModToolTiers implements Tier {
   ),
   CORACONICBASIC(
     ModBlockTags.INCORRECT_FOR_CORACONICBASIC_TOOL,
-    50,
-    0.1F,
-    -3.0F,
-    1,
-    () -> Ingredient.of(ModItemTags.INGOTS_CORACONIC)
+    48,
+    1.8F,
+    -0.5F,
+    24,
+    () -> Ingredient.of(ModItemTags.ELEMENTS_CORACONIC)
   ),
   AVIRACONICBASIC(
     ModBlockTags.INCORRECT_FOR_AVIRACONICBASIC_TOOL,
-    100,
-    0.2F,
-    -2.0F,
+    96,
+    3.0F,
+    0.5F,
     256,
-    () -> Ingredient.of(ModItemTags.INGOTS_AVIRACONIC)
+    () -> Ingredient.of(ModItemTags.ELEMENTS_AVIRACONIC)
   );
 
   private final TagKey<Block> incorrectBlocksForDrops;

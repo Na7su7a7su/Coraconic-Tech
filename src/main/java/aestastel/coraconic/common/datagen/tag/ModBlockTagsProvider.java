@@ -239,5 +239,14 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     ModBlocks.allTransferNodes().forEach(block ->
       tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block.get())
     );
+
+    // 核龙（木级）与腾龙（石级）基础工具的挖掘限制标签。
+    // Mining restriction tags for Coraconic (wood-level) and Aviraconic (stone-level) basic tools.
+    tag(ModBlockTags.INCORRECT_FOR_CORACONICBASIC_TOOL).addTag(
+      BlockTags.INCORRECT_FOR_WOODEN_TOOL
+    );
+    tag(ModBlockTags.INCORRECT_FOR_AVIRACONICBASIC_TOOL).addTag(
+      BlockTags.INCORRECT_FOR_STONE_TOOL
+    );
   }
 }

@@ -4200,4 +4200,70 @@ public final class MachineTierGameTests {
 
     helper.succeed();
   }
+
+  @GameTest(templateNamespace = TEMPLATE_NAMESPACE, template = TEMPLATE)
+  public void dragonBasicToolStatsAndMiningTiers(GameTestHelper helper) {
+    ItemStack coraSword = new ItemStack(ModItems.CORACONIC_SWORD.get());
+    ItemStack coraPick = new ItemStack(ModItems.CORACONIC_PICKAXE.get());
+    ItemStack aviSword = new ItemStack(ModItems.AVIRACONIC_SWORD.get());
+    ItemStack aviPick = new ItemStack(ModItems.AVIRACONIC_PICKAXE.get());
+
+    helper.assertTrue(
+      coraSword.getMaxDamage() == 48 &&
+        coraPick.getMaxDamage() == 48 &&
+        aviSword.getMaxDamage() == 96 &&
+        aviPick.getMaxDamage() == 96,
+      "Coraconic/Aviraconic basic tools must have 48/96 durability"
+    );
+    helper.assertTrue(
+      coraSword.getEnchantmentValue() == 24 &&
+        aviSword.getEnchantmentValue() == 256,
+      "Coraconic/Aviraconic tools must retain high enchantability (24/256)"
+    );
+    helper.assertTrue(
+      coraSword.getItem().isValidRepairItem(
+        coraSword,
+        new ItemStack(ModItems.CORACONIC_ELEMENT.get())
+      ) &&
+        !coraSword.getItem().isValidRepairItem(
+          coraSword,
+          new ItemStack(ModItems.CORACONIC_METAL_INGOT.get())
+        ) &&
+        aviSword.getItem().isValidRepairItem(
+          aviSword,
+          new ItemStack(ModItems.AVIRACONIC_ELEMENT.get())
+        ) &&
+        !aviSword.getItem().isValidRepairItem(
+          aviSword,
+          new ItemStack(ModItems.AVIRACONIC_METAL_INGOT.get())
+        ),
+      "Dragon tools must repair with corresponding elements instead of metal ingots"
+    );
+
+    // Mining speed and incorrect-tier drops: wood-level for Coraconic, stone-level for Aviraconic
+    net.minecraft.world.level.block.state.BlockState stoneState =
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+    net.minecraft.world.level.block.state.BlockState ironOreState =
+      net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState();
+    net.minecraft.world.level.block.state.BlockState diamondOreState =
+      net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState();
+
+    helper.assertTrue(
+      Math.abs(coraPick.getDestroySpeed(stoneState) - 1.8F) < 0.01F &&
+        Math.abs(aviPick.getDestroySpeed(stoneState) - 3.0F) < 0.01F,
+      "Coraconic/Aviraconic pickaxes must have 1.8F/3.0F mining speed"
+    );
+    helper.assertTrue(
+      coraPick.isCorrectToolForDrops(stoneState) &&
+        !coraPick.isCorrectToolForDrops(ironOreState),
+      "Coraconic pickaxe must be wooden mining tier (stone ok, iron ore blocked)"
+    );
+    helper.assertTrue(
+      aviPick.isCorrectToolForDrops(ironOreState) &&
+        !aviPick.isCorrectToolForDrops(diamondOreState),
+      "Aviraconic pickaxe must be stone mining tier (iron ore ok, diamond ore blocked)"
+    );
+
+    helper.succeed();
+  }
 }

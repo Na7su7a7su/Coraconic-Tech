@@ -350,7 +350,7 @@ public class ModItems {
       new SwordItem(
         ModToolTiers.CORACONICBASIC,
         new Item.Properties().attributes(
-          SwordItem.createAttributes(ModToolTiers.CORACONICBASIC, 1, 1.0F)
+          SwordItem.createAttributes(ModToolTiers.CORACONICBASIC, 3, -2.1F)
         )
       )
   );
@@ -360,7 +360,7 @@ public class ModItems {
       new PickaxeItem(
         ModToolTiers.CORACONICBASIC,
         new Item.Properties().attributes(
-          DiggerItem.createAttributes(ModToolTiers.CORACONICBASIC, 1.0F, 1.0F)
+          DiggerItem.createAttributes(ModToolTiers.CORACONICBASIC, 1.0F, -2.5F)
         )
       )
   );
@@ -370,7 +370,7 @@ public class ModItems {
       new AxeItem(
         ModToolTiers.CORACONICBASIC,
         new Item.Properties().attributes(
-          AxeItem.createAttributes(ModToolTiers.CORACONICBASIC, 1.0F, 1.0F)
+          AxeItem.createAttributes(ModToolTiers.CORACONICBASIC, 4.5F, -2.9F)
         )
       )
   );
@@ -380,7 +380,7 @@ public class ModItems {
       new ShovelItem(
         ModToolTiers.CORACONICBASIC,
         new Item.Properties().attributes(
-          ShovelItem.createAttributes(ModToolTiers.CORACONICBASIC, 1.0F, 1.0F)
+          ShovelItem.createAttributes(ModToolTiers.CORACONICBASIC, 1.5F, -2.7F)
         )
       )
   );
@@ -390,7 +390,7 @@ public class ModItems {
       new HoeItem(
         ModToolTiers.CORACONICBASIC,
         new Item.Properties().attributes(
-          HoeItem.createAttributes(ModToolTiers.CORACONICBASIC, 1.0F, 1.0F)
+          HoeItem.createAttributes(ModToolTiers.CORACONICBASIC, 0.5F, -2.7F)
         )
       )
   );
@@ -400,7 +400,7 @@ public class ModItems {
       new SwordItem(
         ModToolTiers.AVIRACONICBASIC,
         new Item.Properties().attributes(
-          SwordItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 1, 1.0F)
+          SwordItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 3, -2.0F)
         )
       )
   );
@@ -410,7 +410,7 @@ public class ModItems {
       new PickaxeItem(
         ModToolTiers.AVIRACONICBASIC,
         new Item.Properties().attributes(
-          DiggerItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 1.0F, 1.0F)
+          DiggerItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 1.0F, -2.4F)
         )
       )
   );
@@ -420,7 +420,7 @@ public class ModItems {
       new AxeItem(
         ModToolTiers.AVIRACONICBASIC,
         new Item.Properties().attributes(
-          AxeItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 1.0F, 1.0F)
+          AxeItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 5.0F, -2.8F)
         )
       )
   );
@@ -430,7 +430,7 @@ public class ModItems {
       new ShovelItem(
         ModToolTiers.AVIRACONICBASIC,
         new Item.Properties().attributes(
-          ShovelItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 1.0F, 1.0F)
+          ShovelItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 1.5F, -2.6F)
         )
       )
   );
@@ -440,7 +440,7 @@ public class ModItems {
       new HoeItem(
         ModToolTiers.AVIRACONICBASIC,
         new Item.Properties().attributes(
-          HoeItem.createAttributes(ModToolTiers.AVIRACONICBASIC, 1.0F, 1.0F)
+          HoeItem.createAttributes(ModToolTiers.AVIRACONICBASIC, -0.5F, -1.6F)
         )
       )
   );

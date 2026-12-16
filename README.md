@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.17c`
-- 最近版本提交：`0.0.17c_A_261215_c`
-- 最后更新：2026-12-15
+- `mod_version`：`0.0.17d`
+- 最近版本提交：`0.0.17d_A_261216_a`
+- 最后更新：2026-12-16
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.17d_A_261216_a`：重新设计核龙与腾龙基础工具的极低脆皮偏科数值（核龙耐久 `48` / 挖速 `1.8F` / 木级 / 附魔 `24`，腾龙耐久 `96` / 挖速 `3.0F` / 石级 / 附魔 `256`）；全套工具调整为偏低面板伤害与略快于原版的攻速（`+0.3~0.4`），修复材料改为对应的核龙元素与腾龙元素；生成对应挖掘限制标签并补充工具 GameTest；主版本号提升为 `0.0.17d`。
 - `0.0.17c_A_261215_c`：中继子与无线发信子改为上下对称悬浮节点，可按六个方向相邻完整方块动态生成固定支架并同步碰撞箱；调整能量/流体/物品转运主题色；修复物品存储单元超过原版 256 格上限的问题，改用 `block_entity_data` 保存库存并兼容旧 `container` 组件；将 Mekanism 电路蚀刻兼容配方调整为 8 倍投入/产出与对应耗能；版本标记为 `0.0.17c_A_261215_c`。
 - `0.0.17b_A_261215_b`：新增普通传输端子界面（输入/输出/阻断模式切换、能量与流体实时缓存条、物品端子 8 列紧凑分页 8/48/96/128 格）；新增转运连接世界渲染器与各角色专属装饰贴图，更新节点模型与掉落；补充相关 GameTest；版本标记为 `0.0.17b_A_261215_b`。
 - `0.0.17a_A_261215_a`：新增无线转运系统，覆盖物品、流体、能量三类介质与初始至卓越四个等级，包含端子、中继子、无线发信子、远程转发子四类节点及转运连接器；支持同维度无线直连/中继延伸、跨维度频道转发、端子输入/输出/阻断模式、发信目标能力面绑定与转发子路由界面；补齐 48 种节点方块、模型、掉落、标签与四语名称；主版本号提升为 `0.0.17a`。
@@ -296,14 +297,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.17c`
-- Latest version commit: `0.0.17c_A_261215_c`
-- Last updated: 2026-12-15
+- `mod_version`: `0.0.17d`
+- Latest version commit: `0.0.17d_A_261216_a`
+- Last updated: 2026-12-16
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.17d_A_261216_a`: rebalanced Coraconic and Aviraconic basic tools around fragile, low-damage, high-enchantability profiles (`48` durability / `1.8F` speed / wood mining tier / `24` enchantability for Coraconic; `96` durability / `3.0F` speed / stone mining tier / `256` enchantability for Aviraconic); tuned per-tool damage lower while keeping attack speeds `+0.3–0.4` faster than vanilla, switched anvil repair items to Coraconic and Aviraconic Elements, generated the corresponding mining restriction block tags, and added tool GameTests; raised the main mod version to `0.0.17d`.
 - `0.0.17c_A_261215_c`: converted Relays and Emitters into vertically symmetric floating nodes that dynamically grow mounting struts and collision shapes toward adjacent full blocks; updated energy/fluid/item transfer accent colors; fixed Item Storage Unit inventories above the vanilla 256-slot limit by storing contents in `block_entity_data` while remaining compatible with legacy `container` components; scaled the Mekanism circuit etching compatibility recipes to 8× input/output with matching energy; version marked as `0.0.17c_A_261215_c`.
 - `0.0.17b_A_261215_b`: added the Transfer Terminal GUI with Input/Output/Blocked mode switching, live energy and fluid buffer bars, and compact 8-column paginated item slots (8/48/96/128); added transfer-link world rendering and role-specific trim textures, and refreshed node models and loot; added related GameTests; version marked as `0.0.17b_A_261215_b`.
 - `0.0.17a_A_261215_a`: added the wireless transfer system for item, fluid, and energy media across Primitive–Superior tiers, with Terminal, Relay, Emitter, and Forwarder nodes plus the Transfer Linker; supports same-dimension wireless links and relay extension, cross-dimension channel forwarding, terminal input/output/blocked modes, emitter target face binding, and the forwarder routing GUI; added 48 node blocks with models, loot, tags, and four-language names; raised the main mod version to `0.0.17a`.
