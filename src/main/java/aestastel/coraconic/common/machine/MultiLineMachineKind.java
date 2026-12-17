@@ -38,7 +38,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 多线程工作机器（跃升 3 线 / 卓越 5 线）的机器种类配置与配方适配。
+ * 多线程工作机器（强化 3 线 / 跃升 5 线 / 卓越 7 线）的机器种类配置与配方适配。
  *
  * <p>统一承载粉碎仪、熔炼冶金仪、共振晶化仪、电路蚀刻仪与器械组合仪的多产线
  * GUI 布局参数与配方推进逻辑；所有多线程产线均采用水平排列输入槽。
@@ -53,6 +53,7 @@ public enum MultiLineMachineKind {
     149,
     148,
     8,
+    "textures/gui/crushing_machine_enhanced.png",
     "textures/gui/crushing_machine_ascendant.png",
     "textures/gui/crushing_machine_superior.png"
   ) {
@@ -80,6 +81,7 @@ public enum MultiLineMachineKind {
     149,
     148,
     8,
+    "textures/gui/smelting_metallurgy_furnace_enhanced.png",
     "textures/gui/smelting_metallurgy_furnace_ascendant.png",
     "textures/gui/smelting_metallurgy_furnace_superior.png"
   ) {
@@ -109,6 +111,7 @@ public enum MultiLineMachineKind {
     149,
     148,
     8,
+    "textures/gui/resonance_crystallizing_machine_enhanced.png",
     "textures/gui/resonance_crystallizing_machine_ascendant.png",
     "textures/gui/resonance_crystallizing_machine_superior.png"
   ) {
@@ -144,6 +147,7 @@ public enum MultiLineMachineKind {
     189,
     188,
     28,
+    "textures/gui/circuit_etching_machine_enhanced.png",
     "textures/gui/circuit_etching_machine_ascendant.png",
     "textures/gui/circuit_etching_machine_superior.png"
   ) {
@@ -176,6 +180,7 @@ public enum MultiLineMachineKind {
     189,
     188,
     28,
+    "textures/gui/instrument_assembling_machine_enhanced.png",
     "textures/gui/instrument_assembling_machine_ascendant.png",
     "textures/gui/instrument_assembling_machine_superior.png"
   ) {
@@ -208,6 +213,7 @@ public enum MultiLineMachineKind {
   private final int energyBarX;
   private final int dischargeSlotX;
   private final int inventoryStartX;
+  private final ResourceLocation enhancedTexture;
   private final ResourceLocation ascendantTexture;
   private final ResourceLocation superiorTexture;
 
@@ -220,6 +226,7 @@ public enum MultiLineMachineKind {
     int energyBarX,
     int dischargeSlotX,
     int inventoryStartX,
+    String enhancedTexturePath,
     String ascendantTexturePath,
     String superiorTexturePath
   ) {
@@ -231,6 +238,10 @@ public enum MultiLineMachineKind {
     this.energyBarX = energyBarX;
     this.dischargeSlotX = dischargeSlotX;
     this.inventoryStartX = inventoryStartX;
+    this.enhancedTexture = ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      enhancedTexturePath
+    );
     this.ascendantTexture = ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
       ascendantTexturePath
@@ -276,7 +287,13 @@ public enum MultiLineMachineKind {
   }
 
   public ResourceLocation texture(int lineCount) {
-    return lineCount >= 5 ? this.superiorTexture : this.ascendantTexture;
+    if (lineCount >= 7) {
+      return this.superiorTexture;
+    }
+    if (lineCount >= 5) {
+      return this.ascendantTexture;
+    }
+    return this.enhancedTexture;
   }
 
   private static InstrumentAssemblingRecipeInput createFiveInput(

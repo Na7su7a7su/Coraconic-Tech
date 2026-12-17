@@ -418,12 +418,14 @@ public final class MachineTierGameTests {
   public void alloyingLineLayout(GameTestHelper helper) {
     helper.assertTrue(
       AlloyingMachineEnhancedBlockEntity.INPUT_SLOT_COUNT == 3 &&
-        AlloyingMachineAscendantBlockEntity.LINE_COUNT == 3,
-      "Alloying machines must keep one enhanced line and three ascendant lines"
+        MachineProfiles.ALLOYING_ENHANCED.processingCapacity() == 3 &&
+        AlloyingMachineAscendantBlockEntity.LINE_COUNT == 5 &&
+        MachineProfiles.ALLOYING_SUPERIOR.processingCapacity() == 7,
+      "Alloying machines must use 1 (primitive), 3 (enhanced), 5 (ascendant), and 7 (superior) lines"
     );
     helper.assertTrue(
-      AlloyingMachineAscendantBlockEntity.OUTPUT_SLOT_COUNT == 3,
-      "Alloying Machine Ascendant must expose one output per line"
+      AlloyingMachineAscendantBlockEntity.OUTPUT_SLOT_COUNT == 5,
+      "Alloying Machine Ascendant default layout must expose 5 output slots"
     );
     helper.succeed();
   }
@@ -1883,41 +1885,57 @@ public final class MachineTierGameTests {
     template = TEMPLATE,
     timeoutTicks = 40
   )
-  public void superiorAlloyingMachineFiveLines(GameTestHelper helper) {
-    BlockPos pos = new BlockPos(1, 0, 1);
+  public void superiorAlloyingMachineSevenLines(GameTestHelper helper) {
+    BlockPos enhancedPos = new BlockPos(0, 0, 0);
+    helper.setBlock(enhancedPos, ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
+    AlloyingMachineAscendantBlockEntity enhanced = helper.getBlockEntity(
+      enhancedPos
+    );
+    helper.assertTrue(
+      enhanced.getLineCount() == 3 &&
+        enhanced.getSlotCount() == 13 &&
+        enhanced.getCapacity() == 320_000L &&
+        enhanced.getProfile().processingSpeed() == 1.0D,
+      "Enhanced alloying machine must expose 3 lines, 13 slots, 320k FE, and 1.0x speed"
+    );
+
+    BlockPos pos = new BlockPos(2, 0, 1);
     helper.setBlock(pos, ModBlocks.ALLOYING_MACHINE_SUPERIOR.get());
     AlloyingMachineAscendantBlockEntity machine = helper.getBlockEntity(pos);
 
     helper.assertTrue(
-      machine.getLineCount() == 5 &&
-        machine.getSlotCount() == 21 &&
+      machine.getLineCount() == 7 &&
+        machine.getSlotCount() == 29 &&
         machine.getCapacity() == 4_000_000L &&
         machine.getProfile().processingSpeed() == 1.5D,
-      "Superior alloying machine must expose 5 lines, 21 slots, 4M FE, and 1.5x speed"
+      "Superior alloying machine must expose 7 lines, 29 slots, 4M FE, and 1.5x speed"
     );
 
     Player player = helper.makeMockPlayer(
       net.minecraft.world.level.GameType.SURVIVAL
     );
+    var enhancedMenu = enhanced.createMenu(0, player.getInventory(), player);
     var menu = machine.createMenu(1, player.getInventory(), player);
     helper.assertTrue(
-      menu.getLineCount() == 5 &&
-        menu.slots.size() == 21 + 36 + 2 &&
+      enhancedMenu.getLineCount() == 3 &&
+        enhancedMenu.slots.size() == 13 + 36 + 2 &&
+        menu.getLineCount() == 7 &&
+        menu.slots.size() == 29 + 36 + 2 &&
         menu.getSupportedFaceCategories().contains(FaceConfigCategory.ENERGY) &&
         menu.getSupportedFaceCategories().contains(FaceConfigCategory.ITEM),
-      "Superior alloying menu must expose 5 lines, popup upgrade slots, and ENERGY/ITEM face categories"
+      "Enhanced (3-line) and Superior (7-line) alloying menus must expose expected slot counts and face categories"
     );
 
-    // 充能并在 5 条产线同时放入熔炼配方（金锭 * 2 + 下界合金碎片 * 4 -> 下界合金锭）
-    machine.setEnergyStored(100_000L);
-    for (int line = 0; line < 5; line++) {
+    // 充能并在 7 条产线同时放入熔炼配方（金锭 * 2 + 下界合金碎片 * 4 -> 下界合金锭）
+    machine.setEnergyStored(150_000L);
+    for (int line = 0; line < 7; line++) {
       int base = line * AlloyingMachineAscendantBlockEntity.INPUTS_PER_LINE;
       machine.setItem(base, new ItemStack(Items.GOLD_INGOT, 2));
       machine.setItem(base + 1, new ItemStack(Items.NETHERITE_SCRAP, 4));
     }
 
     helper.runAfterDelay(10, () -> {
-      for (int line = 0; line < 5; line++) {
+      for (int line = 0; line < 7; line++) {
         ItemStack out = machine.getItem(machine.getOutputSlotStart() + line);
         helper.assertTrue(
           out.is(Items.NETHERITE_INGOT) && out.getCount() == 1,
@@ -1925,7 +1943,7 @@ public final class MachineTierGameTests {
         );
       }
       helper.assertTrue(
-        machine.getEnergyStoredLong() < 100_000L,
+        machine.getEnergyStoredLong() < 150_000L,
         "Superior alloying machine must consume energy across active lines"
       );
       helper.succeed();
@@ -1938,30 +1956,36 @@ public final class MachineTierGameTests {
     timeoutTicks = 40
   )
   public void allWorkingMachineTiersMultiLineProcessing(GameTestHelper helper) {
-    // 1. Crushing Enhanced（1 线 320k FE）与 Crushing Superior（5 线并发 1.5x），间隔摆放避免相邻面自动传输物品
+    // 1. Crushing Enhanced（3 线 320k FE 1.0x）与 Crushing Superior（7 线并发 1.5x），间隔摆放避免相邻面自动传输物品
     BlockPos enhancedPos = new BlockPos(0, 0, 0);
     helper.setBlock(enhancedPos, ModBlocks.CRUSHING_MACHINE_ENHANCED.get());
-    CrushingMachineBlockEntity crushingEnhanced = helper.getBlockEntity(
-      enhancedPos
-    );
+    aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
+      crushingEnhanced = helper.getBlockEntity(enhancedPos);
     helper.assertTrue(
-      crushingEnhanced.getCapacity() == 320_000L &&
-        crushingEnhanced.getProfile().maxEnergyInput() == 10_000L,
-      "Crushing Enhanced must expose 320,000 FE capacity and 10,000 FE/t input"
+      crushingEnhanced.getLineCount() == 3 &&
+        crushingEnhanced.getSlotCount() == 7 &&
+        crushingEnhanced.getCapacity() == 320_000L &&
+        crushingEnhanced.getProfile().maxEnergyInput() == 10_000L &&
+        crushingEnhanced.getProfile().processingSpeed() == 1.0D,
+      "Crushing Enhanced must expose 3 lines (7 slots), 320,000 FE capacity, 10,000 FE/t input, and 1.0x speed"
     );
 
-    // 2. Crushing Superior（5 线并发 1.5x）
+    // 2. Crushing Superior（7 线并发 1.5x）
     BlockPos crushSupPos = new BlockPos(2, 0, 0);
     helper.setBlock(crushSupPos, ModBlocks.CRUSHING_MACHINE_SUPERIOR.get());
     aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
       crushSup = helper.getBlockEntity(crushSupPos);
+    helper.assertTrue(
+      crushSup.getLineCount() == 7 && crushSup.getSlotCount() == 15,
+      "Crushing Superior must expose 7 lines (15 slots)"
+    );
     crushSup.setEnergyStored(100_000L);
-    for (int line = 0; line < 5; line++) {
+    for (int line = 0; line < 7; line++) {
       crushSup.setItem(line, new ItemStack(Items.COBBLESTONE, 1));
     }
 
-    // 3. Smelting Ascendant（3 线并发 1.2x）、Resonance Ascendant（3 线）、
-    //    Circuit Etching Superior（5 线）和 Instrument Assembling Superior（5 线）菜单布局验证
+    // 3. Smelting Ascendant（5 线并发 1.2x）、Resonance Ascendant（5 线）、
+    //    Circuit Etching Superior（7 线）和 Instrument Assembling Superior（7 线）菜单布局验证
     Player player = helper.makeMockPlayer(
       net.minecraft.world.level.GameType.SURVIVAL
     );
@@ -1973,8 +1997,12 @@ public final class MachineTierGameTests {
     );
     aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
       smeltAsc = helper.getBlockEntity(smeltAscPos);
+    helper.assertTrue(
+      smeltAsc.getLineCount() == 5 && smeltAsc.getSlotCount() == 11,
+      "Smelting Ascendant must expose 5 lines (11 slots)"
+    );
     smeltAsc.setEnergyStored(100_000L);
-    for (int line = 0; line < 3; line++) {
+    for (int line = 0; line < 5; line++) {
       smeltAsc.setItem(line, new ItemStack(Items.COBBLESTONE, 1));
     }
 
@@ -1987,10 +2015,10 @@ public final class MachineTierGameTests {
       resAsc = helper.getBlockEntity(resAscPos);
     var resMenu = resAsc.createMenu(2, player.getInventory(), player);
     helper.assertTrue(
-      resAsc.getLineCount() == 3 &&
-        resAsc.getSlotCount() == 10 &&
-        resMenu.slots.size() == 10 + 36 + 2,
-      "Resonance Crystallizing Ascendant must expose 3 lines (10 slots)"
+      resAsc.getLineCount() == 5 &&
+        resAsc.getSlotCount() == 16 &&
+        resMenu.slots.size() == 16 + 36 + 2,
+      "Resonance Crystallizing Ascendant must expose 5 lines (16 slots)"
     );
 
     BlockPos circuitSupPos = new BlockPos(1, 1, 1);
@@ -2002,11 +2030,11 @@ public final class MachineTierGameTests {
       circuitSup = helper.getBlockEntity(circuitSupPos);
     var circuitMenu = circuitSup.createMenu(3, player.getInventory(), player);
     helper.assertTrue(
-      circuitSup.getLineCount() == 5 &&
-        circuitSup.getSlotCount() == 31 &&
+      circuitSup.getLineCount() == 7 &&
+        circuitSup.getSlotCount() == 43 &&
         circuitSup.getCapacity() == 3_200_000_000L &&
-        circuitMenu.slots.size() == 31 + 36 + 2,
-      "Circuit Etching Superior must expose 5 lines (31 slots) and 3.2G FE capacity"
+        circuitMenu.slots.size() == 43 + 36 + 2,
+      "Circuit Etching Superior must expose 7 lines (43 slots) and 3.2G FE capacity"
     );
 
     BlockPos instSupPos = new BlockPos(1, 2, 1);
@@ -2017,21 +2045,21 @@ public final class MachineTierGameTests {
     aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity
       instSup = helper.getBlockEntity(instSupPos);
     helper.assertTrue(
-      instSup.getLineCount() == 5 &&
-        instSup.getSlotCount() == 31 &&
+      instSup.getLineCount() == 7 &&
+        instSup.getSlotCount() == 43 &&
         instSup.getProfile().processingSpeed() == 1.5D,
-      "Instrument Assembling Superior must expose 5 lines and 1.5x speed"
+      "Instrument Assembling Superior must expose 7 lines (43 slots) and 1.5x speed"
     );
 
     helper.runAfterDelay(10, () -> {
-      for (int line = 0; line < 5; line++) {
+      for (int line = 0; line < 7; line++) {
         ItemStack out = crushSup.getItem(crushSup.getOutputSlotStart() + line);
         helper.assertTrue(
           out.is(Items.GRAVEL) && out.getCount() == 1,
           "Line " + line + " of Crushing Superior must finish concurrently"
         );
       }
-      for (int line = 0; line < 3; line++) {
+      for (int line = 0; line < 5; line++) {
         helper.assertTrue(
           smeltAsc.getProgress(line) > 0,
           "Line " + line + " of Smelting Ascendant must advance concurrently"
@@ -2068,7 +2096,7 @@ public final class MachineTierGameTests {
     crusher.setEnergyStored(10_000L);
     crusher.setItem(CrushingMachineBlockEntity.INPUT_SLOT, new ItemStack(Items.COBBLESTONE, 64));
 
-    // 3. 多线程机器（5 线卓越合金仪）部分输入动态批处理：第 0 线放 5 份配方，耗时仍为 1 倍但消耗 5 倍能量
+    // 3. 多线程机器（7 线卓越合金仪）部分输入动态批处理：第 0 线放 5 份配方，耗时仍为 1 倍但消耗 5 倍能量
     BlockPos alloyPos = new BlockPos(2, 0, 0);
     helper.setBlock(alloyPos, ModBlocks.ALLOYING_MACHINE_SUPERIOR.get());
     AlloyingMachineAscendantBlockEntity alloy = helper.getBlockEntity(alloyPos);

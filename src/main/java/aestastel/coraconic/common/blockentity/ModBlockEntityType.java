@@ -302,9 +302,9 @@ public class ModBlockEntityType {
   );
 
   /**
-   * 合金仪（初始 / 强化）。
+   * 合金仪（初始 1 线）。
    *
-   * <p>Alloying Machine (Primitive / Enhanced).
+   * <p>Alloying Machine (Primitive 1-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -314,15 +314,14 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createAlloyingMachineEnhancedBlockEntity,
-        ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get(),
-        ModBlocks.ALLOYING_MACHINE_ENHANCED.get()
+        ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get()
       ).build(null)
   );
 
   /**
-   * 合金仪 跃升。
+   * 合金仪（强化 3 线 / 跃升 5 线）。
    *
-   * <p>Alloying Machine Ascendant.
+   * <p>Alloying Machine (Enhanced 3-line / Ascendant 5-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -332,14 +331,15 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createAlloyingMachineAscendantBlockEntity,
+        ModBlocks.ALLOYING_MACHINE_ENHANCED.get(),
         ModBlocks.ALLOYING_MACHINE_ASCENDANT.get()
       ).build(null)
   );
 
   /**
-   * 合金仪 卓越。
+   * 合金仪 卓越（7 线）。
    *
-   * <p>Alloying Machine Superior.
+   * <p>Alloying Machine Superior (7-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -354,9 +354,9 @@ public class ModBlockEntityType {
   );
 
   /**
-   * 共振晶化仪（初始 / 强化）。
+   * 共振晶化仪（初始 1 线）。
    *
-   * <p>Resonance Crystallizing Machine (Primitive / Enhanced).
+   * <p>Resonance Crystallizing Machine (Primitive 1-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -366,15 +366,14 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createResonanceCrystallizingMachineBlockEntity,
-        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
-        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get()
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
       ).build(null)
   );
 
   /**
-   * 器械组合仪（初始 / 强化）。
+   * 器械组合仪（初始 1 线）。
    *
-   * <p>Instrument Assembling Machine (Primitive / Enhanced).
+   * <p>Instrument Assembling Machine (Primitive 1-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -384,15 +383,14 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createInstrumentAssemblingMachineBlockEntity,
-        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get(),
-        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get()
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
       ).build(null)
   );
 
   /**
-   * 电路蚀刻仪（初始 / 强化）。
+   * 电路蚀刻仪（初始 1 线）。
    *
-   * <p>Circuit Etching Machine (Primitive / Enhanced).
+   * <p>Circuit Etching Machine (Primitive 1-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -402,15 +400,14 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createCircuitEtchingMachineBlockEntity,
-        ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get(),
-        ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get()
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()
       ).build(null)
   );
 
   /**
-   * 粉碎仪（初始 / 强化）。
+   * 粉碎仪（初始 1 线）。
    *
-   * <p>Crushing Machine (Primitive / Enhanced).
+   * <p>Crushing Machine (Primitive 1-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -420,15 +417,15 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createCrushingMachineBlockEntity,
-        ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get(),
-        ModBlocks.CRUSHING_MACHINE_ENHANCED.get()
+        ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get()
       ).build(null)
   );
 
   /**
-   * 多线程工作机器（各家族跃升 / 卓越等级）。
+   * 多线程工作机器（各家族强化 3 线 / 跃升 5 线 / 卓越 7 线）。
    *
-   * <p>Generic multi-line processing machine block entity (Ascendant / Superior).
+   * <p>Generic multi-line processing machine block entity (Enhanced 3-line /
+   * Ascendant 5-line / Superior 7-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -438,23 +435,28 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createMultiLineProcessingMachineBlockEntity,
+        ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED.get(),
         ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT.get(),
         ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR.get(),
+        ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get(),
         ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT.get(),
         ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get(),
+        ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED.get(),
         ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT.get(),
         ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get(),
+        ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get(),
         ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT.get(),
         ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get(),
+        ModBlocks.CRUSHING_MACHINE_ENHANCED.get(),
         ModBlocks.CRUSHING_MACHINE_ASCENDANT.get(),
         ModBlocks.CRUSHING_MACHINE_SUPERIOR.get()
       ).build(null)
   );
 
   /**
-   * 熔炼冶金仪（初始 / 强化）。
+   * 熔炼冶金仪（初始 1 线）。
    *
-   * <p>Smelting-Metallurgy Machine (Primitive / Enhanced).
+   * <p>Smelting-Metallurgy Machine (Primitive 1-line).
    */
   public static final DeferredHolder<
     BlockEntityType<?>,
@@ -464,8 +466,7 @@ public class ModBlockEntityType {
     () ->
       BlockEntityType.Builder.of(
         ModBlockEntityType::createSmeltingMetallurgyMachineBlockEntity,
-        ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get(),
-        ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED.get()
+        ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE.get()
       ).build(null)
   );
 

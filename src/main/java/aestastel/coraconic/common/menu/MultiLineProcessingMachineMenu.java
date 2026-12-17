@@ -220,11 +220,12 @@ public class MultiLineProcessingMachineMenu
       this.data = new SimpleContainerData(this.dataCount);
     }
 
-    boolean superior = this.lineCount >= 5;
-    int lineSpacing = superior ? 23 : 28;
-    int dischargeY = superior ? 112 : 74;
-    int playerInventoryY = superior ? 148 : 110;
-    int hotbarY = superior ? 206 : 168;
+    boolean fiveOrMore = this.lineCount >= 5;
+    boolean sevenOrMore = this.lineCount >= 7;
+    int lineSpacing = fiveOrMore ? 23 : 28;
+    int dischargeY = sevenOrMore ? 118 : (fiveOrMore ? 95 : 76);
+    int playerInventoryY = sevenOrMore ? 194 : (fiveOrMore ? 148 : 110);
+    int hotbarY = sevenOrMore ? 252 : (fiveOrMore ? 206 : 168);
     int inputsPerLine = kind.inputsPerLine();
     int inputStartX = kind.inputStartX();
     int outputX = kind.outputX();

@@ -35,7 +35,7 @@ public final class MachineProfiles {
       MachineTier.ENHANCED,
       320_000L,
       10_000L,
-      1,
+      3,
       1,
       1
     );
@@ -45,7 +45,7 @@ public final class MachineProfiles {
       MachineTier.ASCENDANT,
       1_040_000L,
       40_000L,
-      3,
+      5,
       6,
       5
     );
@@ -55,7 +55,7 @@ public final class MachineProfiles {
       MachineTier.SUPERIOR,
       4_000_000L,
       160_000L,
-      5,
+      7,
       3,
       2
     );
@@ -79,7 +79,7 @@ public final class MachineProfiles {
       1_000L,
       0L,
       1.0D,
-      1
+      3
     );
 
   public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_ASCENDANT =
@@ -90,7 +90,7 @@ public final class MachineProfiles {
       4_000L,
       0L,
       1.2D,
-      3
+      5
     );
 
   public static final SimpleMachineProfile RESONANCE_CRYSTALLIZING_SUPERIOR =
@@ -101,7 +101,7 @@ public final class MachineProfiles {
       16_000L,
       0L,
       1.5D,
-      5
+      7
     );
 
   public static final SmeltingMetallurgyMachineProfile
@@ -117,7 +117,10 @@ public final class MachineProfiles {
       MachineTier.ENHANCED,
       320_000L,
       10_000L,
-      2
+      2,
+      3,
+      1,
+      1
     );
 
   public static final SmeltingMetallurgyMachineProfile
@@ -126,7 +129,7 @@ public final class MachineProfiles {
       1_040_000L,
       40_000L,
       2,
-      3,
+      5,
       6,
       5
     );
@@ -137,7 +140,7 @@ public final class MachineProfiles {
       4_000_000L,
       160_000L,
       2,
-      5,
+      7,
       3,
       2
     );
@@ -161,7 +164,7 @@ public final class MachineProfiles {
       19_600L,
       0L,
       1.0D,
-      1
+      3
     );
 
   public static final SimpleMachineProfile INSTRUMENT_ASSEMBLING_ASCENDANT =
@@ -172,7 +175,7 @@ public final class MachineProfiles {
       78_400L,
       0L,
       1.2D,
-      3
+      5
     );
 
   public static final SimpleMachineProfile INSTRUMENT_ASSEMBLING_SUPERIOR =
@@ -183,7 +186,7 @@ public final class MachineProfiles {
       313_600L,
       0L,
       1.5D,
-      5
+      7
     );
 
   public static final SimpleMachineProfile CIRCUIT_ETCHING_PRIMITIVE =
@@ -205,7 +208,7 @@ public final class MachineProfiles {
       19_600L,
       0L,
       1.0D,
-      1
+      3
     );
 
   public static final SimpleMachineProfile CIRCUIT_ETCHING_ASCENDANT =
@@ -216,7 +219,7 @@ public final class MachineProfiles {
       78_400L,
       0L,
       1.2D,
-      3
+      5
     );
 
   public static final SimpleMachineProfile CIRCUIT_ETCHING_SUPERIOR =
@@ -227,7 +230,7 @@ public final class MachineProfiles {
       313_600L,
       0L,
       1.5D,
-      5
+      7
     );
 
   public static final SimpleMachineProfile CRUSHING_PRIMITIVE =
@@ -249,7 +252,7 @@ public final class MachineProfiles {
       10_000L,
       0L,
       1.0D,
-      1
+      3
     );
 
   public static final SimpleMachineProfile CRUSHING_ASCENDANT =
@@ -260,7 +263,7 @@ public final class MachineProfiles {
       40_000L,
       0L,
       1.2D,
-      3
+      5
     );
 
   public static final SimpleMachineProfile CRUSHING_SUPERIOR =
@@ -271,7 +274,7 @@ public final class MachineProfiles {
       160_000L,
       0L,
       1.5D,
-      5
+      7
     );
 
   public static final EnergyStorageUnitProfile ENERGY_STORAGE_PRIMITIVE =

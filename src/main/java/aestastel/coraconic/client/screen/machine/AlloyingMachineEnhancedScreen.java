@@ -37,7 +37,7 @@ public class AlloyingMachineEnhancedScreen
   private static final ResourceLocation TEXTURE =
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
-      "textures/gui/alloying_furnace_enhanced.png"
+      "textures/gui/alloying_furnace_primitive.png"
     );
 
   private static final int BAR_X = 149;

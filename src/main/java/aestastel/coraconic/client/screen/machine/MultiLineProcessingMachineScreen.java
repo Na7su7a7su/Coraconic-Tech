@@ -30,23 +30,21 @@ public class MultiLineProcessingMachineScreen
   extends EnergyConfigurableScreen<MultiLineProcessingMachineMenu>
 {
 
-  private static final int BAR_Y = 17;
   private static final int BAR_WIDTH = 14;
-  private static final int ASCENDANT_BAR_HEIGHT = 54;
-  private static final int SUPERIOR_BAR_HEIGHT = 90;
+  private static final int BAR_HEIGHT = 54;
   private static final int ENERGY_COLOR = 0x9A4FD784;
 
   private static final ResourceLocation BURN_PROGRESS_SPRITE =
     ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
   private static final int PROGRESS_START_Y = 19;
-  private static final int ASCENDANT_LINE_SPACING = 28;
-  private static final int SUPERIOR_LINE_SPACING = 23;
+  private static final int ENHANCED_LINE_SPACING = 28;
+  private static final int MULTI_COMPACT_LINE_SPACING = 23;
   private static final int PROGRESS_WIDTH = 24;
   private static final int PROGRESS_HEIGHT = 16;
 
   private final ResourceLocation texture;
   private final int barX;
-  private final int barHeight;
+  private final int barY;
   private final int progressX;
   private final int progressLineSpacing;
 
@@ -58,16 +56,17 @@ public class MultiLineProcessingMachineScreen
     super(menu, playerInventory, title);
     MultiLineMachineKind kind = menu.getKind();
     int lineCount = menu.getLineCount();
-    boolean superior = lineCount >= 5;
+    boolean fiveOrMore = lineCount >= 5;
+    boolean sevenOrMore = lineCount >= 7;
     this.texture = kind.texture(lineCount);
     this.barX = kind.energyBarX();
-    this.barHeight = superior ? SUPERIOR_BAR_HEIGHT : ASCENDANT_BAR_HEIGHT;
+    this.barY = sevenOrMore ? 59 : (fiveOrMore ? 36 : 17);
     this.progressX = kind.arrowX();
-    this.progressLineSpacing = superior
-      ? SUPERIOR_LINE_SPACING
-      : ASCENDANT_LINE_SPACING;
+    this.progressLineSpacing = fiveOrMore
+      ? MULTI_COMPACT_LINE_SPACING
+      : ENHANCED_LINE_SPACING;
     this.imageWidth = kind.guiWidth();
-    this.imageHeight = superior ? 230 : 192;
+    this.imageHeight = sevenOrMore ? 276 : (fiveOrMore ? 230 : 192);
     this.inventoryLabelX = kind.inventoryStartX();
     this.inventoryLabelY = this.imageHeight - 94;
   }
@@ -84,7 +83,7 @@ public class MultiLineProcessingMachineScreen
     this.renderTooltip(graphics, mouseX, mouseY);
 
     if (
-      isHovering(this.barX, BAR_Y, BAR_WIDTH, this.barHeight, mouseX, mouseY)
+      isHovering(this.barX, this.barY, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)
     ) {
       graphics.renderTooltip(
         this.font,
@@ -117,7 +116,7 @@ public class MultiLineProcessingMachineScreen
     );
 
     int energyX = this.leftPos + this.barX;
-    int energyY = this.topPos + BAR_Y;
+    int energyY = this.topPos + this.barY;
     long capacity = menu.getCapacity();
     double energyRatio = capacity <= 0L
       ? 0.0D
@@ -127,14 +126,14 @@ public class MultiLineProcessingMachineScreen
           1.0D
         );
     int energyFilled = (int) Math.round(
-      (this.barHeight - 2) * energyRatio
+      (BAR_HEIGHT - 2) * energyRatio
     );
     if (energyFilled > 0) {
       graphics.fill(
         energyX,
-        energyY + this.barHeight - 2 - energyFilled,
+        energyY + BAR_HEIGHT - 2 - energyFilled,
         energyX + BAR_WIDTH,
-        energyY + this.barHeight,
+        energyY + BAR_HEIGHT,
         ENERGY_COLOR
       );
     }

@@ -137,6 +137,7 @@ public class AlloyingMachineAscendantBlock
       player.openMenu(blockEntity, buffer -> {
         buffer.writeBlockPos(pos);
         buffer.writeLong(blockEntity.getCapacity());
+        buffer.writeVarInt(blockEntity.getLineCount());
       });
     }
     return InteractionResult.CONSUME;

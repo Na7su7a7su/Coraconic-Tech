@@ -103,7 +103,7 @@ public class AlloyingMachineAscendantMenu
     long capacity
   ) {
     this(
-      blockEntity != null && blockEntity.getLineCount() > LINE_COUNT
+      blockEntity != null && blockEntity.getLineCount() >= 7
         ? ModMenuType.ALLOYING_MACHINE_SUPERIOR.get()
         : ModMenuType.ALLOYING_MACHINE_ASCENDANT.get(),
       containerId,
@@ -251,11 +251,14 @@ public class AlloyingMachineAscendantMenu
       this.data = new SimpleContainerData(this.dataCount);
     }
 
-    boolean superior = this.lineCount >= 5;
-    int lineSpacing = superior ? 23 : 28;
-    int dischargeY = superior ? 112 : 74;
-    int playerInventoryY = superior ? 148 : PLAYER_INVENTORY_Y;
-    int hotbarY = superior ? 206 : HOTBAR_Y;
+    boolean fiveOrMore = this.lineCount >= 5;
+    boolean sevenOrMore = this.lineCount >= 7;
+    int lineSpacing = fiveOrMore ? 23 : 28;
+    int dischargeY = sevenOrMore ? 118 : (fiveOrMore ? 95 : 76);
+    int playerInventoryY = sevenOrMore
+      ? 194
+      : (fiveOrMore ? 148 : PLAYER_INVENTORY_Y);
+    int hotbarY = sevenOrMore ? 252 : (fiveOrMore ? 206 : HOTBAR_Y);
 
     for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       int inputBase = lineIndex * 3;
@@ -328,7 +331,7 @@ public class AlloyingMachineAscendantMenu
     Inventory playerInventory,
     RegistryFriendlyByteBuf buffer
   ) {
-    return fromNetwork(containerId, playerInventory, buffer, LINE_COUNT);
+    return fromNetwork(containerId, playerInventory, buffer, 3);
   }
 
   public static AlloyingMachineAscendantMenu fromNetworkSuperior(
@@ -336,7 +339,7 @@ public class AlloyingMachineAscendantMenu
     Inventory playerInventory,
     RegistryFriendlyByteBuf buffer
   ) {
-    return fromNetwork(containerId, playerInventory, buffer, 5);
+    return fromNetwork(containerId, playerInventory, buffer, 7);
   }
 
   private static AlloyingMachineAscendantMenu fromNetwork(
@@ -347,6 +350,9 @@ public class AlloyingMachineAscendantMenu
   ) {
     BlockPos pos = buffer.readBlockPos();
     long capacity = buffer.readLong();
+    int networkLines = buffer.readableBytes() > 0
+      ? buffer.readVarInt()
+      : defaultLines;
     AlloyingMachineAscendantBlockEntity blockEntity =
       playerInventory.player.level().getBlockEntity(pos)
         instanceof AlloyingMachineAscendantBlockEntity machine
@@ -354,7 +360,7 @@ public class AlloyingMachineAscendantMenu
         : null;
     int lineCount = blockEntity != null
       ? blockEntity.getLineCount()
-      : defaultLines;
+      : networkLines;
     Container container = blockEntity != null
       ? blockEntity
       : new SimpleContainer(lineCount * 4 + 1);
