@@ -4294,4 +4294,261 @@ public final class MachineTierGameTests {
 
     helper.succeed();
   }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void activeMinerPhase1MultiblockAndPorts(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos masterRel = new BlockPos(3, 2, 1);
+    BlockPos absMaster = helper.absolutePos(masterRel);
+    Direction facing = Direction.NORTH;
+
+    // 1. 空间受阻时阻止放置（先铺实心底面以便右键 UP 时落点精确在 absMaster）
+    level.setBlock(absMaster.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+    BlockPos obstaclePos = aestastel.coraconic.common.mining.active.ActiveMinerStructure
+      .toWorldPos(absMaster, facing, 1, 1, 2);
+    level.setBlock(obstaclePos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+    Player placer = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+    placer.setYRot(0.0F); // facing SOUTH -> opposite = NORTH
+    ItemStack minerStack = new ItemStack(ModBlocks.ACTIVE_MINER.get());
+    var blockedCtx = new net.minecraft.world.item.context.BlockPlaceContext(
+      level,
+      placer,
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      minerStack,
+      new net.minecraft.world.phys.BlockHitResult(
+        Vec3.atCenterOf(absMaster),
+        Direction.UP,
+        absMaster.below(),
+        false
+      )
+    );
+    helper.assertTrue(
+      ModBlocks.ACTIVE_MINER.get().getStateForPlacement(blockedCtx) == null,
+      "Active Miner placement must be blocked when 3x2x3 volume is obstructed"
+    );
+
+    // 2. 清空障碍并正常放置，校验 1 主核 + 17 占位格生成
+    level.removeBlock(obstaclePos, false);
+    BlockState placedState = ModBlocks.ACTIVE_MINER.get().getStateForPlacement(blockedCtx);
+    helper.assertTrue(
+      placedState != null &&
+        placedState.getValue(
+          aestastel.coraconic.common.block.mining.ActiveMinerBlock.FACING
+        ) == facing,
+      "Active Miner placement must succeed facing NORTH when 3x2x3 volume is clear"
+    );
+    level.setBlock(absMaster, placedState, 3);
+    ModBlocks.ACTIVE_MINER.get().setPlacedBy(level, absMaster, placedState, placer, minerStack);
+
+    int partCount = 0;
+    for (
+      BlockPos p : aestastel.coraconic.common.mining.active.ActiveMinerStructure
+        .allPositions(absMaster, facing)
+    ) {
+      if (p.equals(absMaster)) {
+        helper.assertTrue(
+          level.getBlockState(p).is(ModBlocks.ACTIVE_MINER.get()),
+          "Master position must hold active_miner"
+        );
+      } else {
+        partCount++;
+        helper.assertTrue(
+          level.getBlockState(p).is(ModBlocks.ACTIVE_MINER_PART.get()),
+          "Part position " + p + " must hold active_miner_part"
+        );
+      }
+    }
+    helper.assertTrue(partCount == 17, "Must create exactly 17 boundary parts");
+
+    // 3. 全 18 格交互转发 + 3x2x3 包围盒距离校验
+    BlockPos backItemPort = aestastel.coraconic.common.mining.active.ActiveMinerStructure
+      .toWorldPos(absMaster, facing, 0, 0, 2);
+    placer.setPos(
+      backItemPort.getX() + 0.5D,
+      backItemPort.getY(),
+      backItemPort.getZ() + 7.5D
+    );
+    var farReachOk = ((aestastel.coraconic.common.block.mining.ActiveMinerBlock) ModBlocks.ACTIVE_MINER.get())
+      .interactWithMaster(level, absMaster, placer);
+    helper.assertTrue(
+      farReachOk.consumesAction(),
+      "Player within 8 blocks of back port of 3x2x3 AABB must pass multiblock reach check"
+    );
+    placer.setPos(
+      backItemPort.getX() + 0.5D,
+      backItemPort.getY(),
+      backItemPort.getZ() + 10.5D
+    );
+    var tooFar = ((aestastel.coraconic.common.block.mining.ActiveMinerBlock) ModBlocks.ACTIVE_MINER.get())
+      .interactWithMaster(level, absMaster, placer);
+    helper.assertTrue(
+      tooFar == net.minecraft.world.InteractionResult.PASS,
+      "Player beyond 8 blocks from 3x2x3 AABB must fail reach check"
+    );
+
+    // 4. 分部位能力代理隔离（主核/GENERIC 返回 null，ENERGY_PORT/ITEM_PORT 仅外露面返回有效能力）
+    helper.assertTrue(
+      level.getCapability(Capabilities.EnergyStorage.BLOCK, absMaster, Direction.NORTH) == null &&
+        level.getCapability(Capabilities.ItemHandler.BLOCK, absMaster, Direction.NORTH) == null,
+      "Master block must not expose side capabilities directly"
+    );
+
+    BlockPos genericPos = aestastel.coraconic.common.mining.active.ActiveMinerStructure
+      .toWorldPos(absMaster, facing, 1, 1, 2);
+    helper.assertTrue(
+      level.getCapability(Capabilities.EnergyStorage.BLOCK, genericPos, Direction.SOUTH) == null &&
+        level.getCapability(Capabilities.ItemHandler.BLOCK, genericPos, Direction.SOUTH) == null,
+      "GENERIC frame part must expose null capabilities"
+    );
+
+    BlockPos leftEnergyPort = aestastel.coraconic.common.mining.active.ActiveMinerStructure
+      .toWorldPos(absMaster, facing, -1, 0, 1);
+    Direction leftOuterSide = facing.getCounterClockWise();
+    Direction leftInnerSide = facing.getClockWise();
+    var energyCap = level.getCapability(Capabilities.EnergyStorage.BLOCK, leftEnergyPort, leftOuterSide);
+    helper.assertTrue(
+      energyCap != null &&
+        energyCap.canReceive() &&
+        !energyCap.canExtract() &&
+        level.getCapability(Capabilities.EnergyStorage.BLOCK, leftEnergyPort, leftInnerSide) == null &&
+        level.getCapability(Capabilities.ItemHandler.BLOCK, leftEnergyPort, leftOuterSide) == null,
+      "ENERGY_PORT exterior face must expose receive-only energy and reject interior/item access"
+    );
+    energyCap.receiveEnergy(12_345, false);
+
+    var itemCap = level.getCapability(Capabilities.ItemHandler.BLOCK, backItemPort, facing.getOpposite());
+    helper.assertTrue(
+      itemCap != null &&
+        level.getCapability(Capabilities.ItemHandler.BLOCK, backItemPort, facing) == null &&
+        level.getCapability(Capabilities.EnergyStorage.BLOCK, backItemPort, facing.getOpposite()) == null,
+      "ITEM_PORT exterior face must expose item handler and reject interior/energy access"
+    );
+    helper.assertTrue(
+      itemCap.insertItem(27, new ItemStack(Items.COBBLESTONE, 4), false).isEmpty() &&
+        itemCap.insertItem(27, new ItemStack(Items.IRON_INGOT, 1), false).getCount() == 1 &&
+        itemCap.extractItem(27, 1, false).isEmpty(),
+      "ITEM_PORT must accept solid replacement blocks into slots 27..29 and disallow extracting them"
+    );
+
+    // 5. 破坏任意占位格联动拆除全部 18 格
+    level.destroyBlock(genericPos, false);
+    for (
+      BlockPos p : aestastel.coraconic.common.mining.active.ActiveMinerStructure
+        .allPositions(absMaster, facing)
+    ) {
+      helper.assertTrue(
+        level.getBlockState(p).isAir(),
+        "All 18 blocks of Active Miner must be cleared when a part is destroyed: " + p
+      );
+    }
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 120
+  )
+  public void activeMinerPhase2FilterScanAndMining(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos masterRel = new BlockPos(3, 2, 1);
+    BlockPos absMaster = helper.absolutePos(masterRel);
+    Direction facing = Direction.NORTH;
+
+    BlockState masterState = ModBlocks.ACTIVE_MINER.get()
+      .defaultBlockState()
+      .setValue(aestastel.coraconic.common.block.mining.ActiveMinerBlock.FACING, facing);
+    level.setBlock(absMaster, masterState, 3);
+    aestastel.coraconic.common.block.mining.ActiveMinerBlock.placeParts(level, absMaster, facing);
+
+    aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity miner =
+      helper.getBlockEntity(masterRel);
+    miner.setEnergyStored(100_000L);
+    miner.setAutoEject(false);
+    miner.setParticlesEnabled(false);
+
+    // 将扫描区限制在测试空腔内
+    BlockPos scanCenter = miner.getScanCenter();
+    miner.setBounds(2, scanCenter.getY(), scanCenter.getY() + 2);
+
+    BlockPos ironOrePos = scanCenter.offset(0, 2, 1);
+    BlockPos stonePos = scanCenter.offset(1, 2, 1);
+    BlockPos bedrockPos = scanCenter.offset(-1, 2, 1);
+    BlockPos chestPos = scanCenter.offset(2, 2, 1);
+    level.setBlock(ironOrePos, net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState(), 3);
+    level.setBlock(stonePos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+    level.setBlock(bedrockPos, net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), 3);
+    level.setBlock(chestPos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+    miner.rescan();
+
+    // 阶段 1：默认 #c:ores 白名单只挖铁矿，跳过石头/基岩/带 BE 容器
+    helper.runAfterDelay(25, () -> {
+      helper.assertTrue(
+        level.getBlockState(ironOrePos).isAir() &&
+          level.getBlockState(stonePos).is(net.minecraft.world.level.block.Blocks.STONE) &&
+          level.getBlockState(bedrockPos).is(net.minecraft.world.level.block.Blocks.BEDROCK) &&
+          level.getBlockState(chestPos).is(net.minecraft.world.level.block.Blocks.CHEST),
+        "Active Miner must mine #c:ores iron_ore while preserving stone, bedrock, and chests"
+      );
+      boolean hasRawIron = java.util.stream.IntStream.range(0, 27)
+        .anyMatch(s -> miner.getItem(s).is(Items.RAW_IRON));
+      helper.assertTrue(
+        hasRawIron && miner.getEnergyStoredLong() == 99_000L,
+        "Standard mining must yield raw_iron and consume 1,000 FE"
+      );
+
+      // 阶段 2：精准采集 + 原位替换块（消耗 4,200 FE，产出钻石矿石方块并替换为圆石）
+      miner.setSilkTouch(true);
+      miner.setReplaceBlocks(true);
+      miner.setItem(
+        aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity.REPLACE_SLOT_START,
+        new ItemStack(Items.COBBLESTONE, 4)
+      );
+      level.setBlock(
+        ironOrePos,
+        net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState(),
+        3
+      );
+      miner.rescan();
+
+      helper.runAfterDelay(25, () -> {
+        boolean hasDiamondOre = java.util.stream.IntStream.range(0, 27)
+          .anyMatch(s -> miner.getItem(s).is(Items.DIAMOND_ORE));
+        helper.assertTrue(
+          level.getBlockState(ironOrePos).is(net.minecraft.world.level.block.Blocks.COBBLESTONE) &&
+            hasDiamondOre &&
+            miner.getItem(aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity.REPLACE_SLOT_START).getCount() == 3 &&
+            miner.getEnergyStoredLong() == 94_800L,
+          "Silk touch + replace must drop diamond_ore, place cobblestone, and consume 4,200 FE"
+        );
+
+        // 阶段 3：输出槽全满时进入 STALLED_OUTPUT，不得破坏方块或吞物
+        for (int s = 0; s < 27; s++) {
+          miner.setItem(s, new ItemStack(Items.DIRT, 64));
+        }
+        level.setBlock(
+          ironOrePos,
+          net.minecraft.world.level.block.Blocks.COAL_ORE.defaultBlockState(),
+          3
+        );
+        miner.rescan();
+
+        helper.runAfterDelay(25, () -> {
+          helper.assertTrue(
+            level.getBlockState(ironOrePos).is(net.minecraft.world.level.block.Blocks.COAL_ORE) &&
+              miner.getMinerState() ==
+                aestastel.coraconic.common.mining.active.ActiveMinerState.STALLED_OUTPUT &&
+              miner.getQueuedTargetCount() == 1,
+            "Full output buffer must stall with STALLED_OUTPUT without breaking coal_ore"
+          );
+          helper.succeed();
+        });
+      });
+    });
+  }
 }

@@ -70,6 +70,8 @@
     "coraconic:item_forwarder_primitive",
     "coraconic:item_forwarder_enhanced",
     "coraconic:item_forwarder_ascendant",
-    "coraconic:item_forwarder_superior"
+    "coraconic:item_forwarder_superior",
+    "coraconic:active_miner",
+    "coraconic:active_miner_part"
   ]
 }

@@ -28,6 +28,7 @@ import aestastel.coraconic.common.block.ResonanceCrystallizingMachineBlock;
 import aestastel.coraconic.common.block.SmeltingMetallurgyMachineBlock;
 import aestastel.coraconic.common.block.SolarGeneratorBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
+import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferForwarderBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferRelayBlockEntity;
@@ -691,6 +692,23 @@ public class ModBlockEntityType {
       BlockEntityType.Builder.of(
         ModBlockEntityType::createTransferForwarderBlockEntity,
         ModBlocks.getTransferNodeBlocksByRole(TransferNodeRole.FORWARDER)
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<ActiveMinerBlockEntity>
+  > ACTIVE_MINER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "active_miner_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new ActiveMinerBlockEntity(
+            ModBlockEntityType.ACTIVE_MINER_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.ACTIVE_MINER.get()
       ).build(null)
   );
 

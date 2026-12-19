@@ -10,6 +10,8 @@
 package aestastel.coraconic.common.block;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
+import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.TransferEmitterBlock;
 import aestastel.coraconic.common.block.transfer.TransferForwarderBlock;
@@ -896,6 +898,27 @@ public class ModBlocks {
       );
     };
   }
+
+  public static final DeferredBlock<Block> ACTIVE_MINER = registerBlocks(
+    "active_miner",
+    () ->
+      new ActiveMinerBlock(
+        BlockBehaviour.Properties.of()
+          .strength(4.0F, 8.0F)
+          .sound(SoundType.METAL)
+      )
+  );
+
+  public static final DeferredBlock<Block> ACTIVE_MINER_PART = BLOCK.register(
+    "active_miner_part",
+    () ->
+      new ActiveMinerPartBlock(
+        BlockBehaviour.Properties.of()
+          .strength(4.0F, 8.0F)
+          .sound(SoundType.METAL)
+          .noLootTable()
+      )
+  );
 
   /** {@return 指定类型、角色与等级的转运传递节点方块} */
   public static DeferredBlock<AbstractTransferNodeBlock> getTransferNode(

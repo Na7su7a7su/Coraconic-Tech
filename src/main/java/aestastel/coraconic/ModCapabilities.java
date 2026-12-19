@@ -10,7 +10,11 @@
 package aestastel.coraconic;
 
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
+import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
+import aestastel.coraconic.common.mining.active.ActiveMinerPartRole;
+import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import aestastel.coraconic.common.item.EnergyStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.EnergyStorageUnitItem;
 import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
@@ -265,6 +269,55 @@ public final class ModCapabilities {
       Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.SOLAR_GENERATOR_SUPERIOR_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+
+    // 主动采矿机边界占位格：仅能量接入部与物品导出部的外露面代理主核能力，其余部位返回 null。
+    // Active Miner boundary parts: only exterior faces of ENERGY_PORT / ITEM_PORT proxy capabilities.
+    event.registerBlock(
+      Capabilities.EnergyStorage.BLOCK,
+      (level, pos, state, blockEntity, side) -> {
+        if (
+          ActiveMinerPartBlock.getRole(state) != ActiveMinerPartRole.ENERGY_PORT ||
+          !ActiveMinerStructure.isExposedFace(
+            state.getValue(ActiveMinerPartBlock.FACING),
+            state.getValue(ActiveMinerPartBlock.PART_INDEX),
+            side
+          )
+        ) {
+          return null;
+        }
+        if (
+          level.getBlockEntity(ActiveMinerPartBlock.resolveMasterPos(pos, state))
+            instanceof ActiveMinerBlockEntity miner
+        ) {
+          return miner.getEnergyStorageForPort();
+        }
+        return null;
+      },
+      ModBlocks.ACTIVE_MINER_PART.get()
+    );
+    event.registerBlock(
+      Capabilities.ItemHandler.BLOCK,
+      (level, pos, state, blockEntity, side) -> {
+        if (
+          ActiveMinerPartBlock.getRole(state) != ActiveMinerPartRole.ITEM_PORT ||
+          !ActiveMinerStructure.isExposedFace(
+            state.getValue(ActiveMinerPartBlock.FACING),
+            state.getValue(ActiveMinerPartBlock.PART_INDEX),
+            side
+          )
+        ) {
+          return null;
+        }
+        if (
+          level.getBlockEntity(ActiveMinerPartBlock.resolveMasterPos(pos, state))
+            instanceof ActiveMinerBlockEntity miner
+        ) {
+          return miner.getItemHandlerForPort();
+        }
+        return null;
+      },
+      ModBlocks.ACTIVE_MINER_PART.get()
     );
 
     // 能量存储单元物品：让物品本身也能作为 FE 容器被充放电。

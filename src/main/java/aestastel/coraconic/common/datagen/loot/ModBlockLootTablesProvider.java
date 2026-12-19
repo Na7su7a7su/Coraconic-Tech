@@ -331,6 +331,12 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       add(block.get(), createBlockEntityDataDrop(block.get()))
     );
 
+    // 主动采矿机：掉落自身主核并复制能量、过滤规则、范围参数、升级插件与缓存物品。
+    add(
+      ModBlocks.ACTIVE_MINER.get(),
+      createBlockEntityDataDrop(ModBlocks.ACTIVE_MINER.get())
+    );
+
     // 锡矿石：精准采集掉落矿石本身，否则掉落 2-5 个粗锡；深层变种规则相同。
     // Tin ores: silk touch drops the ore itself; otherwise 2-5 raw tin. The deepslate variant
     // shares the same rule.

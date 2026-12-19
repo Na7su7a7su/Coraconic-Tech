@@ -32,7 +32,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 public class ModEnergyStorage implements IEnergyStorage {
 
   private long capacity;
-  private final long maxReceive;
+  private long maxReceive;
   private final long maxExtract;
   private final Runnable onChanged;
 
@@ -155,6 +155,21 @@ public class ModEnergyStorage implements IEnergyStorage {
       this.energy = this.capacity;
     }
     this.onChanged.run();
+  }
+
+  /** 动态调整单 tick 最大接收速率（例如随能量存储插件同步放大）。 */
+  public void setMaxReceive(long newMaxReceive) {
+    long clamped = Math.max(0L, newMaxReceive);
+    if (this.maxReceive == clamped) {
+      return;
+    }
+    this.maxReceive = clamped;
+    this.onChanged.run();
+  }
+
+  /** {@return 单 tick 最大接收速率（long）} */
+  public long getMaxReceiveLong() {
+    return this.maxReceive;
   }
 
   /**

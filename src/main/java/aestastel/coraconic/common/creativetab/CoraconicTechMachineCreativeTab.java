@@ -87,6 +87,9 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.CRUSHING_MACHINE_ASCENDANT.get());
           output.accept(ModBlocks.CRUSHING_MACHINE_SUPERIOR.get());
 
+          // 主动采矿机 / Active Miner
+          output.accept(ModBlocks.ACTIVE_MINER.get());
+
           // 热力发电机 / Heat Generators
           output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.HEAT_GENERATOR_ENHANCED.get());

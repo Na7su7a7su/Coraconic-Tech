@@ -16,6 +16,8 @@ import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
+import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
@@ -293,6 +295,34 @@ public class ModBlockStatesProvider extends BlockStateProvider {
             .flowerPotCross(path, modLoc("block/dusk_flower"))
             .renderType("cutout")
         );
+        continue;
+      }
+
+      // 主动采矿机（Phase 1-2 占位方块状态，将在 Phase 4 替换为 18 格拼装静态模型）。
+      // Active Miner (Phase 1-2 placeholder blockstate; Phase 4 replaces with 18-part models).
+      if (blockObject instanceof ActiveMinerBlock) {
+        ResourceLocation front = modLoc("block/ascendant_crushing_machine_front");
+        horizontalBlock(
+          blockObject,
+          models()
+            .cube(
+              path,
+              modLoc("block/ascendant_machine_bottom"),
+              modLoc("block/ascendant_machine_top"),
+              front,
+              modLoc("block/ascendant_machine_back"),
+              modLoc("block/ascendant_machine_left"),
+              modLoc("block/ascendant_machine_right")
+            )
+            .texture("particle", front)
+        );
+        continue;
+      }
+      if (blockObject instanceof ActiveMinerPartBlock) {
+        ModelFile partModel = models()
+          .getBuilder(path)
+          .texture("particle", modLoc("block/ascendant_machine_back"));
+        simpleBlock(blockObject, partModel);
         continue;
       }
 

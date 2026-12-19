@@ -382,5 +382,9 @@
     "block.coraconic.item_forwarder_primitive":"物品遠程轉發子 初始",
     "block.coraconic.item_forwarder_enhanced":"物品遠程轉發子 強化",
     "block.coraconic.item_forwarder_ascendant":"物品遠程轉發子 躍升",
-    "block.coraconic.item_forwarder_superior":"物品遠程轉發子 卓越"
+    "block.coraconic.item_forwarder_superior":"物品遠程轉發子 卓越",
+    "block.coraconic.active_miner":"主動採礦機",
+    "block.coraconic.active_miner_part":"主動採礦機結構部件",
+    "block.coraconic.active_miner.no_space":"3×2×3 多方塊空間不足，無法放置或旋轉主動採礦機",
+    "message.coraconic.active_miner.fixed_ports":"主動採礦機連接埠位置固定（底層兩側：能量；底層背面與頂層中心：物品）"
 }

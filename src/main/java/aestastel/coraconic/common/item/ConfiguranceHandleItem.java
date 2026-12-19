@@ -12,6 +12,8 @@ package aestastel.coraconic.common.item;
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.ItemStorageUnitBlock;
+import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
+import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
@@ -71,6 +73,13 @@ public class ConfiguranceHandleItem extends Item {
 
     if (!isSupported(state.getBlock())) {
       return InteractionResult.PASS;
+    }
+
+    if (
+      state.getBlock() instanceof ActiveMinerBlock ||
+      state.getBlock() instanceof ActiveMinerPartBlock
+    ) {
+      return handleActiveMiner(player, level, pos, state, context.getItemInHand());
     }
 
     ConfiguranceHandleMode mode = getMode(context.getItemInHand());
@@ -267,12 +276,76 @@ public class ConfiguranceHandleItem extends Item {
     return next;
   }
 
+  private static InteractionResult handleActiveMiner(
+    Player player,
+    Level level,
+    BlockPos clickedPos,
+    BlockState clickedState,
+    ItemStack handleStack
+  ) {
+    BlockPos masterPos = clickedState.getBlock() instanceof ActiveMinerPartBlock
+      ? ActiveMinerPartBlock.resolveMasterPos(clickedPos, clickedState)
+      : clickedPos;
+    BlockState masterState = level.getBlockState(masterPos);
+    if (!(masterState.getBlock() instanceof ActiveMinerBlock masterBlock)) {
+      return InteractionResult.PASS;
+    }
+
+    ConfiguranceHandleMode mode = getMode(handleStack);
+    if (level.isClientSide) {
+      if (mode == ConfiguranceHandleMode.WRENCH && !player.isShiftKeyDown()) {
+        return InteractionResult.PASS;
+      }
+      return InteractionResult.SUCCESS;
+    }
+    if (!level.mayInteract(player, masterPos)) {
+      return InteractionResult.PASS;
+    }
+    if (mode == ConfiguranceHandleMode.CONFIGURE) {
+      player.displayClientMessage(
+        Component.translatable("message.coraconic.active_miner.fixed_ports"),
+        true
+      );
+      return InteractionResult.CONSUME;
+    }
+    boolean reverse = player.isShiftKeyDown();
+    if (mode == ConfiguranceHandleMode.WRENCH) {
+      if (!reverse) {
+        return InteractionResult.PASS;
+      }
+      boolean removed = level.destroyBlock(masterPos, true, player);
+      return removed ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+    Direction facing = masterState.getValue(ActiveMinerBlock.FACING);
+    Direction next = reverse
+      ? facing.getCounterClockWise()
+      : facing.getClockWise();
+    if (!masterBlock.tryRotateStructure(level, masterPos, next)) {
+      player.displayClientMessage(
+        Component.translatable("block.coraconic.active_miner.no_space"),
+        true
+      );
+      return InteractionResult.PASS;
+    }
+    level.playSound(
+      null,
+      masterPos,
+      SoundEvents.LEVER_CLICK,
+      SoundSource.BLOCKS,
+      0.4F,
+      1.0F
+    );
+    return InteractionResult.CONSUME;
+  }
+
   private static boolean isSupported(Block block) {
     return (
       block instanceof ItemStorageUnitBlock ||
       block instanceof EnergyStorageUnitCreativeBlock ||
       block instanceof FluidStorageUnitCreativeBlock ||
-      block instanceof TieredMachine
+      block instanceof TieredMachine ||
+      block instanceof ActiveMinerBlock ||
+      block instanceof ActiveMinerPartBlock
     );
   }
 }

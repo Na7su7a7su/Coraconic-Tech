@@ -382,5 +382,9 @@
     "block.coraconic.item_forwarder_primitive":"Item Remote Forwarder Primitive",
     "block.coraconic.item_forwarder_enhanced":"Item Remote Forwarder Enhanced",
     "block.coraconic.item_forwarder_ascendant":"Item Remote Forwarder Ascendant",
-    "block.coraconic.item_forwarder_superior":"Item Remote Forwarder Superior"
+    "block.coraconic.item_forwarder_superior":"Item Remote Forwarder Superior",
+    "block.coraconic.active_miner":"Active Miner",
+    "block.coraconic.active_miner_part":"Active Miner Frame",
+    "block.coraconic.active_miner.no_space":"Insufficient space for 3x2x3 Active Miner",
+    "message.coraconic.active_miner.fixed_ports":"Active Miner ports are fixed (sides: energy, back/top: item)"
 }

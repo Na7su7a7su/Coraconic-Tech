@@ -257,5 +257,9 @@
     "itemGroup.coraconic_tech":"核龍科技",
     "itemGroup.coraconic_tech_machine":"核龍科技 機器",
     "itemGroup.coraconic_tech_storage_unit":"核龍科技 儲存單元",
-    "itemGroup.coraconic_tech_tool":"核龍科技工具"
+    "itemGroup.coraconic_tech_tool":"核龍科技工具",
+    "block.coraconic.active_miner":"主動採礦機",
+    "block.coraconic.active_miner_part":"主動採礦機結構部件",
+    "block.coraconic.active_miner.no_space":"3×2×3 多方塊空間不足，無法放置或旋轉主動採礦機",
+    "message.coraconic.active_miner.fixed_ports":"主動採礦機連接埠位置固定（底層兩側：能量；底層背面與頂層中心：物品）"
 }

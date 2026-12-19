@@ -248,5 +248,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(ModBlockTags.INCORRECT_FOR_AVIRACONICBASIC_TOOL).addTag(
       BlockTags.INCORRECT_FOR_STONE_TOOL
     );
+
+    // 主动采矿机主核与占位格可由镐快速挖掘。
+    // Active Miner master and parts are mineable with a pickaxe.
+    tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
+      ModBlocks.ACTIVE_MINER.get(),
+      ModBlocks.ACTIVE_MINER_PART.get()
+    );
   }
 }

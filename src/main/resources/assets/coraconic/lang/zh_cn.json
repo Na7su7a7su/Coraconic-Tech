@@ -382,5 +382,9 @@
     "block.coraconic.item_forwarder_primitive":"物品远程转发子 初始",
     "block.coraconic.item_forwarder_enhanced":"物品远程转发子 强化",
     "block.coraconic.item_forwarder_ascendant":"物品远程转发子 跃升",
-    "block.coraconic.item_forwarder_superior":"物品远程转发子 卓越"
+    "block.coraconic.item_forwarder_superior":"物品远程转发子 卓越",
+    "block.coraconic.active_miner":"主动采矿机",
+    "block.coraconic.active_miner_part":"主动采矿机结构部件",
+    "block.coraconic.active_miner.no_space":"3×2×3 多方块空间不足，无法放置或旋转主动采矿机",
+    "message.coraconic.active_miner.fixed_ports":"主动采矿机端口位置固定（底层两侧：能量；底层背面与顶层中心：物品）"
 }
