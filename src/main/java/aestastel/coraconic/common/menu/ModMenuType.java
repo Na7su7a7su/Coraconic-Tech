@@ -190,6 +190,22 @@ public class ModMenuType {
     () -> IMenuTypeExtension.create(TransferTerminalMenu::fromNetwork)
   );
 
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<ActiveMinerMenu>
+  > ACTIVE_MINER = MENU_TYPES.register(
+    "active_miner",
+    () -> IMenuTypeExtension.create(ActiveMinerMenu::fromNetwork)
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<VoidExtractorCoreMenu>
+  > VOID_EXTRACTOR_CORE = MENU_TYPES.register(
+    "void_extractor_core",
+    () -> IMenuTypeExtension.create(VoidExtractorCoreMenu::fromNetwork)
+  );
+
   /**
    * 将菜单类型注册器挂到模组事件总线。
    *

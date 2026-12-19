@@ -16,13 +16,14 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * 集成 {@link EnergyFaceConfigPanel} 与 {@link MachineUpgradePanel} 的容器界面基类。
  *
- * <p>统一处理左侧面配置弹窗与插件悬浮窗口的渲染层级、互斥展开、槽位防丢弃与
- * 鼠标/键盘输入分发。
+ * <p>统一处理左侧面配置弹窗与插件悬浮窗口的同时展开、可拖动位置记忆、Z 序置顶、
+ * 槽位防丢弃与鼠标/键盘输入分发。
  *
  * <p>Base container screen integrating {@link EnergyFaceConfigPanel} and
  * optional {@link MachineUpgradePanel} for working machines.
@@ -36,6 +37,7 @@ public abstract class EnergyConfigurableScreen<
   private final EnergyFaceConfigPanel faceConfigPanel;
   @Nullable
   private final MachineUpgradePanel upgradePanel;
+  private boolean upgradeOnTop;
 
   protected EnergyConfigurableScreen(
     T menu,
@@ -59,15 +61,57 @@ public abstract class EnergyConfigurableScreen<
   ) {
     super.renderBackground(graphics, mouseX, mouseY, partialTick);
     if (this.upgradePanel != null) {
-      this.upgradePanel.renderPanel(
-        graphics,
+      this.upgradePanel.syncPopupPosition(
         this.leftPos,
         this.topPos,
-        mouseX,
-        mouseY,
-        this.font
+        this.width,
+        this.height
       );
     }
+  }
+
+  @Override
+  protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    if (isOccludedByPopup(mouseX, mouseY)) {
+      return;
+    }
+    super.renderTooltip(graphics, mouseX, mouseY);
+  }
+
+  private boolean isOccludedByPopup(int mouseX, int mouseY) {
+    boolean inFace = this.faceConfigPanel.isInsideOpenPanel(
+      mouseX,
+      mouseY,
+      this.leftPos,
+      this.topPos,
+      this.width,
+      this.height
+    );
+    boolean inUpgrade =
+      this.upgradePanel != null &&
+      this.upgradePanel.isInsideOpenPanel(
+        mouseX,
+        mouseY,
+        this.leftPos,
+        this.topPos,
+        this.width,
+        this.height
+      );
+    boolean inUpgradeSlots =
+      this.upgradePanel != null &&
+      this.upgradePanel.isInsidePopupSlots(
+        mouseX,
+        mouseY,
+        this.leftPos,
+        this.topPos,
+        this.width,
+        this.height
+      );
+    if (inUpgradeSlots) {
+      // 若面配置窗遮挡在插件窗之前，则屏蔽下层加装/取出槽提示
+      return inFace && !this.upgradeOnTop;
+    }
+    return inFace || inUpgrade;
   }
 
   protected final void renderFaceConfigPanel(
@@ -75,7 +119,7 @@ public abstract class EnergyConfigurableScreen<
     int mouseX,
     int mouseY
   ) {
-    this.faceConfigPanel.render(
+    this.faceConfigPanel.renderToggleButton(
       graphics,
       this.leftPos,
       this.topPos,
@@ -84,7 +128,7 @@ public abstract class EnergyConfigurableScreen<
       this.font
     );
     if (this.upgradePanel != null) {
-      this.upgradePanel.renderTooltips(
+      this.upgradePanel.renderToggleButton(
         graphics,
         this.leftPos,
         this.topPos,
@@ -93,6 +137,127 @@ public abstract class EnergyConfigurableScreen<
         this.font
       );
     }
+
+    if (this.upgradeOnTop) {
+      renderFacePanelWithZ(graphics, mouseX, mouseY, 310.0F);
+      renderUpgradePanelWithZ(graphics, mouseX, mouseY, 330.0F);
+    } else {
+      renderUpgradePanelWithZ(graphics, mouseX, mouseY, 310.0F);
+      renderFacePanelWithZ(graphics, mouseX, mouseY, 330.0F);
+    }
+
+    ItemStack carried = this.menu.getCarried();
+    if (
+      !carried.isEmpty() &&
+      (this.faceConfigPanel.isOpen() ||
+        (this.upgradePanel != null && this.upgradePanel.isOpen()))
+    ) {
+      graphics.pose().pushPose();
+      graphics.pose().translate(0.0F, 0.0F, 420.0F);
+      graphics.renderItem(carried, mouseX - 8, mouseY - 8);
+      graphics.renderItemDecorations(this.font, carried, mouseX - 8, mouseY - 8);
+      graphics.pose().popPose();
+    }
+
+    graphics.pose().pushPose();
+    graphics.pose().translate(0.0F, 0.0F, 460.0F);
+    boolean tooltipHandled;
+    if (this.upgradeOnTop && this.upgradePanel != null) {
+      tooltipHandled = this.upgradePanel.renderTooltips(
+        graphics,
+        this.leftPos,
+        this.topPos,
+        this.width,
+        this.height,
+        mouseX,
+        mouseY,
+        this.font
+      );
+      if (!tooltipHandled) {
+        this.faceConfigPanel.renderTooltips(
+          graphics,
+          this.leftPos,
+          this.topPos,
+          this.width,
+          this.height,
+          mouseX,
+          mouseY,
+          this.font
+        );
+      }
+    } else {
+      tooltipHandled = this.faceConfigPanel.renderTooltips(
+        graphics,
+        this.leftPos,
+        this.topPos,
+        this.width,
+        this.height,
+        mouseX,
+        mouseY,
+        this.font
+      );
+      if (!tooltipHandled && this.upgradePanel != null) {
+        this.upgradePanel.renderTooltips(
+          graphics,
+          this.leftPos,
+          this.topPos,
+          this.width,
+          this.height,
+          mouseX,
+          mouseY,
+          this.font
+        );
+      }
+    }
+    graphics.pose().popPose();
+  }
+
+  private void renderFacePanelWithZ(
+    GuiGraphics graphics,
+    int mouseX,
+    int mouseY,
+    float z
+  ) {
+    if (!this.faceConfigPanel.isOpen()) {
+      return;
+    }
+    graphics.pose().pushPose();
+    graphics.pose().translate(0.0F, 0.0F, z);
+    this.faceConfigPanel.renderPanel(
+      graphics,
+      this.leftPos,
+      this.topPos,
+      this.width,
+      this.height,
+      mouseX,
+      mouseY,
+      this.font
+    );
+    graphics.pose().popPose();
+  }
+
+  private void renderUpgradePanelWithZ(
+    GuiGraphics graphics,
+    int mouseX,
+    int mouseY,
+    float z
+  ) {
+    if (this.upgradePanel == null || !this.upgradePanel.isOpen()) {
+      return;
+    }
+    graphics.pose().pushPose();
+    graphics.pose().translate(0.0F, 0.0F, z);
+    this.upgradePanel.renderPanel(
+      graphics,
+      this.leftPos,
+      this.topPos,
+      this.width,
+      this.height,
+      mouseX,
+      mouseY,
+      this.font
+    );
+    graphics.pose().popPose();
   }
 
   @Override
@@ -104,8 +269,27 @@ public abstract class EnergyConfigurableScreen<
     int mouseButton
   ) {
     if (
+      this.faceConfigPanel.isInsideOpenPanel(
+        mouseX,
+        mouseY,
+        guiLeft,
+        guiTop,
+        this.width,
+        this.height
+      )
+    ) {
+      return false;
+    }
+    if (
       this.upgradePanel != null &&
-      this.upgradePanel.isInsideOpenPanel(mouseX, mouseY, guiLeft, guiTop)
+      this.upgradePanel.isInsideOpenPanel(
+        mouseX,
+        mouseY,
+        guiLeft,
+        guiTop,
+        this.width,
+        this.height
+      )
     ) {
       return false;
     }
@@ -120,9 +304,8 @@ public abstract class EnergyConfigurableScreen<
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    boolean faceWasOpen = this.faceConfigPanel.isOpen();
     if (
-      this.faceConfigPanel.mouseClicked(
+      this.faceConfigPanel.handleToggleClick(
         mouseX,
         mouseY,
         button,
@@ -130,11 +313,103 @@ public abstract class EnergyConfigurableScreen<
         this.topPos
       )
     ) {
-      if (!faceWasOpen && this.faceConfigPanel.isOpen() && this.upgradePanel != null) {
-        this.upgradePanel.close();
+      if (this.faceConfigPanel.isOpen()) {
+        this.upgradeOnTop = false;
       }
       return true;
     }
+    if (
+      this.upgradePanel != null &&
+      this.upgradePanel.handleToggleClick(
+        mouseX,
+        mouseY,
+        button,
+        this.leftPos,
+        this.topPos,
+        this.width,
+        this.height
+      )
+    ) {
+      if (this.upgradePanel.isOpen()) {
+        this.upgradeOnTop = true;
+      }
+      return true;
+    }
+
+    if (this.upgradeOnTop) {
+      if (tryHandleUpgradeClick(mouseX, mouseY, button)) {
+        return true;
+      }
+      if (
+        this.upgradePanel != null &&
+        this.upgradePanel.isInsidePopupSlots(
+          mouseX,
+          mouseY,
+          this.leftPos,
+          this.topPos,
+          this.width,
+          this.height
+        )
+      ) {
+        this.upgradeOnTop = true;
+        return super.mouseClicked(mouseX, mouseY, button);
+      }
+      if (tryHandleFaceConfigClick(mouseX, mouseY, button)) {
+        return true;
+      }
+    } else {
+      if (tryHandleFaceConfigClick(mouseX, mouseY, button)) {
+        return true;
+      }
+      if (tryHandleUpgradeClick(mouseX, mouseY, button)) {
+        return true;
+      }
+      if (
+        this.upgradePanel != null &&
+        this.upgradePanel.isInsidePopupSlots(
+          mouseX,
+          mouseY,
+          this.leftPos,
+          this.topPos,
+          this.width,
+          this.height
+        )
+      ) {
+        this.upgradeOnTop = true;
+        return super.mouseClicked(mouseX, mouseY, button);
+      }
+    }
+
+    return super.mouseClicked(mouseX, mouseY, button);
+  }
+
+  private boolean tryHandleFaceConfigClick(
+    double mouseX,
+    double mouseY,
+    int button
+  ) {
+    if (
+      this.faceConfigPanel.mouseClicked(
+        mouseX,
+        mouseY,
+        button,
+        this.leftPos,
+        this.topPos,
+        this.width,
+        this.height
+      )
+    ) {
+      this.upgradeOnTop = false;
+      return true;
+    }
+    return false;
+  }
+
+  private boolean tryHandleUpgradeClick(
+    double mouseX,
+    double mouseY,
+    int button
+  ) {
     if (
       this.upgradePanel != null &&
       this.upgradePanel.mouseClicked(
@@ -143,20 +418,115 @@ public abstract class EnergyConfigurableScreen<
         button,
         this.leftPos,
         this.topPos,
-        this.faceConfigPanel::close
+        this.width,
+        this.height
+      )
+    ) {
+      this.upgradeOnTop = true;
+      return true;
+    }
+    return false;
+  }
+
+  @Override
+  public boolean mouseDragged(
+    double mouseX,
+    double mouseY,
+    int button,
+    double dragX,
+    double dragY
+  ) {
+    if (this.upgradeOnTop) {
+      if (
+        this.upgradePanel != null &&
+        this.upgradePanel.mouseDragged(
+          mouseX,
+          mouseY,
+          button,
+          this.leftPos,
+          this.topPos,
+          this.width,
+          this.height
+        )
+      ) {
+        return true;
+      }
+      if (
+        this.faceConfigPanel.mouseDragged(
+          mouseX,
+          mouseY,
+          button,
+          this.leftPos,
+          this.topPos,
+          this.width,
+          this.height
+        )
+      ) {
+        return true;
+      }
+    } else {
+      if (
+        this.faceConfigPanel.mouseDragged(
+          mouseX,
+          mouseY,
+          button,
+          this.leftPos,
+          this.topPos,
+          this.width,
+          this.height
+        )
+      ) {
+        return true;
+      }
+      if (
+        this.upgradePanel != null &&
+        this.upgradePanel.mouseDragged(
+          mouseX,
+          mouseY,
+          button,
+          this.leftPos,
+          this.topPos,
+          this.width,
+          this.height
+        )
+      ) {
+        return true;
+      }
+    }
+    return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+  }
+
+  @Override
+  public boolean mouseScrolled(
+    double mouseX,
+    double mouseY,
+    double scrollX,
+    double scrollY
+  ) {
+    if (
+      this.upgradePanel != null &&
+      this.upgradePanel.mouseScrolled(
+        mouseX,
+        mouseY,
+        scrollY,
+        this.leftPos,
+        this.topPos,
+        this.width,
+        this.height
       )
     ) {
       return true;
     }
-    return super.mouseClicked(mouseX, mouseY, button);
+    return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
   }
 
   @Override
   public boolean mouseReleased(double mouseX, double mouseY, int button) {
-    if (this.faceConfigPanel.mouseReleased()) {
-      return true;
-    }
+    boolean handled = this.faceConfigPanel.mouseReleased();
     if (this.upgradePanel != null && this.upgradePanel.mouseReleased()) {
+      handled = true;
+    }
+    if (handled) {
       return true;
     }
     return super.mouseReleased(mouseX, mouseY, button);
@@ -164,11 +534,20 @@ public abstract class EnergyConfigurableScreen<
 
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    if (this.faceConfigPanel.keyPressed(keyCode)) {
-      return true;
-    }
-    if (this.upgradePanel != null && this.upgradePanel.keyPressed(keyCode)) {
-      return true;
+    if (this.upgradeOnTop) {
+      if (this.upgradePanel != null && this.upgradePanel.keyPressed(keyCode)) {
+        return true;
+      }
+      if (this.faceConfigPanel.keyPressed(keyCode)) {
+        return true;
+      }
+    } else {
+      if (this.faceConfigPanel.keyPressed(keyCode)) {
+        return true;
+      }
+      if (this.upgradePanel != null && this.upgradePanel.keyPressed(keyCode)) {
+        return true;
+      }
     }
     return super.keyPressed(keyCode, scanCode, modifiers);
   }

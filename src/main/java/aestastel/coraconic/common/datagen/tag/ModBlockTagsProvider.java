@@ -253,7 +253,22 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     // Active Miner master and parts are mineable with a pickaxe.
     tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
       ModBlocks.ACTIVE_MINER.get(),
-      ModBlocks.ACTIVE_MINER_PART.get()
+      ModBlocks.ACTIVE_MINER_PART.get(),
+      ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get(),
+      ModBlocks.VOID_EXTRACTOR_CORE_ENHANCED.get(),
+      ModBlocks.VOID_EXTRACTOR_CORE_ASCENDANT.get(),
+      ModBlocks.VOID_EXTRACTOR_CORE_SUPERIOR.get(),
+      ModBlocks.VOID_EXTRACTOR_FRAME_PRIMITIVE.get(),
+      ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get(),
+      ModBlocks.VOID_EXTRACTOR_FRAME_ASCENDANT.get(),
+      ModBlocks.VOID_EXTRACTOR_FRAME_SUPERIOR.get(),
+      ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get(),
+      ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get(),
+      ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get(),
+      ModBlocks.VOID_EXTRACTOR_EFFICIENCY_MODULE.get(),
+      ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get(),
+      ModBlocks.VOID_EXTRACTOR_PRECISION_MODULE.get(),
+      ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get()
     );
   }
 }

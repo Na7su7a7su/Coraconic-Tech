@@ -11,9 +11,13 @@ package aestastel.coraconic;
 
 import aestastel.coraconic.client.renderer.FluidStorageUnitItemRenderer;
 import aestastel.coraconic.client.renderer.FluidStorageUnitRenderer;
+import aestastel.coraconic.client.renderer.mining.ActiveMinerItemRenderer;
+import aestastel.coraconic.client.renderer.mining.VoidExtractorBeamRenderer;
 import aestastel.coraconic.client.screen.generator.GeomagneticGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.HeatGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.SolarGeneratorScreen;
+import aestastel.coraconic.client.screen.machine.ActiveMinerScreen;
+import aestastel.coraconic.client.screen.mining.VoidExtractorCoreScreen;
 import aestastel.coraconic.client.screen.machine.AlloyingMachineAscendantScreen;
 import aestastel.coraconic.client.screen.machine.AlloyingMachineEnhancedScreen;
 import aestastel.coraconic.client.screen.machine.CircuitEtchingMachineScreen;
@@ -98,6 +102,10 @@ public class CoraconicTechClient {
       ModBlockEntityType.FLUID_STORAGE_UNIT_CREATIVE_ENTITY.get(),
       FluidStorageUnitRenderer::new
     );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.VOID_EXTRACTOR_CORE_ENTITY.get(),
+      VoidExtractorBeamRenderer::new
+    );
   }
 
   private static List<Supplier<Item>> fluidStorageUnitItems() {
@@ -111,14 +119,12 @@ public class CoraconicTechClient {
   }
 
   /**
-   * 为所有流体存储单元物品注册自定义渲染扩展，使其在物品栏与手持状态下绘制内部流体。
-   *
-   * <p>Registers custom item rendering extensions for all fluid storage units
-   * so stored fluids render inside the item model.
+   * 为流体存储单元及主动采矿机注册自定义物品渲染扩展：前者绘制内部流体，
+   * 后者在物品栏/手持/掉落物/展示框中渲染完整的 3×2×3 多方块模型。
    */
   @SubscribeEvent
   static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-    IClientItemExtensions extensions = new IClientItemExtensions() {
+    IClientItemExtensions fluidExtensions = new IClientItemExtensions() {
       private BlockEntityWithoutLevelRenderer renderer;
 
       @Override
@@ -130,15 +136,27 @@ public class CoraconicTechClient {
       }
     };
     for (Supplier<Item> itemSupplier : fluidStorageUnitItems()) {
-      event.registerItem(extensions, itemSupplier.get());
+      event.registerItem(fluidExtensions, itemSupplier.get());
     }
+
+    event.registerItem(
+      new IClientItemExtensions() {
+        private BlockEntityWithoutLevelRenderer renderer;
+
+        @Override
+        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+          if (this.renderer == null) {
+            this.renderer = new ActiveMinerItemRenderer();
+          }
+          return this.renderer;
+        }
+      },
+      ModBlocks.ACTIVE_MINER.asItem()
+    );
   }
 
   /**
-   * 将所有流体存储单元的物品烘焙模型标记为使用自定义渲染器，同时保留原方块模型的显示变换。
-   *
-   * <p>Wraps fluid storage unit inventory models to route rendering through
-   * {@link FluidStorageUnitItemRenderer} while preserving block transforms.
+   * 将自定义渲染物品的烘焙模型标记为使用自定义渲染器，同时保留原方块模型的显示变换。
    */
   @SubscribeEvent
   static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
@@ -150,31 +168,47 @@ public class CoraconicTechClient {
       BakedModel original = models.get(invId);
       if (original != null) {
         FluidStorageUnitItemRenderer.registerUnwrappedModel(item, original);
-        models.put(
-          invId,
-          new BakedModelWrapper<>(original) {
-            @Override
-            public boolean isCustomRenderer() {
-              return true;
-            }
-
-            @Override
-            public BakedModel applyTransform(
-              ItemDisplayContext cameraTransformType,
-              PoseStack poseStack,
-              boolean applyLeftHandTransform
-            ) {
-              super.applyTransform(
-                cameraTransformType,
-                poseStack,
-                applyLeftHandTransform
-              );
-              return this;
-            }
-          }
-        );
+        models.put(invId, wrapCustomRendererModel(original));
       }
     }
+
+    Item activeMinerItem = ModBlocks.ACTIVE_MINER.asItem();
+    ModelResourceLocation activeMinerInvId = ModelResourceLocation.inventory(
+      BuiltInRegistries.ITEM.getKey(activeMinerItem)
+    );
+    BakedModel activeMinerOriginal = models.get(activeMinerInvId);
+    if (activeMinerOriginal != null) {
+      ActiveMinerItemRenderer.registerUnwrappedMasterModel(
+        activeMinerOriginal
+      );
+      models.put(
+        activeMinerInvId,
+        wrapCustomRendererModel(activeMinerOriginal)
+      );
+    }
+  }
+
+  private static BakedModel wrapCustomRendererModel(BakedModel original) {
+    return new BakedModelWrapper<>(original) {
+      @Override
+      public boolean isCustomRenderer() {
+        return true;
+      }
+
+      @Override
+      public BakedModel applyTransform(
+        ItemDisplayContext cameraTransformType,
+        PoseStack poseStack,
+        boolean applyLeftHandTransform
+      ) {
+        super.applyTransform(
+          cameraTransformType,
+          poseStack,
+          applyLeftHandTransform
+        );
+        return this;
+      }
+    };
   }
 
   /**
@@ -252,6 +286,11 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.TRANSFER_TERMINAL.get(),
       TransferTerminalScreen::new
+    );
+    event.register(ModMenuType.ACTIVE_MINER.get(), ActiveMinerScreen::new);
+    event.register(
+      ModMenuType.VOID_EXTRACTOR_CORE.get(),
+      VoidExtractorCoreScreen::new
     );
   }
 }

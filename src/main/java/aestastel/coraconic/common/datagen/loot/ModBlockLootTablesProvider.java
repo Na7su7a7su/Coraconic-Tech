@@ -337,6 +337,23 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.ACTIVE_MINER.get())
     );
 
+    // 虚空提矿机四阶主核、框架、端口与功能模块：掉落自身。
+    dropSelf(ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_CORE_ENHANCED.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_CORE_ASCENDANT.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_CORE_SUPERIOR.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_FRAME_PRIMITIVE.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_FRAME_ASCENDANT.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_FRAME_SUPERIOR.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_EFFICIENCY_MODULE.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_PRECISION_MODULE.get());
+    dropSelf(ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get());
+
     // 锡矿石：精准采集掉落矿石本身，否则掉落 2-5 个粗锡；深层变种规则相同。
     // Tin ores: silk touch drops the ore itself; otherwise 2-5 raw tin. The deepslate variant
     // shares the same rule.

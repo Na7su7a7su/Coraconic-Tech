@@ -37,5 +37,35 @@ public final class ModNetwork {
       TransferForwarderSyncPayload.STREAM_CODEC,
       TransferForwarderSyncPayload::handle
     );
+    registrar.playToServer(
+      C2SActiveMinerConfigPayload.TYPE,
+      C2SActiveMinerConfigPayload.STREAM_CODEC,
+      C2SActiveMinerConfigPayload::handle
+    );
+    registrar.playToServer(
+      C2SActiveMinerFilterPayload.TYPE,
+      C2SActiveMinerFilterPayload.STREAM_CODEC,
+      C2SActiveMinerFilterPayload::handle
+    );
+    registrar.playToClient(
+      S2CActiveMinerSyncPayload.TYPE,
+      S2CActiveMinerSyncPayload.STREAM_CODEC,
+      S2CActiveMinerSyncPayload::handle
+    );
+    registrar.playToServer(
+      C2SVoidExtractorActionPayload.TYPE,
+      C2SVoidExtractorActionPayload.STREAM_CODEC,
+      C2SVoidExtractorActionPayload::handle
+    );
+    registrar.playToServer(
+      C2SVoidExtractorFilterPayload.TYPE,
+      C2SVoidExtractorFilterPayload.STREAM_CODEC,
+      C2SVoidExtractorFilterPayload::handle
+    );
+    registrar.playToClient(
+      S2CVoidExtractorPoolSyncPayload.TYPE,
+      S2CVoidExtractorPoolSyncPayload.STREAM_CODEC,
+      S2CVoidExtractorPoolSyncPayload::handle
+    );
   }
 }

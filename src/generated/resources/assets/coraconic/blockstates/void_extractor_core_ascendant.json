@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=east": {
+      "model": "coraconic:block/void_extractor_core_ascendant",
+      "y": 90
+    },
+    "active=false,facing=north": {
+      "model": "coraconic:block/void_extractor_core_ascendant"
+    },
+    "active=false,facing=south": {
+      "model": "coraconic:block/void_extractor_core_ascendant",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "coraconic:block/void_extractor_core_ascendant",
+      "y": 270
+    },
+    "active=true,facing=east": {
+      "model": "coraconic:block/void_extractor_core_ascendant_active",
+      "y": 90
+    },
+    "active=true,facing=north": {
+      "model": "coraconic:block/void_extractor_core_ascendant_active"
+    },
+    "active=true,facing=south": {
+      "model": "coraconic:block/void_extractor_core_ascendant_active",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "coraconic:block/void_extractor_core_ascendant_active",
+      "y": 270
+    }
+  }
+}

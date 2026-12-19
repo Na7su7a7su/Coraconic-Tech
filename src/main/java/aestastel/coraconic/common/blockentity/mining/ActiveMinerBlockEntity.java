@@ -16,6 +16,9 @@ import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
+import aestastel.coraconic.common.menu.ActiveMinerMenu;
+import aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver;
+import aestastel.coraconic.common.mining.active.ActiveMinerSolidifier;
 import aestastel.coraconic.common.mining.active.ActiveMinerState;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import aestastel.coraconic.common.mining.active.MinerFilterEntry;
@@ -25,7 +28,9 @@ import aestastel.coraconic.common.mining.active.RedstoneControlMode;
 import aestastel.coraconic.common.mining.active.ReplaceDepletedPolicy;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -37,9 +42,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -57,6 +68,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -71,7 +83,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class ActiveMinerBlockEntity
   extends BlockEntity
-  implements Container, MachineUpgradeConfigurable
+  implements Container, MachineUpgradeConfigurable, MenuProvider
 {
 
   public static final long BASE_ENERGY_CAPACITY = 2_000_000L;
@@ -80,6 +92,7 @@ public class ActiveMinerBlockEntity
   public static final long BASE_ENERGY_PER_BLOCK = 1_000L;
   public static final int SILK_TOUCH_ENERGY_MULTIPLIER = 4;
   public static final long REPLACE_EXTRA_ENERGY_PER_BLOCK = 200L;
+  public static final long SOLIDIFY_ENERGY_PER_BLOCK = 200L;
   public static final int SCAN_CHECKS_PER_TICK = 512;
   public static final int MAX_SCAN_QUEUE_SIZE = 4_096;
   public static final int AUTO_EJECT_INTERVAL_TICKS = 10;
@@ -134,6 +147,7 @@ public class ActiveMinerBlockEntity
   private final long[] scanQueue = new long[MAX_SCAN_QUEUE_SIZE];
   private int queueHead = 0;
   private int queueSize = 0;
+  private int lastSolidificationCount = 0;
 
   private @Nullable MinerFilterMatcher compiledMatcher;
 
@@ -155,7 +169,10 @@ public class ActiveMinerBlockEntity
       0L,
       this::setChanged
     );
-    this.upgrades = new MachineUpgradeHolder(this::onUpgradesChanged);
+    this.upgrades = new MachineUpgradeHolder(
+      EnumSet.allOf(MachineUpgradeType.class),
+      this::onUpgradesChanged
+    );
     this.portEnergyHandler = new ReceiveOnlyEnergyView(this.energyStorage);
     this.portItemHandler = new PortItemHandler();
     resetDefaultFilters();
@@ -169,6 +186,15 @@ public class ActiveMinerBlockEntity
 
   private void onUpgradesChanged() {
     syncEnergyUpgrades();
+    int solidificationCount = this.upgrades.getCount(
+      MachineUpgradeType.SOLIDIFICATION
+    );
+    if (solidificationCount != this.lastSolidificationCount) {
+      this.lastSolidificationCount = solidificationCount;
+      if (solidificationCount > 0 && this.scanInitialized) {
+        rescan();
+      }
+    }
     setChanged();
   }
 
@@ -186,6 +212,9 @@ public class ActiveMinerBlockEntity
   public void onLoad() {
     super.onLoad();
     syncEnergyUpgrades();
+    this.lastSolidificationCount = this.upgrades.getCount(
+      MachineUpgradeType.SOLIDIFICATION
+    );
     if (this.level != null) {
       clampHeightBounds();
     }
@@ -247,9 +276,30 @@ public class ActiveMinerBlockEntity
       return;
     }
 
-    // 停滞前提前检查关键前置条件，保证面板状态直观准确
-    int replaceCheckSlot = this.replaceBlocks ? findReplacementSlot() : -1;
+    // 停滞前提前检查关键前置条件，保证面板状态直观准确（回填升级仅作用于 c:ores 矿石；凝固升级作用于纯水/熔岩）
+    boolean hasBackfill = this.upgrades.getCount(MachineUpgradeType.BACKFILL) > 0;
+    boolean hasSolidification =
+      this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
+    BlockPos frontPos = BlockPos.of(peekQueue());
+    boolean frontLoaded = serverLevel.isLoaded(frontPos);
+    BlockState frontState = frontLoaded
+      ? serverLevel.getBlockState(frontPos)
+      : Blocks.AIR.defaultBlockState();
+    boolean frontIsFluid =
+      hasSolidification &&
+      frontLoaded &&
+      ActiveMinerSolidifier.isSolidifiableFluid(frontState);
+    boolean frontBackfillApplies =
+      !frontIsFluid &&
+      hasBackfill &&
+      frontLoaded &&
+      frontState.is(Tags.Blocks.ORES);
+    int replaceCheckSlot = !frontIsFluid && this.replaceBlocks
+      ? findReplacementSlot()
+      : -1;
     if (
+      !frontIsFluid &&
+      !frontBackfillApplies &&
       this.replaceBlocks &&
       replaceCheckSlot < 0 &&
       this.replaceDepletedPolicy == ReplaceDepletedPolicy.WAIT
@@ -258,18 +308,18 @@ public class ActiveMinerBlockEntity
       return;
     }
 
-    long minBlockEnergy = effectiveBlockEnergy(
-      this.replaceBlocks && replaceCheckSlot >= 0
-    );
+    long minBlockEnergy = frontIsFluid
+      ? effectiveSolidifyEnergy()
+      : effectiveBlockEnergy(
+          frontBackfillApplies || (this.replaceBlocks && replaceCheckSlot >= 0)
+        );
     if (this.energyStorage.getEnergyStoredLong() < minBlockEnergy) {
       setStateIfChanged(ActiveMinerState.STALLED_ENERGY);
       return;
     }
 
     if (this.state == ActiveMinerState.STALLED_OUTPUT) {
-      BlockPos frontPos = BlockPos.of(peekQueue());
-      if (serverLevel.isLoaded(frontPos)) {
-        BlockState frontState = serverLevel.getBlockState(frontPos);
+      if (!frontIsFluid && frontLoaded) {
         List<ItemStack> testDrops = computeDrops(serverLevel, frontPos, frontState);
         if (!canInsertAllOutputs(testDrops)) {
           return;
@@ -304,6 +354,8 @@ public class ActiveMinerBlockEntity
     int mined = 0;
     int attempts = 0;
     int maxAttempts = Math.min(this.queueSize, batchLimit + 32);
+    boolean hasSolidification =
+      this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
 
     while (mined < batchLimit && this.queueSize > 0 && attempts < maxAttempts) {
       attempts++;
@@ -315,15 +367,53 @@ public class ActiveMinerBlockEntity
 
       BlockState targetState = serverLevel.getBlockState(targetPos);
       if (
-        isProtectedBlock(serverLevel, targetPos, targetState) ||
-        !matcher.matches(targetState)
+        !canProcessTarget(
+          serverLevel,
+          targetPos,
+          targetState,
+          matcher,
+          hasSolidification
+        )
       ) {
         pollQueue();
         continue;
       }
 
+      if (
+        hasSolidification &&
+        ActiveMinerSolidifier.isSolidifiableFluid(targetState)
+      ) {
+        long solidifyEnergy = effectiveSolidifyEnergy();
+        if (this.energyStorage.getEnergyStoredLong() < solidifyEnergy) {
+          if (mined == 0) {
+            setStateIfChanged(ActiveMinerState.STALLED_ENERGY);
+          }
+          return;
+        }
+
+        pollQueue();
+        this.energyStorage.consumeEnergy(solidifyEnergy);
+        BlockState nextWorldState = ActiveMinerSolidifier.resolveResult(
+          targetState
+        );
+        if (this.particles && !nextWorldState.isAir()) {
+          serverLevel.levelEvent(
+            LevelEvent.PARTICLES_DESTROY_BLOCK,
+            targetPos,
+            Block.getId(nextWorldState)
+          );
+        }
+        serverLevel.setBlock(targetPos, nextWorldState, Block.UPDATE_ALL);
+        mined++;
+        continue;
+      }
+
+      boolean hasBackfill =
+        this.upgrades.getCount(MachineUpgradeType.BACKFILL) > 0;
+      boolean backfillApplies = hasBackfill && targetState.is(Tags.Blocks.ORES);
       int replaceSlot = this.replaceBlocks ? findReplacementSlot() : -1;
       if (
+        !backfillApplies &&
         this.replaceBlocks &&
         replaceSlot < 0 &&
         this.replaceDepletedPolicy == ReplaceDepletedPolicy.WAIT
@@ -334,8 +424,9 @@ public class ActiveMinerBlockEntity
         return;
       }
 
-      boolean doReplace = this.replaceBlocks && replaceSlot >= 0;
-      long energyCost = effectiveBlockEnergy(doReplace);
+      boolean doSlotReplace = this.replaceBlocks && replaceSlot >= 0;
+      boolean doBackfill = !doSlotReplace && backfillApplies;
+      long energyCost = effectiveBlockEnergy(doSlotReplace || doBackfill);
       if (this.energyStorage.getEnergyStoredLong() < energyCost) {
         if (mined == 0) {
           setStateIfChanged(ActiveMinerState.STALLED_ENERGY);
@@ -351,18 +442,24 @@ public class ActiveMinerBlockEntity
         return;
       }
 
-      // 所有前置检查通过：出队、扣能、替换/破坏方块、入槽
+      // 所有前置检查通过：出队、扣能、替换/自动回填/破坏方块、入槽
       pollQueue();
       this.energyStorage.consumeEnergy(energyCost);
 
       BlockState nextWorldState = Blocks.AIR.defaultBlockState();
-      if (doReplace) {
+      if (doSlotReplace) {
         ItemStack replaceStack = this.inventory.getStackInSlot(replaceSlot);
         if (replaceStack.getItem() instanceof BlockItem blockItem) {
           nextWorldState = blockItem.getBlock().defaultBlockState();
           replaceStack.shrink(1);
           this.inventory.setStackInSlot(replaceSlot, replaceStack);
         }
+      } else if (doBackfill) {
+        nextWorldState = ActiveMinerBackfillResolver.resolve(
+          serverLevel,
+          targetPos,
+          targetState
+        );
       }
 
       if (this.particles) {
@@ -390,6 +487,8 @@ public class ActiveMinerBlockEntity
     MinerFilterMatcher matcher,
     int maxSkips
   ) {
+    boolean hasSolidification =
+      this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
     int skipped = 0;
     while (this.queueSize > 0 && skipped < maxSkips) {
       BlockPos pos = BlockPos.of(peekQueue());
@@ -399,7 +498,7 @@ public class ActiveMinerBlockEntity
         continue;
       }
       BlockState blockState = level.getBlockState(pos);
-      if (!isProtectedBlock(level, pos, blockState) && matcher.matches(blockState)) {
+      if (canProcessTarget(level, pos, blockState, matcher, hasSolidification)) {
         break;
       }
       pollQueue();
@@ -416,6 +515,8 @@ public class ActiveMinerBlockEntity
     int maxZ = center.getZ() + this.radius;
 
     MinerFilterMatcher matcher = getMatcher();
+    boolean hasSolidification =
+      this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
     BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     int checks = 0;
 
@@ -431,8 +532,7 @@ public class ActiveMinerBlockEntity
       if (level.isLoaded(cursor)) {
         BlockState blockState = level.getBlockState(cursor);
         if (
-          !isProtectedBlock(level, cursor, blockState) &&
-          matcher.matches(blockState)
+          canProcessTarget(level, cursor, blockState, matcher, hasSolidification)
         ) {
           offerQueue(cursor.asLong());
         }
@@ -670,6 +770,19 @@ public class ActiveMinerBlockEntity
     );
   }
 
+  private static boolean canProcessTarget(
+    ServerLevel level,
+    BlockPos pos,
+    BlockState state,
+    MinerFilterMatcher matcher,
+    boolean hasSolidification
+  ) {
+    if (hasSolidification && ActiveMinerSolidifier.isSolidifiableFluid(state)) {
+      return true;
+    }
+    return !isProtectedBlock(level, pos, state) && matcher.matches(state);
+  }
+
   public static boolean isProtectedBlock(
     ServerLevel level,
     BlockPos pos,
@@ -697,6 +810,14 @@ public class ActiveMinerBlockEntity
       (withReplacement ? REPLACE_EXTRA_ENERGY_PER_BLOCK : 0L);
     int energyCount = this.upgrades.getCount(MachineUpgradeType.ENERGY_CONSUMPTION);
     return MachineUpgradeTable.effectiveEnergyCost(base, energyCount);
+  }
+
+  public long effectiveSolidifyEnergy() {
+    int energyCount = this.upgrades.getCount(MachineUpgradeType.ENERGY_CONSUMPTION);
+    return MachineUpgradeTable.effectiveEnergyCost(
+      SOLIDIFY_ENERGY_PER_BLOCK,
+      energyCount
+    );
   }
 
   private MinerFilterMatcher getMatcher() {
@@ -806,6 +927,11 @@ public class ActiveMinerBlockEntity
     return this.upgrades;
   }
 
+  @Override
+  public Set<MachineUpgradeType> getSupportedUpgrades() {
+    return EnumSet.allOf(MachineUpgradeType.class);
+  }
+
   // --- 配置项 Getter/Setter ---
 
   public int getRadius() {
@@ -817,6 +943,7 @@ public class ActiveMinerBlockEntity
     if (this.radius != clamped) {
       this.radius = clamped;
       rescan();
+      syncClientBounds();
     }
   }
 
@@ -828,6 +955,7 @@ public class ActiveMinerBlockEntity
     this.minY = minY;
     clampHeightBounds();
     rescan();
+    syncClientBounds();
   }
 
   public int getMaxY() {
@@ -838,6 +966,7 @@ public class ActiveMinerBlockEntity
     this.maxY = maxY;
     clampHeightBounds();
     rescan();
+    syncClientBounds();
   }
 
   public void setBounds(int radius, int minY, int maxY) {
@@ -846,6 +975,19 @@ public class ActiveMinerBlockEntity
     this.maxY = Math.max(minY, maxY);
     clampHeightBounds();
     rescan();
+    syncClientBounds();
+  }
+
+  private void syncClientBounds() {
+    if (this.level instanceof ServerLevel serverLevel) {
+      BlockState blockState = getBlockState();
+      serverLevel.sendBlockUpdated(
+        this.worldPosition,
+        blockState,
+        blockState,
+        Block.UPDATE_CLIENTS
+      );
+    }
   }
 
   public MinerFilterMode getFilterMode() {
@@ -974,8 +1116,54 @@ public class ActiveMinerBlockEntity
     return this.scanComplete;
   }
 
+  public int getMiningProgress() {
+    return this.miningProgress;
+  }
+
+  @Override
   public Component getDisplayName() {
     return getBlockState().getBlock().getName();
+  }
+
+  @Override
+  public AbstractContainerMenu createMenu(
+    int containerId,
+    Inventory playerInventory,
+    Player player
+  ) {
+    return new ActiveMinerMenu(containerId, playerInventory, this);
+  }
+
+  @Override
+  public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    CompoundTag tag = new CompoundTag();
+    tag.putBoolean("ClientSyncOnly", true);
+    tag.putInt("Radius", this.radius);
+    tag.putInt("MinY", this.minY);
+    tag.putInt("MaxY", this.maxY);
+    return tag;
+  }
+
+  @Override
+  public void handleUpdateTag(
+    CompoundTag tag,
+    HolderLookup.Provider registries
+  ) {
+    if (tag.getBoolean("ClientSyncOnly")) {
+      this.radius = Math.max(
+        MIN_RADIUS,
+        Math.min(MAX_RADIUS, tag.getInt("Radius"))
+      );
+      this.minY = tag.getInt("MinY");
+      this.maxY = tag.getInt("MaxY");
+      return;
+    }
+    loadAdditional(tag, registries);
+  }
+
+  @Override
+  public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+    return ClientboundBlockEntityDataPacket.create(this);
   }
 
   // --- NBT 持久化与掉落保留 ---
@@ -1084,6 +1272,9 @@ public class ActiveMinerBlockEntity
   ) {
     super.loadAdditional(tag, registries);
     this.upgrades.load(tag, registries);
+    this.lastSolidificationCount = this.upgrades.getCount(
+      MachineUpgradeType.SOLIDIFICATION
+    );
     syncEnergyUpgrades();
     this.energyStorage.setEnergyStored(tag.getLong("Energy"));
 
@@ -1225,6 +1416,12 @@ public class ActiveMinerBlockEntity
   }
 
   @Override
+  public boolean canPlaceItem(int slot, ItemStack stack) {
+    // 禁止原版漏斗/Container 自动化写入任意槽位；替换栏与放电槽仅限玩家在 GUI 手动放入。
+    return false;
+  }
+
+  @Override
   public void clearContent() {
     for (int i = 0; i < SLOT_COUNT; i++) {
       this.inventory.setStackInSlot(i, ItemStack.EMPTY);
@@ -1269,12 +1466,12 @@ public class ActiveMinerBlockEntity
 
     @Override
     public int getSlots() {
-      return OUTPUT_SLOT_COUNT + REPLACE_SLOT_COUNT;
+      return OUTPUT_SLOT_COUNT;
     }
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-      if (slot < 0 || slot >= getSlots()) {
+      if (slot < 0 || slot >= OUTPUT_SLOT_COUNT) {
         return ItemStack.EMPTY;
       }
       return ActiveMinerBlockEntity.this.inventory.getStackInSlot(slot);
@@ -1282,14 +1479,8 @@ public class ActiveMinerBlockEntity
 
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-      if (
-        slot < REPLACE_SLOT_START ||
-        slot >= REPLACE_SLOT_START + REPLACE_SLOT_COUNT ||
-        !isValidReplacementItem(stack)
-      ) {
-        return stack;
-      }
-      return ActiveMinerBlockEntity.this.inventory.insertItem(slot, stack, simulate);
+      // 物品端口仅允许提取产物，禁止外部管道/双向端子向替换栏等槽位自动插入物品。
+      return stack;
     }
 
     @Override
@@ -1309,16 +1500,15 @@ public class ActiveMinerBlockEntity
 
     @Override
     public int getSlotLimit(int slot) {
+      if (slot < 0 || slot >= OUTPUT_SLOT_COUNT) {
+        return 0;
+      }
       return ActiveMinerBlockEntity.this.inventory.getSlotLimit(slot);
     }
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-      return (
-        slot >= REPLACE_SLOT_START &&
-        slot < REPLACE_SLOT_START + REPLACE_SLOT_COUNT &&
-        isValidReplacementItem(stack)
-      );
+      return false;
     }
   }
 }

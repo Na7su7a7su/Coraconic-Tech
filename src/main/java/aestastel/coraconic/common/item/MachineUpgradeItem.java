@@ -80,6 +80,17 @@ public class MachineUpgradeItem extends Item {
     Component upgradeName = Component.translatable(
       this.upgradeType.translationKey()
     );
+    if (!machine.supportsUpgrade(this.upgradeType)) {
+      player.displayClientMessage(
+        Component.translatable(
+          "message.coraconic.upgrade.unsupported",
+          blockName,
+          upgradeName
+        ).withStyle(ChatFormatting.RED),
+        true
+      );
+      return InteractionResult.CONSUME;
+    }
     int max = MachineUpgradeTable.maxCount(this.upgradeType);
     int installed = machine
       .getUpgradeHolder()
@@ -138,10 +149,18 @@ public class MachineUpgradeItem extends Item {
     TooltipFlag tooltipFlag
   ) {
     tooltipComponents.add(
-      Component.translatable(
-        "tooltip.coraconic.upgrade_plugin.install_hint",
-        Component.translatable(this.upgradeType.translationKey())
-      ).withColor(0xFFFFFF)
+      (switch (this.upgradeType) {
+        case BACKFILL -> Component.translatable(
+          "tooltip.coraconic.upgrade_plugin.backfill_hint"
+        );
+        case SOLIDIFICATION -> Component.translatable(
+          "tooltip.coraconic.upgrade_plugin.solidification_hint"
+        );
+        default -> Component.translatable(
+          "tooltip.coraconic.upgrade_plugin.install_hint",
+          Component.translatable(this.upgradeType.translationKey())
+        );
+      }).withColor(0xFFFFFF)
     );
   }
 }

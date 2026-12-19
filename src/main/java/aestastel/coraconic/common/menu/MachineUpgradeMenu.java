@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.menu;
 
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
+import net.minecraft.world.inventory.Slot;
 
 /**
  * 支持机器插件悬浮窗口的容器菜单接口。
@@ -22,15 +23,28 @@ import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
  */
 public interface MachineUpgradeMenu {
 
-  int UPGRADE_DATA_COUNT = MachineUpgradeType.COUNT;
+  int UPGRADE_DATA_COUNT = MachineUpgradeType.COUNT + 1;
+  int SUPPORTED_MASK_INDEX = MachineUpgradeType.COUNT;
   /** 菜单按钮 ID 偏移：避开能量面（0..11）与物品面（12..23）。 */
   int EXTRACT_BUTTON_OFFSET = 24;
 
   /** {@return 当前客户端同步到的指定升级项已安装数量} */
   int getUpgradeCount(MachineUpgradeType type);
 
+  /** {@return 当前机器是否支持该类型的升级插件} */
+  boolean supportsUpgrade(MachineUpgradeType type);
+
   /** 切换悬浮插件窗口中加装槽与取出槽的激活可见状态。 */
   void setUpgradePopupVisible(boolean visible);
+
+  /** 按当前悬浮窗相对主 GUI 原点的偏移更新加装槽与取出槽位置。 */
+  void setUpgradePopupPosition(int panelRelX, int panelRelY);
+
+  /** {@return 插件悬浮窗加装槽} */
+  Slot getUpgradeInstallSlot();
+
+  /** {@return 插件悬浮窗取出槽} */
+  Slot getUpgradeExtractSlot();
 
   /** {@return 取出指定升级项对应的菜单按钮 ID} */
   default int extractUpgradeButtonId(MachineUpgradeType type) {

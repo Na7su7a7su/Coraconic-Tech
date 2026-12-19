@@ -10,6 +10,9 @@
 package aestastel.coraconic.common.machine.upgrade;
 
 import aestastel.coraconic.common.item.MachineUpgradeItem;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -41,6 +44,7 @@ public final class MachineUpgradeHolder {
   public static final int SLOT_COUNT = 2;
 
   private final int[] counts = new int[MachineUpgradeType.COUNT];
+  private final EnumSet<MachineUpgradeType> supportedTypes;
   private final Runnable onChanged;
   private boolean installing;
 
@@ -57,13 +61,45 @@ public final class MachineUpgradeHolder {
     public boolean isItemValid(int slot, ItemStack stack) {
       return (
         slot == INSTALL_SLOT &&
-        stack.getItem() instanceof MachineUpgradeItem
+        stack.getItem() instanceof MachineUpgradeItem upgradeItem &&
+        supports(upgradeItem.getUpgradeType())
       );
     }
   };
 
   public MachineUpgradeHolder(Runnable onChanged) {
+    this(MachineUpgradeType.STANDARD_MACHINE_UPGRADES, onChanged);
+  }
+
+  public MachineUpgradeHolder(
+    Set<MachineUpgradeType> supportedTypes,
+    Runnable onChanged
+  ) {
+    this.supportedTypes =
+      supportedTypes == null || supportedTypes.isEmpty()
+        ? EnumSet.noneOf(MachineUpgradeType.class)
+        : EnumSet.copyOf(supportedTypes);
     this.onChanged = onChanged;
+  }
+
+  public static int maskOf(Set<MachineUpgradeType> types) {
+    int mask = 0;
+    for (MachineUpgradeType type : types) {
+      mask |= 1 << type.ordinal();
+    }
+    return mask;
+  }
+
+  public boolean supports(MachineUpgradeType type) {
+    return this.supportedTypes.contains(type);
+  }
+
+  public Set<MachineUpgradeType> getSupportedTypes() {
+    return Collections.unmodifiableSet(this.supportedTypes);
+  }
+
+  public int getSupportedMask() {
+    return maskOf(this.supportedTypes);
   }
 
   /** {@return 加装槽与取出槽的物品处理器} */
@@ -76,9 +112,11 @@ public final class MachineUpgradeHolder {
     return this.counts[type.ordinal()];
   }
 
-  /** 直接设置指定升级项数量（用于测试或同步），自动钳制在 {@code [0, maxCount]}。 */
+  /** 直接设置指定升级项数量（用于测试或同步），自动钳制在 {@code [0, maxCount]}；不支持类型恒为 0。 */
   public void setCount(MachineUpgradeType type, int count) {
-    int clamped = Math.max(0, Math.min(count, MachineUpgradeTable.maxCount(type)));
+    int clamped = supports(type)
+      ? Math.max(0, Math.min(count, MachineUpgradeTable.maxCount(type)))
+      : 0;
     if (this.counts[type.ordinal()] == clamped) {
       return;
     }
@@ -93,7 +131,7 @@ public final class MachineUpgradeHolder {
    * capped by {@link MachineUpgradeTable#maxCount(MachineUpgradeType)}.
    */
   public int tryInstall(MachineUpgradeType type, int amount) {
-    if (amount <= 0) {
+    if (amount <= 0 || !supports(type)) {
       return 0;
     }
     int max = MachineUpgradeTable.maxCount(type);
@@ -125,6 +163,9 @@ public final class MachineUpgradeHolder {
       return false;
     }
     MachineUpgradeType type = upgradeItem.getUpgradeType();
+    if (!supports(type)) {
+      return false;
+    }
     int max = MachineUpgradeTable.maxCount(type);
     int current = this.counts[type.ordinal()];
     int space = max - current;
@@ -221,10 +262,9 @@ public final class MachineUpgradeHolder {
       int[] loaded = upgradeTag.getIntArray(COUNTS_KEY);
       for (int i = 0; i < Math.min(loaded.length, this.counts.length); i++) {
         MachineUpgradeType type = MachineUpgradeType.byOrdinal(i);
-        this.counts[i] = Math.max(
-          0,
-          Math.min(loaded[i], MachineUpgradeTable.maxCount(type))
-        );
+        this.counts[i] = supports(type)
+          ? Math.max(0, Math.min(loaded[i], MachineUpgradeTable.maxCount(type)))
+          : 0;
       }
     }
     if (upgradeTag.contains(SLOTS_KEY, Tag.TAG_COMPOUND)) {

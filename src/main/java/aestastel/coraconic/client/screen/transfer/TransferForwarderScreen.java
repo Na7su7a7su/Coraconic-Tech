@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.client.screen.transfer;
 
+import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets;
 import aestastel.coraconic.common.menu.TransferForwarderMenu;
 import aestastel.coraconic.common.network.TransferForwarderActionPayload;
 import aestastel.coraconic.common.network.TransferForwarderActionPayload.Action;
@@ -173,7 +174,7 @@ public class TransferForwarderScreen
     int mouseX,
     int mouseY
   ) {
-    drawVanillaWindow(
+    VanillaGuiWidgets.drawRoundedWindow(
       graphics,
       this.leftPos,
       this.topPos,
@@ -710,24 +711,6 @@ public class TransferForwarderScreen
       color,
       true
     );
-  }
-
-  private static void drawVanillaWindow(
-    GuiGraphics graphics,
-    int x,
-    int y,
-    int w,
-    int h
-  ) {
-    graphics.fill(x + 1, y, x + w - 1, y + h, 0xFF000000);
-    graphics.fill(x, y + 1, x + w, y + h - 1, 0xFF000000);
-    graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFC6C6C6);
-    graphics.fill(x + 1, y + 1, x + w - 2, y + 3, 0xFFFFFFFF);
-    graphics.fill(x + 1, y + 1, x + 3, y + h - 2, 0xFFFFFFFF);
-    graphics.fill(x + 2, y + h - 3, x + w - 1, y + h - 1, 0xFF555555);
-    graphics.fill(x + w - 3, y + 2, x + w - 1, y + h - 1, 0xFF555555);
-    graphics.fill(x + w - 3, y + 1, x + w - 1, y + 3, 0xFFC6C6C6);
-    graphics.fill(x + 1, y + h - 3, x + 3, y + h - 1, 0xFFC6C6C6);
   }
 
   private static void drawSunkenWell(

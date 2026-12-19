@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#item"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "bottom": "coraconic:block/active_miner_chassis_bottom",
+    "coil": "coraconic:block/active_miner_vent_coil",
+    "dark": "coraconic:block/active_miner_chassis_dark",
+    "energy": "coraconic:block/active_miner_energy_port",
+    "item": "coraconic:block/active_miner_item_port",
+    "particle": "coraconic:block/active_miner_chassis_dark",
+    "radar": "coraconic:block/active_miner_radar",
+    "top": "coraconic:block/active_miner_chassis_top"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "dimension": "minecraft:the_nether",
+  "entries": [
+    {
+      "ore_block": "minecraft:nether_quartz_ore",
+      "normal_drop": "minecraft:quartz",
+      "min_tier": "primitive",
+      "weight": 160,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "ore_block": "minecraft:nether_gold_ore",
+      "normal_drop": "minecraft:gold_nugget",
+      "min_tier": "primitive",
+      "weight": 130,
+      "min_count": 2,
+      "max_count": 5
+    },
+    {
+      "ore_block": "minecraft:glowstone",
+      "normal_drop": "minecraft:glowstone_dust",
+      "min_tier": "enhanced",
+      "weight": 90,
+      "min_count": 2,
+      "max_count": 4
+    },
+    {
+      "ore_block": "minecraft:magma_block",
+      "normal_drop": "minecraft:magma_cream",
+      "min_tier": "enhanced",
+      "weight": 75,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:gilded_blackstone",
+      "normal_drop": "minecraft:gold_nugget",
+      "min_tier": "enhanced",
+      "weight": 55,
+      "min_count": 2,
+      "max_count": 5
+    },
+    {
+      "ore_block": "coraconic:nether_dusk_ore",
+      "normal_drop": "coraconic:plume_of_dusk",
+      "min_tier": "ascendant",
+      "weight": 30,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:ancient_debris",
+      "normal_drop": "minecraft:netherite_scrap",
+      "min_tier": "ascendant",
+      "weight": 18,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "ore_block": "coraconic:emberaconic_element",
+      "normal_drop": "coraconic:emberaconic_element",
+      "min_tier": "superior",
+      "weight": 26,
+      "min_count": 1,
+      "max_count": 2
+    }
+  ]
+}

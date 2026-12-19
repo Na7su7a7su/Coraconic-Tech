@@ -18,6 +18,7 @@ import aestastel.coraconic.common.item.TierNameColoring;
 import aestastel.coraconic.common.loot.ModLootConditions;
 import aestastel.coraconic.common.loot.ModLootModifiers;
 import aestastel.coraconic.common.menu.ModMenuType;
+import aestastel.coraconic.common.mining.voidextractor.VoidMiningPoolManager;
 import aestastel.coraconic.common.network.ModNetwork;
 import aestastel.coraconic.common.recipe.ModRecipes;
 import com.mojang.logging.LogUtils;
@@ -33,7 +34,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.slf4j.Logger;
 
@@ -96,6 +99,16 @@ public class CoraconicTech {
    * <p>Upgrades Dusk Flower suspicious stew to Absorption IV (150s) on finish,
    * since vanilla {@link SuspiciousStewEffects.Entry} has no amplifier field.
    */
+  @SubscribeEvent
+  public void onAddReloadListeners(AddReloadListenerEvent event) {
+    event.addListener(VoidMiningPoolManager.getInstance());
+  }
+
+  @SubscribeEvent
+  public void onServerStarted(ServerStartedEvent event) {
+    VoidMiningPoolManager.getInstance().warmServerLevels(event.getServer());
+  }
+
   @SubscribeEvent
   public void onItemUseFinish(LivingEntityUseItemEvent.Finish event) {
     if (

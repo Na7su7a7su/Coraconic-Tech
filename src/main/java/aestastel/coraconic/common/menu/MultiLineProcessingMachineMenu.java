@@ -385,8 +385,32 @@ public class MultiLineProcessingMachineMenu
   }
 
   @Override
+  public boolean supportsUpgrade(MachineUpgradeType type) {
+    return this.upgradeMenuHelper.supportsUpgrade(
+      this.data,
+      this.upgradeDataStart,
+      type
+    );
+  }
+
+  @Override
   public void setUpgradePopupVisible(boolean visible) {
     this.upgradeMenuHelper.setPopupVisible(visible);
+  }
+
+  @Override
+  public void setUpgradePopupPosition(int panelRelX, int panelRelY) {
+    this.upgradeMenuHelper.setPopupPosition(this, panelRelX, panelRelY);
+  }
+
+  @Override
+  public Slot getUpgradeInstallSlot() {
+    return this.upgradeMenuHelper.getInstallSlot();
+  }
+
+  @Override
+  public Slot getUpgradeExtractSlot() {
+    return this.upgradeMenuHelper.getExtractSlot();
   }
 
   @Override

@@ -23,14 +23,15 @@
 
 ### 当前版本与状态
 
-- `mod_version`：`0.0.18a`
-- 最近版本提交：`0.0.18a_A_261219_a`
-- 最后更新：2026-12-19
+- `mod_version`：`0.0.19a`
+- 最近版本提交：`0.0.19a_A_261220_a`
+- 最后更新：2026-12-20
 - 仍处于早期开发阶段，注册名、配方、数值、纹理与数据格式可能继续调整
 - **本版本不兼容过去存档**（包含近期将机器面配置迁移至相对面存储且不提供旧存档 NBT 迁移）
 
 ### 最近更新
 
+- `0.0.19a_A_261220_a`：完整落地虚空提矿机（Void Ore Extractor）Phase 1–4：新增四阶主核/框架（`3×3×3` / `5×4×5` / `7×5×7` / `9×6×9`，模块位 `4/8/16/24`、端口位 `2/4/6/8`）、2 种通用 I/O 端口与 5 种不分级功能模块、动态世界生成矿池扫描 + 数据包矿池合并（全量收录维度可生成 `c:ores` 矿物）、双标签页 GUI 内部矿物过滤（黑/白名单、30% 空载回能与精准/增产互斥）、全息投影预览、垂直等级光束、JEI 矿池查询及「安装杆」自动建框工具；同步完成主动采矿机 Phase 3–4（控制/过滤双页 GUI、边界渲染、18 件拼装模型与完整多方块物品渲染、仅限 `c:ores` 的回填升级、纯水/熔岩凝固升级及替换栏防自动化回流修复）；优化升级面板二级支持菜单、原版圆角 GUI 窗体、可自由拖动并持久化位置的 I/O 与插件子窗口，以及中继子/转发子顶面贴图对称修复；全部 47 项 GameTest 通过；主版本号提升为 `0.0.19a`。
 - `0.0.18a_A_261219_a`：实现主动采矿机（Active Miner）Phase 1–2 骨架与核心挖掘逻辑：新增 `3×2×3` 单实体多方块（1 个主核 `active_miner` + 17 个零实体占位格 `active_miner_part`），实现空间校验、全 18 格交互转发与包围盒距离校验、防重入联动拆除、配置手柄旋转/拆除、`ENERGY_PORT` / `ITEM_PORT` 外露面能力代理，以及 `#c:ores` 等标签/物品/模组 ID 过滤、分帧流式扫描、安全保护底线、真实战利品掉落、精准采集、实心块原位替换、自动弹出、升级插件倍率接入与 `block_entity_data` 掉落保留；补充相关 GameTest 与资源生成；主版本号提升为 `0.0.18a`。
 - `0.0.17e_A_261217_a`：将全部 6 类加工机器（合金炉、共振晶化仪、熔炼冶金炉、器械组合仪、电路蚀刻仪、粉碎仪）的产线线程迁移为初始 `1` / 强化 `3` / 跃升 `5` / 卓越 `7`（其余速度倍率与能量参数保持不变）；强化级全部接入多线程框架，新绘制 6 张卓越级 7 线（276px 高）GUI 背景贴图，并将 5 线与 7 线界面的能量条统一固定为初始级 `54px` 长度且随放电槽垂直居中；同步更新 GameTest；主版本号提升为 `0.0.17e`。
 - `0.0.17d_A_261216_a`：重新设计核龙与腾龙基础工具的极低脆皮偏科数值（核龙耐久 `48` / 挖速 `1.8F` / 木级 / 附魔 `24`，腾龙耐久 `96` / 挖速 `3.0F` / 石级 / 附魔 `256`）；全套工具调整为偏低面板伤害与略快于原版的攻速（`+0.3~0.4`），修复材料改为对应的核龙元素与腾龙元素；生成对应挖掘限制标签并补充工具 GameTest；主版本号提升为 `0.0.17d`。
@@ -299,14 +300,15 @@ Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1. C
 
 ### Current Version and Status
 
-- `mod_version`: `0.0.18a`
-- Latest version commit: `0.0.18a_A_261219_a`
-- Last updated: 2026-12-19
+- `mod_version`: `0.0.19a`
+- Latest version commit: `0.0.19a_A_261220_a`
+- Last updated: 2026-12-20
 - Early development: registry names, recipes, stats, textures, and data formats may still change
 - **This version is not compatible with previous saves** (including the switch to relative-face storage with no NBT migration)
 
 ### Recent Changes
 
+- `0.0.19a_A_261220_a`: implemented Void Ore Extractor Phases 1–4 (four-tier cores and frames spanning `3×3×3` to `9×6×9` with `4/8/16/24` module slots and `2/4/6/8` port slots, 2 untiered I/O ports, 5 untiered functional modules, dynamic worldgen `OreConfiguration` + datapack mining pool merging, dual-tab GUI with ore-based blacklist/whitelist filtering, 30% filtered energy refund, precision/fortune exclusivity, hologram preview, vertical tier laser beam, JEI mining pool category, and the Installation Rod auto-frame builder); completed Active Miner Phases 3–4 (control/filter GUI, bounds renderer, 18-part models & full multiblock item renderer, `#c:ores`-only Backfill upgrade, Solidification upgrade, and extract-only item port protection); polished upgrade panel supported-list submenu, vanilla rounded GUI corners, draggable persistent I/O & upgrade sub-windows, and symmetric relay/forwarder top textures; all 47 GameTests pass; raised the main mod version to `0.0.19a`.
 - `0.0.18a_A_261219_a`: implemented Active Miner Phases 1–2 (single-entity `3×2×3` multiblock with 1 master core `active_miner` and 17 entity-less `active_miner_part` frames, placement obstruction check, 18-block interaction forwarding & multiblock reach check, re-entrant-safe dismantle, Configurance Handle rotation/wrench support, exterior-only `ENERGY_PORT` / `ITEM_PORT` capability proxies, tag/block/mod-id whitelist/blacklist filters defaulting to `#c:ores`, chunk-safe streaming scan cursor, bedrock/fluid/BE protection, real loot drops with silk touch & solid-block replacement, auto-eject, upgrade plugin scaling, and `block_entity_data` break-drop preservation); added Phase 1–2 GameTests and datagen outputs; raised the main mod version to `0.0.18a`.
 - `0.0.17e_A_261217_a`: migrated processing line counts across all six machine families (Alloying, Resonance Crystallizing, Smelting-Metallurgy, Instrument Assembling, Circuit Etching, Crushing) to Primitive `1` / Enhanced `3` / Ascendant `5` / Superior `7` while keeping all existing speed multipliers and energy parameters unchanged; moved Enhanced tiers onto the multi-line architecture, drew six 7-line Superior GUI backgrounds (`276px` tall), and kept all multi-line energy bars at the Primitive `54px` height vertically centered with the discharge slot; updated GameTests; raised the main mod version to `0.0.17e`.
 - `0.0.17d_A_261216_a`: rebalanced Coraconic and Aviraconic basic tools around fragile, low-damage, high-enchantability profiles (`48` durability / `1.8F` speed / wood mining tier / `24` enchantability for Coraconic; `96` durability / `3.0F` speed / stone mining tier / `256` enchantability for Aviraconic); tuned per-tool damage lower while keeping attack speeds `+0.3–0.4` faster than vanilla, switched anvil repair items to Coraconic and Aviraconic Elements, generated the corresponding mining restriction block tags, and added tool GameTests; raised the main mod version to `0.0.17d`.

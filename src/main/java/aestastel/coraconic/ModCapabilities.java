@@ -320,6 +320,18 @@ public final class ModCapabilities {
       ModBlocks.ACTIVE_MINER_PART.get()
     );
 
+    // 虚空提矿机端口能力转发（仅成型后对外暴露能量输入与物品提取）
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.VOID_EXTRACTOR_PORT_ENTITY.get(),
+      (port, side) -> port.getForwardedEnergy()
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.VOID_EXTRACTOR_PORT_ENTITY.get(),
+      (port, side) -> port.getForwardedItems()
+    );
+
     // 能量存储单元物品：让物品本身也能作为 FE 容器被充放电。
     // Energy storage unit items: expose their own FE storage for charging.
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());

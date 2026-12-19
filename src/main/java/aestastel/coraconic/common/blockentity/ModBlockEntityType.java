@@ -29,6 +29,8 @@ import aestastel.coraconic.common.block.SmeltingMetallurgyMachineBlock;
 import aestastel.coraconic.common.block.SolarGeneratorBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
+import aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity;
+import aestastel.coraconic.common.blockentity.mining.VoidExtractorPortBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferForwarderBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferRelayBlockEntity;
@@ -709,6 +711,44 @@ public class ModBlockEntityType {
             state
           ),
         ModBlocks.ACTIVE_MINER.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<VoidExtractorCoreBlockEntity>
+  > VOID_EXTRACTOR_CORE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "void_extractor_core_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new VoidExtractorCoreBlockEntity(
+            ModBlockEntityType.VOID_EXTRACTOR_CORE_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get(),
+        ModBlocks.VOID_EXTRACTOR_CORE_ENHANCED.get(),
+        ModBlocks.VOID_EXTRACTOR_CORE_ASCENDANT.get(),
+        ModBlocks.VOID_EXTRACTOR_CORE_SUPERIOR.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<VoidExtractorPortBlockEntity>
+  > VOID_EXTRACTOR_PORT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "void_extractor_port_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new VoidExtractorPortBlockEntity(
+            ModBlockEntityType.VOID_EXTRACTOR_PORT_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get(),
+        ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get()
       ).build(null)
   );
 

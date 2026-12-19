@@ -4427,11 +4427,17 @@ public final class MachineTierGameTests {
         level.getCapability(Capabilities.EnergyStorage.BLOCK, backItemPort, facing.getOpposite()) == null,
       "ITEM_PORT exterior face must expose item handler and reject interior/energy access"
     );
+    var minerBe = helper.getBlockEntity(masterRel);
     helper.assertTrue(
-      itemCap.insertItem(27, new ItemStack(Items.COBBLESTONE, 4), false).isEmpty() &&
-        itemCap.insertItem(27, new ItemStack(Items.IRON_INGOT, 1), false).getCount() == 1 &&
+      itemCap.getSlots() ==
+        aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity.OUTPUT_SLOT_COUNT &&
+        itemCap.insertItem(0, new ItemStack(Items.COBBLESTONE, 4), false).getCount() == 4 &&
+        itemCap.insertItem(27, new ItemStack(Items.COBBLESTONE, 4), false).getCount() == 4 &&
+        !itemCap.isItemValid(27, new ItemStack(Items.COBBLESTONE, 1)) &&
+        minerBe instanceof aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity miner &&
+        !miner.canPlaceItem(27, new ItemStack(Items.COBBLESTONE, 1)) &&
         itemCap.extractItem(27, 1, false).isEmpty(),
-      "ITEM_PORT must accept solid replacement blocks into slots 27..29 and disallow extracting them"
+      "ITEM_PORT and Container must reject inserting into replacement/output slots and only expose output extraction"
     );
 
     // 5. 破坏任意占位格联动拆除全部 18 格
@@ -4550,5 +4556,1042 @@ public final class MachineTierGameTests {
         });
       });
     });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void activeMinerPhase3MenuUpgradesNbtAndPayloads(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos masterRel = new BlockPos(3, 2, 1);
+    BlockPos absMaster = helper.absolutePos(masterRel);
+    Direction facing = Direction.NORTH;
+
+    BlockState masterState = ModBlocks.ACTIVE_MINER.get()
+      .defaultBlockState()
+      .setValue(aestastel.coraconic.common.block.mining.ActiveMinerBlock.FACING, facing);
+    level.setBlock(absMaster, masterState, 3);
+    aestastel.coraconic.common.block.mining.ActiveMinerBlock.placeParts(level, absMaster, facing);
+
+    aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity miner =
+      helper.getBlockEntity(masterRel);
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+    player.setPos(absMaster.getX() + 0.5D, absMaster.getY() + 1.0D, absMaster.getZ() + 2.5D);
+
+    // 1. 菜单创建、69 槽位布局与多方块可达范围
+    var menu = (aestastel.coraconic.common.menu.ActiveMinerMenu) miner.createMenu(
+      1,
+      player.getInventory(),
+      player
+    );
+    helper.assertTrue(
+      menu.slots.size() == 69 && menu.stillValid(player),
+      "ActiveMinerMenu must expose 69 slots (31 machine + 36 player + 2 upgrade popup) and validate multiblock reach"
+    );
+
+    // 2. 四类升级插件倍率生效与界面按钮取出
+    miner.getUpgradeHolder().tryInstall(MachineUpgradeType.ENERGY_STORAGE, 8);
+    miner.getUpgradeHolder().tryInstall(MachineUpgradeType.SPEED, 8);
+    miner.getUpgradeHolder().tryInstall(MachineUpgradeType.ENERGY_CONSUMPTION, 8);
+    miner.getUpgradeHolder().tryInstall(MachineUpgradeType.BATCH, 8);
+    miner.setEnergyStored(miner.getCapacity());
+
+    long scaledCapacity = miner.getCapacity();
+    long reducedCost = miner.effectiveBlockEnergy(false);
+    int fastTicks = MachineUpgradeTable.effectiveProcessTime(
+      aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity.BASE_TICKS_PER_BLOCK,
+      8
+    );
+    helper.assertTrue(
+      scaledCapacity >
+        aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity.BASE_ENERGY_CAPACITY &&
+        reducedCost <
+          aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity.BASE_ENERGY_PER_BLOCK &&
+        fastTicks == 1,
+      "Upgrades must scale ActiveMiner energy capacity, reduce block cost, and accelerate mining time"
+    );
+
+    menu.clickMenuButton(player, menu.extractUpgradeButtonId(MachineUpgradeType.SPEED));
+    helper.assertTrue(
+      miner.getUpgradeCount(MachineUpgradeType.SPEED) == 7,
+      "Clicking upgrade extract button on ActiveMinerMenu must extract one SPEED upgrade"
+    );
+
+    // 3. C2S Payload 操作、幽灵方块过滤与 S2C 编解码往返
+    BlockPos scanCenter = miner.getScanCenter();
+    aestastel.coraconic.common.network.C2SActiveMinerConfigPayload.applyToBlockEntity(
+      miner,
+      aestastel.coraconic.common.network.C2SActiveMinerConfigPayload.bounds(
+        menu.containerId,
+        absMaster,
+        4,
+        scanCenter.getY(),
+        scanCenter.getY() + 3
+      )
+    );
+    aestastel.coraconic.common.network.C2SActiveMinerConfigPayload.applyToBlockEntity(
+      miner,
+      aestastel.coraconic.common.network.C2SActiveMinerConfigPayload.toggleBool(
+        menu.containerId,
+        absMaster,
+        aestastel.coraconic.common.network.C2SActiveMinerConfigPayload.Action.SET_SILK_TOUCH,
+        true
+      )
+    );
+    aestastel.coraconic.common.network.C2SActiveMinerConfigPayload.applyToBlockEntity(
+      miner,
+      aestastel.coraconic.common.network.C2SActiveMinerConfigPayload.toggleBool(
+        menu.containerId,
+        absMaster,
+        aestastel.coraconic.common.network.C2SActiveMinerConfigPayload.Action.SET_PARTICLES,
+        false
+      )
+    );
+
+    var ghostRule = aestastel.coraconic.common.mining.active.MinerFilterEntry.fromGhostStack(
+      new ItemStack(Items.DEEPSLATE)
+    );
+    helper.assertTrue(ghostRule != null, "BlockItem must yield valid MinerFilterEntry from ghost stack");
+    aestastel.coraconic.common.network.C2SActiveMinerFilterPayload.applyToBlockEntity(
+      miner,
+      aestastel.coraconic.common.network.C2SActiveMinerFilterPayload.add(
+        menu.containerId,
+        absMaster,
+        ghostRule
+      )
+    );
+    aestastel.coraconic.common.network.C2SActiveMinerFilterPayload.applyToBlockEntity(
+      miner,
+      aestastel.coraconic.common.network.C2SActiveMinerFilterPayload.setMode(
+        menu.containerId,
+        absMaster,
+        aestastel.coraconic.common.mining.active.MinerFilterMode.BLACKLIST
+      )
+    );
+
+    var snapshot = aestastel.coraconic.common.network.S2CActiveMinerSyncPayload.fromServer(
+      menu.containerId,
+      miner
+    );
+    var buf = new net.minecraft.network.RegistryFriendlyByteBuf(
+      io.netty.buffer.Unpooled.buffer(),
+      level.registryAccess()
+    );
+    aestastel.coraconic.common.network.S2CActiveMinerSyncPayload.writeToBuf(buf, snapshot);
+    var decoded = aestastel.coraconic.common.network.S2CActiveMinerSyncPayload.readFromBuf(buf);
+    helper.assertTrue(
+      decoded.radius() == 4 &&
+        decoded.silkTouch() &&
+        !decoded.particles() &&
+        decoded.filterMode() ==
+          aestastel.coraconic.common.mining.active.MinerFilterMode.BLACKLIST &&
+        decoded.filters().size() == 2 &&
+        decoded.energyCapacity() == scaledCapacity,
+      "S2CActiveMinerSyncPayload must preserve bounds, flags, filter rules, and upgraded stats"
+    );
+
+    // 4. 拆除掉落组件与放置恢复（保留能量/升级/自定义过滤，清空旧游标）
+    ItemStack savedDrop = new ItemStack(ModBlocks.ACTIVE_MINER.get());
+    miner.saveToItem(savedDrop, level.registryAccess());
+    var blockEntityData = savedDrop.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
+    helper.assertTrue(
+      blockEntityData != null && !blockEntityData.copyTag().getBoolean("ScanInitialized"),
+      "Saved ActiveMiner item drop must carry BLOCK_ENTITY_DATA without stale world scan cursor"
+    );
+
+    // 恢复过滤为仅白名单 #c:ores 并验证 18/批处理可在 5 tick 内批量采掘多块矿石
+    aestastel.coraconic.common.network.C2SActiveMinerFilterPayload.applyToBlockEntity(
+      miner,
+      aestastel.coraconic.common.network.C2SActiveMinerFilterPayload.setMode(
+        menu.containerId,
+        absMaster,
+        aestastel.coraconic.common.mining.active.MinerFilterMode.WHITELIST
+      )
+    );
+    aestastel.coraconic.common.network.C2SActiveMinerFilterPayload.applyToBlockEntity(
+      miner,
+      aestastel.coraconic.common.network.C2SActiveMinerFilterPayload.remove(menu.containerId, absMaster, 1)
+    );
+    miner.setAutoEject(false);
+    BlockPos ore1 = scanCenter.offset(0, 2, 1);
+    BlockPos ore2 = scanCenter.offset(1, 2, 1);
+    BlockPos ore3 = scanCenter.offset(-1, 2, 1);
+    level.setBlock(ore1, net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState(), 3);
+    level.setBlock(ore2, net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState(), 3);
+    level.setBlock(ore3, net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState(), 3);
+    miner.rescan();
+
+    helper.runAfterDelay(5, () -> {
+      int totalIronOre = java.util.stream.IntStream.range(0, 27)
+        .map(s -> miner.getItem(s).is(Items.IRON_ORE) ? miner.getItem(s).getCount() : 0)
+        .sum();
+      helper.assertTrue(
+        level.getBlockState(ore1).isAir() &&
+          level.getBlockState(ore2).isAir() &&
+          level.getBlockState(ore3).isAir() &&
+          totalIronOre == 3,
+        "Batch=64 and Speed=7 upgrades must silk-touch mine 3 iron ores within 5 ticks (got " + totalIronOre + ")"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void upgradeSupportMaskAndPerMachineFiltering(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos posRel = new BlockPos(2, 2, 2);
+    BlockPos absPos = helper.absolutePos(posRel);
+    level.setBlock(absPos, ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get().defaultBlockState(), 3);
+    CrushingMachineBlockEntity crusher = helper.getBlockEntity(posRel);
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+
+    var crusherMenu = (aestastel.coraconic.common.menu.CrushingMachineMenu) crusher.createMenu(
+      1,
+      player.getInventory(),
+      player
+    );
+    for (MachineUpgradeType type : MachineUpgradeType.values()) {
+      boolean expected = MachineUpgradeType.STANDARD_MACHINE_UPGRADES.contains(
+        type
+      );
+      helper.assertTrue(
+        crusherMenu.supportsUpgrade(type) == expected,
+        "CrushingMachineMenu upgrade support mismatch for " + type.id()
+      );
+    }
+    ItemStack rejectedBackfill = crusher
+      .getUpgradeHolder()
+      .getSlots()
+      .insertItem(
+        MachineUpgradeHolder.INSTALL_SLOT,
+        new ItemStack(ModItems.BACKFILL_UPGRADE_PLUGIN.get(), 1),
+        false
+      );
+    ItemStack rejectedSolidification = crusher
+      .getUpgradeHolder()
+      .getSlots()
+      .insertItem(
+        MachineUpgradeHolder.INSTALL_SLOT,
+        new ItemStack(ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get(), 1),
+        false
+      );
+    helper.assertTrue(
+      rejectedBackfill.getCount() == 1 &&
+        crusher.getUpgradeCount(MachineUpgradeType.BACKFILL) == 0 &&
+        rejectedSolidification.getCount() == 1 &&
+        crusher.getUpgradeCount(MachineUpgradeType.SOLIDIFICATION) == 0,
+      "Working machines must reject BACKFILL and SOLIDIFICATION upgrade installation"
+    );
+
+    // 验证受限 MachineUpgradeHolder 的过滤与槽位拒绝逻辑
+    var restricted = new MachineUpgradeHolder(
+      java.util.EnumSet.of(
+        MachineUpgradeType.SPEED,
+        MachineUpgradeType.ENERGY_STORAGE
+      ),
+      () -> {}
+    );
+    helper.assertTrue(
+      restricted.supports(MachineUpgradeType.SPEED) &&
+        !restricted.supports(MachineUpgradeType.BATCH) &&
+        restricted.getSupportedMask() ==
+          MachineUpgradeHolder.maskOf(
+            java.util.EnumSet.of(
+              MachineUpgradeType.SPEED,
+              MachineUpgradeType.ENERGY_STORAGE
+            )
+          ),
+      "Restricted MachineUpgradeHolder must expose exact supported upgrade set and bitmask"
+    );
+    helper.assertTrue(
+      restricted.tryInstall(MachineUpgradeType.SPEED, 2) == 2 &&
+        restricted.tryInstall(MachineUpgradeType.BATCH, 2) == 0 &&
+        restricted.getCount(MachineUpgradeType.BATCH) == 0,
+      "Restricted MachineUpgradeHolder must reject unsupported upgrades in tryInstall"
+    );
+    ItemStack batchPlugin = new ItemStack(ModItems.BATCH_UPGRADE_PLUGIN.get(), 4);
+    ItemStack leftover = restricted.getSlots().insertItem(MachineUpgradeHolder.INSTALL_SLOT, batchPlugin, false);
+    helper.assertTrue(
+      leftover.getCount() == 4 && restricted.getCount(MachineUpgradeType.BATCH) == 0,
+      "Restricted MachineUpgradeHolder install slot must reject unsupported upgrade items"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void subWindowPopupSlotRelocationAndClamping(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos posRel = new BlockPos(2, 2, 2);
+    BlockPos absPos = helper.absolutePos(posRel);
+    level.setBlock(absPos, ModBlocks.CRUSHING_MACHINE_PRIMITIVE.get().defaultBlockState(), 3);
+    CrushingMachineBlockEntity crusher = helper.getBlockEntity(posRel);
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+
+    var menu = (aestastel.coraconic.common.menu.CrushingMachineMenu) crusher.createMenu(
+      1,
+      player.getInventory(),
+      player
+    );
+    int installIdx = menu.getUpgradeInstallSlot().index;
+    int extractIdx = menu.getUpgradeExtractSlot().index;
+    menu.setUpgradePopupVisible(true);
+    menu.setUpgradePopupPosition(185, 16);
+
+    var movedInstall = menu.getUpgradeInstallSlot();
+    var movedExtract = menu.getUpgradeExtractSlot();
+    helper.assertTrue(
+      movedInstall.index == installIdx &&
+        movedExtract.index == extractIdx &&
+        movedInstall.isActive() &&
+        movedExtract.isActive() &&
+        movedInstall.x == 204 &&
+        movedExtract.x == 248 &&
+        movedInstall.y == 139 &&
+        movedExtract.y == 139,
+      "Relocating upgrade popup must preserve slot indices/active state and update slot coordinates"
+    );
+    helper.assertTrue(
+      menu.slots.get(installIdx) == movedInstall &&
+        menu.slots.get(extractIdx) == movedExtract &&
+        movedInstall.mayPlace(new ItemStack(ModItems.SPEED_UPGRADE_PLUGIN.get())),
+      "Relocated install slot must remain wired into menu.slots and accept upgrade items"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void activeMinerBackfillUpgradeAndSmartMapping(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos masterRel = new BlockPos(3, 2, 1);
+    BlockPos absMaster = helper.absolutePos(masterRel);
+    Direction facing = Direction.NORTH;
+
+    BlockState masterState = ModBlocks.ACTIVE_MINER.get()
+      .defaultBlockState()
+      .setValue(aestastel.coraconic.common.block.mining.ActiveMinerBlock.FACING, facing);
+    level.setBlock(absMaster, masterState, 3);
+    aestastel.coraconic.common.block.mining.ActiveMinerBlock.placeParts(level, absMaster, facing);
+
+    aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity miner =
+      helper.getBlockEntity(masterRel);
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+
+    var minerMenu = (aestastel.coraconic.common.menu.ActiveMinerMenu) miner.createMenu(
+      1,
+      player.getInventory(),
+      player
+    );
+    helper.assertTrue(
+      minerMenu.supportsUpgrade(MachineUpgradeType.BACKFILL),
+      "ActiveMinerMenu must support BACKFILL upgrade"
+    );
+
+    // 最多安装 1 个回填升级
+    int installed = miner.getUpgradeHolder().tryInstall(MachineUpgradeType.BACKFILL, 4);
+    helper.assertTrue(
+      installed == 1 &&
+        miner.getUpgradeCount(MachineUpgradeType.BACKFILL) == 1 &&
+        MachineUpgradeTable.maxCount(MachineUpgradeType.BACKFILL) == 1,
+      "ActiveMiner must cap BACKFILL upgrade at exactly 1"
+    );
+
+    // 安装速度与批处理升级，验证无需手动供给槽即可自动智能回填不同围岩并扣除 +200 FE/块
+    miner.getUpgradeHolder().tryInstall(MachineUpgradeType.SPEED, 8);
+    miner.getUpgradeHolder().tryInstall(MachineUpgradeType.BATCH, 8);
+    miner.setAutoEject(false);
+    miner.setParticlesEnabled(false);
+    miner.setEnergyStored(50_000L);
+
+    BlockPos scanCenter = miner.getScanCenter();
+    miner.setBounds(2, scanCenter.getY(), scanCenter.getY() + 2);
+    BlockPos stoneOrePos = scanCenter.offset(-1, 2, 1);
+    BlockPos deepslateOrePos = scanCenter.offset(0, 2, 1);
+    BlockPos netherOrePos = scanCenter.offset(1, 2, 1);
+    BlockPos endOrePos = scanCenter.offset(2, 2, 1);
+    BlockPos nonOrePos = scanCenter.offset(2, 2, 0);
+    level.setBlock(stoneOrePos, net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState(), 3);
+    level.setBlock(deepslateOrePos, net.minecraft.world.level.block.Blocks.DEEPSLATE_IRON_ORE.defaultBlockState(), 3);
+    level.setBlock(netherOrePos, net.minecraft.world.level.block.Blocks.NETHER_GOLD_ORE.defaultBlockState(), 3);
+    level.setBlock(endOrePos, ModBlocks.END_DUSK_ORE.get().defaultBlockState(), 3);
+    level.setBlock(nonOrePos, net.minecraft.world.level.block.Blocks.GRANITE.defaultBlockState(), 3);
+
+    // 额外把非矿石方块 granite 加入白名单，验证回填升级仅回填 c:ores 矿石空缺（4 个矿石各 1,200 FE + 1 个非矿石 1,000 FE = 5,800 FE）
+    var filters = new java.util.ArrayList<>(miner.getFilters());
+    filters.add(aestastel.coraconic.common.mining.active.MinerFilterEntry.block(
+      net.minecraft.world.level.block.Blocks.GRANITE
+    ));
+    miner.setFilters(filters);
+    miner.rescan();
+
+    // 同时验证主世界石头/深板岩/黑石映射以及末地、下界维度兜底（针对无特定母岩标签的方块）
+    ServerLevel endLevel = level.getServer().getLevel(net.minecraft.world.level.Level.END);
+    ServerLevel netherLevel = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+    helper.assertTrue(
+      aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver
+        .resolve(level, new BlockPos(0, -10, 0), net.minecraft.world.level.block.Blocks.COAL_ORE.defaultBlockState())
+        .is(net.minecraft.world.level.block.Blocks.STONE) &&
+        aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver
+          .resolve(level, new BlockPos(0, 80, 0), net.minecraft.world.level.block.Blocks.DEEPSLATE_COAL_ORE.defaultBlockState())
+          .is(net.minecraft.world.level.block.Blocks.DEEPSLATE) &&
+        aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver
+          .resolve(level, new BlockPos(0, 80, 0), net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE.defaultBlockState())
+          .is(net.minecraft.world.level.block.Blocks.BLACKSTONE) &&
+        aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver
+          .resolve(level, new BlockPos(0, -10, 0), net.minecraft.world.level.block.Blocks.RAW_IRON_BLOCK.defaultBlockState())
+          .is(net.minecraft.world.level.block.Blocks.DEEPSLATE) &&
+        (netherLevel == null ||
+          aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver
+            .resolve(netherLevel, BlockPos.ZERO, net.minecraft.world.level.block.Blocks.RAW_IRON_BLOCK.defaultBlockState())
+            .is(net.minecraft.world.level.block.Blocks.NETHERRACK)) &&
+        (endLevel == null ||
+          aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver
+            .resolve(endLevel, BlockPos.ZERO, net.minecraft.world.level.block.Blocks.RAW_IRON_BLOCK.defaultBlockState())
+            .is(net.minecraft.world.level.block.Blocks.END_STONE)),
+      "Resolver must map stone, deepslate, blackstone, and dimension-fallback ores accurately"
+    );
+
+    helper.runAfterDelay(5, () -> {
+      helper.assertTrue(
+        level.getBlockState(stoneOrePos).is(net.minecraft.world.level.block.Blocks.STONE) &&
+          level.getBlockState(deepslateOrePos).is(net.minecraft.world.level.block.Blocks.DEEPSLATE) &&
+          level.getBlockState(netherOrePos).is(net.minecraft.world.level.block.Blocks.NETHERRACK) &&
+          level.getBlockState(endOrePos).is(net.minecraft.world.level.block.Blocks.END_STONE) &&
+          level.getBlockState(nonOrePos).isAir() &&
+          miner.getEnergyStoredLong() == 50_000L - (4L * 1_200L + 1_000L),
+        "Backfill upgrade must auto-fill c:ores gaps, leave non-ore blocks as air, and charge +200 FE only on ores"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void activeMinerSolidificationUpgradeFluidsAndEnergy(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos masterRel = new BlockPos(3, 2, 1);
+    BlockPos absMaster = helper.absolutePos(masterRel);
+    Direction facing = Direction.NORTH;
+
+    BlockState masterState = ModBlocks.ACTIVE_MINER.get()
+      .defaultBlockState()
+      .setValue(aestastel.coraconic.common.block.mining.ActiveMinerBlock.FACING, facing);
+    level.setBlock(absMaster, masterState, 3);
+    aestastel.coraconic.common.block.mining.ActiveMinerBlock.placeParts(level, absMaster, facing);
+
+    aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity miner =
+      helper.getBlockEntity(masterRel);
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+
+    var minerMenu = (aestastel.coraconic.common.menu.ActiveMinerMenu) miner.createMenu(
+      1,
+      player.getInventory(),
+      player
+    );
+    helper.assertTrue(
+      minerMenu.supportsUpgrade(MachineUpgradeType.SOLIDIFICATION) &&
+        MachineUpgradeTable.maxCount(MachineUpgradeType.SOLIDIFICATION) == 1,
+      "ActiveMinerMenu must support SOLIDIFICATION upgrade with maxCount 1"
+    );
+
+    miner.getUpgradeHolder().tryInstall(MachineUpgradeType.SPEED, 8);
+    miner.getUpgradeHolder().tryInstall(MachineUpgradeType.BATCH, 8);
+    miner.setAutoEject(false);
+    miner.setParticlesEnabled(false);
+    miner.setEnergyStored(50_000L);
+
+    BlockPos scanCenter = miner.getScanCenter();
+    miner.setBounds(1, scanCenter.getY() + 2, scanCenter.getY() + 2);
+    BlockPos waterSourcePos = scanCenter.offset(-1, 2, 1);
+    BlockPos flowingWaterPos = scanCenter.offset(1, 2, 1);
+    BlockPos lavaSourcePos = scanCenter.offset(-1, 2, -1);
+    BlockPos flowingLavaPos = scanCenter.offset(1, 2, -1);
+    BlockPos waterloggedSlabPos = scanCenter.offset(0, 2, 0);
+    BlockPos orePos = scanCenter.offset(0, 2, -1);
+
+    level.setBlock(orePos, net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState(), 3);
+    level.setBlock(
+      waterloggedSlabPos,
+      net.minecraft.world.level.block.Blocks.OAK_SLAB.defaultBlockState()
+        .setValue(net.minecraft.world.level.block.SlabBlock.WATERLOGGED, true),
+      3
+    );
+    miner.rescan();
+
+    // 阶段 1：未安装凝固升级时完成矿石扫描与采掘，随后放置纯水/熔岩源与流动流体，再补装凝固升级验证自动重扫与固化
+    helper.runAfterDelay(2, () -> {
+      helper.assertTrue(
+        miner.isScanComplete() &&
+          level.getBlockState(orePos).isAir() &&
+          miner.getEnergyStoredLong() == 49_000L,
+        "Pre-solidification pass must finish mining ore first"
+      );
+
+      level.setBlock(waterSourcePos, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+      level.setBlock(
+        flowingWaterPos,
+        net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+          .setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 2),
+        2
+      );
+      level.setBlock(lavaSourcePos, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 2);
+      level.setBlock(
+        flowingLavaPos,
+        net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState()
+          .setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 2),
+        2
+      );
+
+      int installed = miner.getUpgradeHolder().tryInstall(MachineUpgradeType.SOLIDIFICATION, 4);
+      helper.assertTrue(
+        installed == 1 &&
+          miner.getUpgradeCount(MachineUpgradeType.SOLIDIFICATION) == 1 &&
+          !miner.isScanComplete(),
+        "Installing SOLIDIFICATION on ActiveMiner must cap at 1 and trigger auto-rescan"
+      );
+
+      helper.runAfterDelay(3, () -> {
+        BlockState slabAfter = level.getBlockState(waterloggedSlabPos);
+        helper.assertTrue(
+          level.getBlockState(waterSourcePos).is(net.minecraft.world.level.block.Blocks.PACKED_ICE) &&
+            level.getBlockState(lavaSourcePos).is(net.minecraft.world.level.block.Blocks.OBSIDIAN) &&
+            level.getBlockState(flowingWaterPos).isAir() &&
+            level.getBlockState(flowingLavaPos).isAir() &&
+            slabAfter.is(net.minecraft.world.level.block.Blocks.OAK_SLAB) &&
+            slabAfter.getValue(net.minecraft.world.level.block.SlabBlock.WATERLOGGED) &&
+            miner.getEnergyStoredLong() == 49_000L - 4L * 200L,
+          "Solidification must freeze water->packed_ice, lava->obsidian, clear flowing fluids, preserve waterlogged blocks, and consume 200 FE/block"
+        );
+        helper.succeed();
+      });
+    });
+  }
+
+  private static Block voidExtractorCoreBlock(
+    aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile profile
+  ) {
+    return switch (profile) {
+      case PRIMITIVE -> ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get();
+      case ENHANCED -> ModBlocks.VOID_EXTRACTOR_CORE_ENHANCED.get();
+      case ASCENDANT -> ModBlocks.VOID_EXTRACTOR_CORE_ASCENDANT.get();
+      case SUPERIOR -> ModBlocks.VOID_EXTRACTOR_CORE_SUPERIOR.get();
+    };
+  }
+
+  private static Block voidExtractorFrameBlock(
+    aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile profile
+  ) {
+    return switch (profile) {
+      case PRIMITIVE -> ModBlocks.VOID_EXTRACTOR_FRAME_PRIMITIVE.get();
+      case ENHANCED -> ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get();
+      case ASCENDANT -> ModBlocks.VOID_EXTRACTOR_FRAME_ASCENDANT.get();
+      case SUPERIOR -> ModBlocks.VOID_EXTRACTOR_FRAME_SUPERIOR.get();
+    };
+  }
+
+  private static void buildVoidExtractor(
+    ServerLevel level,
+    BlockPos corePos,
+    aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile profile,
+    Block frameBlock,
+    java.util.List<Block> modules,
+    int energyPortCount,
+    int itemPortCount
+  ) {
+    // 清理下方直通基岩通道（确保无遮挡）
+    for (int y = corePos.getY() - 1; y >= level.getMinBuildHeight(); y--) {
+      BlockPos p = new BlockPos(corePos.getX(), y, corePos.getZ());
+      if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.BEDROCK)) {
+        break;
+      }
+      if (level.getBlockState(p).isSolidRender(level, p)) {
+        level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+      }
+    }
+
+    int placedModules = 0;
+    int placedEnergy = 0;
+    int placedItem = 0;
+    for (
+      var slot : aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern
+        .slotsFor(profile)
+    ) {
+      BlockPos pos = corePos.offset(slot.offset());
+      switch (slot.kind()) {
+        case CORE -> level.setBlock(pos, voidExtractorCoreBlock(profile).defaultBlockState(), 3);
+        case FOCUS_CHANNEL -> level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        case FRAME -> level.setBlock(pos, frameBlock.defaultBlockState(), 3);
+        case MODULE_SLOT -> {
+          Block chosen = placedModules < modules.size()
+            ? modules.get(placedModules++)
+            : frameBlock;
+          level.setBlock(pos, chosen.defaultBlockState(), 3);
+        }
+        case PORT_SLOT -> {
+          Block chosen;
+          if (placedEnergy < energyPortCount) {
+            chosen = ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get();
+            placedEnergy++;
+          } else if (placedItem < itemPortCount) {
+            chosen = ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get();
+            placedItem++;
+          } else {
+            chosen = frameBlock;
+          }
+          level.setBlock(pos, chosen.defaultBlockState(), 3);
+        }
+      }
+    }
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void voidExtractorPhase1MultiblockBeamAndPorts(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos corePos = helper.absolutePos(new BlockPos(4, 2, 4));
+
+    // 1. 验证四阶结构蓝图成型与槽位数量
+    for (
+      var profile : aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile
+        .values()
+    ) {
+      buildVoidExtractor(
+        level,
+        corePos,
+        profile,
+        voidExtractorFrameBlock(profile),
+        java.util.List.of(),
+        1,
+        1
+      );
+      var patternSlots = aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern
+        .slotsFor(profile);
+      long moduleSlotCount = patternSlots
+        .stream()
+        .filter(
+          s ->
+            s.kind() ==
+            aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern.SlotKind.MODULE_SLOT
+        )
+        .count();
+      long portSlotCount = patternSlots
+        .stream()
+        .filter(
+          s ->
+            s.kind() ==
+            aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern.SlotKind.PORT_SLOT
+        )
+        .count();
+      var res = aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator
+        .validate(level, corePos, profile);
+      helper.assertTrue(
+        moduleSlotCount == profile.moduleSlots() &&
+          portSlotCount == profile.portSlots() &&
+          res.structureFormed() &&
+          res.beamClear() &&
+          res.summary().energyPorts() == 1 &&
+          res.summary().itemPorts() == 1,
+        "Void Extractor tier " + profile.id() + " must match slot counts and form cleanly"
+      );
+      // 清理结构以防残留到下一阶测试
+      for (
+        var slot : aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern
+          .slotsFor(profile)
+      ) {
+        level.setBlock(
+          corePos.offset(slot.offset()),
+          net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+          2
+        );
+      }
+    }
+
+    // 2. 验证框架等级兼容：高阶框架可用于低阶主核，低阶框架用于高阶主核必须拒绝
+    buildVoidExtractor(
+      level,
+      corePos,
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.PRIMITIVE,
+      ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get(),
+      java.util.List.of(),
+      1,
+      1
+    );
+    var highFrameOnLowCore = aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator
+      .validate(
+        level,
+        corePos,
+        aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.PRIMITIVE
+      );
+    helper.assertTrue(
+      highFrameOnLowCore.structureFormed(),
+      "Higher tier frames must be valid for lower tier core"
+    );
+
+    buildVoidExtractor(
+      level,
+      corePos,
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.ENHANCED,
+      ModBlocks.VOID_EXTRACTOR_FRAME_PRIMITIVE.get(),
+      java.util.List.of(),
+      2,
+      1
+    );
+    var lowFrameOnHighCore = aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator
+      .validate(
+        level,
+        corePos,
+        aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.ENHANCED
+      );
+    helper.assertTrue(
+      !lowFrameOnHighCore.structureFormed() &&
+        "gui.coraconic.void_extractor.error.low_tier_frame".equals(
+          lowFrameOnHighCore.failureReasonKey()
+        ),
+      "Lower tier frames must be rejected by higher tier core"
+    );
+
+    // 3. 验证底部通道受阻 BLOCKED_BEAM、玻璃透光通过、双能量仓叠加接收速率与拆块停机
+    buildVoidExtractor(
+      level,
+      corePos,
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.ENHANCED,
+      ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get(),
+      java.util.List.of(),
+      2,
+      1
+    );
+    var core = (aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity) level
+      .getBlockEntity(corePos);
+    core.revalidateStructure();
+    helper.assertTrue(
+      core.isStructureFormed() &&
+        core.isBeamClear() &&
+        core.effectiveMaxEnergyInput() ==
+          aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.ENHANCED
+            .baseMaxEnergyInput() * 2L,
+      "2 energy ports must double max energy receive rate"
+    );
+
+    BlockPos energyPortPos = corePos.offset(-2, -1, 0);
+    BlockPos itemPortPos = corePos.offset(0, -1, 2);
+    var eCap = level.getCapability(Capabilities.EnergyStorage.BLOCK, energyPortPos, Direction.WEST);
+    var iCap = level.getCapability(Capabilities.ItemHandler.BLOCK, itemPortPos, Direction.SOUTH);
+    helper.assertTrue(
+      eCap != null && eCap.canReceive() && !eCap.canExtract() && iCap != null,
+      "Formed ports must forward receive-only energy and extract-only items"
+    );
+
+    BlockPos underCore = corePos.below();
+    level.setBlock(underCore, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+    core.revalidateStructure();
+    helper.assertTrue(
+      core.isStructureFormed() &&
+        !core.isBeamClear() &&
+        underCore.equals(core.getBlockedBeamPos()) &&
+        core.getExtractorState() ==
+          aestastel.coraconic.common.mining.voidextractor.VoidExtractorState.BLOCKED_BEAM,
+      "Solid block below core must trigger BLOCKED_BEAM"
+    );
+
+    level.setBlock(underCore, net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 3);
+    core.revalidateStructure();
+    helper.assertTrue(
+      core.isBeamClear(),
+      "Glass below core must allow void beam"
+    );
+
+    // 拆除一个角柱框架后自动解绑并停机
+    level.setBlock(corePos.offset(2, 0, 2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+    core.revalidateStructure();
+    helper.assertTrue(
+      !core.isStructureFormed() &&
+        core.getExtractorState() ==
+          aestastel.coraconic.common.mining.voidextractor.VoidExtractorState.UNFORMED &&
+        level.getCapability(Capabilities.EnergyStorage.BLOCK, energyPortPos, Direction.WEST) == null,
+      "Breaking a structure frame must unform core and revoke port capability"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void voidExtractorPhase2PoolsModulesAndExclusivity(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    var poolMgr = aestastel.coraconic.common.mining.voidextractor.VoidMiningPoolManager
+      .getInstance();
+
+    var overworldPool = poolMgr.resolvePool(level);
+    var netherPool = poolMgr.getPool(net.minecraft.world.level.Level.NETHER);
+    var endPool = poolMgr.getPool(net.minecraft.world.level.Level.END);
+    helper.assertTrue(
+      !overworldPool.entries().isEmpty() &&
+        !netherPool.entries().isEmpty() &&
+        !endPool.entries().isEmpty(),
+      "Default overworld, nether, and end void mining pools must be loaded"
+    );
+
+    var primUnlocked = overworldPool.unlockedEntries(
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.PRIMITIVE
+    );
+    var supUnlocked = overworldPool.unlockedEntries(
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.SUPERIOR
+    );
+    helper.assertTrue(
+      primUnlocked.size() >= 8 &&
+        supUnlocked.size() >= 25 &&
+        supUnlocked.stream().anyMatch(e -> e.oreBlock().getPath().equals("deepslate_iron_ore")) &&
+        supUnlocked.stream().anyMatch(e -> e.oreBlock().getPath().equals("deepslate_tin_ore")) &&
+        supUnlocked.stream().anyMatch(e -> e.oreBlock().getPath().equals("deepslate_lead_ore")) &&
+        supUnlocked.stream().anyMatch(e -> e.oreBlock().getPath().equals("deepslate_silver_ore")) &&
+        primUnlocked.stream().noneMatch(e -> e.normalDrop().getPath().equals("diamond")),
+      "Overworld pool must include all stone & deepslate ores while Primitive excludes high-tier ores"
+    );
+
+    // 搭建强化提矿机（4 模块位）：1 精准 + 1 增产 + 1 提速 + 1 缓冲
+    BlockPos corePos = helper.absolutePos(new BlockPos(4, 2, 4));
+    buildVoidExtractor(
+      level,
+      corePos,
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.ENHANCED,
+      ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get(),
+      java.util.List.of(
+        ModBlocks.VOID_EXTRACTOR_PRECISION_MODULE.get(),
+        ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get(),
+        ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get(),
+        ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get()
+      ),
+      1,
+      1
+    );
+    var core = (aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity) level
+      .getBlockEntity(corePos);
+    core.revalidateStructure();
+    helper.assertTrue(
+      core.isStructureFormed() &&
+        core.isPrecisionActive() &&
+        core.getModuleSummary().hasPrecisionFortuneConflict() &&
+        core.effectiveFortuneBonus() == 0.0D &&
+        core.getActiveOutputSlotCount() == 36 &&
+        core.effectiveEnergyCapacity() == 12_000_000L &&
+        core.effectivePeriodTicks() == 51,
+      "Precision must disable Fortune, Buffer must expand energy & slots, Speed must shorten cycle"
+    );
+
+    // 充能并运行一个周期，验证精准模块输出原矿方块
+    core.setEnergyStored(10_000_000L);
+    for (int t = 0; t < 55; t++) {
+      core.tick();
+    }
+    ItemStack out = core.getItem(0);
+    helper.assertTrue(
+      !out.isEmpty() && out.getItem() instanceof net.minecraft.world.item.BlockItem,
+      "Precision module must produce ore block items instead of raw drops"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void voidExtractorPhase3FilterRefundAndNbt(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos corePos = helper.absolutePos(new BlockPos(4, 2, 4));
+    buildVoidExtractor(
+      level,
+      corePos,
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.PRIMITIVE,
+      ModBlocks.VOID_EXTRACTOR_FRAME_PRIMITIVE.get(),
+      java.util.List.of(
+        ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get(),
+        ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get()
+      ),
+      1,
+      1
+    );
+    var core = (aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity) level
+      .getBlockEntity(corePos);
+    core.revalidateStructure();
+
+    // 切换到白名单且列表为空：通过率 0%，周期结束虚空湮灭并返还 30% 周期能耗
+    aestastel.coraconic.common.network.C2SVoidExtractorFilterPayload.applyToCore(
+      core,
+      new aestastel.coraconic.common.network.C2SVoidExtractorFilterPayload(
+        corePos,
+        aestastel.coraconic.common.network.C2SVoidExtractorFilterPayload.Action.TOGGLE_MODE,
+        null
+      )
+    );
+    helper.assertTrue(
+      core.getFilterMode() == aestastel.coraconic.common.mining.active.MinerFilterMode.WHITELIST &&
+        core.computePassRate() == 0.0D,
+      "Empty whitelist must report 0% pass rate"
+    );
+
+    int period = core.effectivePeriodTicks();
+    long perTick = core.effectiveEnergyPerTick();
+    long cycleCost = perTick * period;
+    long expectedRefund = Math.round(cycleCost * 0.30D);
+    long startEnergy = 1_000_000L;
+    core.setEnergyStored(startEnergy);
+    for (int t = 0; t < period; t++) {
+      core.tick();
+    }
+    helper.assertTrue(
+      core.isEmpty() &&
+        core.getEnergyStoredLong() == startEnergy - cycleCost + expectedRefund,
+      "Filtered-out rolls must yield no items and refund 30% of cycle energy"
+    );
+
+    // 仅允许 minecraft:iron_ore 通过并验证 NBT 持久化
+    net.minecraft.resources.ResourceLocation ironOre =
+      net.minecraft.resources.ResourceLocation.withDefaultNamespace("iron_ore");
+    aestastel.coraconic.common.network.C2SVoidExtractorFilterPayload.applyToCore(
+      core,
+      new aestastel.coraconic.common.network.C2SVoidExtractorFilterPayload(
+        corePos,
+        aestastel.coraconic.common.network.C2SVoidExtractorFilterPayload.Action.TOGGLE_ITEM,
+        ironOre
+      )
+    );
+    aestastel.coraconic.common.network.C2SVoidExtractorActionPayload.applyToCore(
+      core,
+      aestastel.coraconic.common.network.C2SVoidExtractorActionPayload.Action.TOGGLE_HOLOGRAM
+    );
+    var saved = core.saveWithoutMetadata(level.registryAccess());
+    var restored = new aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity(
+      aestastel.coraconic.common.blockentity.ModBlockEntityType.VOID_EXTRACTOR_CORE_ENTITY.get(),
+      corePos,
+      ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get().defaultBlockState()
+    );
+    restored.loadWithComponents(saved, level.registryAccess());
+    helper.assertTrue(
+      restored.getFilterMode() == aestastel.coraconic.common.mining.active.MinerFilterMode.WHITELIST &&
+        restored.getFilteredItems().contains(ironOre) &&
+        restored.isHologramEnabled(),
+      "Filter mode, filtered item set, and hologram flag must persist through NBT"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void installationRodBuildsVoidExtractorFramesLeavingSlotsOpen(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos corePos = helper.absolutePos(new BlockPos(4, 2, 4));
+    var profile =
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.PRIMITIVE;
+    level.setBlock(
+      corePos,
+      ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get().defaultBlockState(),
+      3
+    );
+
+    int expectedFrameCount = 0;
+    for (
+      var slot : aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern
+        .slotsFor(profile)
+    ) {
+      if (
+        slot.kind() ==
+        aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern.SlotKind.FRAME
+      ) {
+        expectedFrameCount++;
+      }
+    }
+
+    // 1. 生存模式：背包仅有 5 个初始框架（少于总框架数），应消耗 5 个并报告剩余缺少数量
+    Player survival = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    survival
+      .getInventory()
+      .add(new ItemStack(ModBlocks.VOID_EXTRACTOR_FRAME_PRIMITIVE.get(), 5));
+    var partial = aestastel.coraconic.common.item.InstallationRodItem
+      .installVoidExtractorFrames(level, corePos, profile, survival);
+    helper.assertTrue(
+      partial.placed() == 5 &&
+        partial.missing() == expectedFrameCount - 5 &&
+        survival.getInventory().countItem(
+          ModBlocks.VOID_EXTRACTOR_FRAME_PRIMITIVE.asItem()
+        ) == 0,
+      "Survival mode must consume available frames and report remaining missing frames"
+    );
+
+    // 2. 创造模式：直接免消耗补齐剩余全部框架，且端口位/模块位等可替换槽位必须保持留空
+    Player creative = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.CREATIVE
+    );
+    var finished = aestastel.coraconic.common.item.InstallationRodItem
+      .installVoidExtractorFrames(level, corePos, profile, creative);
+    helper.assertTrue(
+      finished.placed() == expectedFrameCount - 5 &&
+        finished.missing() == 0 &&
+        finished.blocked() == 0,
+      "Creative mode must install all remaining frames without inventory cost"
+    );
+
+    for (
+      var slot : aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern
+        .slotsFor(profile)
+    ) {
+      BlockPos p = corePos.offset(slot.offset());
+      switch (slot.kind()) {
+        case FRAME -> helper.assertTrue(
+          aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator
+            .isCompatibleFrame(level.getBlockState(p), profile),
+          "All FRAME slots must be populated after installation: " + slot.offset()
+        );
+        case MODULE_SLOT, PORT_SLOT, FOCUS_CHANNEL -> helper.assertTrue(
+          level.getBlockState(p).isAir(),
+          "Replaceable MODULE/PORT slots and FOCUS_CHANNEL must remain empty: " +
+            slot.offset()
+        );
+        case CORE -> {}
+      }
+    }
+
+    helper.succeed();
   }
 }

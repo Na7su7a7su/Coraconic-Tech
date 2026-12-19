@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:block/cube",
   "textures": {
-    "down": "coraconic:block/ascendant_machine_bottom",
-    "east": "coraconic:block/ascendant_machine_left",
-    "north": "coraconic:block/ascendant_crushing_machine_front",
-    "particle": "coraconic:block/ascendant_crushing_machine_front",
-    "south": "coraconic:block/ascendant_machine_back",
-    "up": "coraconic:block/ascendant_machine_top",
-    "west": "coraconic:block/ascendant_machine_right"
+    "down": "coraconic:block/active_miner_chassis_bottom",
+    "east": "coraconic:block/active_miner_chassis_dark",
+    "north": "coraconic:block/active_miner_master_front",
+    "particle": "coraconic:block/active_miner_master_front",
+    "south": "coraconic:block/active_miner_chassis_dark",
+    "up": "coraconic:block/active_miner_chassis_top",
+    "west": "coraconic:block/active_miner_chassis_dark"
   }
 }

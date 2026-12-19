@@ -1,0 +1,53 @@
+{
+  "dimension": "coraconic:default_fallback",
+  "entries": [
+    {
+      "ore_block": "minecraft:coal_ore",
+      "normal_drop": "minecraft:coal",
+      "min_tier": "primitive",
+      "weight": 120,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:iron_ore",
+      "normal_drop": "minecraft:raw_iron",
+      "min_tier": "primitive",
+      "weight": 110,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:tin_ore",
+      "normal_drop": "coraconic:raw_tin",
+      "min_tier": "primitive",
+      "weight": 90,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:gold_ore",
+      "normal_drop": "minecraft:raw_gold",
+      "min_tier": "enhanced",
+      "weight": 70,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "ore_block": "minecraft:diamond_ore",
+      "normal_drop": "minecraft:diamond",
+      "min_tier": "ascendant",
+      "weight": 30,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "ore_block": "coraconic:dusk_ore",
+      "normal_drop": "coraconic:plume_of_dusk",
+      "min_tier": "superior",
+      "weight": 25,
+      "min_count": 1,
+      "max_count": 2
+    }
+  ]
+}

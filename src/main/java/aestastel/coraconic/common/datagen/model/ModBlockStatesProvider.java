@@ -18,6 +18,9 @@ import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
+import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
+import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
+import aestastel.coraconic.common.mining.active.ActiveMinerStructure.PartDefinition;
 import aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
@@ -298,31 +301,69 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         continue;
       }
 
-      // 主动采矿机（Phase 1-2 占位方块状态，将在 Phase 4 替换为 18 格拼装静态模型）。
-      // Active Miner (Phase 1-2 placeholder blockstate; Phase 4 replaces with 18-part models).
+      // 主动采矿机：18 格拼装静态模型（主核 + 17 个部位差异化结构/接口/雷达网格）。
+      // Active Miner: 18-part static multiblock models (master core + 17 part geometries).
       if (blockObject instanceof ActiveMinerBlock) {
-        ResourceLocation front = modLoc("block/ascendant_crushing_machine_front");
+        ResourceLocation front = modLoc("block/active_miner_master_front");
+        ResourceLocation top = modLoc("block/active_miner_chassis_top");
+        ResourceLocation bottom = modLoc("block/active_miner_chassis_bottom");
+        ResourceLocation dark = modLoc("block/active_miner_chassis_dark");
         horizontalBlock(
           blockObject,
           models()
-            .cube(
-              path,
-              modLoc("block/ascendant_machine_bottom"),
-              modLoc("block/ascendant_machine_top"),
-              front,
-              modLoc("block/ascendant_machine_back"),
-              modLoc("block/ascendant_machine_left"),
-              modLoc("block/ascendant_machine_right")
-            )
+            .cube(path, bottom, top, front, dark, dark, dark)
             .texture("particle", front)
         );
         continue;
       }
       if (blockObject instanceof ActiveMinerPartBlock) {
-        ModelFile partModel = models()
-          .getBuilder(path)
-          .texture("particle", modLoc("block/ascendant_machine_back"));
-        simpleBlock(blockObject, partModel);
+        ModelFile[] partModels = new ModelFile[ActiveMinerStructure.PART_COUNT];
+        for (PartDefinition def : ActiveMinerStructure.parts()) {
+          partModels[def.index()] = buildActiveMinerPartModel(
+            "active_miner_part_" + def.index(),
+            def
+          );
+        }
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(ActiveMinerPartBlock.FACING);
+          int partIdx = state.getValue(ActiveMinerPartBlock.PART_INDEX);
+          return ConfiguredModel.builder()
+            .modelFile(partModels[partIdx])
+            .rotationY(((int) facing.toYRot() + 180) % 360)
+            .build();
+        });
+        continue;
+      }
+
+      if (blockObject instanceof VoidExtractorCoreBlock coreBlock) {
+        String tierId = coreBlock.getProfile().id();
+        ResourceLocation frameTex = modLoc("block/void_extractor_frame_" + tierId);
+        ResourceLocation frontIdle = modLoc("block/void_extractor_core_" + tierId + "_front");
+        ResourceLocation frontActive = modLoc(
+          "block/void_extractor_core_" + tierId + "_front_active"
+        );
+        ModelFile idleModel = models()
+          .cube(path, frameTex, frameTex, frontIdle, frameTex, frameTex, frameTex)
+          .texture("particle", frontIdle);
+        ModelFile activeModel = models()
+          .cube(
+            path + "_active",
+            frameTex,
+            frameTex,
+            frontActive,
+            frameTex,
+            frameTex,
+            frameTex
+          )
+          .texture("particle", frontActive);
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(VoidExtractorCoreBlock.FACING);
+          boolean active = state.getValue(VoidExtractorCoreBlock.ACTIVE);
+          return ConfiguredModel.builder()
+            .modelFile(active ? activeModel : idleModel)
+            .rotationY(((int) facing.toYRot() + 180) % 360)
+            .build();
+        });
         continue;
       }
 
@@ -450,5 +491,106 @@ public class ModBlockStatesProvider extends BlockStateProvider {
       return modLoc("block/" + tierPrefix + "_geomagnetic_generator_front");
     }
     return modLoc("block/" + tierPrefix + "_smelting_metallurgy_furnace_front");
+  }
+
+  private ModelFile buildActiveMinerPartModel(
+    String name,
+    PartDefinition def
+  ) {
+    var builder = models()
+      .withExistingParent(name, mcLoc("block/block"))
+      .texture("particle", modLoc("block/active_miner_chassis_dark"))
+      .texture("dark", modLoc("block/active_miner_chassis_dark"))
+      .texture("top", modLoc("block/active_miner_chassis_top"))
+      .texture("bottom", modLoc("block/active_miner_chassis_bottom"))
+      .texture("energy", modLoc("block/active_miner_energy_port"))
+      .texture("item", modLoc("block/active_miner_item_port"))
+      .texture("coil", modLoc("block/active_miner_vent_coil"))
+      .texture("radar", modLoc("block/active_miner_radar"));
+
+    int lx = def.localX();
+    int ly = def.localY();
+    int lz = def.localZ();
+
+    if (ly == 0) {
+      if (lz == 0) {
+        String westTex = lx < 0 ? "coil" : "dark";
+        String eastTex = lx > 0 ? "coil" : "dark";
+        addMinerBox(builder, 0, 0, 0, 16, 14, 16, "dark", "dark", westTex, eastTex, "top", "bottom");
+        addMinerBox(builder, 1, 14, 1, 15, 16, 16, "dark", "dark", westTex, eastTex, "top", "dark");
+      } else if (lz == 1) {
+        String westTex = lx < 0 ? "energy" : "dark";
+        String eastTex = lx > 0 ? "energy" : "dark";
+        addMinerBox(builder, 0, 0, 0, 16, 16, 16, "dark", "dark", westTex, eastTex, "top", "bottom");
+      } else {
+        if (lx == 0) {
+          addMinerBox(builder, 0, 0, 0, 16, 16, 16, "dark", "item", "dark", "dark", "top", "bottom");
+        } else {
+          String westTex = lx < 0 ? "coil" : "dark";
+          String eastTex = lx > 0 ? "coil" : "dark";
+          addMinerBox(builder, 0, 0, 0, 16, 15, 16, "dark", "coil", westTex, eastTex, "top", "bottom");
+        }
+      }
+      return builder;
+    }
+
+    // 顶层 (ly == 1) 形成台阶式工业机架、电容器散热鳍、中央物品端口与雷达天线阵列
+    if (lz == 0) {
+      if (lx == 0) {
+        addMinerBox(builder, 0, 0, 0, 16, 12, 16, "radar", "dark", "dark", "dark", "top", "dark");
+        addMinerBox(builder, 2, 12, 3, 14, 15, 16, "coil", "dark", "coil", "coil", "top", "dark");
+      } else {
+        addMinerBox(builder, 1, 0, 1, 15, 11, 16, "coil", "dark", "dark", "dark", "top", "dark");
+        float bx0 = lx < 0 ? 12 : 0;
+        float bx1 = lx < 0 ? 16 : 4;
+        addMinerBox(builder, bx0, 0, 1, bx1, 14, 16, "dark", "dark", "dark", "dark", "top", "dark");
+      }
+    } else if (lz == 1) {
+      if (lx == 0) {
+        addMinerBox(builder, 0, 0, 0, 16, 16, 16, "dark", "dark", "dark", "dark", "item", "dark");
+      } else {
+        String outer = lx < 0 ? "coil" : "dark";
+        String other = lx > 0 ? "coil" : "dark";
+        addMinerBox(builder, 1, 0, 0, 15, 9, 16, "dark", "dark", outer, other, "top", "dark");
+        addMinerBox(builder, 3, 9, 2, 7, 13, 14, "coil", "coil", "coil", "coil", "radar", "dark");
+        addMinerBox(builder, 9, 9, 2, 13, 13, 14, "coil", "coil", "coil", "coil", "radar", "dark");
+      }
+    } else {
+      if (lx == 0) {
+        addMinerBox(builder, 0, 0, 0, 16, 10, 15, "dark", "dark", "dark", "dark", "top", "dark");
+        addMinerBox(builder, 4, 10, 4, 12, 13, 12, "coil", "coil", "coil", "coil", "dark", "dark");
+        addMinerBox(builder, 1, 13, 2, 15, 15, 14, "top", "top", "top", "top", "radar", "radar");
+        addMinerBox(builder, 7, 15, 7, 9, 16, 9, "radar", "radar", "radar", "radar", "radar", "radar");
+      } else {
+        addMinerBox(builder, 1, 0, 0, 15, 11, 15, "dark", "coil", "dark", "dark", "top", "dark");
+        addMinerBox(builder, 4, 11, 4, 12, 14, 12, "coil", "coil", "coil", "coil", "dark", "dark");
+      }
+    }
+    return builder;
+  }
+
+  private void addMinerBox(
+    net.neoforged.neoforge.client.model.generators.BlockModelBuilder builder,
+    float x0,
+    float y0,
+    float z0,
+    float x1,
+    float y1,
+    float z1,
+    String north,
+    String south,
+    String west,
+    String east,
+    String up,
+    String down
+  ) {
+    var element = builder.element().from(x0, y0, z0).to(x1, y1, z1);
+    element.face(Direction.NORTH).texture("#" + north).end();
+    element.face(Direction.SOUTH).texture("#" + south).end();
+    element.face(Direction.WEST).texture("#" + west).end();
+    element.face(Direction.EAST).texture("#" + east).end();
+    element.face(Direction.UP).texture("#" + up).end();
+    element.face(Direction.DOWN).texture("#" + down).end();
+    element.end();
   }
 }

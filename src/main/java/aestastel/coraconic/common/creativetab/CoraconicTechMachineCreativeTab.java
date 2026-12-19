@@ -90,6 +90,24 @@ public final class CoraconicTechMachineCreativeTab {
           // 主动采矿机 / Active Miner
           output.accept(ModBlocks.ACTIVE_MINER.get());
 
+          // 虚空提矿机系统 / Void Ore Extractor
+          output.accept(ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_CORE_ENHANCED.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_CORE_ASCENDANT.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_CORE_SUPERIOR.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_FRAME_PRIMITIVE.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_FRAME_ASCENDANT.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_FRAME_SUPERIOR.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_EFFICIENCY_MODULE.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_PRECISION_MODULE.get());
+          output.accept(ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get());
+          output.accept(ModItems.INSTALLATION_ROD.get());
+
           // 热力发电机 / Heat Generators
           output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.HEAT_GENERATOR_ENHANCED.get());
@@ -113,6 +131,8 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get());
           output.accept(ModItems.ENERGY_CONSUMPTION_UPGRADE_PLUGIN.get());
           output.accept(ModItems.BATCH_UPGRADE_PLUGIN.get());
+          output.accept(ModItems.BACKFILL_UPGRADE_PLUGIN.get());
+          output.accept(ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get());
 
           // 转运传递系统 / Transfer Relay System
           ModBlocks.allTransferNodes().forEach(block -> output.accept(block.get()));

@@ -1,0 +1,45 @@
+{
+  "dimension": "minecraft:the_end",
+  "entries": [
+    {
+      "ore_block": "minecraft:end_stone",
+      "normal_drop": "minecraft:end_stone",
+      "min_tier": "primitive",
+      "weight": 140,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:purpur_block",
+      "normal_drop": "minecraft:chorus_fruit",
+      "min_tier": "enhanced",
+      "weight": 95,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:obsidian",
+      "normal_drop": "minecraft:ender_pearl",
+      "min_tier": "enhanced",
+      "weight": 80,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:end_dusk_ore",
+      "normal_drop": "coraconic:plume_of_dusk",
+      "min_tier": "ascendant",
+      "weight": 45,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:aviraconic_element",
+      "normal_drop": "coraconic:aviraconic_element",
+      "min_tier": "superior",
+      "weight": 30,
+      "min_count": 1,
+      "max_count": 2
+    }
+  ]
+}

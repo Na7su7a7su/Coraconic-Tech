@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.client.screen.transfer;
 
+import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets;
 import aestastel.coraconic.common.energy.EnergyFormat;
 import aestastel.coraconic.common.menu.TransferTerminalMenu;
 import aestastel.coraconic.common.transfer.TransferTerminalMode;
@@ -187,7 +188,13 @@ public class TransferTerminalScreen
   ) {
     int x0 = this.leftPos;
     int y0 = this.topPos;
-    drawVanillaPanel(graphics, x0, y0, this.imageWidth, this.imageHeight);
+    VanillaGuiWidgets.drawRoundedWindow(
+      graphics,
+      x0,
+      y0,
+      this.imageWidth,
+      this.imageHeight
+    );
 
     TransferTerminalMode activeMode = this.menu.getMode();
     for (int i = 0; i < 3; i++) {
@@ -487,21 +494,6 @@ public class TransferTerminalScreen
     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     graphics.disableScissor();
     RenderSystem.disableBlend();
-  }
-
-  private void drawVanillaPanel(
-    GuiGraphics graphics,
-    int x,
-    int y,
-    int width,
-    int height
-  ) {
-    graphics.fill(x, y, x + width, y + height, 0xFF000000);
-    graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFFC6C6C6);
-    graphics.fill(x + 1, y + 1, x + width - 2, y + 2, 0xFFFFFFFF);
-    graphics.fill(x + 1, y + 1, x + 2, y + height - 2, 0xFFFFFFFF);
-    graphics.fill(x + 2, y + height - 2, x + width - 1, y + height - 1, 0xFF555555);
-    graphics.fill(x + width - 2, y + 2, x + width - 1, y + height - 1, 0xFF555555);
   }
 
   private void drawButtonBg(

@@ -576,6 +576,24 @@ public class ModItems {
         new Item.Properties().stacksTo(8)
       )
     );
+  public static final DeferredItem<MachineUpgradeItem> BACKFILL_UPGRADE_PLUGIN =
+    ITEMS.register("backfill_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.BACKFILL,
+        new Item.Properties().stacksTo(8)
+      )
+    );
+  public static final DeferredItem<MachineUpgradeItem> SOLIDIFICATION_UPGRADE_PLUGIN =
+    ITEMS.register("solidification_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.SOLIDIFICATION,
+        new Item.Properties().stacksTo(8)
+      )
+    );
+  public static final DeferredItem<InstallationRodItem> INSTALLATION_ROD =
+    ITEMS.register("installation_rod", () ->
+      new InstallationRodItem(new Item.Properties().stacksTo(1))
+    );
 
   /**
    * 将物品延迟注册器挂到模组事件总线。

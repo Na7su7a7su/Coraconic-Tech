@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/void_extractor_frame_ascendant",
+    "east": "coraconic:block/void_extractor_frame_ascendant",
+    "north": "coraconic:block/void_extractor_core_ascendant_front_active",
+    "particle": "coraconic:block/void_extractor_core_ascendant_front_active",
+    "south": "coraconic:block/void_extractor_frame_ascendant",
+    "up": "coraconic:block/void_extractor_frame_ascendant",
+    "west": "coraconic:block/void_extractor_frame_ascendant"
+  }
+}

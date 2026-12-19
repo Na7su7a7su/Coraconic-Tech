@@ -27,16 +27,10 @@ import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * 原版风格的相对面输入/输出配置弹窗（上、下、左、右、前、后）。
+ * 原版风格的机器多类型面配置悬浮窗口（可自由拖动并记忆相对主界面的位置）。
  *
- * <p>顶部以原版标签页样式分栏展示机器支持的类型（物品、流体、能量等），
- * 主体采用原版灰白立体窗体贴图，内部以 3×3 展开式原版按钮网格排布六个
- * 相对面（中=前、四周=上/下/左/右、右下=后）。左键正向循环、右键反向循环，
- * 变更通过容器菜单按钮包同步到服务端。
- *
- * <p>Vanilla-styled relative-face I/O configuration popup with top category tabs
- * (item, fluid, energy) and a 3x3 unfolded face button grid using vanilla
- * {@code widget/button} sprites.
+ * <p>拖动顶部标题栏可自由摆放；右键左侧 {@code I/O} 开关按钮可复位至默认位置。
+ * 允许与 {@link MachineUpgradePanel} 同时展开。
  */
 public final class EnergyFaceConfigPanel {
 
@@ -59,14 +53,17 @@ public final class EnergyFaceConfigPanel {
 
   private static final int PANEL_WIDTH = 94;
   private static final int PANEL_HEIGHT = 106;
-  private static final int PANEL_OFFSET_Y = 38;
   private static final int PANEL_GAP = 4;
+  private static final int DEFAULT_OFFSET_X = -(PANEL_WIDTH + PANEL_GAP);
+  private static final int DEFAULT_OFFSET_Y = 38;
+  private static final int TITLE_DRAG_HEIGHT = 17;
 
   private static final int TAB_WIDTH = 28;
   private static final int TAB_HEIGHT = 18;
   private static final int TAB_GAP = 1;
   private static final int TAB_OVERLAP = 3;
   private static final int TAB_START_X = 4;
+  private static final int TAB_TOP_EXTRA = TAB_HEIGHT - TAB_OVERLAP;
   private static final int TAB_V = 108;
   private static final int TAB_SELECTED_U = 0;
   private static final int TAB_UNSELECTED_U = 30;
@@ -103,6 +100,9 @@ public final class EnergyFaceConfigPanel {
   private final EnergyFaceMenu menu;
   private final int containerId;
   private boolean open;
+  private boolean dragging;
+  private double dragGrabX;
+  private double dragGrabY;
   private boolean suppressNextRelease;
   private int selectedTabIndex;
 
@@ -117,9 +117,50 @@ public final class EnergyFaceConfigPanel {
 
   public void close() {
     this.open = false;
+    this.dragging = false;
   }
 
-  public void render(
+  public boolean isHoveringToggle(int leftPos, int topPos, double mouseX, double mouseY) {
+    return isHoveringToggleButton(leftPos, topPos, mouseX, mouseY);
+  }
+
+  public boolean isInsideOpenPanel(
+    double mouseX,
+    double mouseY,
+    int leftPos,
+    int topPos,
+    int screenW,
+    int screenH
+  ) {
+    if (!this.open) {
+      return false;
+    }
+    int[] pos = resolvePanelPos(leftPos, topPos, screenW, screenH);
+    int panelX = pos[0];
+    int panelY = pos[1];
+    if (isHovering(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, mouseX, mouseY)) {
+      return true;
+    }
+    int tabY = panelY - TAB_TOP_EXTRA;
+    int count = supportedCategories().size();
+    for (int i = 0; i < count; i++) {
+      if (
+        isHovering(
+          tabX(panelX, i),
+          tabY,
+          TAB_WIDTH,
+          TAB_TOP_EXTRA,
+          mouseX,
+          mouseY
+        )
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public void renderToggleButton(
     GuiGraphics graphics,
     int leftPos,
     int topPos,
@@ -127,17 +168,44 @@ public final class EnergyFaceConfigPanel {
     int mouseY,
     Font font
   ) {
-    renderToggleButton(graphics, leftPos, topPos, mouseX, mouseY, font);
+    int x = toggleButtonX(leftPos);
+    int y = topPos + TOGGLE_OFFSET_Y;
+    boolean hovered = isHovering(
+      x,
+      y,
+      TOGGLE_WIDTH,
+      TOGGLE_HEIGHT,
+      mouseX,
+      mouseY
+    );
 
+    graphics.blitSprite(
+      (this.open || hovered) ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE,
+      x,
+      y,
+      TOGGLE_WIDTH,
+      TOGGLE_HEIGHT
+    );
+    graphics.drawCenteredString(
+      font,
+      Component.translatable("gui.coraconic.face_config.button"),
+      x + TOGGLE_WIDTH / 2 + 1,
+      y + (TOGGLE_HEIGHT - font.lineHeight) / 2,
+      (this.open || hovered) ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
+    );
+  }
+
+  public void renderPanel(
+    GuiGraphics graphics,
+    int leftPos,
+    int topPos,
+    int screenW,
+    int screenH,
+    int mouseX,
+    int mouseY,
+    Font font
+  ) {
     if (!this.open) {
-      if (isHoveringToggleButton(leftPos, topPos, mouseX, mouseY)) {
-        graphics.renderTooltip(
-          font,
-          Component.translatable("gui.coraconic.face_config.button_hint"),
-          mouseX,
-          mouseY
-        );
-      }
       return;
     }
 
@@ -147,28 +215,25 @@ public final class EnergyFaceConfigPanel {
     }
     FaceConfigCategory activeCategory = categories.get(this.selectedTabIndex);
 
-    int panelX = panelX(leftPos);
-    int panelY = topPos + PANEL_OFFSET_Y;
+    int[] pos = resolvePanelPos(leftPos, topPos, screenW, screenH);
+    int panelX = pos[0];
+    int panelY = pos[1];
     int tabY = panelY - TAB_HEIGHT + TAB_OVERLAP;
 
     // 1. 先绘制未选中标签页（位于面板顶边后方）
-    FaceConfigCategory hoveredTab = null;
     for (int i = 0; i < categories.size(); i++) {
+      if (i == this.selectedTabIndex) {
+        continue;
+      }
       int tabX = tabX(panelX, i);
       boolean hovered = isHovering(
         tabX,
         tabY,
         TAB_WIDTH,
-        TAB_HEIGHT - TAB_OVERLAP,
+        TAB_TOP_EXTRA,
         mouseX,
         mouseY
       );
-      if (hovered) {
-        hoveredTab = categories.get(i);
-      }
-      if (i == this.selectedTabIndex) {
-        continue;
-      }
       graphics.blit(
         PANEL_TEXTURE,
         tabX,
@@ -225,7 +290,6 @@ public final class EnergyFaceConfigPanel {
     // 5. 绘制 3×3 展开式六面按钮网格
     int gridX = panelX + GRID_OFFSET_X;
     int gridY = panelY + GRID_OFFSET_Y;
-    EnergyRelativeFace hoveredFace = null;
 
     for (FaceCell cell : FACE_CELLS) {
       int cellX = gridX + cell.col() * CELL_STEP;
@@ -238,9 +302,6 @@ public final class EnergyFaceConfigPanel {
         mouseX,
         mouseY
       );
-      if (hovered) {
-        hoveredFace = cell.face();
-      }
 
       EnergyFaceMode mode = this.menu.getFaceMode(activeCategory, cell.face());
       int modeColor = colorFor(activeCategory, mode);
@@ -253,7 +314,6 @@ public final class EnergyFaceConfigPanel {
         CELL_SIZE
       );
 
-      // 底部 2px 状态色条：双向模式按输入/输出颜色水平平分，其余模式使用单色
       int barTop = cellY + CELL_SIZE - 4;
       int barBottom = cellY + CELL_SIZE - 2;
       if (mode == EnergyFaceMode.INPUT_OUTPUT) {
@@ -302,48 +362,30 @@ public final class EnergyFaceConfigPanel {
         modeColor
       );
     }
+  }
 
-    // 6. 悬停提示
-    if (hoveredFace != null) {
-      EnergyFaceMode mode = this.menu.getFaceMode(activeCategory, hoveredFace);
-      List<Component> lines = List.of(
-        Component.translatable(
-          "gui.coraconic.face_config.row_hint",
-          Component.translatable(hoveredFace.translationKey()),
-          Component.translatable(mode.translationKey())
-        ),
-        Component.translatable("gui.coraconic.face_config.click_hint")
-          .withStyle(ChatFormatting.GRAY)
-      );
-      graphics.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
-    } else if (hoveredTab != null) {
+  public boolean renderTooltips(
+    GuiGraphics graphics,
+    int leftPos,
+    int topPos,
+    int screenW,
+    int screenH,
+    int mouseX,
+    int mouseY,
+    Font font
+  ) {
+    if (isHoveringToggleButton(leftPos, topPos, mouseX, mouseY)) {
       graphics.renderTooltip(
         font,
-        Component.translatable(hoveredTab.translationKey()),
+        List.of(
+          Component.translatable("gui.coraconic.face_config.button_hint"),
+          Component.translatable("gui.coraconic.subwindow.reset_hint")
+            .withStyle(ChatFormatting.GRAY)
+        ),
+        Optional.empty(),
         mouseX,
         mouseY
       );
-    }
-  }
-
-  /**
-   * 处理面板、标签页和开关按钮的鼠标点击；返回 true 表示事件已被消费。
-   *
-   * <p>Handles toggle button, category tabs, close button, and face grid clicks.
-   */
-  public boolean mouseClicked(
-    double mouseX,
-    double mouseY,
-    int button,
-    int leftPos,
-    int topPos
-  ) {
-    if (isHoveringToggleButton(leftPos, topPos, mouseX, mouseY)) {
-      this.suppressNextRelease = true;
-      if (button == 0) {
-        this.open = !this.open;
-        playClickSound();
-      }
       return true;
     }
 
@@ -351,15 +393,108 @@ public final class EnergyFaceConfigPanel {
       return false;
     }
 
+    List<FaceConfigCategory> categories = supportedCategories();
+    if (this.selectedTabIndex >= categories.size()) {
+      this.selectedTabIndex = 0;
+    }
+    FaceConfigCategory activeCategory = categories.get(this.selectedTabIndex);
+
+    int[] pos = resolvePanelPos(leftPos, topPos, screenW, screenH);
+    int panelX = pos[0];
+    int panelY = pos[1];
+    int tabY = panelY - TAB_TOP_EXTRA;
+
+    for (int i = 0; i < categories.size(); i++) {
+      if (
+        isHovering(
+          tabX(panelX, i),
+          tabY,
+          TAB_WIDTH,
+          TAB_TOP_EXTRA,
+          mouseX,
+          mouseY
+        )
+      ) {
+        graphics.renderTooltip(
+          font,
+          Component.translatable(categories.get(i).translationKey()),
+          mouseX,
+          mouseY
+        );
+        return true;
+      }
+    }
+
+    int gridX = panelX + GRID_OFFSET_X;
+    int gridY = panelY + GRID_OFFSET_Y;
+    for (FaceCell cell : FACE_CELLS) {
+      int cellX = gridX + cell.col() * CELL_STEP;
+      int cellY = gridY + cell.row() * CELL_STEP;
+      if (isHovering(cellX, cellY, CELL_SIZE, CELL_SIZE, mouseX, mouseY)) {
+        EnergyFaceMode mode = this.menu.getFaceMode(activeCategory, cell.face());
+        List<Component> lines = List.of(
+          Component.translatable(
+            "gui.coraconic.face_config.row_hint",
+            Component.translatable(cell.face().translationKey()),
+            Component.translatable(mode.translationKey())
+          ),
+          Component.translatable("gui.coraconic.face_config.click_hint")
+            .withStyle(ChatFormatting.GRAY)
+        );
+        graphics.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
+        return true;
+      }
+    }
+    return isHovering(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, mouseX, mouseY);
+  }
+
+  public boolean handleToggleClick(double mouseX, double mouseY, int button, int leftPos, int topPos) {
+    if (!isHoveringToggleButton(leftPos, topPos, mouseX, mouseY)) {
+      return false;
+    }
     this.suppressNextRelease = true;
+    if (button == 0) {
+      this.open = !this.open;
+      if (!this.open) {
+        this.dragging = false;
+      }
+      playClickSound();
+    } else if (button == 1) {
+      GuiSubWindowLayout.resetOffset(
+        GuiSubWindowLayout.FACE_CONFIG_KEY,
+        DEFAULT_OFFSET_X,
+        DEFAULT_OFFSET_Y
+      );
+      playClickSound();
+    }
+    return true;
+  }
+
+  /**
+   * 处理已打开面板与标签页交互；点击面板外部返回 {@code false}（不关闭面板）。
+   */
+  public boolean mouseClicked(
+    double mouseX,
+    double mouseY,
+    int button,
+    int leftPos,
+    int topPos,
+    int screenW,
+    int screenH
+  ) {
+    if (!this.open) {
+      return false;
+    }
+
     List<FaceConfigCategory> categories = supportedCategories();
     if (this.selectedTabIndex >= categories.size()) {
       this.selectedTabIndex = 0;
     }
 
-    int panelX = panelX(leftPos);
-    int panelY = topPos + PANEL_OFFSET_Y;
-    int tabY = panelY - TAB_HEIGHT + TAB_OVERLAP;
+    int[] pos = resolvePanelPos(leftPos, topPos, screenW, screenH);
+    int panelX = pos[0];
+    int panelY = pos[1];
+    int tabY = panelY - TAB_TOP_EXTRA;
 
     // 1. 顶部类型分栏标签点击
     for (int i = 0; i < categories.size(); i++) {
@@ -369,11 +504,12 @@ public final class EnergyFaceConfigPanel {
           tabX,
           tabY,
           TAB_WIDTH,
-          TAB_HEIGHT - TAB_OVERLAP,
+          TAB_TOP_EXTRA,
           mouseX,
           mouseY
         )
       ) {
+        this.suppressNextRelease = true;
         if (button == 0 && this.selectedTabIndex != i) {
           this.selectedTabIndex = i;
           playClickSound();
@@ -382,13 +518,14 @@ public final class EnergyFaceConfigPanel {
       }
     }
 
-    // 2. 点击面板外部则关闭
+    // 2. 点击面板外部放行给其他面板或主界面（支持同时展开）
     if (
       !isHovering(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, mouseX, mouseY)
     ) {
-      this.open = false;
-      return true;
+      return false;
     }
+
+    this.suppressNextRelease = true;
 
     // 3. 右上角关闭按钮
     if (
@@ -402,13 +539,24 @@ public final class EnergyFaceConfigPanel {
       )
     ) {
       if (button == 0) {
-        this.open = false;
+        close();
         playClickSound();
       }
       return true;
     }
 
-    // 4. 3×3 展开式六面按钮点击
+    // 4. 顶部标题栏左键拖动
+    if (
+      button == 0 &&
+      isHovering(panelX, panelY, PANEL_WIDTH, TITLE_DRAG_HEIGHT, mouseX, mouseY)
+    ) {
+      this.dragging = true;
+      this.dragGrabX = mouseX - panelX;
+      this.dragGrabY = mouseY - panelY;
+      return true;
+    }
+
+    // 5. 3×3 展开式六面按钮点击
     FaceConfigCategory activeCategory = categories.get(this.selectedTabIndex);
     int gridX = panelX + GRID_OFFSET_X;
     int gridY = panelY + GRID_OFFSET_Y;
@@ -436,13 +584,46 @@ public final class EnergyFaceConfigPanel {
     return true;
   }
 
-  /**
-   * 防止面配置面板上的点击在释放时落到下层物品槽。
-   *
-   * <p>Consumes the matching release after a click handled by the panel, so
-   * the release cannot reach a slot underneath.
-   */
+  public boolean mouseDragged(
+    double mouseX,
+    double mouseY,
+    int button,
+    int leftPos,
+    int topPos,
+    int screenW,
+    int screenH
+  ) {
+    if (!this.open || !this.dragging || button != 0) {
+      return false;
+    }
+    int rawX = (int) Math.round(mouseX - this.dragGrabX);
+    int rawY = (int) Math.round(mouseY - this.dragGrabY);
+    int[] clamped = GuiSubWindowLayout.resolveClampedPosition(
+      0,
+      0,
+      rawX,
+      rawY,
+      PANEL_WIDTH,
+      PANEL_HEIGHT,
+      TAB_TOP_EXTRA,
+      screenW,
+      screenH
+    );
+    GuiSubWindowLayout.setOffset(
+      GuiSubWindowLayout.FACE_CONFIG_KEY,
+      clamped[0] - leftPos,
+      clamped[1] - topPos
+    );
+    return true;
+  }
+
   public boolean mouseReleased() {
+    if (this.dragging) {
+      this.dragging = false;
+      this.suppressNextRelease = false;
+      GuiSubWindowLayout.save();
+      return true;
+    }
     if (this.suppressNextRelease) {
       this.suppressNextRelease = false;
       return true;
@@ -452,10 +633,34 @@ public final class EnergyFaceConfigPanel {
 
   public boolean keyPressed(int keyCode) {
     if (this.open && keyCode == GLFW.GLFW_KEY_ESCAPE) {
-      this.open = false;
+      close();
       return true;
     }
     return false;
+  }
+
+  private int[] resolvePanelPos(
+    int leftPos,
+    int topPos,
+    int screenW,
+    int screenH
+  ) {
+    GuiSubWindowLayout.Offset offset = GuiSubWindowLayout.getOffset(
+      GuiSubWindowLayout.FACE_CONFIG_KEY,
+      DEFAULT_OFFSET_X,
+      DEFAULT_OFFSET_Y
+    );
+    return GuiSubWindowLayout.resolveClampedPosition(
+      leftPos,
+      topPos,
+      offset.x(),
+      offset.y(),
+      PANEL_WIDTH,
+      PANEL_HEIGHT,
+      TAB_TOP_EXTRA,
+      screenW,
+      screenH
+    );
   }
 
   private List<FaceConfigCategory> supportedCategories() {
@@ -464,41 +669,6 @@ public final class EnergyFaceConfigPanel {
     return categories.isEmpty()
       ? List.of(FaceConfigCategory.ENERGY)
       : categories;
-  }
-
-  private void renderToggleButton(
-    GuiGraphics graphics,
-    int leftPos,
-    int topPos,
-    int mouseX,
-    int mouseY,
-    Font font
-  ) {
-    int x = toggleButtonX(leftPos);
-    int y = topPos + TOGGLE_OFFSET_Y;
-    boolean hovered = isHovering(
-      x,
-      y,
-      TOGGLE_WIDTH,
-      TOGGLE_HEIGHT,
-      mouseX,
-      mouseY
-    );
-
-    graphics.blitSprite(
-      (this.open || hovered) ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE,
-      x,
-      y,
-      TOGGLE_WIDTH,
-      TOGGLE_HEIGHT
-    );
-    graphics.drawCenteredString(
-      font,
-      Component.translatable("gui.coraconic.face_config.button"),
-      x + TOGGLE_WIDTH / 2 + 1,
-      y + (TOGGLE_HEIGHT - font.lineHeight) / 2,
-      (this.open || hovered) ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
-    );
   }
 
   private void renderCloseButton(
@@ -555,10 +725,6 @@ public final class EnergyFaceConfigPanel {
 
   private static int toggleButtonX(int leftPos) {
     return Math.max(2, leftPos - TOGGLE_OFFSET_X);
-  }
-
-  private static int panelX(int leftPos) {
-    return Math.max(2, leftPos - PANEL_WIDTH - PANEL_GAP);
   }
 
   private static int tabX(int panelX, int tabIndex) {

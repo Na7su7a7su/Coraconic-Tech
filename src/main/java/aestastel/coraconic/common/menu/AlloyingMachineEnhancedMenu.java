@@ -335,8 +335,32 @@ public class AlloyingMachineEnhancedMenu
   }
 
   @Override
+  public boolean supportsUpgrade(MachineUpgradeType type) {
+    return this.upgradeMenuHelper.supportsUpgrade(
+      this.data,
+      UPGRADE_DATA_START,
+      type
+    );
+  }
+
+  @Override
   public void setUpgradePopupVisible(boolean visible) {
     this.upgradeMenuHelper.setPopupVisible(visible);
+  }
+
+  @Override
+  public void setUpgradePopupPosition(int panelRelX, int panelRelY) {
+    this.upgradeMenuHelper.setPopupPosition(this, panelRelX, panelRelY);
+  }
+
+  @Override
+  public Slot getUpgradeInstallSlot() {
+    return this.upgradeMenuHelper.getInstallSlot();
+  }
+
+  @Override
+  public Slot getUpgradeExtractSlot() {
+    return this.upgradeMenuHelper.getExtractSlot();
   }
 
   @Override

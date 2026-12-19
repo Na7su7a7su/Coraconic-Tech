@@ -12,6 +12,7 @@ package aestastel.coraconic.common.block.mining;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
+import aestastel.coraconic.common.menu.ActiveMinerMenu;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure.PartDefinition;
 import java.util.HashSet;
@@ -19,6 +20,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -166,6 +168,11 @@ public class ActiveMinerBlock extends Block implements EntityBlock {
       !miner.stillValid(player)
     ) {
       return InteractionResult.PASS;
+    }
+    if (player instanceof ServerPlayer serverPlayer) {
+      serverPlayer.openMenu(miner, buf ->
+        ActiveMinerMenu.writeOpenData(buf, miner)
+      );
     }
     return InteractionResult.CONSUME;
   }

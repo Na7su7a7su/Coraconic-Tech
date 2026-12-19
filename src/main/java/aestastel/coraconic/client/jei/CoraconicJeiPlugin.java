@@ -11,13 +11,17 @@ package aestastel.coraconic.client.jei;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.mining.voidextractor.VoidMiningPool;
+import aestastel.coraconic.common.mining.voidextractor.VoidMiningPoolManager;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.CrushingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.ModRecipes;
 import aestastel.coraconic.common.recipe.ResonanceCrystallizingRecipe;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -90,6 +94,14 @@ public class CoraconicJeiPlugin implements IModPlugin {
     )
   );
 
+  public static final RecipeType<
+    VoidMiningJeiCategory.VoidMiningJeiEntry
+  > VOID_MINING_RECIPE_TYPE = RecipeType.create(
+    CoraconicTech.MODID,
+    "void_mining",
+    VoidMiningJeiCategory.VoidMiningJeiEntry.class
+  );
+
   @Override
   public ResourceLocation getPluginUid() {
     return ResourceLocation.fromNamespaceAndPath(
@@ -120,7 +132,8 @@ public class CoraconicJeiPlugin implements IModPlugin {
       ),
       new SmeltingMetallurgyRecipeCategory(
         registration.getJeiHelpers().getGuiHelper()
-      )
+      ),
+      new VoidMiningJeiCategory(registration.getJeiHelpers().getGuiHelper())
     );
   }
 
@@ -175,6 +188,42 @@ public class CoraconicJeiPlugin implements IModPlugin {
       SMELTING_METALLURGY_RECIPE_TYPE,
       smeltingRecipes
     );
+
+    List<VoidMiningJeiCategory.VoidMiningJeiEntry> voidEntries = new ArrayList<>();
+    for (Map.Entry<ResourceLocation, VoidMiningPool> poolEntry : VoidMiningPoolManager
+      .getInstance()
+      .getAllPools()
+      .entrySet()) {
+      VoidMiningPool pool = poolEntry.getValue();
+      long totalWeight = 0L;
+      for (VoidMiningPool.Entry e : pool.entries()) {
+        if (e.isValidRuntimeEntry()) {
+          totalWeight += e.weight();
+        }
+      }
+      if (totalWeight <= 0L) {
+        continue;
+      }
+      for (VoidMiningPool.Entry e : pool.entries()) {
+        if (!e.isValidRuntimeEntry()) {
+          continue;
+        }
+        double pct = (e.weight() * 100.0D) / totalWeight;
+        voidEntries.add(
+          new VoidMiningJeiCategory.VoidMiningJeiEntry(
+            pool.dimension(),
+            new ItemStack(e.resolveNormalItem()),
+            new ItemStack(e.resolveOreBlockItem()),
+            e.minProfile(),
+            e.weight(),
+            pct,
+            e.minCount(),
+            e.maxCount()
+          )
+        );
+      }
+    }
+    registration.addRecipes(VOID_MINING_RECIPE_TYPE, voidEntries);
   }
 
   @Override
@@ -296,6 +345,22 @@ public class CoraconicJeiPlugin implements IModPlugin {
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR.get()),
       SMELTING_METALLURGY_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get()),
+      VOID_MINING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.VOID_EXTRACTOR_CORE_ENHANCED.get()),
+      VOID_MINING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.VOID_EXTRACTOR_CORE_ASCENDANT.get()),
+      VOID_MINING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.VOID_EXTRACTOR_CORE_SUPERIOR.get()),
+      VOID_MINING_RECIPE_TYPE
     );
   }
 }

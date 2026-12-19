@@ -12,6 +12,7 @@ package aestastel.coraconic.common.datagen.model;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.item.EnergyStorageUnitCreativeItem;
+import aestastel.coraconic.common.item.InstallationRodItem;
 import aestastel.coraconic.common.item.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
@@ -66,7 +67,11 @@ public class ModItemsProvider extends ItemModelProvider {
         // 方块物品继承方块模型，避免重复定义。
         // Block items inherit their block model to avoid duplicate definitions.
         simpleBlockItem(blockItem.getBlock());
-      } else if (item instanceof DiggerItem || item instanceof SwordItem) {
+      } else if (
+        item instanceof DiggerItem ||
+        item instanceof SwordItem ||
+        item instanceof InstallationRodItem
+      ) {
         // 工具与剑使用 item/handheld，保证持握时的朝向正确。
         // Tools and swords use item/handheld so they are held correctly.
         handheldItem(item);

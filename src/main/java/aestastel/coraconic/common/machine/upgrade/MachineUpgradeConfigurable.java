@@ -9,6 +9,9 @@
 
 package aestastel.coraconic.common.machine.upgrade;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 /**
  * 支持插件升级系统的工作机器方块实体接口。
  *
@@ -19,6 +22,21 @@ public interface MachineUpgradeConfigurable {
 
   /** {@return 插件状态持有器} */
   MachineUpgradeHolder getUpgradeHolder();
+
+  /** {@return 当前机器允许安装的全部升级插件类型（默认仅 4 类通用插件）} */
+  default Set<MachineUpgradeType> getSupportedUpgrades() {
+    return EnumSet.copyOf(MachineUpgradeType.STANDARD_MACHINE_UPGRADES);
+  }
+
+  /** {@return 指定升级项是否受该机器支持} */
+  default boolean supportsUpgrade(MachineUpgradeType type) {
+    return getSupportedUpgrades().contains(type);
+  }
+
+  /** {@return 压缩为位掩码的支持插件集合} */
+  default int getSupportedUpgradeMask() {
+    return MachineUpgradeHolder.maskOf(getSupportedUpgrades());
+  }
 
   /** {@return 指定升级项当前已安装数量} */
   default int getUpgradeCount(MachineUpgradeType type) {

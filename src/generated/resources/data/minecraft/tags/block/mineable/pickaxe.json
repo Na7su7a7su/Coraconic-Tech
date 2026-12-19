@@ -72,6 +72,21 @@
     "coraconic:item_forwarder_ascendant",
     "coraconic:item_forwarder_superior",
     "coraconic:active_miner",
-    "coraconic:active_miner_part"
+    "coraconic:active_miner_part",
+    "coraconic:void_extractor_core_primitive",
+    "coraconic:void_extractor_core_enhanced",
+    "coraconic:void_extractor_core_ascendant",
+    "coraconic:void_extractor_core_superior",
+    "coraconic:void_extractor_frame_primitive",
+    "coraconic:void_extractor_frame_enhanced",
+    "coraconic:void_extractor_frame_ascendant",
+    "coraconic:void_extractor_frame_superior",
+    "coraconic:void_extractor_energy_port",
+    "coraconic:void_extractor_item_output_port",
+    "coraconic:void_extractor_speed_module",
+    "coraconic:void_extractor_efficiency_module",
+    "coraconic:void_extractor_fortune_module",
+    "coraconic:void_extractor_precision_module",
+    "coraconic:void_extractor_buffer_module"
   ]
 }

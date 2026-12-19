@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "coraconic:block/void_extractor_item_output_port"
+    }
+  }
+}

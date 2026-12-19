@@ -1,0 +1,205 @@
+{
+  "dimension": "minecraft:overworld",
+  "entries": [
+    {
+      "ore_block": "minecraft:coal_ore",
+      "normal_drop": "minecraft:coal",
+      "min_tier": "primitive",
+      "weight": 150,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:deepslate_coal_ore",
+      "normal_drop": "minecraft:coal",
+      "min_tier": "primitive",
+      "weight": 70,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:copper_ore",
+      "normal_drop": "minecraft:raw_copper",
+      "min_tier": "primitive",
+      "weight": 135,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "ore_block": "minecraft:deepslate_copper_ore",
+      "normal_drop": "minecraft:raw_copper",
+      "min_tier": "primitive",
+      "weight": 75,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "ore_block": "minecraft:iron_ore",
+      "normal_drop": "minecraft:raw_iron",
+      "min_tier": "primitive",
+      "weight": 125,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:deepslate_iron_ore",
+      "normal_drop": "minecraft:raw_iron",
+      "min_tier": "primitive",
+      "weight": 95,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:tin_ore",
+      "normal_drop": "coraconic:raw_tin",
+      "min_tier": "primitive",
+      "weight": 100,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:deepslate_tin_ore",
+      "normal_drop": "coraconic:raw_tin",
+      "min_tier": "primitive",
+      "weight": 80,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:gold_ore",
+      "normal_drop": "minecraft:raw_gold",
+      "min_tier": "enhanced",
+      "weight": 70,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:deepslate_gold_ore",
+      "normal_drop": "minecraft:raw_gold",
+      "min_tier": "enhanced",
+      "weight": 65,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:redstone_ore",
+      "normal_drop": "minecraft:redstone",
+      "min_tier": "enhanced",
+      "weight": 75,
+      "min_count": 2,
+      "max_count": 4
+    },
+    {
+      "ore_block": "minecraft:deepslate_redstone_ore",
+      "normal_drop": "minecraft:redstone",
+      "min_tier": "enhanced",
+      "weight": 75,
+      "min_count": 2,
+      "max_count": 4
+    },
+    {
+      "ore_block": "minecraft:lapis_ore",
+      "normal_drop": "minecraft:lapis_lazuli",
+      "min_tier": "enhanced",
+      "weight": 65,
+      "min_count": 2,
+      "max_count": 4
+    },
+    {
+      "ore_block": "minecraft:deepslate_lapis_ore",
+      "normal_drop": "minecraft:lapis_lazuli",
+      "min_tier": "enhanced",
+      "weight": 60,
+      "min_count": 2,
+      "max_count": 4
+    },
+    {
+      "ore_block": "coraconic:lead_ore",
+      "normal_drop": "coraconic:raw_lead",
+      "min_tier": "enhanced",
+      "weight": 75,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:deepslate_lead_ore",
+      "normal_drop": "coraconic:raw_lead",
+      "min_tier": "enhanced",
+      "weight": 70,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:silver_ore",
+      "normal_drop": "coraconic:raw_silver",
+      "min_tier": "enhanced",
+      "weight": 65,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:deepslate_silver_ore",
+      "normal_drop": "coraconic:raw_silver",
+      "min_tier": "enhanced",
+      "weight": 60,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "minecraft:diamond_ore",
+      "normal_drop": "minecraft:diamond",
+      "min_tier": "ascendant",
+      "weight": 30,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "ore_block": "minecraft:deepslate_diamond_ore",
+      "normal_drop": "minecraft:diamond",
+      "min_tier": "ascendant",
+      "weight": 40,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "ore_block": "minecraft:emerald_ore",
+      "normal_drop": "minecraft:emerald",
+      "min_tier": "ascendant",
+      "weight": 25,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "ore_block": "minecraft:deepslate_emerald_ore",
+      "normal_drop": "minecraft:emerald",
+      "min_tier": "ascendant",
+      "weight": 20,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "ore_block": "coraconic:dusk_ore",
+      "normal_drop": "coraconic:plume_of_dusk",
+      "min_tier": "ascendant",
+      "weight": 22,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "ore_block": "coraconic:deepslate_dusk_ore",
+      "normal_drop": "coraconic:plume_of_dusk",
+      "min_tier": "ascendant",
+      "weight": 26,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "ore_block": "coraconic:coraconic_element",
+      "normal_drop": "coraconic:coraconic_element",
+      "min_tier": "superior",
+      "weight": 28,
+      "min_count": 1,
+      "max_count": 2
+    }
+  ]
+}

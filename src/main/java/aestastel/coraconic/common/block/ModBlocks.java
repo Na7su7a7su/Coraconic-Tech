@@ -12,6 +12,12 @@ package aestastel.coraconic.common.block;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
+import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
+import aestastel.coraconic.common.block.mining.VoidExtractorFrameBlock;
+import aestastel.coraconic.common.block.mining.VoidExtractorModuleBlock;
+import aestastel.coraconic.common.block.mining.VoidExtractorPortBlock;
+import aestastel.coraconic.common.mining.voidextractor.VoidExtractorModuleType;
+import aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.TransferEmitterBlock;
 import aestastel.coraconic.common.block.transfer.TransferForwarderBlock;
@@ -919,6 +925,117 @@ public class ModBlocks {
           .noLootTable()
       )
   );
+
+  // 虚空提矿机四阶主核（4 个）
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_CORE_PRIMITIVE =
+    registerBlocks("void_extractor_core_primitive", () ->
+      new VoidExtractorCoreBlock(
+        VoidExtractorProfile.PRIMITIVE,
+        BlockBehaviour.Properties.of().strength(5.0F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_CORE_ENHANCED =
+    registerBlocks("void_extractor_core_enhanced", () ->
+      new VoidExtractorCoreBlock(
+        VoidExtractorProfile.ENHANCED,
+        BlockBehaviour.Properties.of().strength(5.5F, 12.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_CORE_ASCENDANT =
+    registerBlocks("void_extractor_core_ascendant", () ->
+      new VoidExtractorCoreBlock(
+        VoidExtractorProfile.ASCENDANT,
+        BlockBehaviour.Properties.of().strength(6.0F, 14.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_CORE_SUPERIOR =
+    registerBlocks("void_extractor_core_superior", () ->
+      new VoidExtractorCoreBlock(
+        VoidExtractorProfile.SUPERIOR,
+        BlockBehaviour.Properties.of().strength(7.0F, 16.0F).sound(SoundType.METAL)
+      )
+    );
+
+  // 虚空提矿机四阶结构框架（4 个）
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_FRAME_PRIMITIVE =
+    registerBlocks("void_extractor_frame_primitive", () ->
+      new VoidExtractorFrameBlock(
+        VoidExtractorProfile.PRIMITIVE,
+        BlockBehaviour.Properties.of().strength(4.0F, 8.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_FRAME_ENHANCED =
+    registerBlocks("void_extractor_frame_enhanced", () ->
+      new VoidExtractorFrameBlock(
+        VoidExtractorProfile.ENHANCED,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_FRAME_ASCENDANT =
+    registerBlocks("void_extractor_frame_ascendant", () ->
+      new VoidExtractorFrameBlock(
+        VoidExtractorProfile.ASCENDANT,
+        BlockBehaviour.Properties.of().strength(5.0F, 12.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_FRAME_SUPERIOR =
+    registerBlocks("void_extractor_frame_superior", () ->
+      new VoidExtractorFrameBlock(
+        VoidExtractorProfile.SUPERIOR,
+        BlockBehaviour.Properties.of().strength(6.0F, 14.0F).sound(SoundType.METAL)
+      )
+    );
+
+  // 虚空提矿机通用端口与功能模块（7 个，不分级）
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_ENERGY_PORT =
+    registerBlocks("void_extractor_energy_port", () ->
+      new VoidExtractorPortBlock(
+        VoidExtractorModuleType.ENERGY_PORT,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_ITEM_OUTPUT_PORT =
+    registerBlocks("void_extractor_item_output_port", () ->
+      new VoidExtractorPortBlock(
+        VoidExtractorModuleType.ITEM_PORT,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_SPEED_MODULE =
+    registerBlocks("void_extractor_speed_module", () ->
+      new VoidExtractorModuleBlock(
+        VoidExtractorModuleType.SPEED,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_EFFICIENCY_MODULE =
+    registerBlocks("void_extractor_efficiency_module", () ->
+      new VoidExtractorModuleBlock(
+        VoidExtractorModuleType.EFFICIENCY,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_FORTUNE_MODULE =
+    registerBlocks("void_extractor_fortune_module", () ->
+      new VoidExtractorModuleBlock(
+        VoidExtractorModuleType.FORTUNE,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_PRECISION_MODULE =
+    registerBlocks("void_extractor_precision_module", () ->
+      new VoidExtractorModuleBlock(
+        VoidExtractorModuleType.PRECISION,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> VOID_EXTRACTOR_BUFFER_MODULE =
+    registerBlocks("void_extractor_buffer_module", () ->
+      new VoidExtractorModuleBlock(
+        VoidExtractorModuleType.BUFFER,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
 
   /** {@return 指定类型、角色与等级的转运传递节点方块} */
   public static DeferredBlock<AbstractTransferNodeBlock> getTransferNode(
