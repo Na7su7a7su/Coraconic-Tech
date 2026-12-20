@@ -337,23 +337,28 @@ public class ModBlockStatesProvider extends BlockStateProvider {
 
       if (blockObject instanceof VoidExtractorCoreBlock coreBlock) {
         String tierId = coreBlock.getProfile().id();
-        ResourceLocation frameTex = modLoc("block/void_extractor_frame_" + tierId);
-        ResourceLocation frontIdle = modLoc("block/void_extractor_core_" + tierId + "_front");
-        ResourceLocation frontActive = modLoc(
-          "block/void_extractor_core_" + tierId + "_front_active"
-        );
+        String base = "block/void_extractor_core_" + tierId;
+        ResourceLocation frontIdle = modLoc(base + "_front");
+        ResourceLocation sideIdle = modLoc(base + "_side");
+        ResourceLocation topIdle = modLoc(base + "_top");
+        ResourceLocation bottomIdle = modLoc(base + "_bottom");
+        ResourceLocation frontActive = modLoc(base + "_front_active");
+        ResourceLocation sideActive = modLoc(base + "_side_active");
+        ResourceLocation topActive = modLoc(base + "_top_active");
+        ResourceLocation bottomActive = modLoc(base + "_bottom_active");
+        // cube(name, down, up, north, south, east, west)：仅绕 Y 轴旋转，底面发射透镜始终朝向 Direction.DOWN
         ModelFile idleModel = models()
-          .cube(path, frameTex, frameTex, frontIdle, frameTex, frameTex, frameTex)
+          .cube(path, bottomIdle, topIdle, frontIdle, sideIdle, sideIdle, sideIdle)
           .texture("particle", frontIdle);
         ModelFile activeModel = models()
           .cube(
             path + "_active",
-            frameTex,
-            frameTex,
+            bottomActive,
+            topActive,
             frontActive,
-            frameTex,
-            frameTex,
-            frameTex
+            sideActive,
+            sideActive,
+            sideActive
           )
           .texture("particle", frontActive);
         getVariantBuilder(blockObject).forAllStates(state -> {

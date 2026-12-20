@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "coraconic:block/void_extractor_energy_port"
+    "all": "coraconic:block/multiblock_energy_output_port"
   }
 }

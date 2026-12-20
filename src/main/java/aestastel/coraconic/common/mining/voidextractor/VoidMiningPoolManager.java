@@ -12,11 +12,14 @@ package aestastel.coraconic.common.mining.voidextractor;
 import aestastel.coraconic.CoraconicTech;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -27,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -66,6 +70,18 @@ public final class VoidMiningPoolManager
       CoraconicTech.MODID,
       "default_fallback"
     );
+
+  private static final Set<String> SKIP_JSON_KEYS = Set.of(
+    "target",
+    "predicate",
+    "can_replace",
+    "replace",
+    "whitelist",
+    "blacklist",
+    "replaceable",
+    "valid_blocks",
+    "discard_chance_on_air_exposure"
+  );
 
   private static final VoidMiningPoolManager INSTANCE =
     new VoidMiningPoolManager();
@@ -161,9 +177,17 @@ public final class VoidMiningPoolManager
         seenOres.add(entry.oreBlock());
       }
     }
+    int baseCount = combined.size();
 
-    // 动态扫描该维度所有群系中的 OreConfiguration，补齐所有可在此维度生成的 c:ores 矿物
+    // 动态扫描该维度所有群系中的矿石特征（兼容原版 OreConfiguration 与各类模组自定义特征，如 mekanism:ore）
+    int biomeCount = level
+      .getChunkSource()
+      .getGenerator()
+      .getBiomeSource()
+      .possibleBiomes()
+      .size();
     Set<Block> discovered = discoverWorldgenOres(level);
+    int autoAdded = 0;
     for (Block oreBlock : discovered) {
       ResourceLocation oreId = BuiltInRegistries.BLOCK.getKey(oreBlock);
       if (seenOres.contains(oreId)) {
@@ -180,8 +204,19 @@ public final class VoidMiningPoolManager
       if (autoEntry.isValidRuntimeEntry()) {
         combined.add(autoEntry);
         seenOres.add(oreId);
+        autoAdded++;
       }
     }
+
+    CoraconicTech.LOGGER.info(
+      "Resolved void mining pool for {}: {} entries ({} json, {} auto-discovered from {} worldgen ores across {} biomes)",
+      dimId,
+      combined.size(),
+      baseCount,
+      autoAdded,
+      discovered.size(),
+      biomeCount
+    );
 
     if (combined.isEmpty()) {
       VoidMiningPool fallback = this.jsonPools.get(FALLBACK_DIMENSION);
@@ -192,10 +227,21 @@ public final class VoidMiningPoolManager
   }
 
   /**
-   * 扫描指定维度全部可能群系的 PlacedFeature / OreConfiguration，收集所有带 c:ores 标签的矿石方块。
+   * 扫描指定维度全部可能群系的 PlacedFeature / ConfiguredFeature，
+   * 收集所有可在此维度生成的带 c:ores 标签的矿石方块。
+   *
+   * <p>除了原版 {@link OreConfiguration} 快速路径外，还会对模组自定义特征（如 {@code mekanism:ore}）
+   * 通过 {@link ConfiguredFeature#DIRECT_CODEC} 序列化为 JSON 后递归扫描输出方块 ID，
+   * 避免硬编码任何外部模组依赖。
    */
   public static Set<Block> discoverWorldgenOres(ServerLevel level) {
     Set<Block> ores = new LinkedHashSet<>();
+    Set<ConfiguredFeature<?, ?>> visitedFeatures =
+      Collections.newSetFromMap(new IdentityHashMap<>());
+    RegistryOps<JsonElement> registryOps = RegistryOps.create(
+      JsonOps.INSTANCE,
+      level.registryAccess()
+    );
     Set<Holder<Biome>> biomes = level
       .getChunkSource()
       .getGenerator()
@@ -217,7 +263,14 @@ public final class VoidMiningPoolManager
           placedHolder
             .value()
             .getFeatures()
-            .forEach(cf -> collectOreBlocksFromFeature(cf, ores));
+            .forEach(cf ->
+              collectOreBlocksFromFeature(
+                cf,
+                registryOps,
+                visitedFeatures,
+                ores
+              )
+            );
         }
       }
     }
@@ -226,14 +279,68 @@ public final class VoidMiningPoolManager
 
   private static void collectOreBlocksFromFeature(
     ConfiguredFeature<?, ?> feature,
+    RegistryOps<JsonElement> registryOps,
+    Set<ConfiguredFeature<?, ?>> visitedFeatures,
     Set<Block> out
   ) {
+    if (!visitedFeatures.add(feature)) {
+      return;
+    }
     if (feature.config() instanceof OreConfiguration oreConfig) {
       for (OreConfiguration.TargetBlockState target : oreConfig.targetStates) {
         if (target.state.is(Tags.Blocks.ORES)) {
           out.add(target.state.getBlock());
         }
       }
+      return;
+    }
+
+    // 通用兼容路径：通过 Codec 将自定义特征（例如 mekanism:ore）序列化为 JSON 并提取输出矿石
+    ConfiguredFeature.DIRECT_CODEC
+      .encodeStart(registryOps, feature)
+      .result()
+      .ifPresent(json -> collectOresFromJson(json, out));
+  }
+
+  /**
+   * 递归扫描特征配置 JSON 中的输出方块 ID，跳过替换目标/条件字段，
+   * 收集所有带 {@code c:ores} 标签的已注册矿石方块。
+   */
+  public static void collectOresFromJson(JsonElement element, Set<Block> out) {
+    if (element == null || element.isJsonNull()) {
+      return;
+    }
+    if (element.isJsonObject()) {
+      JsonObject obj = element.getAsJsonObject();
+      for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
+        String key = entry.getKey().toLowerCase(Locale.ROOT);
+        if (SKIP_JSON_KEYS.contains(key)) {
+          continue;
+        }
+        collectOresFromJson(entry.getValue(), out);
+      }
+      return;
+    }
+    if (element.isJsonArray()) {
+      JsonArray array = element.getAsJsonArray();
+      for (JsonElement child : array) {
+        collectOresFromJson(child, out);
+      }
+      return;
+    }
+    if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+      String raw = element.getAsString();
+      if (raw.isEmpty() || raw.charAt(0) == '#' || raw.indexOf(':') <= 0) {
+        return;
+      }
+      ResourceLocation id = ResourceLocation.tryParse(raw);
+      if (id == null) {
+        return;
+      }
+      BuiltInRegistries.BLOCK
+        .getOptional(id)
+        .filter(block -> block.defaultBlockState().is(Tags.Blocks.ORES))
+        .ifPresent(out::add);
     }
   }
 

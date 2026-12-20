@@ -12,9 +12,11 @@ package aestastel.coraconic.common.mining.voidextractor;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorFrameBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorModuleBlock;
-import aestastel.coraconic.common.block.mining.VoidExtractorPortBlock;
+import aestastel.coraconic.common.block.multiblock.MultiblockBlankPortBlock;
+import aestastel.coraconic.common.block.multiblock.MultiblockPortBlock;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern.PatternSlot;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern.SlotKind;
+import aestastel.coraconic.common.multiblock.MultiblockPortType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -150,15 +152,25 @@ public final class VoidExtractorValidator {
           }
         }
         case PORT_SLOT -> {
-          if (state.getBlock() instanceof VoidExtractorPortBlock portBlock) {
-            VoidExtractorModuleType portType = portBlock.getPortType();
-            counts.merge(portType, 1, Integer::sum);
-            if (portType == VoidExtractorModuleType.ENERGY_PORT) {
+          if (state.getBlock() instanceof MultiblockPortBlock portBlock) {
+            MultiblockPortType portType = portBlock.getPortType();
+            if (portType == MultiblockPortType.ENERGY_INPUT) {
+              counts.merge(VoidExtractorModuleType.ENERGY_PORT, 1, Integer::sum);
               energyPorts.add(worldPos.immutable());
-            } else if (portType == VoidExtractorModuleType.ITEM_PORT) {
+            } else if (portType == MultiblockPortType.ITEM_OUTPUT) {
+              counts.merge(VoidExtractorModuleType.ITEM_PORT, 1, Integer::sum);
               itemPorts.add(worldPos.immutable());
+            } else {
+              invalidCount++;
+              if (firstInvalid == null) {
+                firstInvalid = worldPos;
+                failureKey = "gui.coraconic.void_extractor.error.unsupported_port";
+              }
             }
-          } else if (!isCompatibleFrame(state, profile)) {
+          } else if (
+            !(state.getBlock() instanceof MultiblockBlankPortBlock) &&
+            !isCompatibleFrame(state, profile)
+          ) {
             invalidCount++;
             if (firstInvalid == null) {
               firstInvalid = worldPos;

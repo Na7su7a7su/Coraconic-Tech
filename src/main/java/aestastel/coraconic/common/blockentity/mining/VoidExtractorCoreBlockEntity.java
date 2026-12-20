@@ -10,7 +10,8 @@
 package aestastel.coraconic.common.blockentity.mining;
 
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
-import aestastel.coraconic.common.block.mining.VoidExtractorPortBlock;
+import aestastel.coraconic.common.block.multiblock.MultiblockPortBlock;
+import aestastel.coraconic.common.blockentity.multiblock.MultiblockPortBlockEntity;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
 import aestastel.coraconic.common.menu.VoidExtractorCoreMenu;
 import aestastel.coraconic.common.mining.active.MinerFilterMode;
@@ -22,6 +23,7 @@ import aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator.Mo
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator.ValidationResult;
 import aestastel.coraconic.common.mining.voidextractor.VoidMiningPool;
 import aestastel.coraconic.common.mining.voidextractor.VoidMiningPoolManager;
+import aestastel.coraconic.common.multiblock.MultiblockPortHost;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -67,7 +69,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class VoidExtractorCoreBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider
+  implements Container, MenuProvider, MultiblockPortHost
 {
 
   public static final int BASE_OUTPUT_SLOTS = 27;
@@ -144,14 +146,33 @@ public class VoidExtractorCoreBlockEntity
     this.structureDirty = true;
   }
 
+  private static final int MAX_NOTIFY_RADIUS = maxHalfRadius();
+  private static final int MAX_NOTIFY_TOP_Y = maxTopYOffset();
+
+  private static int maxHalfRadius() {
+    int max = 0;
+    for (VoidExtractorProfile p : VoidExtractorProfile.values()) {
+      max = Math.max(max, p.halfRadius());
+    }
+    return max;
+  }
+
+  private static int maxTopYOffset() {
+    int max = 0;
+    for (VoidExtractorProfile p : VoidExtractorProfile.values()) {
+      max = Math.max(max, p.topYOffset());
+    }
+    return max;
+  }
+
   /**
    * 当附近结构框架/模块/端口放置或破坏时通知可能覆盖该位置的虚空提矿机主核重检。
    */
   public static void notifyNearbyCores(Level level, BlockPos changedPos) {
     BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-    for (int dx = -4; dx <= 4; dx++) {
-      for (int dz = -4; dz <= 4; dz++) {
-        for (int dy = -4; dy <= 1; dy++) {
+    for (int dx = -MAX_NOTIFY_RADIUS; dx <= MAX_NOTIFY_RADIUS; dx++) {
+      for (int dz = -MAX_NOTIFY_RADIUS; dz <= MAX_NOTIFY_RADIUS; dz++) {
+        for (int dy = -MAX_NOTIFY_TOP_Y; dy <= 1; dy++) {
           cursor.set(
             changedPos.getX() + dx,
             changedPos.getY() + dy,
@@ -358,7 +379,7 @@ public class VoidExtractorCoreBlockEntity
       this.level != null &&
       this.level.isLoaded(portPos) &&
       this.level.getBlockEntity(portPos)
-        instanceof VoidExtractorPortBlockEntity port
+        instanceof MultiblockPortBlockEntity port
     ) {
       port.setMasterPos(this.worldPosition);
     }
@@ -369,7 +390,7 @@ public class VoidExtractorCoreBlockEntity
       this.level != null &&
       this.level.isLoaded(portPos) &&
       this.level.getBlockEntity(portPos)
-        instanceof VoidExtractorPortBlockEntity port &&
+        instanceof MultiblockPortBlockEntity port &&
       this.worldPosition.equals(port.getMasterPos())
     ) {
       port.setMasterPos(null);
@@ -591,7 +612,7 @@ public class VoidExtractorCoreBlockEntity
         Block neighborBlock = level.getBlockState(neighborPos).getBlock();
         if (
           neighborBlock instanceof VoidExtractorCoreBlock ||
-          neighborBlock instanceof VoidExtractorPortBlock
+          neighborBlock instanceof MultiblockPortBlock
         ) {
           continue;
         }
@@ -673,6 +694,16 @@ public class VoidExtractorCoreBlockEntity
   }
 
   // --- 配置访问器 ---
+
+  @Override
+  public @Nullable IEnergyStorage getPortEnergyInput() {
+    return this.portEnergyHandler;
+  }
+
+  @Override
+  public @Nullable IItemHandler getPortItemOutput() {
+    return this.portItemHandler;
+  }
 
   public IEnergyStorage getEnergyStorageForPort() {
     return this.portEnergyHandler;

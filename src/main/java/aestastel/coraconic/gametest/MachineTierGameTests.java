@@ -5154,10 +5154,10 @@ public final class MachineTierGameTests {
         case PORT_SLOT -> {
           Block chosen;
           if (placedEnergy < energyPortCount) {
-            chosen = ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get();
+            chosen = ModBlocks.MULTIBLOCK_ENERGY_INPUT_PORT.get();
             placedEnergy++;
           } else if (placedItem < itemPortCount) {
-            chosen = ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get();
+            chosen = ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get();
             placedItem++;
           } else {
             chosen = frameBlock;
@@ -5338,6 +5338,85 @@ public final class MachineTierGameTests {
       "Breaking a structure frame must unform core and revoke port capability"
     );
 
+    // 4. 验证通用多方块端口方向约束：虚空提矿机拒绝能量输出仓/物品输入仓，且未绑定端口不暴露能力
+    BlockPos wrongPortPos = corePos.offset(-2, -1, 0);
+    level.setBlock(
+      wrongPortPos,
+      ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get().defaultBlockState(),
+      3
+    );
+    var wrongPortRes = aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator
+      .validate(
+        level,
+        corePos,
+        aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.ENHANCED
+      );
+    helper.assertTrue(
+      !wrongPortRes.structureFormed() &&
+        "gui.coraconic.void_extractor.error.unsupported_port".equals(
+          wrongPortRes.failureReasonKey()
+        ) &&
+        level.getCapability(Capabilities.EnergyStorage.BLOCK, wrongPortPos, Direction.WEST) == null,
+      "Void Extractor must reject ENERGY_OUTPUT hatch and expose no capability while unbound"
+    );
+
+    // 验证无接口部件可合法填充多余端口空位且不暴露任何能力
+    buildVoidExtractor(
+      level,
+      corePos,
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.ENHANCED,
+      ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get(),
+      java.util.List.of(),
+      1,
+      1
+    );
+    BlockPos blankPortPos = corePos.offset(2, -1, 0);
+    level.setBlock(
+      blankPortPos,
+      ModBlocks.MULTIBLOCK_BLANK_PORT.get().defaultBlockState(),
+      3
+    );
+    var blankRes = aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator
+      .validate(
+        level,
+        corePos,
+        aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.ENHANCED
+      );
+    helper.assertTrue(
+      blankRes.structureFormed() &&
+        level.getCapability(Capabilities.EnergyStorage.BLOCK, blankPortPos, Direction.EAST) == null &&
+        level.getCapability(Capabilities.ItemHandler.BLOCK, blankPortPos, Direction.EAST) == null,
+      "Blank port must fill unused PORT_SLOT cleanly without exposing capabilities"
+    );
+
+    // 5. 验证卓越拱顶顶点（y=5）变动也能触发主核结构重检（notifyNearbyCores 高度范围覆盖）
+    buildVoidExtractor(
+      level,
+      corePos,
+      aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile.SUPERIOR,
+      ModBlocks.VOID_EXTRACTOR_FRAME_SUPERIOR.get(),
+      java.util.List.of(),
+      1,
+      1
+    );
+    var supCore = (aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity) level
+      .getBlockEntity(corePos);
+    supCore.revalidateStructure();
+    helper.assertTrue(
+      supCore.isStructureFormed(),
+      "Superior vaulted dome must form cleanly"
+    );
+    level.setBlock(
+      corePos.offset(0, 5, 0),
+      net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+      3
+    );
+    supCore.tick();
+    helper.assertTrue(
+      !supCore.isStructureFormed(),
+      "Breaking superior dome apex at y=5 must notify core and unform structure"
+    );
+
     helper.succeed();
   }
 
@@ -5378,6 +5457,23 @@ public final class MachineTierGameTests {
         supUnlocked.stream().anyMatch(e -> e.oreBlock().getPath().equals("deepslate_silver_ore")) &&
         primUnlocked.stream().noneMatch(e -> e.normalDrop().getPath().equals("diamond")),
       "Overworld pool must include all stone & deepslate ores while Primitive excludes high-tier ores"
+    );
+
+    // 验证通用 JSON 扫描器可解析非 OreConfiguration 的模组自定义矿石特征（例如 mekanism:ore 结构）并跳过 target 字段
+    var customOreJson = com.google.gson.JsonParser.parseString(
+      "{\"type\":\"mekanism:ore\",\"config\":{\"targets\":[" +
+        "{\"state\":{\"Name\":\"coraconic:tin_ore\"},\"target\":{\"predicate_type\":\"minecraft:block_match\",\"block\":\"minecraft:coal_ore\"}}," +
+        "{\"state\":{\"Name\":\"coraconic:deepslate_silver_ore\"},\"target\":{\"predicate_type\":\"minecraft:tag_match\",\"tag\":\"minecraft:deepslate_ore_replaceables\"}}" +
+        "]}}"
+    );
+    java.util.Set<Block> customOres = new java.util.LinkedHashSet<>();
+    aestastel.coraconic.common.mining.voidextractor.VoidMiningPoolManager
+      .collectOresFromJson(customOreJson, customOres);
+    helper.assertTrue(
+      customOres.contains(ModBlocks.TIN_ORE.get()) &&
+        customOres.contains(ModBlocks.DEEPSLATE_SILVER_ORE.get()) &&
+        !customOres.contains(net.minecraft.world.level.block.Blocks.COAL_ORE),
+      "JSON feature scanner must collect custom modded ore outputs and skip target predicates"
     );
 
     // 搭建强化提矿机（4 模块位）：1 精准 + 1 增产 + 1 提速 + 1 缓冲

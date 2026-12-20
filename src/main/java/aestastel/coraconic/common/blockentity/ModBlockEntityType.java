@@ -30,7 +30,7 @@ import aestastel.coraconic.common.block.SolarGeneratorBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
 import aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity;
-import aestastel.coraconic.common.blockentity.mining.VoidExtractorPortBlockEntity;
+import aestastel.coraconic.common.blockentity.multiblock.MultiblockPortBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferForwarderBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferRelayBlockEntity;
@@ -736,19 +736,21 @@ public class ModBlockEntityType {
 
   public static final DeferredHolder<
     BlockEntityType<?>,
-    BlockEntityType<VoidExtractorPortBlockEntity>
-  > VOID_EXTRACTOR_PORT_ENTITY = BLOCK_ENTITY_TYPES.register(
-    "void_extractor_port_entity",
+    BlockEntityType<MultiblockPortBlockEntity>
+  > MULTIBLOCK_PORT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "multiblock_port_entity",
     () ->
       BlockEntityType.Builder.of(
         (pos, state) ->
-          new VoidExtractorPortBlockEntity(
-            ModBlockEntityType.VOID_EXTRACTOR_PORT_ENTITY.get(),
+          new MultiblockPortBlockEntity(
+            ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
             pos,
             state
           ),
-        ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get(),
-        ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get()
+        ModBlocks.MULTIBLOCK_ENERGY_INPUT_PORT.get(),
+        ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get(),
+        ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get(),
+        ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get()
       ).build(null)
   );
 

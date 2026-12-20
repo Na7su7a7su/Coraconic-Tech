@@ -229,13 +229,13 @@ public record S2CVoidExtractorPoolSyncPayload(
       buf.readVarInt()
     );
     MinerFilterMode filterMode = buf.readEnum(MinerFilterMode.class);
-    int filterCount = Math.min(256, Math.max(0, buf.readVarInt()));
+    int filterCount = Math.min(4096, Math.max(0, buf.readVarInt()));
     List<ResourceLocation> filtered = new ArrayList<>(filterCount);
     for (int i = 0; i < filterCount; i++) {
       filtered.add(buf.readResourceLocation());
     }
     double passRate = buf.readDouble();
-    int poolCount = Math.min(256, Math.max(0, buf.readVarInt()));
+    int poolCount = Math.min(4096, Math.max(0, buf.readVarInt()));
     List<PoolEntryView> poolEntries = new ArrayList<>(poolCount);
     for (int i = 0; i < poolCount; i++) {
       poolEntries.add(

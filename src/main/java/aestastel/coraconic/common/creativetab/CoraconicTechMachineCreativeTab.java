@@ -99,8 +99,11 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_FRAME_ASCENDANT.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_FRAME_SUPERIOR.get());
-          output.accept(ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get());
-          output.accept(ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get());
+          output.accept(ModBlocks.MULTIBLOCK_ENERGY_INPUT_PORT.get());
+          output.accept(ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get());
+          output.accept(ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get());
+          output.accept(ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get());
+          output.accept(ModBlocks.MULTIBLOCK_BLANK_PORT.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_EFFICIENCY_MODULE.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get());

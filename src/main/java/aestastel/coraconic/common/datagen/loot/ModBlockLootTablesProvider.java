@@ -346,8 +346,11 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     dropSelf(ModBlocks.VOID_EXTRACTOR_FRAME_ENHANCED.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_FRAME_ASCENDANT.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_FRAME_SUPERIOR.get());
-    dropSelf(ModBlocks.VOID_EXTRACTOR_ENERGY_PORT.get());
-    dropSelf(ModBlocks.VOID_EXTRACTOR_ITEM_OUTPUT_PORT.get());
+    dropSelf(ModBlocks.MULTIBLOCK_ENERGY_INPUT_PORT.get());
+    dropSelf(ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get());
+    dropSelf(ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get());
+    dropSelf(ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get());
+    dropSelf(ModBlocks.MULTIBLOCK_BLANK_PORT.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_EFFICIENCY_MODULE.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get());

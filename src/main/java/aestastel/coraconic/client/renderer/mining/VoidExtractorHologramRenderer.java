@@ -12,11 +12,13 @@ package aestastel.coraconic.client.renderer.mining;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorModuleBlock;
-import aestastel.coraconic.common.block.mining.VoidExtractorPortBlock;
+import aestastel.coraconic.common.block.multiblock.MultiblockBlankPortBlock;
+import aestastel.coraconic.common.block.multiblock.MultiblockPortBlock;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern.PatternSlot;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator;
+import aestastel.coraconic.common.multiblock.MultiblockPortType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Iterator;
@@ -157,7 +159,10 @@ public final class VoidExtractorHologramRenderer {
           }
           case PORT_SLOT -> {
             if (
-              state.getBlock() instanceof VoidExtractorPortBlock ||
+              (state.getBlock() instanceof MultiblockPortBlock portBlock &&
+                (portBlock.getPortType() == MultiblockPortType.ENERGY_INPUT ||
+                  portBlock.getPortType() == MultiblockPortType.ITEM_OUTPUT)) ||
+              state.getBlock() instanceof MultiblockBlankPortBlock ||
               VoidExtractorValidator.isCompatibleFrame(state, entry.profile())
             ) {
               continue;

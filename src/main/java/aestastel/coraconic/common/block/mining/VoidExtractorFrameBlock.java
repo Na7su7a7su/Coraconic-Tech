@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 虚空提矿机四阶结构框架方块（零 BlockEntity）。
  *
- * <p>放置与破坏时向周围 9×6×9 范围内的虚空提矿机主核发送轻量化结构复检通知。
+ * <p>放置与破坏时向周围 9×7×9 范围内的虚空提矿机主核发送轻量化结构复检通知。
  */
 public class VoidExtractorFrameBlock extends Block {
 

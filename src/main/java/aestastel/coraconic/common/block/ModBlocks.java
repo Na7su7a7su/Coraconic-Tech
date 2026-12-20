@@ -15,9 +15,11 @@ import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorFrameBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorModuleBlock;
-import aestastel.coraconic.common.block.mining.VoidExtractorPortBlock;
+import aestastel.coraconic.common.block.multiblock.MultiblockBlankPortBlock;
+import aestastel.coraconic.common.block.multiblock.MultiblockPortBlock;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorModuleType;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile;
+import aestastel.coraconic.common.multiblock.MultiblockPortType;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.TransferEmitterBlock;
 import aestastel.coraconic.common.block.transfer.TransferForwarderBlock;
@@ -986,21 +988,43 @@ public class ModBlocks {
       )
     );
 
-  // 虚空提矿机通用端口与功能模块（7 个，不分级）
-  public static final DeferredBlock<Block> VOID_EXTRACTOR_ENERGY_PORT =
-    registerBlocks("void_extractor_energy_port", () ->
-      new VoidExtractorPortBlock(
-        VoidExtractorModuleType.ENERGY_PORT,
+  // 通用多方块结构端口（仓体，供所有多方块机器共用）
+  public static final DeferredBlock<Block> MULTIBLOCK_ENERGY_INPUT_PORT =
+    registerBlocks("multiblock_energy_input_port", () ->
+      new MultiblockPortBlock(
+        MultiblockPortType.ENERGY_INPUT,
         BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
       )
     );
-  public static final DeferredBlock<Block> VOID_EXTRACTOR_ITEM_OUTPUT_PORT =
-    registerBlocks("void_extractor_item_output_port", () ->
-      new VoidExtractorPortBlock(
-        VoidExtractorModuleType.ITEM_PORT,
+  public static final DeferredBlock<Block> MULTIBLOCK_ENERGY_OUTPUT_PORT =
+    registerBlocks("multiblock_energy_output_port", () ->
+      new MultiblockPortBlock(
+        MultiblockPortType.ENERGY_OUTPUT,
         BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
       )
     );
+  public static final DeferredBlock<Block> MULTIBLOCK_ITEM_INPUT_PORT =
+    registerBlocks("multiblock_item_input_port", () ->
+      new MultiblockPortBlock(
+        MultiblockPortType.ITEM_INPUT,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> MULTIBLOCK_ITEM_OUTPUT_PORT =
+    registerBlocks("multiblock_item_output_port", () ->
+      new MultiblockPortBlock(
+        MultiblockPortType.ITEM_OUTPUT,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> MULTIBLOCK_BLANK_PORT =
+    registerBlocks("multiblock_blank_port", () ->
+      new MultiblockBlankPortBlock(
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+
+  // 虚空提矿机通用功能模块（5 个，不分级）
   public static final DeferredBlock<Block> VOID_EXTRACTOR_SPEED_MODULE =
     registerBlocks("void_extractor_speed_module", () ->
       new VoidExtractorModuleBlock(

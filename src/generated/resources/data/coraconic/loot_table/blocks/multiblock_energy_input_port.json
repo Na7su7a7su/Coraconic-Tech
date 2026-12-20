@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "coraconic:void_extractor_item_output_port"
+          "name": "coraconic:multiblock_energy_input_port"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "coraconic:blocks/void_extractor_item_output_port"
+  "random_sequence": "coraconic:blocks/multiblock_energy_input_port"
 }

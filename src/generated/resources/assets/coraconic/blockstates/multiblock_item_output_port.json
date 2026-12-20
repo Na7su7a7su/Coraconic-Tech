@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "coraconic:block/multiblock_item_output_port"
+    }
+  }
+}

@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:block/cube",
   "textures": {
-    "down": "coraconic:block/void_extractor_frame_enhanced",
-    "east": "coraconic:block/void_extractor_frame_enhanced",
+    "down": "coraconic:block/void_extractor_core_enhanced_bottom_active",
+    "east": "coraconic:block/void_extractor_core_enhanced_side_active",
     "north": "coraconic:block/void_extractor_core_enhanced_front_active",
     "particle": "coraconic:block/void_extractor_core_enhanced_front_active",
-    "south": "coraconic:block/void_extractor_frame_enhanced",
-    "up": "coraconic:block/void_extractor_frame_enhanced",
-    "west": "coraconic:block/void_extractor_frame_enhanced"
+    "south": "coraconic:block/void_extractor_core_enhanced_side_active",
+    "up": "coraconic:block/void_extractor_core_enhanced_top_active",
+    "west": "coraconic:block/void_extractor_core_enhanced_side_active"
   }
 }

@@ -320,15 +320,15 @@ public final class ModCapabilities {
       ModBlocks.ACTIVE_MINER_PART.get()
     );
 
-    // 虚空提矿机端口能力转发（仅成型后对外暴露能量输入与物品提取）
+    // 通用多方块端口能力转发（仅成型后按端口类型对外暴露定向能量/物品能力）
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
-      ModBlockEntityType.VOID_EXTRACTOR_PORT_ENTITY.get(),
+      ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
       (port, side) -> port.getForwardedEnergy()
     );
     event.registerBlockEntity(
       Capabilities.ItemHandler.BLOCK,
-      ModBlockEntityType.VOID_EXTRACTOR_PORT_ENTITY.get(),
+      ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
       (port, side) -> port.getForwardedItems()
     );
 

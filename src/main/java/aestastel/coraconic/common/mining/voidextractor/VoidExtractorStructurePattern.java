@@ -20,12 +20,12 @@ import net.minecraft.core.BlockPos;
 /**
  * 虚空提矿机四阶多方块结构蓝图定义。
  *
- * <p>以主核所在坐标为局部原点 {@code (0, 0, 0)}：
+ * <p>以主核所在坐标为局部原点 {@code (0, 0, 0)}，上部采用极简四角斜拱肋穹顶造型：
  * <ul>
- *   <li>初始（3×3×3）：{@code R=1, y∈[-1,1]}，4 个模块位、2 个端口位；</li>
- *   <li>强化（5×4×5）：{@code R=2, y∈[-1,2]}，8 个模块位、4 个端口位；</li>
- *   <li>跃升（7×5×7）：{@code R=3, y∈[-1,3]}，16 个模块位、6 个端口位；</li>
- *   <li>卓越（9×6×9）：{@code R=4, y∈[-1,4]}，24 个模块位、8 个端口位。</li>
+ *   <li>初始（3×4×3）：{@code R=1, y∈[-1,2]}，4 个模块位、2 个端口位；</li>
+ *   <li>强化（5×5×5）：{@code R=2, y∈[-1,3]}，8 个模块位、4 个端口位；</li>
+ *   <li>跃升（7×6×7）：{@code R=3, y∈[-1,4]}，16 个模块位、6 个端口位；</li>
+ *   <li>卓越（9×7×9）：{@code R=4, y∈[-1,5]}，24 个模块位、8 个端口位。</li>
  * </ul>
  */
 public final class VoidExtractorStructurePattern {
@@ -57,7 +57,11 @@ public final class VoidExtractorStructurePattern {
 
   private static List<PatternSlot> buildPattern(VoidExtractorProfile profile) {
     int r = profile.halfRadius();
-    int topY = profile.topYOffset();
+    int wallTopY = switch (profile) {
+      case PRIMITIVE, ENHANCED -> 0;
+      case ASCENDANT -> 1;
+      case SUPERIOR -> 2;
+    };
     Map<BlockPos, SlotKind> map = new LinkedHashMap<>();
 
     // 主核与正下方虚空聚焦通道
@@ -73,20 +77,39 @@ public final class VoidExtractorStructurePattern {
       }
     }
 
-    // 2. 四角立柱（y = 0 .. topY - 1）
-    for (int y = 0; y < topY; y++) {
+    // 2. 四角立柱（竖直承重段 y = 0 .. wallTopY）
+    for (int y = 0; y <= wallTopY; y++) {
       map.put(new BlockPos(-r, y, -r), SlotKind.FRAME);
       map.put(new BlockPos(r, y, -r), SlotKind.FRAME);
       map.put(new BlockPos(-r, y, r), SlotKind.FRAME);
       map.put(new BlockPos(r, y, r), SlotKind.FRAME);
     }
 
-    // 3. 顶层冠架（y = topY）：外圈 + 十字承重梁
-    for (int x = -r; x <= r; x++) {
-      for (int z = -r; z <= r; z++) {
-        if (Math.abs(x) == r || Math.abs(z) == r || x == 0 || z == 0) {
-          map.put(new BlockPos(x, topY, z), SlotKind.FRAME);
-        }
+    // 3. 上部极简拱顶：从四角立柱 45° 斜向上内收汇合至穹顶顶点
+    switch (profile) {
+      case PRIMITIVE -> {
+        // y=1：去角十字肩拱；y=2：中心穹顶顶点（上部仅 3 个框架 + 2 个模块位）
+        putCardinalCross(map, 1, 1);
+        map.put(new BlockPos(0, 2, 0), SlotKind.FRAME);
+      }
+      case ENHANCED -> {
+        // y=1：四角斜拱（4）；y=2：中心十字拱（4）；y=3：中心顶点（1）（上部共 9 个框架）
+        putDiagonalCorners(map, 1, 1);
+        putCardinalCross(map, 1, 2);
+        map.put(new BlockPos(0, 3, 0), SlotKind.FRAME);
+      }
+      case ASCENDANT -> {
+        // y=2：四角斜拱（4）；y=3：四角斜拱（4）；y=4：中心顶点（1）（上部共 9 个框架）
+        putDiagonalCorners(map, 2, 2);
+        putDiagonalCorners(map, 1, 3);
+        map.put(new BlockPos(0, 4, 0), SlotKind.FRAME);
+      }
+      case SUPERIOR -> {
+        // y=3：四角斜拱（4）；y=4：四角斜拱（4）；y=5：四角斜拱（4）+ 中心顶点（1）（上部共 13 个框架）
+        putDiagonalCorners(map, 3, 3);
+        putDiagonalCorners(map, 2, 4);
+        putDiagonalCorners(map, 1, 5);
+        map.put(new BlockPos(0, 5, 0), SlotKind.FRAME);
       }
     }
 
@@ -171,5 +194,27 @@ public final class VoidExtractorStructurePattern {
       slots.add(new PatternSlot(entry.getKey(), entry.getValue()));
     }
     return Collections.unmodifiableList(slots);
+  }
+
+  private static void putCardinalCross(
+    Map<BlockPos, SlotKind> map,
+    int radius,
+    int y
+  ) {
+    map.put(new BlockPos(-radius, y, 0), SlotKind.FRAME);
+    map.put(new BlockPos(radius, y, 0), SlotKind.FRAME);
+    map.put(new BlockPos(0, y, -radius), SlotKind.FRAME);
+    map.put(new BlockPos(0, y, radius), SlotKind.FRAME);
+  }
+
+  private static void putDiagonalCorners(
+    Map<BlockPos, SlotKind> map,
+    int radius,
+    int y
+  ) {
+    map.put(new BlockPos(-radius, y, -radius), SlotKind.FRAME);
+    map.put(new BlockPos(radius, y, -radius), SlotKind.FRAME);
+    map.put(new BlockPos(-radius, y, radius), SlotKind.FRAME);
+    map.put(new BlockPos(radius, y, radius), SlotKind.FRAME);
   }
 }

@@ -7,12 +7,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-package aestastel.coraconic.common.block.mining;
+package aestastel.coraconic.common.block.multiblock;
 
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
-import aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity;
-import aestastel.coraconic.common.blockentity.mining.VoidExtractorPortBlockEntity;
-import aestastel.coraconic.common.mining.voidextractor.VoidExtractorModuleType;
+import aestastel.coraconic.common.blockentity.multiblock.MultiblockPortBlockEntity;
+import aestastel.coraconic.common.multiblock.MultiblockPortHost;
+import aestastel.coraconic.common.multiblock.MultiblockPortType;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -27,21 +27,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 虚空提矿机通用 I/O 端口方块（能量输入仓 / 物品输出仓，不分级）。
+ * 通用多方块结构 I/O 仓方块（能量输入/输出、物品输入/输出，可被所有实现
+ * {@link MultiblockPortHost} 的多方块结构共用）。
  */
-public class VoidExtractorPortBlock extends Block implements EntityBlock {
+public class MultiblockPortBlock extends Block implements EntityBlock {
 
-  private final VoidExtractorModuleType portType;
+  private final MultiblockPortType portType;
 
-  public VoidExtractorPortBlock(
-    VoidExtractorModuleType portType,
+  public MultiblockPortBlock(
+    MultiblockPortType portType,
     Properties properties
   ) {
     super(properties);
     this.portType = portType;
   }
 
-  public VoidExtractorModuleType getPortType() {
+  public MultiblockPortType getPortType() {
     return this.portType;
   }
 
@@ -54,15 +55,15 @@ public class VoidExtractorPortBlock extends Block implements EntityBlock {
   ) {
     tooltipComponents.add(
       Component.translatable(
-        "tooltip.coraconic.void_extractor.module." + this.portType.id()
+        "tooltip.coraconic.multiblock.port." + this.portType.id()
       ).withColor(0xFFFFFF)
     );
   }
 
   @Override
   public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-    return new VoidExtractorPortBlockEntity(
-      ModBlockEntityType.VOID_EXTRACTOR_PORT_ENTITY.get(),
+    return new MultiblockPortBlockEntity(
+      ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
       pos,
       state
     );
@@ -78,7 +79,7 @@ public class VoidExtractorPortBlock extends Block implements EntityBlock {
   ) {
     super.onPlace(state, level, pos, oldState, movedByPiston);
     if (!level.isClientSide && !state.is(oldState.getBlock())) {
-      VoidExtractorCoreBlockEntity.notifyNearbyCores(level, pos);
+      MultiblockPortBlockEntity.notifyNearbyHosts(level, pos);
     }
   }
 
@@ -92,19 +93,18 @@ public class VoidExtractorPortBlock extends Block implements EntityBlock {
   ) {
     if (!level.isClientSide && !state.is(newState.getBlock())) {
       if (
-        level.getBlockEntity(pos) instanceof VoidExtractorPortBlockEntity port
+        level.getBlockEntity(pos) instanceof MultiblockPortBlockEntity port
       ) {
         BlockPos masterPos = port.getMasterPos();
         if (
           masterPos != null &&
           level.isLoaded(masterPos) &&
-          level.getBlockEntity(masterPos)
-            instanceof VoidExtractorCoreBlockEntity core
+          level.getBlockEntity(masterPos) instanceof MultiblockPortHost host
         ) {
-          core.markStructureDirty();
+          host.markStructureDirty();
         }
       }
-      VoidExtractorCoreBlockEntity.notifyNearbyCores(level, pos);
+      MultiblockPortBlockEntity.notifyNearbyHosts(level, pos);
     }
     super.onRemove(state, level, pos, newState, movedByPiston);
   }
