@@ -41,7 +41,7 @@ public class SystemInstallerScreen
     );
 
   private static final int GUI_W = 176;
-  private static final int GUI_H = 200;
+  private static final int GUI_H = 224;
 
   private static final int BAR_X = 149;
   private static final int BAR_Y = 19;
@@ -201,17 +201,23 @@ public class SystemInstallerScreen
       );
     }
 
-    // 6 个增强镜像槽位动态高亮/锁态遮罩
+    // 12 个增强镜像槽位（2 行 × 6 列）动态高亮/锁态遮罩
     int unlocked = this.menu.getUnlockedAugmentSlots();
     EquipmentSuiteData suite = this.menu.getEquipmentSuiteData();
     int accent = suite != null ? (0xFF000000 | suite.coreTier().colorRgb()) : 0xFF555555;
     for (int i = 0; i < SuiteMaterialTier.MAX_AUGMENT_SLOTS; i++) {
+      int col = i % SystemInstallerMenu.AUGMENT_COLS;
+      int row = i / SystemInstallerMenu.AUGMENT_COLS;
       int sx =
         this.leftPos +
         SystemInstallerMenu.AUGMENT_START_X -
         1 +
-        i * SystemInstallerMenu.AUGMENT_STEP_X;
-      int sy = this.topPos + SystemInstallerMenu.AUGMENT_Y - 1;
+        col * SystemInstallerMenu.AUGMENT_STEP_X;
+      int sy =
+        this.topPos +
+        SystemInstallerMenu.AUGMENT_Y -
+        1 +
+        row * SystemInstallerMenu.AUGMENT_STEP_Y;
       if (i < unlocked) {
         graphics.fill(sx, sy, sx + 18, sy + 1, accent);
         graphics.fill(sx, sy + 17, sx + 18, sy + 18, accent);
@@ -249,7 +255,7 @@ public class SystemInstallerScreen
       this.font,
       augLabel,
       12,
-      65,
+      63,
       suite != null ? suite.coreTier().colorRgb() : 0x555555,
       suite != null
     );
@@ -263,7 +269,7 @@ public class SystemInstallerScreen
           SystemInstallerBlockEntity.STATUS_RETURN_FULL -> 0xB86000;
         default -> 0xB82020;
       };
-      graphics.drawString(this.font, statusComp, 12, 96, color, false);
+      graphics.drawString(this.font, statusComp, 12, 117, color, false);
     }
   }
 

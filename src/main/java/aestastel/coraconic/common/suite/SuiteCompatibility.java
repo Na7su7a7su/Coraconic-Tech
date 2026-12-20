@@ -89,16 +89,39 @@ public final class SuiteCompatibility {
       categories.add(SuiteTargetCategory.TOOL);
     }
 
-    boolean isArmorEquipable =
+    EquipmentSlot armorSlot = null;
+    if (item instanceof ArmorItem armorItem) {
+      armorSlot = armorItem.getEquipmentSlot();
+    } else if (
       item instanceof Equipable equipable &&
-      equipable.getEquipmentSlot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
+      equipable.getEquipmentSlot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR
+    ) {
+      armorSlot = equipable.getEquipmentSlot();
+    } else if (stack.is(ItemTags.HEAD_ARMOR)) {
+      armorSlot = EquipmentSlot.HEAD;
+    } else if (stack.is(ItemTags.CHEST_ARMOR)) {
+      armorSlot = EquipmentSlot.CHEST;
+    } else if (stack.is(ItemTags.LEG_ARMOR)) {
+      armorSlot = EquipmentSlot.LEGS;
+    } else if (stack.is(ItemTags.FOOT_ARMOR)) {
+      armorSlot = EquipmentSlot.FEET;
+    }
+
     if (
-      item instanceof ArmorItem ||
-      isArmorEquipable ||
+      armorSlot != null ||
       stack.is(Tags.Items.ARMORS) ||
       stack.is(ModItemTags.SUITE_ARMORS)
     ) {
       categories.add(SuiteTargetCategory.ARMOR);
+      if (armorSlot != null) {
+        switch (armorSlot) {
+          case HEAD -> categories.add(SuiteTargetCategory.HELMET);
+          case CHEST -> categories.add(SuiteTargetCategory.CHESTPLATE);
+          case LEGS -> categories.add(SuiteTargetCategory.LEGGINGS);
+          case FEET -> categories.add(SuiteTargetCategory.BOOTS);
+          default -> {}
+        }
+      }
     }
 
     return categories.isEmpty()

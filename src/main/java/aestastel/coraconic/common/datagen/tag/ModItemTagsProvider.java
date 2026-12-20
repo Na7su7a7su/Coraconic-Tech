@@ -367,5 +367,49 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.SUITE_TOOLS);
     tag(ModItemTags.SUITE_ARMORS);
     tag(ModItemTags.SUITE_INCOMPATIBLE);
+
+    // 套件增强模块分类标签：当前 5 类（15 个）模块均标识为工具/武器专属
+    tag(ModItemTags.SUITE_MODULES_WEAPON_TOOL)
+      .add(ModItems.DAMAGE_BOOST_MODULE_1.get())
+      .add(ModItems.DAMAGE_BOOST_MODULE_2.get())
+      .add(ModItems.DAMAGE_BOOST_MODULE_3.get())
+      .add(ModItems.DAMAGE_MULTIPLIER_MODULE_1.get())
+      .add(ModItems.DAMAGE_MULTIPLIER_MODULE_2.get())
+      .add(ModItems.DAMAGE_MULTIPLIER_MODULE_3.get())
+      .add(ModItems.MINING_SPEED_MODULE_1.get())
+      .add(ModItems.MINING_SPEED_MODULE_2.get())
+      .add(ModItems.MINING_SPEED_MODULE_3.get())
+      .add(ModItems.ATTACK_SPEED_BOOST_MODULE_1.get())
+      .add(ModItems.ATTACK_SPEED_BOOST_MODULE_2.get())
+      .add(ModItems.ATTACK_SPEED_BOOST_MODULE_3.get())
+      .add(ModItems.FORTUNE_LOOTING_MODULE_1.get())
+      .add(ModItems.FORTUNE_LOOTING_MODULE_2.get())
+      .add(ModItems.FORTUNE_LOOTING_MODULE_3.get());
+    tag(ModItemTags.SUITE_MODULES_ARMOR)
+      .add(ModItems.DAMAGE_REFLECTION_MODULE_1.get())
+      .add(ModItems.DAMAGE_REFLECTION_MODULE_2.get())
+      .add(ModItems.DAMAGE_REFLECTION_MODULE_3.get())
+      .add(ModItems.EFFECT_FILTER_MODULE_1.get())
+      .add(ModItems.EFFECT_FILTER_MODULE_2.get())
+      .add(ModItems.EFFECT_FILTER_MODULE_3.get())
+      .add(ModItems.HEALTH_BOOST_MODULE_1.get())
+      .add(ModItems.HEALTH_BOOST_MODULE_2.get())
+      .add(ModItems.HEALTH_BOOST_MODULE_3.get());
+    tag(ModItemTags.SUITE_MODULES_HELMET);
+    tag(ModItemTags.SUITE_MODULES_CHESTPLATE);
+    tag(ModItemTags.SUITE_MODULES_LEGGINGS);
+    tag(ModItemTags.SUITE_MODULES_BOOTS);
+    tag(ModItemTags.SUITE_MODULES_UNIVERSAL)
+      .add(ModItems.DURABILITY_MODULE_1.get())
+      .add(ModItems.DURABILITY_MODULE_2.get())
+      .add(ModItems.DURABILITY_MODULE_3.get());
+    tag(ModItemTags.SUITE_MODULES)
+      .addTag(ModItemTags.SUITE_MODULES_WEAPON_TOOL)
+      .addTag(ModItemTags.SUITE_MODULES_ARMOR)
+      .addTag(ModItemTags.SUITE_MODULES_HELMET)
+      .addTag(ModItemTags.SUITE_MODULES_CHESTPLATE)
+      .addTag(ModItemTags.SUITE_MODULES_LEGGINGS)
+      .addTag(ModItemTags.SUITE_MODULES_BOOTS)
+      .addTag(ModItemTags.SUITE_MODULES_UNIVERSAL);
   }
 }

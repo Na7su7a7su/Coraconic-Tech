@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#coraconic:suite_modules/weapon_tool",
+    "#coraconic:suite_modules/armor",
+    "#coraconic:suite_modules/helmet",
+    "#coraconic:suite_modules/chestplate",
+    "#coraconic:suite_modules/leggings",
+    "#coraconic:suite_modules/boots",
+    "#coraconic:suite_modules/universal"
+  ]
+}

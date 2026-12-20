@@ -15,10 +15,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -71,6 +75,36 @@ public interface SuiteAugment {
   default void onBreakBlock(
     BlockEvent.BreakEvent event,
     ItemStack tool,
+    InstalledAugmentEntry entry
+  ) {}
+
+  default void onBreakSpeed(
+    PlayerEvent.BreakSpeed event,
+    ItemStack tool,
+    InstalledAugmentEntry entry
+  ) {}
+
+  default void onGetEnchantmentLevel(
+    GetEnchantmentLevelEvent event,
+    ItemStack stack,
+    InstalledAugmentEntry entry
+  ) {}
+
+  /**
+   * 护甲受击反伤比例（0.0 表示无反伤；全身多件护甲会汇总后单次结算，避免被无敌帧吞掉）。
+   */
+  default float damageReflectionRatio(
+    ItemStack armorStack,
+    InstalledAugmentEntry entry
+  ) {
+    return 0.0F;
+  }
+
+  default void onArmorDamaged(
+    LivingDamageEvent.Post event,
+    LivingEntity victim,
+    ItemStack armorStack,
+    EquipmentSlot slot,
     InstalledAugmentEntry entry
   ) {}
 

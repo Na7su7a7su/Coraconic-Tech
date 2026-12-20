@@ -203,6 +203,30 @@ public class ModItemTags {
     "suite_incompatible"
   );
 
+  // 套件增强模块分类标签
+  public static final TagKey<Item> SUITE_MODULES = create("suite_modules");
+  public static final TagKey<Item> SUITE_MODULES_WEAPON_TOOL = create(
+    "suite_modules/weapon_tool"
+  );
+  public static final TagKey<Item> SUITE_MODULES_ARMOR = create(
+    "suite_modules/armor"
+  );
+  public static final TagKey<Item> SUITE_MODULES_HELMET = create(
+    "suite_modules/helmet"
+  );
+  public static final TagKey<Item> SUITE_MODULES_CHESTPLATE = create(
+    "suite_modules/chestplate"
+  );
+  public static final TagKey<Item> SUITE_MODULES_LEGGINGS = create(
+    "suite_modules/leggings"
+  );
+  public static final TagKey<Item> SUITE_MODULES_BOOTS = create(
+    "suite_modules/boots"
+  );
+  public static final TagKey<Item> SUITE_MODULES_UNIVERSAL = create(
+    "suite_modules/universal"
+  );
+
   private ModItemTags() {}
 
   private static TagKey<Item> commonTag(String path) {

@@ -17,10 +17,15 @@ import aestastel.coraconic.common.energy.EnergyRelativeFace;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
 import aestastel.coraconic.common.item.ModDataComponents;
 import aestastel.coraconic.common.item.suite.SuiteCoreKitItem;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.menu.SystemInstallerMenu;
 import aestastel.coraconic.common.suite.EquipmentSuiteData;
 import aestastel.coraconic.common.suite.SuiteCompatibility;
 import aestastel.coraconic.common.suite.SuiteMaterialTier;
+import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -47,7 +52,11 @@ import org.jetbrains.annotations.Nullable;
  */
 public class SystemInstallerBlockEntity
   extends BlockEntity
-  implements Container, MenuProvider, EnergyFaceConfigurable
+  implements
+    Container,
+    MenuProvider,
+    EnergyFaceConfigurable,
+    MachineUpgradeConfigurable
 {
 
   public static final int SLOT_EQUIPMENT = 0;
@@ -58,6 +67,12 @@ public class SystemInstallerBlockEntity
 
   public static final long ENERGY_CAPACITY = 640_000L;
   public static final long MAX_ENERGY_INPUT = 10_000L;
+  public static final EnumSet<MachineUpgradeType> SUPPORTED_UPGRADES =
+    EnumSet.of(
+      MachineUpgradeType.SPEED,
+      MachineUpgradeType.ENERGY_STORAGE,
+      MachineUpgradeType.ENERGY_CONSUMPTION
+    );
 
   public static final int STATUS_IDLE = 0;
   public static final int STATUS_INSTALLING = 1;
@@ -68,6 +83,7 @@ public class SystemInstallerBlockEntity
 
   private final ModEnergyStorage energyStorage;
   private final EnergyFaceModeHolder faceModes;
+  private final MachineUpgradeHolder upgradeHolder;
   private int progress = 0;
   private int maxProgress = 0;
   private int statusCode = STATUS_IDLE;
@@ -117,6 +133,15 @@ public class SystemInstallerBlockEntity
       this.energyStorage,
       this::setChanged
     );
+    this.upgradeHolder = new MachineUpgradeHolder(
+      SUPPORTED_UPGRADES,
+      this::onUpgradesChanged
+    );
+  }
+
+  private void onUpgradesChanged() {
+    this.energyStorage.setCapacity(getCapacity());
+    setChanged();
   }
 
   public void tick() {
@@ -157,14 +182,27 @@ public class SystemInstallerBlockEntity
       return;
     }
 
+    int effectiveTicks = MachineUpgradeTable.effectiveProcessTime(
+      targetTier.installTicks(),
+      this.upgradeHolder.getCount(MachineUpgradeType.SPEED)
+    );
+    long effectiveTotalEnergy = MachineUpgradeTable.effectiveEnergyCost(
+      targetTier.installEnergyTotal(),
+      this.upgradeHolder.getCount(MachineUpgradeType.ENERGY_CONSUMPTION)
+    );
+    long costPerTick = (effectiveTotalEnergy + effectiveTicks - 1L) /
+      effectiveTicks;
+    if (costPerTick < 1L) {
+      costPerTick = 1L;
+    }
+
     if (existing != null && !canAcceptReturn(existing.coreTier().kitItem())) {
-      this.maxProgress = targetTier.installTicks();
+      this.maxProgress = effectiveTicks;
       this.statusCode = STATUS_RETURN_FULL;
       return;
     }
 
-    this.maxProgress = targetTier.installTicks();
-    long costPerTick = targetTier.energyPerTick();
+    this.maxProgress = effectiveTicks;
     if (this.energyStorage.getEnergyStoredLong() < costPerTick) {
       this.statusCode = STATUS_NO_ENERGY;
       return;
@@ -207,7 +245,7 @@ public class SystemInstallerBlockEntity
     if (stack.isEmpty()) {
       return;
     }
-    long space = ENERGY_CAPACITY - this.energyStorage.getEnergyStoredLong();
+    long space = getCapacity() - this.energyStorage.getEnergyStoredLong();
     if (space <= 0L) {
       return;
     }
@@ -328,7 +366,20 @@ public class SystemInstallerBlockEntity
   }
 
   public long getCapacity() {
-    return ENERGY_CAPACITY;
+    return MachineUpgradeTable.effectiveEnergyCapacity(
+      ENERGY_CAPACITY,
+      this.upgradeHolder.getCount(MachineUpgradeType.ENERGY_STORAGE)
+    );
+  }
+
+  @Override
+  public MachineUpgradeHolder getUpgradeHolder() {
+    return this.upgradeHolder;
+  }
+
+  @Override
+  public java.util.Set<MachineUpgradeType> getSupportedUpgrades() {
+    return this.upgradeHolder.getSupportedTypes();
   }
 
   public IEnergyStorage getEnergyStorageForSide(@Nullable Direction side) {
@@ -472,6 +523,7 @@ public class SystemInstallerBlockEntity
     tag.putInt("Progress", this.progress);
     tag.putInt("MaxProgress", this.maxProgress);
     this.faceModes.save(tag);
+    this.upgradeHolder.save(tag, registries);
   }
 
   @Override
@@ -480,6 +532,8 @@ public class SystemInstallerBlockEntity
     HolderLookup.Provider registries
   ) {
     super.loadAdditional(tag, registries);
+    this.upgradeHolder.load(tag, registries);
+    this.energyStorage.setCapacity(getCapacity());
     if (tag.contains("Inventory")) {
       this.inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
     }

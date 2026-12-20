@@ -12,8 +12,11 @@ package aestastel.coraconic.common.menu;
 import aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity;
 import aestastel.coraconic.common.energy.EnergyFaceMode;
 import aestastel.coraconic.common.energy.EnergyRelativeFace;
+import aestastel.coraconic.common.item.MachineUpgradeItem;
 import aestastel.coraconic.common.item.ModDataComponents;
 import aestastel.coraconic.common.item.suite.SuiteCoreKitItem;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.suite.EquipmentSuiteData;
 import aestastel.coraconic.common.suite.InstalledAugmentEntry;
 import aestastel.coraconic.common.suite.SuiteAugment;
@@ -41,7 +44,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class SystemInstallerMenu
   extends AbstractContainerMenu
-  implements EnergyFaceMenu
+  implements EnergyFaceMenu, MachineUpgradeMenu
 {
 
   public static final int SLOT_EQUIPMENT_IDX = 0;
@@ -50,7 +53,7 @@ public class SystemInstallerMenu
   public static final int SLOT_DISCHARGE_IDX = 3;
   public static final int SLOT_AUGMENT_START = 4;
   public static final int SLOT_AUGMENT_END =
-    SLOT_AUGMENT_START + SuiteMaterialTier.MAX_AUGMENT_SLOTS; // 10 (exclusive)
+    SLOT_AUGMENT_START + SuiteMaterialTier.MAX_AUGMENT_SLOTS; // 16 (exclusive)
   public static final int MACHINE_SLOT_COUNT = SLOT_AUGMENT_END;
 
   public static final int EQUIP_X = 20;
@@ -61,12 +64,14 @@ public class SystemInstallerMenu
   public static final int RETURN_Y = 24;
   public static final int DISCHARGE_X = 148;
   public static final int DISCHARGE_Y = 78;
+  public static final int AUGMENT_COLS = 6;
   public static final int AUGMENT_START_X = 12;
   public static final int AUGMENT_STEP_X = 22;
-  public static final int AUGMENT_Y = 76;
+  public static final int AUGMENT_Y = 74;
+  public static final int AUGMENT_STEP_Y = 22;
   public static final int PLAYER_INV_X = 8;
-  public static final int PLAYER_INV_Y = 114;
-  public static final int HOTBAR_Y = 172;
+  public static final int PLAYER_INV_Y = 138;
+  public static final int HOTBAR_Y = 196;
 
   private static final int DATA_ENERGY_LOW = 0;
   private static final int DATA_ENERGY_HIGH = 1;
@@ -74,7 +79,10 @@ public class SystemInstallerMenu
   private static final int DATA_MAX_PROGRESS = 3;
   private static final int DATA_STATUS = 4;
   private static final int DATA_FACE_START = 5;
-  private static final int DATA_COUNT = DATA_FACE_START + FACE_MODE_COUNT;
+  private static final int DATA_UPGRADE_START =
+    DATA_FACE_START + FACE_MODE_COUNT;
+  private static final int DATA_COUNT =
+    DATA_UPGRADE_START + MachineUpgradeMenu.UPGRADE_DATA_COUNT;
 
   private final @Nullable SystemInstallerBlockEntity blockEntity;
   private final BlockPos blockPos;
@@ -82,6 +90,7 @@ public class SystemInstallerMenu
   private final Container container;
   private final ContainerData data;
   private final EnergyFaceMenuHelper faceMenuHelper;
+  private final MachineUpgradeMenuHelper upgradeMenuHelper;
 
   private int syncedEnergyLow;
   private int syncedEnergyHigh;
@@ -129,6 +138,7 @@ public class SystemInstallerMenu
       blockEntity,
       EnergyFaceMode.INPUT
     );
+    this.upgradeMenuHelper = new MachineUpgradeMenuHelper(blockEntity);
 
     if (blockEntity != null) {
       long initialEnergy = blockEntity.getEnergyStoredLong();
@@ -141,9 +151,16 @@ public class SystemInstallerMenu
       this.data = new ContainerData() {
         @Override
         public int get(int index) {
-          if (index >= DATA_FACE_START && index < DATA_COUNT) {
+          if (index >= DATA_FACE_START && index < DATA_UPGRADE_START) {
             return faceMenuHelper.getData(
               index - DATA_FACE_START,
+              clientSide,
+              blockEntity
+            );
+          }
+          if (index >= DATA_UPGRADE_START && index < DATA_COUNT) {
+            return upgradeMenuHelper.getData(
+              index - DATA_UPGRADE_START,
               clientSide,
               blockEntity
             );
@@ -170,8 +187,12 @@ public class SystemInstallerMenu
 
         @Override
         public void set(int index, int value) {
-          if (index >= DATA_FACE_START && index < DATA_COUNT) {
+          if (index >= DATA_FACE_START && index < DATA_UPGRADE_START) {
             faceMenuHelper.setData(index - DATA_FACE_START, value);
+            return;
+          }
+          if (index >= DATA_UPGRADE_START && index < DATA_COUNT) {
+            upgradeMenuHelper.setData(index - DATA_UPGRADE_START, value);
             return;
           }
           switch (index) {
@@ -267,14 +288,16 @@ public class SystemInstallerMenu
       }
     );
 
-    // 4..9: 6 个增强系统双向镜像槽位（零独立存储，直接读写装备组件）
+    // 4..15: 12 个增强系统双向镜像槽位（2 行 × 6 列，零独立存储，直接读写装备组件）
     for (int i = 0; i < SuiteMaterialTier.MAX_AUGMENT_SLOTS; i++) {
+      int col = i % AUGMENT_COLS;
+      int row = i / AUGMENT_COLS;
       addSlot(
         new AugmentMirrorSlot(
           this,
           i,
-          AUGMENT_START_X + i * AUGMENT_STEP_X,
-          AUGMENT_Y
+          AUGMENT_START_X + col * AUGMENT_STEP_X,
+          AUGMENT_Y + row * AUGMENT_STEP_Y
         )
       );
     }
@@ -299,6 +322,9 @@ public class SystemInstallerMenu
         new Slot(playerInventory, col, PLAYER_INV_X + col * 18, HOTBAR_Y)
       );
     }
+
+    // 悬浮插件窗口槽位（末尾追加，不影响既有槽位下标）
+    this.upgradeMenuHelper.addSlots(this::addSlot);
   }
 
   public BlockPos getBlockPos() {
@@ -330,7 +356,10 @@ public class SystemInstallerMenu
   }
 
   public long getCapacity() {
-    return SystemInstallerBlockEntity.ENERGY_CAPACITY;
+    return MachineUpgradeTable.effectiveEnergyCapacity(
+      SystemInstallerBlockEntity.ENERGY_CAPACITY,
+      getUpgradeCount(MachineUpgradeType.ENERGY_STORAGE)
+    );
   }
 
   public int getProgress() {
@@ -377,6 +406,44 @@ public class SystemInstallerMenu
   }
 
   @Override
+  public int getUpgradeCount(MachineUpgradeType type) {
+    return this.upgradeMenuHelper.getUpgradeCount(
+      this.data,
+      DATA_UPGRADE_START,
+      type
+    );
+  }
+
+  @Override
+  public boolean supportsUpgrade(MachineUpgradeType type) {
+    return this.upgradeMenuHelper.supportsUpgrade(
+      this.data,
+      DATA_UPGRADE_START,
+      type
+    );
+  }
+
+  @Override
+  public void setUpgradePopupVisible(boolean visible) {
+    this.upgradeMenuHelper.setPopupVisible(visible);
+  }
+
+  @Override
+  public void setUpgradePopupPosition(int panelRelX, int panelRelY) {
+    this.upgradeMenuHelper.setPopupPosition(this, panelRelX, panelRelY);
+  }
+
+  @Override
+  public Slot getUpgradeInstallSlot() {
+    return this.upgradeMenuHelper.getInstallSlot();
+  }
+
+  @Override
+  public Slot getUpgradeExtractSlot() {
+    return this.upgradeMenuHelper.getExtractSlot();
+  }
+
+  @Override
   public boolean clickMenuButton(Player player, int id) {
     if (
       this.faceMenuHelper.handleButtonClick(
@@ -385,6 +452,18 @@ public class SystemInstallerMenu
         this.blockEntity,
         this.blockPos,
         player.level().isClientSide,
+        this::broadcastChanges
+      )
+    ) {
+      return true;
+    }
+    if (
+      this.upgradeMenuHelper.handleExtractButtonClick(
+        player,
+        id,
+        this.blockEntity,
+        this.blockPos,
+        stillValid(player),
         this::broadcastChanges
       )
     ) {
@@ -408,7 +487,20 @@ public class SystemInstallerMenu
     ItemStack copy = stack.copy();
 
     int playerStart = MACHINE_SLOT_COUNT;
-    int playerEnd = this.slots.size();
+    int playerEnd = playerStart + 36;
+
+    if (index >= playerEnd) {
+      // 从插件悬浮槽移回玩家背包
+      if (!moveItemStackTo(stack, playerStart, playerEnd, true)) {
+        return ItemStack.EMPTY;
+      }
+      if (stack.isEmpty()) {
+        slot.set(ItemStack.EMPTY);
+      } else {
+        slot.setChanged();
+      }
+      return copy;
+    }
 
     if (index < MACHINE_SLOT_COUNT) {
       // 从机器或增强镜像槽移回玩家背包
@@ -448,7 +540,19 @@ public class SystemInstallerMenu
     }
 
     // 从玩家背包 Shift 点击：按物品类型精准路由
-    if (stack.getItem() instanceof SuiteCoreKitItem) {
+    if (
+      stack.getItem() instanceof MachineUpgradeItem &&
+      getUpgradeInstallSlot().isActive() &&
+      getUpgradeInstallSlot().mayPlace(stack)
+    ) {
+      int installIdx = this.slots.indexOf(getUpgradeInstallSlot());
+      if (
+        installIdx < 0 ||
+        !moveItemStackTo(stack, installIdx, installIdx + 1, false)
+      ) {
+        return ItemStack.EMPTY;
+      }
+    } else if (stack.getItem() instanceof SuiteCoreKitItem) {
       if (!moveItemStackTo(stack, SLOT_CORE_KIT_IDX, SLOT_CORE_KIT_IDX + 1, false)) {
         return ItemStack.EMPTY;
       }

@@ -1,0 +1,19 @@
+{
+  "values": [
+    "coraconic:damage_boost_module_1",
+    "coraconic:damage_boost_module_2",
+    "coraconic:damage_boost_module_3",
+    "coraconic:damage_multiplier_module_1",
+    "coraconic:damage_multiplier_module_2",
+    "coraconic:damage_multiplier_module_3",
+    "coraconic:mining_speed_module_1",
+    "coraconic:mining_speed_module_2",
+    "coraconic:mining_speed_module_3",
+    "coraconic:attack_speed_boost_module_1",
+    "coraconic:attack_speed_boost_module_2",
+    "coraconic:attack_speed_boost_module_3",
+    "coraconic:fortune_looting_module_1",
+    "coraconic:fortune_looting_module_2",
+    "coraconic:fortune_looting_module_3"
+  ]
+}

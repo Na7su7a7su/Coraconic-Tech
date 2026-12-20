@@ -10,10 +10,16 @@
 package aestastel.coraconic.common.suite;
 
 /**
- * 套件系统可适配的装备大类（单件装备可同时命中多个分类，例如斧）。
+ * 套件系统可适配的装备分类：
+ * 武器/工具（{@link #WEAPON} / {@link #TOOL}）、任意护甲（{@link #ARMOR}）
+ * 及四个细分护甲部位（{@link #HELMET} / {@link #CHESTPLATE} / {@link #LEGGINGS} / {@link #BOOTS}）。
  */
 public enum SuiteTargetCategory {
   WEAPON,
   TOOL,
-  ARMOR
+  ARMOR,
+  HELMET,
+  CHESTPLATE,
+  LEGGINGS,
+  BOOTS
 }

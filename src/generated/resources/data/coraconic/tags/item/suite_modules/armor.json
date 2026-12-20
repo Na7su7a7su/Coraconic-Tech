@@ -1,0 +1,13 @@
+{
+  "values": [
+    "coraconic:damage_reflection_module_1",
+    "coraconic:damage_reflection_module_2",
+    "coraconic:damage_reflection_module_3",
+    "coraconic:effect_filter_module_1",
+    "coraconic:effect_filter_module_2",
+    "coraconic:effect_filter_module_3",
+    "coraconic:health_boost_module_1",
+    "coraconic:health_boost_module_2",
+    "coraconic:health_boost_module_3"
+  ]
+}

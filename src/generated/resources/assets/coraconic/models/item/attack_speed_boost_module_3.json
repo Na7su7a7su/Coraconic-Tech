@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "coraconic:item/attack_speed_boost_module_3"
+  }
+}

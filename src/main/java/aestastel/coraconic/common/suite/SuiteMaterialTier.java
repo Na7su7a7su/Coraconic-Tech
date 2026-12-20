@@ -20,14 +20,14 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 
 /**
- * 套件主系统材料阶梯：核龙（2 槽）→ 腾龙（4 槽）→ 烬龙（6 槽）。
+ * 套件主系统材料阶梯：核龙（4 槽）→ 腾龙（8 槽）→ 烬龙（12 槽）。
  */
 public enum SuiteMaterialTier implements StringRepresentable {
-  CORACONIC("coraconic", 0, 2, 60, 12_000L, 200L, 0xECAA4D),
-  AVIRACONIC("aviraconic", 1, 4, 100, 50_000L, 500L, 0x54D2CA),
-  EMBERACONIC("emberaconic", 2, 6, 160, 160_000L, 1_000L, 0xE05C4F);
+  CORACONIC("coraconic", 0, 4, 60, 12_000L, 200L, 0xECAA4D),
+  AVIRACONIC("aviraconic", 1, 8, 100, 50_000L, 500L, 0x54D2CA),
+  EMBERACONIC("emberaconic", 2, 12, 160, 160_000L, 1_000L, 0xE05C4F);
 
-  public static final int MAX_AUGMENT_SLOTS = 6;
+  public static final int MAX_AUGMENT_SLOTS = 12;
 
   public static final Codec<SuiteMaterialTier> CODEC =
     StringRepresentable.fromEnum(SuiteMaterialTier::values);

@@ -12,7 +12,7 @@
 
 一个还在开发中的 Minecraft 1.21.1 / NeoForge 科技模组，包含基础材料、机器、发电、存储、无线转运和多方块采矿。
 
-- **当前版本**：`0.0.20a`（最近提交：`0.0.20a_B_261220_d`，2026-12-20）
+- **当前版本**：`0.0.20b`（最近提交：`0.0.20b_A_261221_A`，2026-12-21）
 - **环境**：Minecraft 1.21.1 / NeoForge 21.1.259+ / Java 21
 - **注意**：早期开发中，部分注册名、配方和数值还会调整，**不兼容旧存档**。
 
@@ -23,11 +23,12 @@
 - **机器与发电**：6 类多线加工机器（合金炉、共振晶化仪、熔炼冶金炉、器械组合仪、电路蚀刻仪、粉碎仪）和 3 类发电机（热力、太阳能、地磁），支持相对面 I/O 配置和升级插件。
 - **无线转运**：端子、中继子、无线发信子、远程转发子和绑定器，支持物品/流体/能量无线传输和跨维度转发。
 - **多方块采矿**：主动采矿机与虚空提矿机（含通用多方块输入/输出仓、无接口部件、全息预览和安装杆）。
-- **装备套件系统**：系统安装器与核龙/腾龙/烬龙主系统，可为原版及模组装备安装伤害提升、伤害倍增等增强模块。
+- **装备套件系统**：系统安装器（支持速度/储能/能耗插件）与核龙/腾龙/烬龙主系统（4/8/12 槽），提供伤害提升、伤害倍增、攻速、挖掘加速、时运抢夺、伤害反射、效果过滤、能效增长与生命提升等模块。
 - **兼容与本地化**：支持 JEI、AE2 与 Mekanism 部分兼容配方，内置中（简/繁）英语言。详细数值见 [VALUE_LIST.md](VALUE_LIST.md)。
 
 ### 近期记录
 
+- `0.0.20b_A_261221_A`：新增挖掘加速、攻击速度、时运抢夺、伤害反射（兼容 MekaSuit 等取消事件防具）、效果过滤、能效增长（含电动物品节能）与生命提升模块，槽位扩至 4/8/12，拆分护甲四部位标签与“核龙科技 升级系统”创造栏，并为系统安装器接入速度/储能/能耗插件。
 - `0.0.20a_B_261220_d`：更新系统安装器 GUI 贴图。
 - `0.0.20a_A_261220_c`：精简模组简介，实现装备套件系统与系统安装器，新增伤害提升（一/二/三型）和伤害倍增（一/二/三型）模块，兼容动态属性模组武器。
 - `0.0.19b_A_261220_b`：虚空提矿机改为极简拱顶并重绘主核/框架贴图，修复模组矿石（如 Mekanism）识别问题，抽离通用多方块仓体并新增无接口部件。
@@ -57,7 +58,7 @@
 
 A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, machines, generators, storage units, wireless transfer, and multiblock mining.
 
-- **Version**: `0.0.20a` (latest commit: `0.0.20a_B_261220_d`, 2026-12-20)
+- **Version**: `0.0.20b` (latest commit: `0.0.20b_A_261221_A`, 2026-12-21)
 - **Environment**: Minecraft 1.21.1 / NeoForge 21.1.259+ / Java 21
 - **Note**: Early development—IDs, recipes, and stats may change, and **older saves are not compatible**.
 
@@ -68,11 +69,12 @@ A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, m
 - **Machines & Generators**: Six multi-line processing machines and three generator types (heat, solar, geomagnetic) with relative-face I/O config and upgrade plugins.
 - **Wireless Transfer**: Terminals, relays, emitters, forwarders, and a linker for wireless item/fluid/energy transfer, including cross-dimension forwarding.
 - **Multiblock Mining**: Active Miner and Void Ore Extractor, with shared multiblock ports, a blank port filler, hologram preview, and an installation rod.
-- **Equipment Suite System**: System Installer and Coraconic/Aviraconic/Emberaconic cores supporting stackable augment modules such as Damage Boost and Damage Multiplier on vanilla and modded gear.
+- **Equipment Suite System**: System Installer (supporting speed/storage/efficiency plugins) and 4/8/12-slot Coraconic/Aviraconic/Emberaconic cores with Damage Boost, Damage Multiplier, Attack Speed, Mining Speed, Fortune & Looting, Damage Reflection, Effect Filter, Energy Efficiency, and Health Boost modules.
 - **Compatibility & Languages**: JEI integration, optional AE2 and Mekanism recipes, and English / Chinese (Simplified & Traditional) localizations. See [VALUE_LIST.md](VALUE_LIST.md) for stats.
 
 ### Recent Changes
 
+- `0.0.20b_A_261221_A`: Added Mining Speed, Attack Speed, Fortune & Looting, Damage Reflection (including MekaSuit-absorbed hits), Effect Filter, Energy Efficiency (durability + electric item savings), and Health Boost modules; expanded suite slots to 4/8/12, split armor-slot tags and creative tab, and added speed/storage/consumption plugin support to System Installer.
 - `0.0.20a_B_261220_d`: Refreshed the System Installer GUI texture.
 - `0.0.20a_A_261220_c`: Simplified mod descriptions, added the equipment suite system and System Installer, and added Damage Boost and Damage Multiplier modules (Mk.I–III) with dynamic-attribute weapon compatibility.
 - `0.0.19b_A_261220_b`: Simplified the Void Ore Extractor upper arch, redrew core/frame textures, fixed modded ore scanning (e.g. Mekanism), extracted shared multiblock ports, and added the blank port.

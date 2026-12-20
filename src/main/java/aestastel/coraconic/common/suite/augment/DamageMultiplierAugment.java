@@ -14,7 +14,6 @@ import aestastel.coraconic.common.suite.InstalledAugmentEntry;
 import aestastel.coraconic.common.suite.SuiteAugment;
 import aestastel.coraconic.common.suite.SuiteMaterialTier;
 import aestastel.coraconic.common.suite.SuiteTargetCategory;
-import java.util.Locale;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -48,32 +47,44 @@ public final class DamageMultiplierAugment implements SuiteAugment {
 
   public static final DamageMultiplierAugment MK1 = new DamageMultiplierAugment(
     1,
-    2.0D,
+    2,
+    new double[] { 1.19D, 1.41D, 1.68D, 2.0D },
+    new String[] { "1.19", "1.41", "1.68", "2" },
     SuiteMaterialTier.CORACONIC
   );
   public static final DamageMultiplierAugment MK2 = new DamageMultiplierAugment(
     2,
-    4.0D,
+    4,
+    new double[] { 1.41D, 2.0D, 2.83D, 4.0D },
+    new String[] { "1.41", "2", "2.83", "4" },
     SuiteMaterialTier.AVIRACONIC
   );
   public static final DamageMultiplierAugment MK3 = new DamageMultiplierAugment(
     3,
-    8.0D,
+    8,
+    new double[] { 1.68D, 2.83D, 4.76D, 8.0D },
+    new String[] { "1.68", "2.83", "4.76", "8" },
     SuiteMaterialTier.EMBERACONIC
   );
 
   private final int markIndex;
-  private final double maxMultiplier;
+  private final int maxMultiplierInt;
+  private final double[] multipliers;
+  private final String[] multiplierLabels;
   private final SuiteMaterialTier minCoreTier;
   private final ResourceLocation id;
 
   private DamageMultiplierAugment(
     int markIndex,
-    double maxMultiplier,
+    int maxMultiplierInt,
+    double[] multipliers,
+    String[] multiplierLabels,
     SuiteMaterialTier minCoreTier
   ) {
     this.markIndex = markIndex;
-    this.maxMultiplier = maxMultiplier;
+    this.maxMultiplierInt = maxMultiplierInt;
+    this.multipliers = multipliers;
+    this.multiplierLabels = multiplierLabels;
     this.minCoreTier = minCoreTier;
     this.id = ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
@@ -81,32 +92,37 @@ public final class DamageMultiplierAugment implements SuiteAugment {
     );
   }
 
+  private static int clampCount(int count) {
+    if (count < 1) {
+      return 1;
+    }
+    if (count > MAX_PER_SLOT) {
+      return MAX_PER_SLOT;
+    }
+    return count;
+  }
+
   public int markIndex() {
     return this.markIndex;
   }
 
   public double maxMultiplier() {
-    return this.maxMultiplier;
+    return this.multipliers[MAX_PER_SLOT - 1];
   }
 
   public int maxMultiplierInt() {
-    return (int) Math.round(this.maxMultiplier);
+    return this.maxMultiplierInt;
   }
 
   /**
-   * 指数曲线：M(n) = maxMultiplier^(n / 4)，n ∈ [1, 4]。
+   * 预计算指数倍率查表（n ∈ [1, 4]）。
    */
   public double multiplierForCount(int count) {
-    int clamped = Math.max(1, Math.min(count, MAX_PER_SLOT));
-    return Math.pow(this.maxMultiplier, clamped / (double) MAX_PER_SLOT);
+    return this.multipliers[clampCount(count) - 1];
   }
 
-  public static String formatMultiplier(double multiplier) {
-    double rounded = Math.rint(multiplier);
-    if (Math.abs(multiplier - rounded) < 1.0e-6D) {
-      return Long.toString((long) rounded);
-    }
-    return String.format(Locale.ROOT, "%.2f", multiplier);
+  public String multiplierLabelForCount(int count) {
+    return this.multiplierLabels[clampCount(count) - 1];
   }
 
   @Override
@@ -146,15 +162,14 @@ public final class DamageMultiplierAugment implements SuiteAugment {
 
   @Override
   public Component formatInstalledEntry(InstalledAugmentEntry entry) {
-    int count = Math.max(1, Math.min(entry.count(), MAX_PER_SLOT));
-    double mult = multiplierForCount(count);
+    int count = clampCount(entry.count());
     return Component.translatable(
       "tooltip.coraconic.suite.augment.damage_multiplier_entry",
       Component.translatable(
         "tooltip.coraconic.suite.augment.damage_boost.mark." + this.markIndex
       ),
       count,
-      formatMultiplier(mult)
+      this.multiplierLabels[count - 1]
     );
   }
 

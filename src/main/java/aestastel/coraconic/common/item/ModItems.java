@@ -11,13 +11,27 @@ package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.item.suite.AttackSpeedBoostModuleItem;
 import aestastel.coraconic.common.item.suite.DamageBoostModuleItem;
 import aestastel.coraconic.common.item.suite.DamageMultiplierModuleItem;
+import aestastel.coraconic.common.item.suite.DamageReflectionModuleItem;
+import aestastel.coraconic.common.item.suite.DurabilityModuleItem;
+import aestastel.coraconic.common.item.suite.EffectFilterModuleItem;
+import aestastel.coraconic.common.item.suite.FortuneLootingModuleItem;
+import aestastel.coraconic.common.item.suite.HealthBoostModuleItem;
+import aestastel.coraconic.common.item.suite.MiningSpeedModuleItem;
 import aestastel.coraconic.common.item.suite.SuiteCoreKitItem;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.suite.SuiteMaterialTier;
+import aestastel.coraconic.common.suite.augment.AttackSpeedBoostAugment;
 import aestastel.coraconic.common.suite.augment.DamageBoostAugment;
 import aestastel.coraconic.common.suite.augment.DamageMultiplierAugment;
+import aestastel.coraconic.common.suite.augment.DamageReflectionAugment;
+import aestastel.coraconic.common.suite.augment.DurabilityAugment;
+import aestastel.coraconic.common.suite.augment.EffectFilterAugment;
+import aestastel.coraconic.common.suite.augment.FortuneLootingAugment;
+import aestastel.coraconic.common.suite.augment.HealthBoostAugment;
+import aestastel.coraconic.common.suite.augment.MiningSpeedAugment;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.HoeItem;
@@ -654,6 +668,143 @@ public class ModItems {
     ITEMS.register("damage_multiplier_module_3", () ->
       new DamageMultiplierModuleItem(
         DamageMultiplierAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：挖掘加速模块 一/二/三型
+  public static final DeferredItem<MiningSpeedModuleItem> MINING_SPEED_MODULE_1 =
+    ITEMS.register("mining_speed_module_1", () ->
+      new MiningSpeedModuleItem(MiningSpeedAugment.MK1, new Item.Properties())
+    );
+  public static final DeferredItem<MiningSpeedModuleItem> MINING_SPEED_MODULE_2 =
+    ITEMS.register("mining_speed_module_2", () ->
+      new MiningSpeedModuleItem(MiningSpeedAugment.MK2, new Item.Properties())
+    );
+  public static final DeferredItem<MiningSpeedModuleItem> MINING_SPEED_MODULE_3 =
+    ITEMS.register("mining_speed_module_3", () ->
+      new MiningSpeedModuleItem(
+        MiningSpeedAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：攻击速度提升模块 一/二/三型
+  public static final DeferredItem<AttackSpeedBoostModuleItem> ATTACK_SPEED_BOOST_MODULE_1 =
+    ITEMS.register("attack_speed_boost_module_1", () ->
+      new AttackSpeedBoostModuleItem(
+        AttackSpeedBoostAugment.MK1,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<AttackSpeedBoostModuleItem> ATTACK_SPEED_BOOST_MODULE_2 =
+    ITEMS.register("attack_speed_boost_module_2", () ->
+      new AttackSpeedBoostModuleItem(
+        AttackSpeedBoostAugment.MK2,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<AttackSpeedBoostModuleItem> ATTACK_SPEED_BOOST_MODULE_3 =
+    ITEMS.register("attack_speed_boost_module_3", () ->
+      new AttackSpeedBoostModuleItem(
+        AttackSpeedBoostAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：时运抢夺模块 一/二/三型
+  public static final DeferredItem<FortuneLootingModuleItem> FORTUNE_LOOTING_MODULE_1 =
+    ITEMS.register("fortune_looting_module_1", () ->
+      new FortuneLootingModuleItem(
+        FortuneLootingAugment.MK1,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<FortuneLootingModuleItem> FORTUNE_LOOTING_MODULE_2 =
+    ITEMS.register("fortune_looting_module_2", () ->
+      new FortuneLootingModuleItem(
+        FortuneLootingAugment.MK2,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<FortuneLootingModuleItem> FORTUNE_LOOTING_MODULE_3 =
+    ITEMS.register("fortune_looting_module_3", () ->
+      new FortuneLootingModuleItem(
+        FortuneLootingAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：伤害反射模块 一/二/三型（护甲专属）
+  public static final DeferredItem<DamageReflectionModuleItem> DAMAGE_REFLECTION_MODULE_1 =
+    ITEMS.register("damage_reflection_module_1", () ->
+      new DamageReflectionModuleItem(
+        DamageReflectionAugment.MK1,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<DamageReflectionModuleItem> DAMAGE_REFLECTION_MODULE_2 =
+    ITEMS.register("damage_reflection_module_2", () ->
+      new DamageReflectionModuleItem(
+        DamageReflectionAugment.MK2,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<DamageReflectionModuleItem> DAMAGE_REFLECTION_MODULE_3 =
+    ITEMS.register("damage_reflection_module_3", () ->
+      new DamageReflectionModuleItem(
+        DamageReflectionAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：效果过滤模块 一/二/三型（护甲专属，单槽上限 1 个）
+  public static final DeferredItem<EffectFilterModuleItem> EFFECT_FILTER_MODULE_1 =
+    ITEMS.register("effect_filter_module_1", () ->
+      new EffectFilterModuleItem(EffectFilterAugment.MK1, new Item.Properties())
+    );
+  public static final DeferredItem<EffectFilterModuleItem> EFFECT_FILTER_MODULE_2 =
+    ITEMS.register("effect_filter_module_2", () ->
+      new EffectFilterModuleItem(EffectFilterAugment.MK2, new Item.Properties())
+    );
+  public static final DeferredItem<EffectFilterModuleItem> EFFECT_FILTER_MODULE_3 =
+    ITEMS.register("effect_filter_module_3", () ->
+      new EffectFilterModuleItem(
+        EffectFilterAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：耐久模块 一/二/三型（全装备通用，单槽上限 8 个）
+  public static final DeferredItem<DurabilityModuleItem> DURABILITY_MODULE_1 =
+    ITEMS.register("durability_module_1", () ->
+      new DurabilityModuleItem(DurabilityAugment.MK1, new Item.Properties())
+    );
+  public static final DeferredItem<DurabilityModuleItem> DURABILITY_MODULE_2 =
+    ITEMS.register("durability_module_2", () ->
+      new DurabilityModuleItem(DurabilityAugment.MK2, new Item.Properties())
+    );
+  public static final DeferredItem<DurabilityModuleItem> DURABILITY_MODULE_3 =
+    ITEMS.register("durability_module_3", () ->
+      new DurabilityModuleItem(
+        DurabilityAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：生命提升模块 一/二/三型（护甲专属，单槽上限 10 个）
+  public static final DeferredItem<HealthBoostModuleItem> HEALTH_BOOST_MODULE_1 =
+    ITEMS.register("health_boost_module_1", () ->
+      new HealthBoostModuleItem(HealthBoostAugment.MK1, new Item.Properties())
+    );
+  public static final DeferredItem<HealthBoostModuleItem> HEALTH_BOOST_MODULE_2 =
+    ITEMS.register("health_boost_module_2", () ->
+      new HealthBoostModuleItem(HealthBoostAugment.MK2, new Item.Properties())
+    );
+  public static final DeferredItem<HealthBoostModuleItem> HEALTH_BOOST_MODULE_3 =
+    ITEMS.register("health_boost_module_3", () ->
+      new HealthBoostModuleItem(
+        HealthBoostAugment.MK3,
         new Item.Properties().fireResistant()
       )
     );
