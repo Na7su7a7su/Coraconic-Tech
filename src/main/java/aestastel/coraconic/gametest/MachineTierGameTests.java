@@ -5690,4 +5690,890 @@ public final class MachineTierGameTests {
 
     helper.succeed();
   }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void suiteSystemPhase1CompatibilityAndComponentCodec(
+    GameTestHelper helper
+  ) {
+    var swordCats = aestastel.coraconic.common.suite.SuiteCompatibility.getCategories(
+      new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)
+    );
+    var pickCats = aestastel.coraconic.common.suite.SuiteCompatibility.getCategories(
+      new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE)
+    );
+    var axeCats = aestastel.coraconic.common.suite.SuiteCompatibility.getCategories(
+      new ItemStack(net.minecraft.world.item.Items.DIAMOND_AXE)
+    );
+    var chestCats = aestastel.coraconic.common.suite.SuiteCompatibility.getCategories(
+      new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE)
+    );
+    var modSwordCats = aestastel.coraconic.common.suite.SuiteCompatibility.getCategories(
+      new ItemStack(ModItems.CORACONIC_SWORD.get())
+    );
+    helper.assertTrue(
+      swordCats.contains(aestastel.coraconic.common.suite.SuiteTargetCategory.WEAPON) &&
+        pickCats.contains(aestastel.coraconic.common.suite.SuiteTargetCategory.TOOL) &&
+        axeCats.contains(aestastel.coraconic.common.suite.SuiteTargetCategory.WEAPON) &&
+        axeCats.contains(aestastel.coraconic.common.suite.SuiteTargetCategory.TOOL) &&
+        chestCats.contains(aestastel.coraconic.common.suite.SuiteTargetCategory.ARMOR) &&
+        modSwordCats.contains(aestastel.coraconic.common.suite.SuiteTargetCategory.WEAPON) &&
+        !aestastel.coraconic.common.suite.SuiteCompatibility.isCompatible(
+          new ItemStack(net.minecraft.world.item.Items.IRON_INGOT)
+        ),
+      "SuiteCompatibility must classify vanilla/mod weapons, tools, armor and reject stackables"
+    );
+
+    // 验证 EquipmentSuiteData 定长可空槽位 NBT 编解码往返与高阶升级保位
+    var augId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "test_codec_aug"
+    );
+    var original = aestastel.coraconic.common.suite.EquipmentSuiteData
+      .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.CORACONIC)
+      .withSlot(
+        1,
+        new aestastel.coraconic.common.suite.InstalledAugmentEntry(augId, true)
+      );
+    var encoded = aestastel.coraconic.common.suite.EquipmentSuiteData.CODEC
+      .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, original)
+      .getOrThrow();
+    var decoded = aestastel.coraconic.common.suite.EquipmentSuiteData.CODEC
+      .parse(net.minecraft.nbt.NbtOps.INSTANCE, encoded)
+      .getOrThrow();
+    var upgraded = decoded.upgradedTo(
+      aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+    );
+    helper.assertTrue(
+      decoded.maxSlots() == 2 &&
+        decoded.getSlot(0).isEmpty() &&
+        decoded.getSlot(1).isPresent() &&
+        decoded.getSlot(1).get().augmentId().equals(augId) &&
+        upgraded.maxSlots() == 6 &&
+        upgraded.getSlot(1).isPresent() &&
+        upgraded.getSlot(1).get().augmentId().equals(augId) &&
+        upgraded.getSlot(5).isEmpty(),
+      "EquipmentSuiteData must round-trip via NBT and preserve slot indices on upgrade"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void suiteSystemPhase2InstallerCoreUpgradeAndUninstall(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+    level.setBlock(pos, ModBlocks.SYSTEM_INSTALLER.get().defaultBlockState(), 3);
+    var installer = (aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity) level
+      .getBlockEntity(pos);
+
+    // 验证相对面能量输入与阻断切换
+    var capIn = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, Direction.UP);
+    helper.assertTrue(
+      capIn != null && capIn.receiveEnergy(10000, false) == 10000,
+      "SystemInstaller must accept FE on default INPUT face"
+    );
+    installer.setFaceMode(Direction.UP, EnergyFaceMode.BLOCKED);
+    var capBlocked = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, Direction.UP);
+    helper.assertTrue(
+      capBlocked == null || !capBlocked.canReceive(),
+      "BLOCKED face must reject FE"
+    );
+
+    // 1. 首次安装核龙主系统（60t, 12,000 FE）
+    installer.setEnergyStored(200_000L);
+    installer.setItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_EQUIPMENT,
+      new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE)
+    );
+    installer.setItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_CORE_KIT,
+      new ItemStack(ModItems.CORACONIC_SUITE_KIT.get(), 2)
+    );
+    for (int t = 0; t < 60; t++) {
+      installer.tick();
+    }
+    ItemStack eq = installer.getItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_EQUIPMENT
+    );
+    var suite1 = eq.get(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get()
+    );
+    helper.assertTrue(
+      suite1 != null &&
+        suite1.coreTier() == aestastel.coraconic.common.suite.SuiteMaterialTier.CORACONIC &&
+        installer.getEnergyStoredLong() == 188_000L &&
+        installer.getItem(
+          aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_CORE_KIT
+        ).getCount() == 1,
+      "Coraconic core install must spend 12,000 FE over 60 ticks and consume 1 kit"
+    );
+
+    // 2. 同阶拦截
+    installer.tick();
+    helper.assertTrue(
+      installer.getStatusCode() ==
+        aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.STATUS_SAME_OR_LOWER_TIER &&
+        installer.getProgress() == 0,
+      "Same or lower core kit must be blocked without starting progress"
+    );
+
+    // 3. 在 1 号增强槽写入占位增强，测试高阶覆盖升级与返还槽满暂停
+    var dummyAugId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "test_upgrade_preserve_aug"
+    );
+    eq.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suite1.withSlot(
+        1,
+        new aestastel.coraconic.common.suite.InstalledAugmentEntry(dummyAugId, true)
+      )
+    );
+    installer.setItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_CORE_KIT,
+      new ItemStack(ModItems.AVIRACONIC_SUITE_KIT.get(), 1)
+    );
+    installer.setItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_RETURN,
+      new ItemStack(ModItems.EMBERACONIC_SUITE_KIT.get(), 1)
+    );
+    installer.tick();
+    helper.assertTrue(
+      installer.getStatusCode() ==
+        aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.STATUS_RETURN_FULL &&
+        installer.getProgress() == 0,
+      "Full incompatible return slot must pause upgrade without consuming kit"
+    );
+
+    // 清空返还槽后完成核龙 -> 腾龙升级（100t, 50,000 FE）
+    installer.setItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_RETURN,
+      ItemStack.EMPTY
+    );
+    for (int t = 0; t < 100; t++) {
+      installer.tick();
+    }
+    var suite2 = eq.get(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get()
+    );
+    ItemStack returned = installer.getItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_RETURN
+    );
+    helper.assertTrue(
+      suite2 != null &&
+        suite2.coreTier() == aestastel.coraconic.common.suite.SuiteMaterialTier.AVIRACONIC &&
+        suite2.maxSlots() == 4 &&
+        suite2.getSlot(1).isPresent() &&
+        suite2.getSlot(1).get().augmentId().equals(dummyAugId) &&
+        returned.is(ModItems.CORACONIC_SUITE_KIT.get()) &&
+        returned.getCount() == 1,
+      "Upgrade must preserve installed augments, expand to 4 slots, and return old Coraconic kit"
+    );
+
+    // 4. 仍有增强系统时禁止直接卸载主系统
+    helper.assertTrue(
+      !installer.tryUninstallCore() &&
+        installer.getStatusCode() ==
+          aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.STATUS_UNINSTALL_BLOCKED_AUGMENTS,
+      "Uninstall must be blocked while augments are still installed"
+    );
+
+    // 5. 移除增强并清空返还槽后，成功无损卸载主系统并退还腾龙套件
+    eq.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suite2.withSlot(1, null)
+    );
+    installer.setItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_RETURN,
+      ItemStack.EMPTY
+    );
+    helper.assertTrue(
+      installer.tryUninstallCore() &&
+        eq.get(aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get()) == null &&
+        installer.getItem(
+          aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_RETURN
+        ).is(ModItems.AVIRACONIC_SUITE_KIT.get()),
+      "Uninstall must remove EQUIPMENT_SUITE component and return Aviraconic kit"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void suiteSystemPhase3MirrorSlotsValidationAndSafety(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+    level.setBlock(pos, ModBlocks.SYSTEM_INSTALLER.get().defaultBlockState(), 3);
+    var installer = (aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity) level
+      .getBlockEntity(pos);
+
+    var augAId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "test_mirror_aug_a"
+    );
+    var augBId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "test_mirror_aug_b"
+    );
+    aestastel.coraconic.common.suite.SuiteAugment augA =
+      new aestastel.coraconic.common.suite.SuiteAugment() {
+        @Override
+        public net.minecraft.resources.ResourceLocation id() {
+          return augAId;
+        }
+
+        @Override
+        public java.util.Set<aestastel.coraconic.common.suite.SuiteTargetCategory> supportedCategories() {
+          return java.util.Set.of(
+            aestastel.coraconic.common.suite.SuiteTargetCategory.TOOL
+          );
+        }
+
+        @Override
+        public aestastel.coraconic.common.suite.SuiteMaterialTier minCoreTier() {
+          return aestastel.coraconic.common.suite.SuiteMaterialTier.CORACONIC;
+        }
+
+        @Override
+        public String conflictGroup() {
+          return "test_conflict";
+        }
+      };
+    aestastel.coraconic.common.suite.SuiteAugment augB =
+      new aestastel.coraconic.common.suite.SuiteAugment() {
+        @Override
+        public net.minecraft.resources.ResourceLocation id() {
+          return augBId;
+        }
+
+        @Override
+        public java.util.Set<aestastel.coraconic.common.suite.SuiteTargetCategory> supportedCategories() {
+          return java.util.Set.of(
+            aestastel.coraconic.common.suite.SuiteTargetCategory.TOOL
+          );
+        }
+
+        @Override
+        public aestastel.coraconic.common.suite.SuiteMaterialTier minCoreTier() {
+          return aestastel.coraconic.common.suite.SuiteMaterialTier.AVIRACONIC;
+        }
+
+        @Override
+        public String conflictGroup() {
+          return "test_conflict";
+        }
+      };
+
+    aestastel.coraconic.common.suite.SuiteAugmentRegistry.register(
+      augA,
+      net.minecraft.world.item.Items.AMETHYST_SHARD
+    );
+    aestastel.coraconic.common.suite.SuiteAugmentRegistry.register(
+      augB,
+      net.minecraft.world.item.Items.ECHO_SHARD
+    );
+    try {
+      ItemStack pick = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+      pick.set(
+        aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+        aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+          aestastel.coraconic.common.suite.SuiteMaterialTier.CORACONIC
+        )
+      );
+      installer.setItem(
+        aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_EQUIPMENT,
+        pick
+      );
+
+      Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+      var menu = new aestastel.coraconic.common.menu.SystemInstallerMenu(
+        1,
+        player.getInventory(),
+        installer
+      );
+
+      var mirror0 = menu.slots.get(
+        aestastel.coraconic.common.menu.SystemInstallerMenu.SLOT_AUGMENT_START
+      );
+      var mirror1 = menu.slots.get(
+        aestastel.coraconic.common.menu.SystemInstallerMenu.SLOT_AUGMENT_START + 1
+      );
+      var mirror2 = menu.slots.get(
+        aestastel.coraconic.common.menu.SystemInstallerMenu.SLOT_AUGMENT_START + 2
+      );
+
+      ItemStack stackA = new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD);
+      ItemStack stackB = new ItemStack(net.minecraft.world.item.Items.ECHO_SHARD);
+
+      // 槽位 2 在核龙主系统下必须锁定；augB 需要腾龙等级必须被拒绝
+      helper.assertTrue(
+        mirror0.mayPlace(stackA) &&
+          !mirror2.mayPlace(stackA) &&
+          !mirror0.mayPlace(stackB),
+        "Mirror slots must enforce dynamic slot lock and minCoreTier"
+      );
+
+      // 写入镜像槽 0 后立即同步到装备组件，并拦截重复/互斥组
+      mirror0.set(stackA.copy());
+      helper.assertTrue(
+        mirror0.getItem().is(net.minecraft.world.item.Items.AMETHYST_SHARD) &&
+          !mirror1.mayPlace(stackA) &&
+          aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+            pick,
+            1,
+            stackA,
+            false
+          ) == aestastel.coraconic.common.suite.SuiteValidationResult.DUPLICATE_LIMIT,
+        "Mirror slot placement must mutate equipment component immediately and enforce duplicate limit"
+      );
+
+      // 升级到腾龙后解锁槽位 2，但同互斥组的 augB 仍被拦截
+      pick.set(
+        aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+        pick.get(aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get())
+          .upgradedTo(aestastel.coraconic.common.suite.SuiteMaterialTier.AVIRACONIC)
+      );
+      helper.assertTrue(
+        menu.getUnlockedAugmentSlots() == 4 &&
+          aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+            pick,
+            2,
+            stackB,
+            false
+          ) == aestastel.coraconic.common.suite.SuiteValidationResult.CONFLICT_GROUP,
+        "Aviraconic upgrade must unlock 4 mirror slots while enforcing conflictGroup"
+      );
+
+      // 取走装备后镜像槽立刻归空（无独立副本防刷物），放回装备后恢复显示，随后可正常取出增强
+      ItemStack removedPick = installer.removeItem(
+        aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_EQUIPMENT,
+        1
+      );
+      helper.assertTrue(
+        mirror0.getItem().isEmpty() && menu.getUnlockedAugmentSlots() == 0,
+        "Removing equipment must immediately clear mirror slots with zero duplication"
+      );
+      installer.setItem(
+        aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_EQUIPMENT,
+        removedPick
+      );
+      ItemStack extracted = mirror0.remove(1);
+      helper.assertTrue(
+        extracted.is(net.minecraft.world.item.Items.AMETHYST_SHARD) &&
+          mirror0.getItem().isEmpty() &&
+          !removedPick
+            .get(aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get())
+            .hasAnyAugment(),
+        "Extracting from mirror slot must return augment item and remove entry from equipment"
+      );
+    } finally {
+      aestastel.coraconic.common.suite.SuiteAugmentRegistry.unregister(augAId);
+      aestastel.coraconic.common.suite.SuiteAugmentRegistry.unregister(augBId);
+    }
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void suiteSystemDamageBoostModuleStackingAndAttribute(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+    level.setBlock(pos, ModBlocks.SYSTEM_INSTALLER.get().defaultBlockState(), 3);
+    var installer = (aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity) level
+      .getBlockEntity(pos);
+
+    ItemStack sword = new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+    sword.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.CORACONIC
+      )
+    );
+    ItemStack chest = new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE);
+    chest.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+      )
+    );
+
+    ItemStack mk1 = new ItemStack(ModItems.DAMAGE_BOOST_MODULE_1.get(), 16);
+    ItemStack mk2 = new ItemStack(ModItems.DAMAGE_BOOST_MODULE_2.get(), 16);
+    ItemStack mk3 = new ItemStack(ModItems.DAMAGE_BOOST_MODULE_3.get(), 16);
+
+    // 1. 等级与装备分类校验：核龙主系统仅能装一型；防具拒绝安装伤害提升模块
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        sword,
+        0,
+        mk1,
+        false
+      ).isOk() &&
+        aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+          sword,
+          0,
+          mk2,
+          false
+        ) == aestastel.coraconic.common.suite.SuiteValidationResult.TIER_TOO_LOW &&
+        aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+          chest,
+          0,
+          mk3,
+          false
+        ) == aestastel.coraconic.common.suite.SuiteValidationResult.CATEGORY_MISMATCH,
+      "Damage boost modules must enforce tier requirement and reject armor"
+    );
+
+    // 2. 升级到烬龙主系统后，通过镜像槽叠加安装 16 个三型模块，校验 +80 攻击伤害与互斥限制
+    sword.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+      )
+    );
+    installer.setItem(
+      aestastel.coraconic.common.blockentity.SystemInstallerBlockEntity.SLOT_EQUIPMENT,
+      sword
+    );
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+    var menu = new aestastel.coraconic.common.menu.SystemInstallerMenu(
+      2,
+      player.getInventory(),
+      installer
+    );
+    var mirror0 = menu.slots.get(
+      aestastel.coraconic.common.menu.SystemInstallerMenu.SLOT_AUGMENT_START
+    );
+    var mirror1 = menu.slots.get(
+      aestastel.coraconic.common.menu.SystemInstallerMenu.SLOT_AUGMENT_START + 1
+    );
+
+    mirror0.set(new ItemStack(ModItems.DAMAGE_BOOST_MODULE_3.get(), 16));
+    helper.assertTrue(
+      mirror0.getItem().is(ModItems.DAMAGE_BOOST_MODULE_3.get()) &&
+        mirror0.getItem().getCount() == 16 &&
+        !mirror0.mayPlace(new ItemStack(ModItems.DAMAGE_BOOST_MODULE_3.get(), 1)) &&
+        !mirror1.mayPlace(new ItemStack(ModItems.DAMAGE_BOOST_MODULE_1.get(), 1)),
+      "Mirror slot must cap at 16 and block installing another damage boost tier in another slot"
+    );
+
+    // 验证攻击伤害属性加成（16 × 5 = +80.0）
+    double baseSwordDmg = 0.0D;
+    double boostedSwordDmg = 0.0D;
+    ItemStack plainSword = new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+    for (var entry : plainSword.getAttributeModifiers().modifiers()) {
+      if (entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+        baseSwordDmg += entry.modifier().amount();
+      }
+    }
+    int swordAttackModCount = 0;
+    boolean usesBaseAttackId = false;
+    for (var entry : sword.getAttributeModifiers().modifiers()) {
+      if (entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+        boostedSwordDmg += entry.modifier().amount();
+        swordAttackModCount++;
+        if (entry.modifier().is(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)) {
+          usesBaseAttackId = true;
+        }
+      }
+    }
+    helper.assertTrue(
+      swordAttackModCount == 1 &&
+        usesBaseAttackId &&
+        Math.abs((boostedSwordDmg - baseSwordDmg) - 80.0D) < 0.001D,
+      "16x Damage Boost Mk.III must merge +80.0 into vanilla BASE_ATTACK_DAMAGE_ID (delta=" +
+        (boostedSwordDmg - baseSwordDmg) +
+        ")"
+    );
+
+    // 验证部分取出（取 6 个剩 10 个，对应 +50.0）
+    ItemStack partial = mirror0.remove(6);
+    double partialDmg = 0.0D;
+    for (var entry : sword.getAttributeModifiers().modifiers()) {
+      if (entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+        partialDmg += entry.modifier().amount();
+      }
+    }
+    helper.assertTrue(
+      partial.getCount() == 6 &&
+        mirror0.getItem().getCount() == 10 &&
+        Math.abs((partialDmg - baseSwordDmg) - 50.0D) < 0.001D,
+      "Removing 6 modules must leave 10 modules and +50.0 attack damage"
+    );
+
+    // 验证工具（钻石镐）同样支持安装一型模块（16 × 2 = +32.0）
+    ItemStack pick = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+    pick.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.CORACONIC)
+        .withSlot(
+          0,
+          new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+            aestastel.coraconic.common.suite.augment.DamageBoostAugment.MK1.id(),
+            16,
+            true
+          )
+        )
+    );
+    double plainPickDmg = 0.0D;
+    double boostedPickDmg = 0.0D;
+    for (var entry : new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE)
+      .getAttributeModifiers()
+      .modifiers()) {
+      if (entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+        plainPickDmg += entry.modifier().amount();
+      }
+    }
+    for (var entry : pick.getAttributeModifiers().modifiers()) {
+      if (entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+        boostedPickDmg += entry.modifier().amount();
+      }
+    }
+    helper.assertTrue(
+      Math.abs((boostedPickDmg - plainPickDmg) - 32.0D) < 0.001D,
+      "16x Damage Boost Mk.I on pickaxe must add +32.0 attack damage"
+    );
+
+    // 验证动态替换 BASE_ATTACK_DAMAGE_ID 的模组武器（模拟 Mekanism 原子分解机在 NORMAL 优先级调用 replaceModifier）不会被覆盖
+    java.util.function.Consumer<net.neoforged.neoforge.event.ItemAttributeModifierEvent> dynamicWeaponListener =
+      ev -> {
+        if (ev.getItemStack() == sword) {
+          ev.replaceModifier(
+            net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+            new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+              net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID,
+              20.0D,
+              net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE
+            ),
+            net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND
+          );
+        }
+      };
+    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+      net.neoforged.bus.api.EventPriority.NORMAL,
+      dynamicWeaponListener
+    );
+    double dynamicCombinedDmg = 0.0D;
+    try {
+      for (var entry : sword.getAttributeModifiers().modifiers()) {
+        if (
+          entry
+            .attribute()
+            .equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) &&
+          entry
+            .modifier()
+            .is(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)
+        ) {
+          dynamicCombinedDmg += entry.modifier().amount();
+        }
+      }
+    } finally {
+      net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(
+        dynamicWeaponListener
+      );
+    }
+    helper.assertTrue(
+      Math.abs(dynamicCombinedDmg - 70.0D) < 0.001D,
+      "LOWEST-priority suite augment must stack on top of NORMAL-priority dynamic replaceModifier (expected=70.0, actual=" +
+        dynamicCombinedDmg +
+        ")"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 伤害倍增模块（一/二/三型）：验证指数曲线（上限 2×/4×/8×，最多 4 个）、
+   * 与伤害提升模块共存且跨槽位顺序无关的“先加后乘”、绿色攻击力精确翻倍、互斥与动态武器兼容。
+   */
+  @GameTest(template = "empty")
+  public static void suiteSystemDamageMultiplierModuleExponentialAndOrder(
+    GameTestHelper helper
+  ) {
+    // 1. 验证指数曲线数值
+    helper.assertTrue(
+      Math.abs(
+        aestastel.coraconic.common.suite.augment.DamageMultiplierAugment.MK1.multiplierForCount(
+          1
+        ) -
+          Math.pow(2.0D, 0.25D)
+      ) <
+        1.0e-6D &&
+        Math.abs(
+          aestastel.coraconic.common.suite.augment.DamageMultiplierAugment.MK1.multiplierForCount(
+            4
+          ) -
+            2.0D
+        ) <
+          1.0e-6D &&
+        Math.abs(
+          aestastel.coraconic.common.suite.augment.DamageMultiplierAugment.MK2.multiplierForCount(
+            2
+          ) -
+            2.0D
+        ) <
+          1.0e-6D &&
+        Math.abs(
+          aestastel.coraconic.common.suite.augment.DamageMultiplierAugment.MK2.multiplierForCount(
+            4
+          ) -
+            4.0D
+        ) <
+          1.0e-6D &&
+        Math.abs(
+          aestastel.coraconic.common.suite.augment.DamageMultiplierAugment.MK3.multiplierForCount(
+            3
+          ) -
+            Math.pow(8.0D, 0.75D)
+        ) <
+          1.0e-6D &&
+        Math.abs(
+          aestastel.coraconic.common.suite.augment.DamageMultiplierAugment.MK3.multiplierForCount(
+            4
+          ) -
+            8.0D
+        ) <
+          1.0e-6D,
+      "Damage Multiplier exponential curve must match maxMultiplier^(n/4) for Mk.I/II/III"
+    );
+
+    // 2. 验证最大堆叠为 4、阶级门槛、盔甲拒绝与三型号互斥
+    ItemStack mk1 = new ItemStack(ModItems.DAMAGE_MULTIPLIER_MODULE_1.get(), 4);
+    ItemStack mk2 = new ItemStack(ModItems.DAMAGE_MULTIPLIER_MODULE_2.get(), 4);
+    ItemStack mk3 = new ItemStack(ModItems.DAMAGE_MULTIPLIER_MODULE_3.get(), 4);
+    helper.assertTrue(
+      mk1.getMaxStackSize() == 4 &&
+        mk2.getMaxStackSize() == 4 &&
+        mk3.getMaxStackSize() == 4,
+      "Damage Multiplier modules must cap stack size at 4"
+    );
+
+    ItemStack armor = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_CHESTPLATE
+    );
+    armor.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+      )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        armor,
+        0,
+        mk1,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.CATEGORY_MISMATCH,
+      "Damage Multiplier module must be rejected on armor"
+    );
+
+    ItemStack coraconicSword = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_SWORD
+    );
+    coraconicSword.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.CORACONIC
+      )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        coraconicSword,
+        0,
+        mk2,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.TIER_TOO_LOW,
+      "Damage Multiplier Mk.II must require Aviraconic core"
+    );
+
+    // 3. 验证钻石剑（面板 7 = 1 + 6）装满三型 4 个（×8）→ 面板精准翻倍至 56（BASE_ATTACK_DAMAGE_ID = 55.0）
+    ItemStack sword = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_SWORD
+    );
+    var multEntry4 = new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+      aestastel.coraconic.common.suite.augment.DamageMultiplierAugment.MK3.id(),
+      4,
+      true
+    );
+    var boostEntry16 = new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+      aestastel.coraconic.common.suite.augment.DamageBoostAugment.MK3.id(),
+      16,
+      true
+    );
+    sword.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC)
+        .withSlot(0, multEntry4)
+    );
+
+    // 同组互斥校验：已装三型时槽位 1 不允许再装一型倍增
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        sword,
+        1,
+        mk1,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.CONFLICT_GROUP,
+      "Damage Multiplier Mk.I/II/III must be mutually exclusive on the same weapon"
+    );
+    // 但允许与伤害提升模块共存
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        sword,
+        1,
+        new ItemStack(ModItems.DAMAGE_BOOST_MODULE_3.get(), 16),
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.OK,
+      "Damage Multiplier must coexist with Damage Boost in a separate slot"
+    );
+
+    double onlyMultBase = 0.0D;
+    int onlyMultCount = 0;
+    for (var entry : sword.getAttributeModifiers().modifiers()) {
+      if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE
+          )
+      ) {
+        onlyMultBase += entry.modifier().amount();
+        onlyMultCount++;
+      }
+    }
+    helper.assertTrue(
+      onlyMultCount == 1 && Math.abs(onlyMultBase - 55.0D) < 0.001D,
+      "Diamond sword (7) x 8 must yield BASE_ATTACK_DAMAGE_ID=55.0 (displayed 56), actual=" +
+        onlyMultBase
+    );
+
+    // 4. 验证先加后乘且与槽位顺序无关：(7 + 80) × 8 = 696 → BASE_ATTACK_DAMAGE_ID = 695.0
+    // 顺序 A：槽 0 固定提升，槽 1 倍增
+    sword.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC)
+        .withSlot(0, boostEntry16)
+        .withSlot(1, multEntry4)
+    );
+    double orderABase = 0.0D;
+    for (var entry : sword.getAttributeModifiers().modifiers()) {
+      if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE
+          )
+      ) {
+        orderABase += entry.modifier().amount();
+      }
+    }
+
+    // 顺序 B：槽 0 倍增，槽 1 固定提升
+    sword.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC)
+        .withSlot(0, multEntry4)
+        .withSlot(1, boostEntry16)
+    );
+    double orderBBase = 0.0D;
+    for (var entry : sword.getAttributeModifiers().modifiers()) {
+      if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE
+          )
+      ) {
+        orderBBase += entry.modifier().amount();
+      }
+    }
+    helper.assertTrue(
+      Math.abs(orderABase - 695.0D) < 0.001D &&
+        Math.abs(orderBBase - 695.0D) < 0.001D,
+      "Add-then-multiply must produce 695.0 (displayed 696) regardless of slot order (A=" +
+        orderABase +
+        ", B=" +
+        orderBBase +
+        ")"
+    );
+
+    // 5. 验证动态武器（NORMAL 优先级 replaceModifier 20.0 → 面板 21，+80 → 101，×8 → 808 → BASE=807.0）
+    java.util.function.Consumer<net.neoforged.neoforge.event.ItemAttributeModifierEvent> dynamicWeaponListener =
+      ev -> {
+        if (ev.getItemStack() == sword) {
+          ev.replaceModifier(
+            net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+            new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+              net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID,
+              20.0D,
+              net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE
+            ),
+            net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND
+          );
+        }
+      };
+    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+      net.neoforged.bus.api.EventPriority.NORMAL,
+      dynamicWeaponListener
+    );
+    double dynamicCombinedBase = 0.0D;
+    try {
+      for (var entry : sword.getAttributeModifiers().modifiers()) {
+        if (
+          entry
+            .attribute()
+            .equals(
+              net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE
+            ) &&
+          entry
+            .modifier()
+            .is(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)
+        ) {
+          dynamicCombinedBase += entry.modifier().amount();
+        }
+      }
+    } finally {
+      net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(
+        dynamicWeaponListener
+      );
+    }
+    helper.assertTrue(
+      Math.abs(dynamicCombinedBase - 807.0D) < 0.001D,
+      "Dynamic weapon (21) + 80 then x8 must yield BASE_ATTACK_DAMAGE_ID=807.0 (actual=" +
+        dynamicCombinedBase +
+        ")"
+    );
+
+    helper.succeed();
+  }
 }

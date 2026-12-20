@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/system_installer_bottom",
+    "east": "coraconic:block/system_installer_side",
+    "north": "coraconic:block/system_installer_front",
+    "particle": "coraconic:block/system_installer_front",
+    "south": "coraconic:block/system_installer_side",
+    "up": "coraconic:block/system_installer_top",
+    "west": "coraconic:block/system_installer_side"
+  }
+}

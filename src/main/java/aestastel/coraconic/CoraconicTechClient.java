@@ -26,6 +26,7 @@ import aestastel.coraconic.client.screen.machine.InstrumentAssemblingMachineScre
 import aestastel.coraconic.client.screen.machine.MultiLineProcessingMachineScreen;
 import aestastel.coraconic.client.screen.machine.ResonanceCrystallizingMachineScreen;
 import aestastel.coraconic.client.screen.machine.SmeltingMetallurgyMachineScreen;
+import aestastel.coraconic.client.screen.machine.SystemInstallerScreen;
 import aestastel.coraconic.client.screen.storage.EnergyStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.FluidStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.ItemStorageUnitScreen;
@@ -291,6 +292,10 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.VOID_EXTRACTOR_CORE.get(),
       VoidExtractorCoreScreen::new
+    );
+    event.register(
+      ModMenuType.SYSTEM_INSTALLER.get(),
+      SystemInstallerScreen::new
     );
   }
 }

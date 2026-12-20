@@ -754,6 +754,23 @@ public class ModBlockEntityType {
       ).build(null)
   );
 
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<SystemInstallerBlockEntity>
+  > SYSTEM_INSTALLER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "system_installer_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new SystemInstallerBlockEntity(
+            ModBlockEntityType.SYSTEM_INSTALLER_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.SYSTEM_INSTALLER.get()
+      ).build(null)
+  );
+
   /**
    * 方块实体工厂：根据方块状态取得对应等级的类型与容量。
    *

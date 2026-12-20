@@ -111,6 +111,18 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get());
           output.accept(ModItems.INSTALLATION_ROD.get());
 
+          // 套件系统 / Suite System
+          output.accept(ModBlocks.SYSTEM_INSTALLER.get());
+          output.accept(ModItems.CORACONIC_SUITE_KIT.get());
+          output.accept(ModItems.AVIRACONIC_SUITE_KIT.get());
+          output.accept(ModItems.EMBERACONIC_SUITE_KIT.get());
+          output.accept(ModItems.DAMAGE_BOOST_MODULE_1.get());
+          output.accept(ModItems.DAMAGE_BOOST_MODULE_2.get());
+          output.accept(ModItems.DAMAGE_BOOST_MODULE_3.get());
+          output.accept(ModItems.DAMAGE_MULTIPLIER_MODULE_1.get());
+          output.accept(ModItems.DAMAGE_MULTIPLIER_MODULE_2.get());
+          output.accept(ModItems.DAMAGE_MULTIPLIER_MODULE_3.get());
+
           // 热力发电机 / Heat Generators
           output.accept(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get());
           output.accept(ModBlocks.HEAT_GENERATOR_ENHANCED.get());

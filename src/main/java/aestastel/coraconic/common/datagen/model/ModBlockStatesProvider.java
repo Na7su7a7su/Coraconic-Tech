@@ -16,6 +16,7 @@ import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.SystemInstallerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
@@ -366,6 +367,24 @@ public class ModBlockStatesProvider extends BlockStateProvider {
           boolean active = state.getValue(VoidExtractorCoreBlock.ACTIVE);
           return ConfiguredModel.builder()
             .modelFile(active ? activeModel : idleModel)
+            .rotationY(((int) facing.toYRot() + 180) % 360)
+            .build();
+        });
+        continue;
+      }
+
+      if (blockObject instanceof SystemInstallerBlock) {
+        ResourceLocation front = modLoc("block/system_installer_front");
+        ResourceLocation side = modLoc("block/system_installer_side");
+        ResourceLocation top = modLoc("block/system_installer_top");
+        ResourceLocation bottom = modLoc("block/system_installer_bottom");
+        ModelFile model = models()
+          .cube(path, bottom, top, front, side, side, side)
+          .texture("particle", front);
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(SystemInstallerBlock.FACING);
+          return ConfiguredModel.builder()
+            .modelFile(model)
             .rotationY(((int) facing.toYRot() + 180) % 360)
             .build();
         });

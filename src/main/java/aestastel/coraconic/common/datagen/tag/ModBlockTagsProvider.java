@@ -271,7 +271,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.VOID_EXTRACTOR_EFFICIENCY_MODULE.get(),
       ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get(),
       ModBlocks.VOID_EXTRACTOR_PRECISION_MODULE.get(),
-      ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get()
+      ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get(),
+      ModBlocks.SYSTEM_INSTALLER.get()
     );
   }
 }

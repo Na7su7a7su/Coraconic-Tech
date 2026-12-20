@@ -195,6 +195,14 @@ public class ModItemTags {
     "circuits/superior"
   );
 
+  // 套件系统装备分类与兼容黑名单标签
+  public static final TagKey<Item> SUITE_WEAPONS = create("suite_weapons");
+  public static final TagKey<Item> SUITE_TOOLS = create("suite_tools");
+  public static final TagKey<Item> SUITE_ARMORS = create("suite_armors");
+  public static final TagKey<Item> SUITE_INCOMPATIBLE = create(
+    "suite_incompatible"
+  );
+
   private ModItemTags() {}
 
   private static TagKey<Item> commonTag(String path) {

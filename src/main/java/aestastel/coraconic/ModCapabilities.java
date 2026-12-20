@@ -332,6 +332,13 @@ public final class ModCapabilities {
       (port, side) -> port.getForwardedItems()
     );
 
+    // 系统安装器相对面能量输入能力
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.SYSTEM_INSTALLER_ENTITY.get(),
+      (installer, side) -> installer.getEnergyStorageForSide(side)
+    );
+
     // 能量存储单元物品：让物品本身也能作为 FE 容器被充放电。
     // Energy storage unit items: expose their own FE storage for charging.
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());

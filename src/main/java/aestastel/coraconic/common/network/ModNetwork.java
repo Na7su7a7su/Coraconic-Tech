@@ -67,5 +67,10 @@ public final class ModNetwork {
       S2CVoidExtractorPoolSyncPayload.STREAM_CODEC,
       S2CVoidExtractorPoolSyncPayload::handle
     );
+    registrar.playToServer(
+      C2SUninstallSuiteCorePayload.TYPE,
+      C2SUninstallSuiteCorePayload.STREAM_CODEC,
+      C2SUninstallSuiteCorePayload::handle
+    );
   }
 }

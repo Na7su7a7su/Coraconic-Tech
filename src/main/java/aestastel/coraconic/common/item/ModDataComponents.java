@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.suite.EquipmentSuiteData;
 import aestastel.coraconic.common.transfer.TransferLinkerSelection;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -39,6 +40,17 @@ public final class ModDataComponents {
       builder
         .persistent(TransferLinkerSelection.CODEC)
         .networkSynchronized(TransferLinkerSelection.STREAM_CODEC)
+  );
+
+  public static final DeferredHolder<
+    DataComponentType<?>,
+    DataComponentType<EquipmentSuiteData>
+  > EQUIPMENT_SUITE = DATA_COMPONENT_TYPES.registerComponentType(
+    "equipment_suite",
+    builder ->
+      builder
+        .persistent(EquipmentSuiteData.CODEC)
+        .networkSynchronized(EquipmentSuiteData.STREAM_CODEC)
   );
 
   private ModDataComponents() {}

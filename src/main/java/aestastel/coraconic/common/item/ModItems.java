@@ -11,7 +11,13 @@ package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.item.suite.DamageBoostModuleItem;
+import aestastel.coraconic.common.item.suite.DamageMultiplierModuleItem;
+import aestastel.coraconic.common.item.suite.SuiteCoreKitItem;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
+import aestastel.coraconic.common.suite.SuiteMaterialTier;
+import aestastel.coraconic.common.suite.augment.DamageBoostAugment;
+import aestastel.coraconic.common.suite.augment.DamageMultiplierAugment;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.HoeItem;
@@ -593,6 +599,63 @@ public class ModItems {
   public static final DeferredItem<InstallationRodItem> INSTALLATION_ROD =
     ITEMS.register("installation_rod", () ->
       new InstallationRodItem(new Item.Properties().stacksTo(1))
+    );
+
+  // 套件主系统安装套件（核龙 / 腾龙 / 烬龙）
+  public static final DeferredItem<SuiteCoreKitItem> CORACONIC_SUITE_KIT =
+    ITEMS.register("coraconic_suite_kit", () ->
+      new SuiteCoreKitItem(SuiteMaterialTier.CORACONIC, new Item.Properties())
+    );
+  public static final DeferredItem<SuiteCoreKitItem> AVIRACONIC_SUITE_KIT =
+    ITEMS.register("aviraconic_suite_kit", () ->
+      new SuiteCoreKitItem(SuiteMaterialTier.AVIRACONIC, new Item.Properties())
+    );
+  public static final DeferredItem<SuiteCoreKitItem> EMBERACONIC_SUITE_KIT =
+    ITEMS.register("emberaconic_suite_kit", () ->
+      new SuiteCoreKitItem(
+        SuiteMaterialTier.EMBERACONIC,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：伤害提升模块 一/二/三型
+  public static final DeferredItem<DamageBoostModuleItem> DAMAGE_BOOST_MODULE_1 =
+    ITEMS.register("damage_boost_module_1", () ->
+      new DamageBoostModuleItem(DamageBoostAugment.MK1, new Item.Properties())
+    );
+  public static final DeferredItem<DamageBoostModuleItem> DAMAGE_BOOST_MODULE_2 =
+    ITEMS.register("damage_boost_module_2", () ->
+      new DamageBoostModuleItem(DamageBoostAugment.MK2, new Item.Properties())
+    );
+  public static final DeferredItem<DamageBoostModuleItem> DAMAGE_BOOST_MODULE_3 =
+    ITEMS.register("damage_boost_module_3", () ->
+      new DamageBoostModuleItem(
+        DamageBoostAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：伤害倍增模块 一/二/三型
+  public static final DeferredItem<DamageMultiplierModuleItem> DAMAGE_MULTIPLIER_MODULE_1 =
+    ITEMS.register("damage_multiplier_module_1", () ->
+      new DamageMultiplierModuleItem(
+        DamageMultiplierAugment.MK1,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<DamageMultiplierModuleItem> DAMAGE_MULTIPLIER_MODULE_2 =
+    ITEMS.register("damage_multiplier_module_2", () ->
+      new DamageMultiplierModuleItem(
+        DamageMultiplierAugment.MK2,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<DamageMultiplierModuleItem> DAMAGE_MULTIPLIER_MODULE_3 =
+    ITEMS.register("damage_multiplier_module_3", () ->
+      new DamageMultiplierModuleItem(
+        DamageMultiplierAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
     );
 
   /**

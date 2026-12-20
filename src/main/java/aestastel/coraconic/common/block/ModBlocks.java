@@ -1024,6 +1024,18 @@ public class ModBlocks {
       )
     );
 
+  // 套件系统安装器（单一等级）
+  public static final DeferredBlock<Block> SYSTEM_INSTALLER = registerBlocks(
+    "system_installer",
+    () ->
+      new SystemInstallerBlock(
+        BlockBehaviour.Properties.of()
+          .strength(4.0F, 9.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
+      )
+  );
+
   // 虚空提矿机通用功能模块（5 个，不分级）
   public static final DeferredBlock<Block> VOID_EXTRACTOR_SPEED_MODULE =
     registerBlocks("void_extractor_speed_module", () ->

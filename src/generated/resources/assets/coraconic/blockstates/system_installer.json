@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "coraconic:block/system_installer",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coraconic:block/system_installer"
+    },
+    "facing=south": {
+      "model": "coraconic:block/system_installer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/system_installer",
+      "y": 270
+    }
+  }
+}

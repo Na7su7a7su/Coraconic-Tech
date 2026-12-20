@@ -357,6 +357,12 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     dropSelf(ModBlocks.VOID_EXTRACTOR_PRECISION_MODULE.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get());
 
+    // 系统安装器：破坏保留能量、相对面 I/O 配置、槽位物品与进度
+    add(
+      ModBlocks.SYSTEM_INSTALLER.get(),
+      createBlockEntityDataDrop(ModBlocks.SYSTEM_INSTALLER.get())
+    );
+
     // 锡矿石：精准采集掉落矿石本身，否则掉落 2-5 个粗锡；深层变种规则相同。
     // Tin ores: silk touch drops the ore itself; otherwise 2-5 raw tin. The deepslate variant
     // shares the same rule.

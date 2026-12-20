@@ -206,6 +206,14 @@ public class ModMenuType {
     () -> IMenuTypeExtension.create(VoidExtractorCoreMenu::fromNetwork)
   );
 
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<SystemInstallerMenu>
+  > SYSTEM_INSTALLER = MENU_TYPES.register(
+    "system_installer",
+    () -> IMenuTypeExtension.create(SystemInstallerMenu::fromNetwork)
+  );
+
   /**
    * 将菜单类型注册器挂到模组事件总线。
    *

@@ -11,11 +11,9 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="Aestastel"
 description='''
-Coraconic Tech is an early-development NeoForge tech mod for Minecraft 1.21.1.
-It focuses on tin, lead, coraconic metal, aviraconic metal, their tools, crystals, and future processing content.
+A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, machines, generators, storage units, wireless transfer, and multiblock mining.
 
-核龙科技是面向 Minecraft 1.21.1 / NeoForge 的早期开发科技模组。
-内容围绕锡、铅、核龙金属、腾龙金属及其工具、晶体与后续加工体系展开。
+一个还在开发中的 Minecraft 1.21.1 / NeoForge 科技模组，包含基础材料、机器、发电、存储、无线转运和多方块采矿。
 '''
 
 [[mixins]]

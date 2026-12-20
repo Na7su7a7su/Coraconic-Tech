@@ -12,6 +12,7 @@ package aestastel.coraconic.common.item;
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.ItemStorageUnitBlock;
+import aestastel.coraconic.common.block.SystemInstallerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.energy.EnergyFaceConfigurable;
@@ -344,6 +345,7 @@ public class ConfiguranceHandleItem extends Item {
       block instanceof EnergyStorageUnitCreativeBlock ||
       block instanceof FluidStorageUnitCreativeBlock ||
       block instanceof TieredMachine ||
+      block instanceof SystemInstallerBlock ||
       block instanceof ActiveMinerBlock ||
       block instanceof ActiveMinerPartBlock
     );

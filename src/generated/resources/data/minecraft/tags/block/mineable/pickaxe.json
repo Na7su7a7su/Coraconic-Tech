@@ -90,6 +90,7 @@
     "coraconic:void_extractor_efficiency_module",
     "coraconic:void_extractor_fortune_module",
     "coraconic:void_extractor_precision_module",
-    "coraconic:void_extractor_buffer_module"
+    "coraconic:void_extractor_buffer_module",
+    "coraconic:system_installer"
   ]
 }
