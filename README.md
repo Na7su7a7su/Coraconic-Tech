@@ -12,7 +12,7 @@
 
 一个还在开发中的 Minecraft 1.21.1 / NeoForge 科技模组，包含基础材料、机器、发电、存储、无线转运和多方块采矿。
 
-- **当前版本**：`0.0.20b`（最近提交：`0.0.20b_A_261221_A`，2026-12-21）
+- **当前版本**：`0.0.20c`（最近提交：`0.0.20c_A_261221_b`，2026-12-21）
 - **环境**：Minecraft 1.21.1 / NeoForge 21.1.259+ / Java 21
 - **注意**：早期开发中，部分注册名、配方和数值还会调整，**不兼容旧存档**。
 
@@ -23,11 +23,12 @@
 - **机器与发电**：6 类多线加工机器（合金炉、共振晶化仪、熔炼冶金炉、器械组合仪、电路蚀刻仪、粉碎仪）和 3 类发电机（热力、太阳能、地磁），支持相对面 I/O 配置和升级插件。
 - **无线转运**：端子、中继子、无线发信子、远程转发子和绑定器，支持物品/流体/能量无线传输和跨维度转发。
 - **多方块采矿**：主动采矿机与虚空提矿机（含通用多方块输入/输出仓、无接口部件、全息预览和安装杆）。
-- **装备套件系统**：系统安装器（支持速度/储能/能耗插件）与核龙/腾龙/烬龙主系统（4/8/12 槽），提供伤害提升、伤害倍增、攻速、挖掘加速、时运抢夺、伤害反射、效果过滤、能效增长与生命提升等模块。
+- **装备套件系统**：系统安装器（支持速度/储能/能耗插件）与核龙/腾龙/烬龙主系统（4/8/12 槽），提供伤害提升、伤害倍增、攻速、挖掘加速、时运抢夺、精准采集、触及距离、击退抗性、伤害反射、效果过滤、能效增长与生命提升等模块，并附带升级套件配置界面（默认 L 键）。
 - **兼容与本地化**：支持 JEI、AE2 与 Mekanism 部分兼容配方，内置中（简/繁）英语言。详细数值见 [VALUE_LIST.md](VALUE_LIST.md)。
 
 ### 近期记录
 
+- `0.0.20c_A_261221_b`：新增触及距离（一/二/三型，武器/工具，同时加成方块与实体交互距离）、击退抗性（一/二/三型，仅护腿，指数成长最高 -60%/-80%/-100%）与精准采集模块（与时运抢夺共存且同时开启时优先）；新增升级套件配置界面（默认 L 键），支持单模块及全开/全关切换，关闭模块不生效并在提示中标记。
 - `0.0.20b_A_261221_A`：新增挖掘加速、攻击速度、时运抢夺、伤害反射（兼容 MekaSuit 等取消事件防具）、效果过滤、能效增长（含电动物品节能）与生命提升模块，槽位扩至 4/8/12，拆分护甲四部位标签与“核龙科技 升级系统”创造栏，并为系统安装器接入速度/储能/能耗插件。
 - `0.0.20a_B_261220_d`：更新系统安装器 GUI 贴图。
 - `0.0.20a_A_261220_c`：精简模组简介，实现装备套件系统与系统安装器，新增伤害提升（一/二/三型）和伤害倍增（一/二/三型）模块，兼容动态属性模组武器。
@@ -58,7 +59,7 @@
 
 A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, machines, generators, storage units, wireless transfer, and multiblock mining.
 
-- **Version**: `0.0.20b` (latest commit: `0.0.20b_A_261221_A`, 2026-12-21)
+- **Version**: `0.0.20c` (latest commit: `0.0.20c_A_261221_b`, 2026-12-21)
 - **Environment**: Minecraft 1.21.1 / NeoForge 21.1.259+ / Java 21
 - **Note**: Early development—IDs, recipes, and stats may change, and **older saves are not compatible**.
 
@@ -69,11 +70,12 @@ A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, m
 - **Machines & Generators**: Six multi-line processing machines and three generator types (heat, solar, geomagnetic) with relative-face I/O config and upgrade plugins.
 - **Wireless Transfer**: Terminals, relays, emitters, forwarders, and a linker for wireless item/fluid/energy transfer, including cross-dimension forwarding.
 - **Multiblock Mining**: Active Miner and Void Ore Extractor, with shared multiblock ports, a blank port filler, hologram preview, and an installation rod.
-- **Equipment Suite System**: System Installer (supporting speed/storage/efficiency plugins) and 4/8/12-slot Coraconic/Aviraconic/Emberaconic cores with Damage Boost, Damage Multiplier, Attack Speed, Mining Speed, Fortune & Looting, Damage Reflection, Effect Filter, Energy Efficiency, and Health Boost modules.
+- **Equipment Suite System**: System Installer (supporting speed/storage/efficiency plugins) and 4/8/12-slot Coraconic/Aviraconic/Emberaconic cores with Damage Boost, Damage Multiplier, Attack Speed, Mining Speed, Fortune & Looting, Silk Touch, Reach Extension, Knockback Resistance, Damage Reflection, Effect Filter, Energy Efficiency, and Health Boost modules, plus an Upgrade Suite Configuration screen (default L key).
 - **Compatibility & Languages**: JEI integration, optional AE2 and Mekanism recipes, and English / Chinese (Simplified & Traditional) localizations. See [VALUE_LIST.md](VALUE_LIST.md) for stats.
 
 ### Recent Changes
 
+- `0.0.20c_A_261221_b`: Added Reach Extension (Mk.I–III, +0.5/+0.75/+1.5 block and entity interaction range, weapons/tools), Knockback Resistance (Mk.I–III, exponential up to -60%/-80%/-100%, leggings only), and Silk Touch (coexists with and takes priority over Fortune & Looting) modules; added the Upgrade Suite Configuration screen (default L key) with per-module and all on/off toggles, with disabled modules inactive and marked in tooltips.
 - `0.0.20b_A_261221_A`: Added Mining Speed, Attack Speed, Fortune & Looting, Damage Reflection (including MekaSuit-absorbed hits), Effect Filter, Energy Efficiency (durability + electric item savings), and Health Boost modules; expanded suite slots to 4/8/12, split armor-slot tags and creative tab, and added speed/storage/consumption plugin support to System Installer.
 - `0.0.20a_B_261220_d`: Refreshed the System Installer GUI texture.
 - `0.0.20a_A_261220_c`: Simplified mod descriptions, added the equipment suite system and System Installer, and added Damage Boost and Damage Multiplier modules (Mk.I–III) with dynamic-attribute weapon compatibility.

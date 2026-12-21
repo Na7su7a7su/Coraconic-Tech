@@ -149,7 +149,10 @@ public final class FortuneLootingAugment implements SuiteAugment {
     if (bonus <= 0) {
       return;
     }
-    if (event.isTargetting(Enchantments.FORTUNE)) {
+    if (
+      event.isTargetting(Enchantments.FORTUNE) &&
+      !SilkTouchAugment.isActiveOn(stack)
+    ) {
       event
         .getHolder(Enchantments.FORTUNE)
         .ifPresent(holder -> {

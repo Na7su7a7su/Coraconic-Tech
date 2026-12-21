@@ -41,6 +41,10 @@ public abstract class AbstractSuiteAugmentItem extends Item {
     return this.augment;
   }
 
+  protected int accentColorRgb() {
+    return this.augment.minCoreTier().colorRgb();
+  }
+
   @Override
   public void appendHoverText(
     ItemStack stack,
@@ -51,7 +55,7 @@ public abstract class AbstractSuiteAugmentItem extends Item {
     tooltipComponents.add(
       buildInstallableTargetsComponent(
         this.augment.supportedCategories()
-      ).withColor(this.augment.minCoreTier().colorRgb())
+      ).withColor(accentColorRgb())
     );
     tooltipComponents.add(
       Component.translatable(

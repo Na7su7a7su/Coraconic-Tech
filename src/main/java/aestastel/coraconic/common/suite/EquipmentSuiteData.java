@@ -103,6 +103,35 @@ public record EquipmentSuiteData(
     return new EquipmentSuiteData(newTier, this.slots);
   }
 
+  public EquipmentSuiteData withSlotEnabled(int index, boolean enabled) {
+    if (index < 0 || index >= this.slots.size()) {
+      return this;
+    }
+    Optional<InstalledAugmentEntry> existing = this.slots.get(index);
+    if (existing.isEmpty() || existing.get().enabled() == enabled) {
+      return this;
+    }
+    List<Optional<InstalledAugmentEntry>> copy = new ArrayList<>(this.slots);
+    copy.set(index, Optional.of(existing.get().withEnabled(enabled)));
+    return new EquipmentSuiteData(this.coreTier, copy);
+  }
+
+  public EquipmentSuiteData withAllEnabled(boolean enabled) {
+    boolean changed = false;
+    List<Optional<InstalledAugmentEntry>> copy = new ArrayList<>(
+      this.slots.size()
+    );
+    for (Optional<InstalledAugmentEntry> opt : this.slots) {
+      if (opt.isPresent() && opt.get().enabled() != enabled) {
+        copy.add(Optional.of(opt.get().withEnabled(enabled)));
+        changed = true;
+      } else {
+        copy.add(opt);
+      }
+    }
+    return changed ? new EquipmentSuiteData(this.coreTier, copy) : this;
+  }
+
   public List<InstalledAugmentEntry> installedEntries() {
     List<InstalledAugmentEntry> result = new ArrayList<>();
     for (Optional<InstalledAugmentEntry> slot : this.slots) {

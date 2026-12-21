@@ -19,7 +19,10 @@ import aestastel.coraconic.common.item.suite.DurabilityModuleItem;
 import aestastel.coraconic.common.item.suite.EffectFilterModuleItem;
 import aestastel.coraconic.common.item.suite.FortuneLootingModuleItem;
 import aestastel.coraconic.common.item.suite.HealthBoostModuleItem;
+import aestastel.coraconic.common.item.suite.KnockbackResistanceModuleItem;
 import aestastel.coraconic.common.item.suite.MiningSpeedModuleItem;
+import aestastel.coraconic.common.item.suite.ReachExtensionModuleItem;
+import aestastel.coraconic.common.item.suite.SilkTouchModuleItem;
 import aestastel.coraconic.common.item.suite.SuiteCoreKitItem;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.suite.SuiteMaterialTier;
@@ -31,7 +34,9 @@ import aestastel.coraconic.common.suite.augment.DurabilityAugment;
 import aestastel.coraconic.common.suite.augment.EffectFilterAugment;
 import aestastel.coraconic.common.suite.augment.FortuneLootingAugment;
 import aestastel.coraconic.common.suite.augment.HealthBoostAugment;
+import aestastel.coraconic.common.suite.augment.KnockbackResistanceAugment;
 import aestastel.coraconic.common.suite.augment.MiningSpeedAugment;
+import aestastel.coraconic.common.suite.augment.ReachExtensionAugment;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.HoeItem;
@@ -807,6 +812,58 @@ public class ModItems {
         HealthBoostAugment.MK3,
         new Item.Properties().fireResistant()
       )
+    );
+
+  // 套件增强模块：触及距离模块 一/二/三型（武器/工具专属，单槽上限 4 个）
+  public static final DeferredItem<ReachExtensionModuleItem> REACH_EXTENSION_MODULE_1 =
+    ITEMS.register("reach_extension_module_1", () ->
+      new ReachExtensionModuleItem(
+        ReachExtensionAugment.MK1,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<ReachExtensionModuleItem> REACH_EXTENSION_MODULE_2 =
+    ITEMS.register("reach_extension_module_2", () ->
+      new ReachExtensionModuleItem(
+        ReachExtensionAugment.MK2,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<ReachExtensionModuleItem> REACH_EXTENSION_MODULE_3 =
+    ITEMS.register("reach_extension_module_3", () ->
+      new ReachExtensionModuleItem(
+        ReachExtensionAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：击退抗性模块 一/二/三型（仅护腿，单槽上限 8 个）
+  public static final DeferredItem<KnockbackResistanceModuleItem> KNOCKBACK_RESISTANCE_MODULE_1 =
+    ITEMS.register("knockback_resistance_module_1", () ->
+      new KnockbackResistanceModuleItem(
+        KnockbackResistanceAugment.MK1,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<KnockbackResistanceModuleItem> KNOCKBACK_RESISTANCE_MODULE_2 =
+    ITEMS.register("knockback_resistance_module_2", () ->
+      new KnockbackResistanceModuleItem(
+        KnockbackResistanceAugment.MK2,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<KnockbackResistanceModuleItem> KNOCKBACK_RESISTANCE_MODULE_3 =
+    ITEMS.register("knockback_resistance_module_3", () ->
+      new KnockbackResistanceModuleItem(
+        KnockbackResistanceAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：精准采集模块（单类别，武器/工具专属，单槽上限 1 个）
+  public static final DeferredItem<SilkTouchModuleItem> SILK_TOUCH_MODULE =
+    ITEMS.register("silk_touch_module", () ->
+      new SilkTouchModuleItem(new Item.Properties())
     );
 
   /**

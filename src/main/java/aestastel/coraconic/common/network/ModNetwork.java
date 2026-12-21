@@ -72,5 +72,10 @@ public final class ModNetwork {
       C2SUninstallSuiteCorePayload.STREAM_CODEC,
       C2SUninstallSuiteCorePayload::handle
     );
+    registrar.playToServer(
+      C2SToggleSuiteAugmentPayload.TYPE,
+      C2SToggleSuiteAugmentPayload.STREAM_CODEC,
+      C2SToggleSuiteAugmentPayload::handle
+    );
   }
 }

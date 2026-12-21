@@ -67,4 +67,10 @@ public record InstalledAugmentEntry(
   public InstalledAugmentEntry(ResourceLocation augmentId, boolean enabled) {
     this(augmentId, 1, enabled);
   }
+
+  public InstalledAugmentEntry withEnabled(boolean enabled) {
+    return this.enabled == enabled
+      ? this
+      : new InstalledAugmentEntry(this.augmentId, this.count, enabled);
+  }
 }

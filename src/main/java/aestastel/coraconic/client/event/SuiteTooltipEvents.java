@@ -69,10 +69,17 @@ public final class SuiteTooltipEvents {
       Component name = augOpt.isPresent()
         ? augOpt.get().formatInstalledEntry(entry)
         : Component.literal(entry.augmentId().toString());
-      tooltip.add(
-        Component.translatable("tooltip.coraconic.suite.entry", name)
-          .withStyle(style -> style.withColor(colorRgb))
-      );
+      if (entry.enabled()) {
+        tooltip.add(
+          Component.translatable("tooltip.coraconic.suite.entry", name)
+            .withStyle(style -> style.withColor(colorRgb))
+        );
+      } else {
+        tooltip.add(
+          Component.translatable("tooltip.coraconic.suite.entry_disabled", name)
+            .withStyle(style -> style.withColor(0x888888))
+        );
+      }
       augOpt.ifPresent(aug ->
         aug.appendAugmentTooltip(stack, tooltip, event.getFlags())
       );

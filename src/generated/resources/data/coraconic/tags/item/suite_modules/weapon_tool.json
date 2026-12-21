@@ -14,6 +14,10 @@
     "coraconic:attack_speed_boost_module_3",
     "coraconic:fortune_looting_module_1",
     "coraconic:fortune_looting_module_2",
-    "coraconic:fortune_looting_module_3"
+    "coraconic:fortune_looting_module_3",
+    "coraconic:reach_extension_module_1",
+    "coraconic:reach_extension_module_2",
+    "coraconic:reach_extension_module_3",
+    "coraconic:silk_touch_module"
   ]
 }

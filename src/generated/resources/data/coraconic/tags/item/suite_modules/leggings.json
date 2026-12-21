@@ -1,3 +1,7 @@
 {
-  "values": []
+  "values": [
+    "coraconic:knockback_resistance_module_1",
+    "coraconic:knockback_resistance_module_2",
+    "coraconic:knockback_resistance_module_3"
+  ]
 }

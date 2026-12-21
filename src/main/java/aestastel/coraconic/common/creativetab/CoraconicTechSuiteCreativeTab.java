@@ -64,6 +64,12 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.FORTUNE_LOOTING_MODULE_2.get());
           output.accept(ModItems.FORTUNE_LOOTING_MODULE_3.get());
 
+          output.accept(ModItems.SILK_TOUCH_MODULE.get());
+
+          output.accept(ModItems.REACH_EXTENSION_MODULE_1.get());
+          output.accept(ModItems.REACH_EXTENSION_MODULE_2.get());
+          output.accept(ModItems.REACH_EXTENSION_MODULE_3.get());
+
           output.accept(ModItems.DAMAGE_REFLECTION_MODULE_1.get());
           output.accept(ModItems.DAMAGE_REFLECTION_MODULE_2.get());
           output.accept(ModItems.DAMAGE_REFLECTION_MODULE_3.get());
@@ -79,6 +85,10 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.HEALTH_BOOST_MODULE_1.get());
           output.accept(ModItems.HEALTH_BOOST_MODULE_2.get());
           output.accept(ModItems.HEALTH_BOOST_MODULE_3.get());
+
+          output.accept(ModItems.KNOCKBACK_RESISTANCE_MODULE_1.get());
+          output.accept(ModItems.KNOCKBACK_RESISTANCE_MODULE_2.get());
+          output.accept(ModItems.KNOCKBACK_RESISTANCE_MODULE_3.get());
         })
         .build()
     );

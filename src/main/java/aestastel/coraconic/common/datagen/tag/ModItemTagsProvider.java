@@ -384,7 +384,11 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .add(ModItems.ATTACK_SPEED_BOOST_MODULE_3.get())
       .add(ModItems.FORTUNE_LOOTING_MODULE_1.get())
       .add(ModItems.FORTUNE_LOOTING_MODULE_2.get())
-      .add(ModItems.FORTUNE_LOOTING_MODULE_3.get());
+      .add(ModItems.FORTUNE_LOOTING_MODULE_3.get())
+      .add(ModItems.REACH_EXTENSION_MODULE_1.get())
+      .add(ModItems.REACH_EXTENSION_MODULE_2.get())
+      .add(ModItems.REACH_EXTENSION_MODULE_3.get())
+      .add(ModItems.SILK_TOUCH_MODULE.get());
     tag(ModItemTags.SUITE_MODULES_ARMOR)
       .add(ModItems.DAMAGE_REFLECTION_MODULE_1.get())
       .add(ModItems.DAMAGE_REFLECTION_MODULE_2.get())
@@ -397,7 +401,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .add(ModItems.HEALTH_BOOST_MODULE_3.get());
     tag(ModItemTags.SUITE_MODULES_HELMET);
     tag(ModItemTags.SUITE_MODULES_CHESTPLATE);
-    tag(ModItemTags.SUITE_MODULES_LEGGINGS);
+    tag(ModItemTags.SUITE_MODULES_LEGGINGS)
+      .add(ModItems.KNOCKBACK_RESISTANCE_MODULE_1.get())
+      .add(ModItems.KNOCKBACK_RESISTANCE_MODULE_2.get())
+      .add(ModItems.KNOCKBACK_RESISTANCE_MODULE_3.get());
     tag(ModItemTags.SUITE_MODULES_BOOTS);
     tag(ModItemTags.SUITE_MODULES_UNIVERSAL)
       .add(ModItems.DURABILITY_MODULE_1.get())

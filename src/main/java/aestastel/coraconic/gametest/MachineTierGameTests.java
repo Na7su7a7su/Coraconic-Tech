@@ -7948,4 +7948,540 @@ public final class MachineTierGameTests {
 
     helper.succeed();
   }
+
+  /**
+   * 触及距离模块（一/二/三型，武器/工具专属，单槽上限 4 个）：验证每个 +0.5/+0.75/+1.5 格、
+   * 仅限武器/工具、三型号互斥以及 BLOCK_INTERACTION_RANGE 与 ENTITY_INTERACTION_RANGE 双属性生效。
+   */
+  @GameTest(template = "empty")
+  public static void suiteSystemReachExtensionModuleStackingAndAttributes(
+    GameTestHelper helper
+  ) {
+    // 1. 验证数值与格式化、堆叠上限（4）
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK1.reachBonusForCount(
+        1
+      ) ==
+        0.5D &&
+        aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK1
+          .formatBonusForCount(4)
+          .equals("2") &&
+        aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK2.reachBonusForCount(
+          1
+        ) ==
+          0.75D &&
+        aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK2
+          .formatBonusForCount(3)
+          .equals("2.25") &&
+        aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK2.reachBonusForCount(
+          4
+        ) ==
+          3.0D &&
+        aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK3.reachBonusForCount(
+          1
+        ) ==
+          1.5D &&
+        aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK3.reachBonusForCount(
+          4
+        ) ==
+          6.0D,
+      "Reach Extension values and labels must match +0.5/+0.75/+1.5 per module up to 4"
+    );
+
+    ItemStack mk1 = new ItemStack(ModItems.REACH_EXTENSION_MODULE_1.get(), 4);
+    ItemStack mk2 = new ItemStack(ModItems.REACH_EXTENSION_MODULE_2.get(), 4);
+    ItemStack mk3 = new ItemStack(ModItems.REACH_EXTENSION_MODULE_3.get(), 4);
+    helper.assertTrue(
+      mk1.getMaxStackSize() == 4 &&
+        mk2.getMaxStackSize() == 4 &&
+        mk3.getMaxStackSize() == 4,
+      "Reach Extension modules must cap stack size at 4"
+    );
+
+    // 2. 护甲必须被拒绝
+    ItemStack armor = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_CHESTPLATE
+    );
+    armor.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+      )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        armor,
+        0,
+        mk1,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.CATEGORY_MISMATCH,
+      "Reach Extension must be rejected on armor"
+    );
+
+    // 3. 钻石镐装 4× 三型 (+6.0) → 同时加成 BLOCK_INTERACTION_RANGE 与 ENTITY_INTERACTION_RANGE
+    ItemStack pick = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_PICKAXE
+    );
+    pick.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC)
+        .withSlot(
+          0,
+          new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+            aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK3.id(),
+            4,
+            true
+          )
+        )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        pick,
+        1,
+        mk1,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.CONFLICT_GROUP,
+      "Reach Extension Mk.I/II/III must be mutually exclusive"
+    );
+
+    double blockReach = 0.0D;
+    double entityReach = 0.0D;
+    for (var entry : pick.getAttributeModifiers().modifiers()) {
+      if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE
+          )
+      ) {
+        blockReach += entry.modifier().amount();
+      } else if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE
+          )
+      ) {
+        entityReach += entry.modifier().amount();
+      }
+    }
+    helper.assertTrue(
+      Math.abs(blockReach - 6.0D) < 0.001D &&
+        Math.abs(entityReach - 6.0D) < 0.001D,
+      "4x Reach Extension Mk.III must add +6.0 to both block and entity interaction range (block=" +
+        blockReach +
+        ", entity=" +
+        entityReach +
+        ")"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 击退抗性模块（一/二/三型，仅护腿，单槽上限 8 个）：验证硬编码指数查找表（最高 -60%/-80%/-100%）、
+   * 仅限护腿安装（拒绝胸甲/头盔/靴子/武器）、三型号互斥以及 KNOCKBACK_RESISTANCE 属性生效。
+   */
+  @GameTest(template = "empty")
+  public static void suiteSystemKnockbackResistanceModuleStackingAndAttributes(
+    GameTestHelper helper
+  ) {
+    // 1. 验证指数表端点、单调递增与堆叠上限（8）
+    var mk1Aug =
+      aestastel.coraconic.common.suite.augment.KnockbackResistanceAugment.MK1;
+    var mk2Aug =
+      aestastel.coraconic.common.suite.augment.KnockbackResistanceAugment.MK2;
+    var mk3Aug =
+      aestastel.coraconic.common.suite.augment.KnockbackResistanceAugment.MK3;
+    helper.assertTrue(
+      mk1Aug.resistancePercentForCount(1) == 6 &&
+        mk1Aug.resistancePercentForCount(8) == 60 &&
+        mk2Aug.resistancePercentForCount(1) == 8 &&
+        mk2Aug.resistancePercentForCount(8) == 80 &&
+        mk3Aug.resistancePercentForCount(1) == 10 &&
+        mk3Aug.resistancePercentForCount(8) == 100,
+      "Knockback Resistance endpoints must match 6..60%, 8..80%, 10..100%"
+    );
+    for (int i = 1; i < 8; i++) {
+      helper.assertTrue(
+        mk1Aug.resistanceRatioForCount(i) <
+          mk1Aug.resistanceRatioForCount(i + 1) &&
+          mk2Aug.resistanceRatioForCount(i) <
+            mk2Aug.resistanceRatioForCount(i + 1) &&
+          mk3Aug.resistanceRatioForCount(i) <
+            mk3Aug.resistanceRatioForCount(i + 1),
+        "Knockback Resistance tables must be strictly increasing"
+      );
+    }
+
+    ItemStack mk1 = new ItemStack(
+      ModItems.KNOCKBACK_RESISTANCE_MODULE_1.get(),
+      8
+    );
+    ItemStack mk2 = new ItemStack(
+      ModItems.KNOCKBACK_RESISTANCE_MODULE_2.get(),
+      8
+    );
+    ItemStack mk3 = new ItemStack(
+      ModItems.KNOCKBACK_RESISTANCE_MODULE_3.get(),
+      8
+    );
+    helper.assertTrue(
+      mk1.getMaxStackSize() == 8 &&
+        mk2.getMaxStackSize() == 8 &&
+        mk3.getMaxStackSize() == 8,
+      "Knockback Resistance modules must cap stack size at 8"
+    );
+
+    // 2. 非护腿装备（胸甲、靴子、剑）必须被拒绝
+    var suiteData =
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+      );
+    for (var item : new net.minecraft.world.item.Item[] {
+      net.minecraft.world.item.Items.DIAMOND_HELMET,
+      net.minecraft.world.item.Items.DIAMOND_CHESTPLATE,
+      net.minecraft.world.item.Items.DIAMOND_BOOTS,
+      net.minecraft.world.item.Items.DIAMOND_SWORD,
+    }) {
+      ItemStack nonLeggings = new ItemStack(item);
+      nonLeggings.set(
+        aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+        suiteData
+      );
+      helper.assertTrue(
+        aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+          nonLeggings,
+          0,
+          mk1,
+          false
+        ) ==
+          aestastel.coraconic.common.suite.SuiteValidationResult.CATEGORY_MISMATCH,
+        "Knockback Resistance must be rejected on non-leggings item: " + item
+      );
+    }
+
+    // 3. 钻石护腿允许安装，且三型号互斥；8× 三型提供 +1.0 KNOCKBACK_RESISTANCE
+    ItemStack leggings = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_LEGGINGS
+    );
+    leggings.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suiteData
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        leggings,
+        0,
+        mk3,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.OK,
+      "Knockback Resistance Mk.III must be accepted on leggings with Emberaconic core"
+    );
+
+    leggings.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suiteData.withSlot(
+        0,
+        new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+          mk3Aug.id(),
+          8,
+          true
+        )
+      )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        leggings,
+        1,
+        mk1,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.CONFLICT_GROUP,
+      "Knockback Resistance Mk.I/II/III must be mutually exclusive"
+    );
+
+    double kbRes = 0.0D;
+    for (var entry : leggings.getAttributeModifiers().modifiers()) {
+      if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE
+          )
+      ) {
+        kbRes += entry.modifier().amount();
+      }
+    }
+    helper.assertTrue(
+      Math.abs(kbRes - 1.0D) < 0.001D,
+      "8x Knockback Resistance Mk.III must add +1.0 KNOCKBACK_RESISTANCE (got=" +
+        kbRes +
+        ")"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 升级套件配置开关：验证 C2SToggleSuiteAugmentPayload 单模块切换与批量全开/全关，
+   * 以及关闭模块后对应属性加成立即失效、重新开启后恢复。
+   */
+  @GameTest(template = "empty")
+  public static void suiteSystemToggleAugmentEnabledDisablesAndRestoresAttributes(
+    GameTestHelper helper
+  ) {
+    net.minecraft.world.entity.player.Player player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    var suiteData =
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC)
+        .withSlot(
+          0,
+          new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+            aestastel.coraconic.common.suite.augment.KnockbackResistanceAugment.MK3.id(),
+            8,
+            true
+          )
+        )
+        .withSlot(
+          1,
+          new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+            aestastel.coraconic.common.suite.augment.HealthBoostAugment.MK3.id(),
+            5,
+            true
+          )
+        );
+    ItemStack leggings = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_LEGGINGS
+    );
+    leggings.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suiteData
+    );
+    // 槽位 37 = 护腿（Inventory.armor[1]）
+    player.getInventory().setItem(37, leggings);
+
+    // 1. 单独关闭槽位 0（击退抗性），槽位 1（生命提升）仍保持开启
+    boolean changed =
+      aestastel.coraconic.common.network.C2SToggleSuiteAugmentPayload.applyToggle(
+        player,
+        37,
+        0,
+        false
+      );
+    helper.assertTrue(changed, "Toggling slot 0 off must report changed");
+
+    ItemStack afterToggle = player.getInventory().getItem(37);
+    double kbOff = 0.0D;
+    double hpOn = 0.0D;
+    for (var entry : afterToggle.getAttributeModifiers().modifiers()) {
+      if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE
+          )
+      ) {
+        kbOff += entry.modifier().amount();
+      } else if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH
+          )
+      ) {
+        hpOn += entry.modifier().amount();
+      }
+    }
+    helper.assertTrue(
+      Math.abs(kbOff) < 0.001D && Math.abs(hpOn - 10.0D) < 0.001D,
+      "Disabling slot 0 must remove knockback resistance while keeping health boost (+10), got kb=" +
+        kbOff +
+        ", hp=" +
+        hpOn
+    );
+
+    // 2. 批量关闭全部模块（slot = -1）
+    boolean allOff =
+      aestastel.coraconic.common.network.C2SToggleSuiteAugmentPayload.applyToggle(
+        player,
+        37,
+        aestastel.coraconic.common.network.C2SToggleSuiteAugmentPayload.ALL_AUGMENTS_SLOT,
+        false
+      );
+    helper.assertTrue(allOff, "Disabling all modules must report changed");
+    var dataAfterAllOff = afterToggle.get(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get()
+    );
+    helper.assertTrue(
+      dataAfterAllOff != null &&
+        !dataAfterAllOff.getSlot(0).orElseThrow().enabled() &&
+        !dataAfterAllOff.getSlot(1).orElseThrow().enabled(),
+      "All modules must be disabled after batch off"
+    );
+
+    // 3. 批量开启全部模块并验证击退抗性恢复为 +1.0
+    boolean allOn =
+      aestastel.coraconic.common.network.C2SToggleSuiteAugmentPayload.applyToggle(
+        player,
+        37,
+        aestastel.coraconic.common.network.C2SToggleSuiteAugmentPayload.ALL_AUGMENTS_SLOT,
+        true
+      );
+    helper.assertTrue(allOn, "Enabling all modules must report changed");
+    double kbRestored = 0.0D;
+    for (var entry : afterToggle.getAttributeModifiers().modifiers()) {
+      if (
+        entry
+          .attribute()
+          .equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE
+          )
+      ) {
+        kbRestored += entry.modifier().amount();
+      }
+    }
+    helper.assertTrue(
+      Math.abs(kbRestored - 1.0D) < 0.001D,
+      "Re-enabling all modules must restore +1.0 KNOCKBACK_RESISTANCE (got=" +
+        kbRestored +
+        ")"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 精准采集模块（单类别，武器/工具专属，单槽上限 1 个）：
+   * 验证与时运抢夺共存、两者皆开启时优先生效精准采集（压制时运）、
+   * 关闭精准采集后时运恢复，且不向物品写入真实附魔。
+   */
+  @GameTest(template = "empty")
+  public static void suiteSystemSilkTouchCoexistsAndOverridesFortuneWhenBothEnabled(
+    GameTestHelper helper
+  ) {
+    ItemStack silkModule = new ItemStack(ModItems.SILK_TOUCH_MODULE.get(), 1);
+    helper.assertTrue(
+      silkModule.getMaxStackSize() == 1,
+      "Silk Touch module must cap stack size at 1"
+    );
+
+    // 1. 护甲拒绝安装，镐子允许与时运抢夺共存
+    var suiteData =
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+      );
+    ItemStack chest = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_CHESTPLATE
+    );
+    chest.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suiteData
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        chest,
+        0,
+        silkModule,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.CATEGORY_MISMATCH,
+      "Silk Touch must be rejected on armor"
+    );
+
+    ItemStack pick = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_PICKAXE
+    );
+    var withFortune = suiteData.withSlot(
+      0,
+      new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+        aestastel.coraconic.common.suite.augment.FortuneLootingAugment.MK3.id(),
+        8,
+        true
+      )
+    );
+    pick.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      withFortune
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        pick,
+        1,
+        silkModule,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.OK,
+      "Silk Touch must coexist with Fortune & Looting"
+    );
+
+    // 2. 同时安装并开启精准采集与时运抢夺 → 精准采集 = 1，时运 = 0，抢夺 = 18，且无真实附魔
+    var bothOn = withFortune.withSlot(
+      1,
+      new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+        aestastel.coraconic.common.suite.augment.SilkTouchAugment.INSTANCE.id(),
+        1,
+        true
+      )
+    );
+    pick.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      bothOn
+    );
+
+    var registryAccess = helper.getLevel().registryAccess();
+    var enchRegistry = registryAccess.lookupOrThrow(
+      net.minecraft.core.registries.Registries.ENCHANTMENT
+    );
+    var silkHolder = enchRegistry.getOrThrow(
+      net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH
+    );
+    var fortuneHolder = enchRegistry.getOrThrow(
+      net.minecraft.world.item.enchantment.Enchantments.FORTUNE
+    );
+    var lootingHolder = enchRegistry.getOrThrow(
+      net.minecraft.world.item.enchantment.Enchantments.LOOTING
+    );
+
+    int silkWhenBothOn = pick.getEnchantmentLevel(silkHolder);
+    int fortuneWhenBothOn = pick.getEnchantmentLevel(fortuneHolder);
+    int lootingWhenBothOn = pick.getEnchantmentLevel(lootingHolder);
+    helper.assertTrue(
+      silkWhenBothOn == 1 &&
+        fortuneWhenBothOn == 0 &&
+        lootingWhenBothOn == 18 &&
+        !pick.isEnchanted(),
+      "When both Silk Touch and Fortune & Looting are ON, Silk Touch must win (silk=" +
+        silkWhenBothOn +
+        ", fortune=" +
+        fortuneWhenBothOn +
+        ", looting=" +
+        lootingWhenBothOn +
+        ")"
+    );
+
+    // 3. 关闭精准采集开关 → 精准采集 = 0，时运恢复为 18
+    pick.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      bothOn.withSlotEnabled(1, false)
+    );
+    int silkWhenOff = pick.getEnchantmentLevel(silkHolder);
+    int fortuneWhenSilkOff = pick.getEnchantmentLevel(fortuneHolder);
+    helper.assertTrue(
+      silkWhenOff == 0 && fortuneWhenSilkOff == 18,
+      "When Silk Touch is toggled OFF, Fortune must resume (silk=" +
+        silkWhenOff +
+        ", fortune=" +
+        fortuneWhenSilkOff +
+        ")"
+    );
+
+    helper.succeed();
+  }
 }
