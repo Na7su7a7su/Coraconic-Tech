@@ -1,0 +1,13 @@
+{
+  "type": "coraconic:fluid_crystallizing",
+  "energy": 40000,
+  "fluid": {
+    "amount": 1000,
+    "fluid": "minecraft:lava"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:obsidian"
+  },
+  "time": 100
+}

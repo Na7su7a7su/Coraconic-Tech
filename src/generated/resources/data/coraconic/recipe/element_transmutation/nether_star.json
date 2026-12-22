@@ -1,0 +1,28 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 102400,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:soul_sand"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "item": "minecraft:wither_skeleton_skull"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:coraconic_element"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:nether_star"
+  }
+}

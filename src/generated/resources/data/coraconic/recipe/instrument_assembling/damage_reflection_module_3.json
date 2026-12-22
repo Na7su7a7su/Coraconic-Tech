@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 128000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:damage_reflection_module_2"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:resonance_module_coupler"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:crying_obsidian"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:damage_reflection_module_3"
+  },
+  "time": 120
+}

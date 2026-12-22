@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 3200000,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:purpur_block"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:ender_pearl"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:chorus_fruit"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:coraconic_element"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "minecraft:shulker_shell"
+  },
+  "time": 160
+}

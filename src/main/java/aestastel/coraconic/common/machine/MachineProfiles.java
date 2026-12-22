@@ -104,6 +104,50 @@ public final class MachineProfiles {
       7
     );
 
+  public static final SimpleMachineProfile FLUID_CRYSTALLIZING_PRIMITIVE =
+    new SimpleMachineProfile(
+      MachineType.FLUID_CRYSTALLIZING,
+      MachineTier.PRIMITIVE,
+      320_000L,
+      5_000L,
+      0L,
+      1.0D,
+      1
+    );
+
+  public static final SimpleMachineProfile FLUID_CRYSTALLIZING_ENHANCED =
+    new SimpleMachineProfile(
+      MachineType.FLUID_CRYSTALLIZING,
+      MachineTier.ENHANCED,
+      640_000L,
+      10_000L,
+      0L,
+      1.0D,
+      3
+    );
+
+  public static final SimpleMachineProfile FLUID_CRYSTALLIZING_ASCENDANT =
+    new SimpleMachineProfile(
+      MachineType.FLUID_CRYSTALLIZING,
+      MachineTier.ASCENDANT,
+      2_080_000L,
+      40_000L,
+      0L,
+      1.2D,
+      5
+    );
+
+  public static final SimpleMachineProfile FLUID_CRYSTALLIZING_SUPERIOR =
+    new SimpleMachineProfile(
+      MachineType.FLUID_CRYSTALLIZING,
+      MachineTier.SUPERIOR,
+      8_000_000L,
+      160_000L,
+      0L,
+      1.5D,
+      7
+    );
+
   public static final SmeltingMetallurgyMachineProfile
     SMELTING_METALLURGY_PRIMITIVE = new SmeltingMetallurgyMachineProfile(
       MachineTier.PRIMITIVE,
@@ -187,6 +231,17 @@ public final class MachineProfiles {
       0L,
       1.5D,
       7
+    );
+
+  public static final SimpleMachineProfile ELEMENT_TRANSMUTATION =
+    new SimpleMachineProfile(
+      MachineType.ELEMENT_TRANSMUTATION,
+      MachineTier.SUPERIOR,
+      3_200_000_000L,
+      313_600L,
+      0L,
+      1.0D,
+      1
     );
 
   public static final SimpleMachineProfile CIRCUIT_ETCHING_PRIMITIVE =

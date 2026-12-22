@@ -1,0 +1,23 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 1280000,
+  "ingredients": [
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "coraconic:aviraconic_element"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "item": "coraconic:plume_of_dusk"
+      }
+    }
+  ],
+  "result": {
+    "count": 16,
+    "id": "coraconic:emberaconic_element"
+  },
+  "time": 100
+}

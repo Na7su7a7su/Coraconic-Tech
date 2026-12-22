@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 10240,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:blank_suite_module"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/amber_gold"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_enhanced"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:amethyst_shard"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "coraconic:resonance_module_coupler"
+  },
+  "time": 80
+}

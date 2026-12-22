@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 10240,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:item_relay_enhanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:aviraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:shulker_shell"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:item_relay_ascendant"
+  },
+  "time": 80
+}

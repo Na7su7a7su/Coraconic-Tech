@@ -8484,4 +8484,490 @@ public final class MachineTierGameTests {
 
     helper.succeed();
   }
+
+  @GameTest(template = TEMPLATE)
+  public static void suiteRecipesLoadedAndValid(GameTestHelper helper) {
+    var recipeManager = helper.getLevel().getRecipeManager();
+
+    String[] etchingRecipes = {
+      "circuit_etching/blank_suite_module",
+      "circuit_etching/blank_suite_module_from_clear_wafer",
+      "circuit_etching/resonance_module_coupler",
+    };
+    for (String path : etchingRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      var holder = recipeManager.byKey(id).orElse(null);
+      helper.assertTrue(
+        holder != null &&
+          holder.value() instanceof
+            aestastel.coraconic.common.recipe.CircuitEtchingRecipe recipe &&
+          recipe.ingredients().size() >= 1 &&
+          recipe.ingredients().size() <= 5 &&
+          recipe.energy() > 0 &&
+          recipe.time() > 0,
+        "Missing or invalid suite circuit etching recipe: " + id
+      );
+    }
+
+    String[] assemblingRecipes = {
+      "instrument_assembling/suite_chassis_frame",
+      "instrument_assembling/system_installer",
+      "instrument_assembling/coraconic_suite_kit",
+      "instrument_assembling/aviraconic_suite_kit",
+      "instrument_assembling/emberaconic_suite_kit",
+      "instrument_assembling/damage_boost_module_1",
+      "instrument_assembling/damage_boost_module_2",
+      "instrument_assembling/damage_boost_module_3",
+      "instrument_assembling/damage_multiplier_module_1",
+      "instrument_assembling/damage_multiplier_module_2",
+      "instrument_assembling/damage_multiplier_module_3",
+      "instrument_assembling/mining_speed_module_1",
+      "instrument_assembling/mining_speed_module_2",
+      "instrument_assembling/mining_speed_module_3",
+      "instrument_assembling/attack_speed_boost_module_1",
+      "instrument_assembling/attack_speed_boost_module_2",
+      "instrument_assembling/attack_speed_boost_module_3",
+      "instrument_assembling/fortune_looting_module_1",
+      "instrument_assembling/fortune_looting_module_2",
+      "instrument_assembling/fortune_looting_module_3",
+      "instrument_assembling/reach_extension_module_1",
+      "instrument_assembling/reach_extension_module_2",
+      "instrument_assembling/reach_extension_module_3",
+      "instrument_assembling/silk_touch_module",
+      "instrument_assembling/damage_reflection_module_1",
+      "instrument_assembling/damage_reflection_module_2",
+      "instrument_assembling/damage_reflection_module_3",
+      "instrument_assembling/effect_filter_module_1",
+      "instrument_assembling/effect_filter_module_2",
+      "instrument_assembling/effect_filter_module_3",
+      "instrument_assembling/health_boost_module_1",
+      "instrument_assembling/health_boost_module_2",
+      "instrument_assembling/health_boost_module_3",
+      "instrument_assembling/knockback_resistance_module_1",
+      "instrument_assembling/knockback_resistance_module_2",
+      "instrument_assembling/knockback_resistance_module_3",
+      "instrument_assembling/durability_module_1",
+      "instrument_assembling/durability_module_2",
+      "instrument_assembling/durability_module_3",
+    };
+    for (String path : assemblingRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      var holder = recipeManager.byKey(id).orElse(null);
+      helper.assertTrue(
+        holder != null &&
+          holder.value() instanceof
+            aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe recipe &&
+          recipe.ingredients().size() >= 1 &&
+          recipe.ingredients().size() <= 5 &&
+          recipe.energy() > 0 &&
+          recipe.time() > 0,
+        "Missing or invalid suite instrument assembling recipe: " + id
+      );
+    }
+
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE)
+  public static void transferRecipesLoadedAndValid(GameTestHelper helper) {
+    var recipeManager = helper.getLevel().getRecipeManager();
+
+    String[] craftingRecipes = {
+      "wireless_transceiver",
+      "frequency_resonator",
+      "transfer_linker",
+      "energy_terminal_primitive",
+      "energy_relay_primitive",
+      "energy_emitter_primitive",
+      "energy_forwarder_primitive",
+      "fluid_terminal_primitive",
+      "fluid_relay_primitive",
+      "fluid_emitter_primitive",
+      "fluid_forwarder_primitive",
+      "item_terminal_primitive",
+      "item_relay_primitive",
+      "item_emitter_primitive",
+      "item_forwarder_primitive",
+    };
+    for (String path : craftingRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(
+        recipeManager.byKey(id).isPresent(),
+        "Missing transfer crafting recipe: " + id
+      );
+    }
+
+    for (String path : new String[] {
+      "circuit_etching/wireless_transceiver",
+      "circuit_etching/frequency_resonator",
+    }) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      var holder = recipeManager.byKey(id).orElse(null);
+      helper.assertTrue(
+        holder != null &&
+          holder.value() instanceof
+            aestastel.coraconic.common.recipe.CircuitEtchingRecipe recipe &&
+          recipe.ingredients().size() >= 1 &&
+          recipe.ingredients().size() <= 5,
+        "Missing or invalid transfer circuit etching recipe: " + id
+      );
+    }
+
+    for (var type : aestastel.coraconic.common.transfer.TransferType.values()) {
+      for (var role : aestastel.coraconic.common.transfer.TransferNodeRole.values()) {
+        for (var tier : new aestastel.coraconic.common.machine.MachineTier[] {
+          aestastel.coraconic.common.machine.MachineTier.ENHANCED,
+          aestastel.coraconic.common.machine.MachineTier.ASCENDANT,
+          aestastel.coraconic.common.machine.MachineTier.SUPERIOR,
+        }) {
+          String path =
+            "instrument_assembling/" +
+            aestastel.coraconic.common.transfer.TransferProfiles.get(
+              type,
+              role,
+              tier
+            ).registryPath();
+          var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            CoraconicTech.MODID,
+            path
+          );
+          var holder = recipeManager.byKey(id).orElse(null);
+          helper.assertTrue(
+            holder != null &&
+              holder.value() instanceof
+                aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe recipe &&
+              recipe.ingredients().size() == 5 &&
+              recipe.energy() > 0 &&
+              recipe.time() > 0,
+            "Missing or invalid transfer upgrade recipe: " + id
+          );
+        }
+      }
+    }
+
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE)
+  public static void elementTransmutationMachineEndToEnd(
+    GameTestHelper helper
+  ) {
+    var profile = aestastel.coraconic.common.machine.MachineProfiles.ELEMENT_TRANSMUTATION;
+    helper.assertTrue(
+      profile.tier() == aestastel.coraconic.common.machine.MachineTier.SUPERIOR &&
+        profile.energyCapacity() == 3_200_000_000L &&
+        profile.maxEnergyInput() == 313_600L &&
+        profile.maxEnergyOutput() == 0L &&
+        profile.processingCapacity() == 1,
+      "Unexpected Element Transmutation Machine profile: " + profile
+    );
+
+    Integer color =
+      aestastel.coraconic.common.item.TierNameColoring.resolveTierColor(
+        "element_transmutation_machine"
+      );
+    helper.assertTrue(
+      Integer.valueOf(0xE05C4F).equals(color),
+      "Expected Superior RGB 0xE05C4F for element_transmutation_machine, got: " +
+        color
+    );
+
+    var recipeManager = helper.getLevel().getRecipeManager();
+    var machineRecipeId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "instrument_assembling/element_transmutation_machine"
+    );
+    helper.assertTrue(
+      recipeManager.byKey(machineRecipeId).isPresent(),
+      "Missing machine crafting recipe: " + machineRecipeId
+    );
+
+    String[] transmutationRecipes = {
+      "coraconic_element",
+      "aviraconic_element",
+      "emberaconic_element",
+      "emberaconic_diamond_structured_crystal",
+      "plume_of_dusk",
+      "netherite_scrap",
+      "echo_shard",
+      "shulker_shell",
+      "nether_star",
+      "heart_of_the_sea",
+    };
+    for (String name : transmutationRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "element_transmutation/" + name
+      );
+      var holder = recipeManager.byKey(id).orElse(null);
+      helper.assertTrue(
+        holder != null &&
+          holder.value() instanceof
+            aestastel.coraconic.common.recipe.ElementTransmutationRecipe recipe &&
+          recipe.ingredients().size() >= 1 &&
+          recipe.ingredients().size() <= 5 &&
+          recipe.energy() > 0 &&
+          recipe.time() > 0,
+        "Missing or invalid element transmutation recipe: " + id
+      );
+    }
+
+    var pos = new net.minecraft.core.BlockPos(1, 2, 1);
+    helper.setBlock(pos, ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get());
+    var be = helper.getBlockEntity(pos);
+    helper.assertTrue(
+      be instanceof
+        aestastel.coraconic.common.blockentity.ElementTransmutationMachineBlockEntity,
+      "Expected ElementTransmutationMachineBlockEntity at " + pos
+    );
+    var machine =
+      (aestastel.coraconic.common.blockentity.ElementTransmutationMachineBlockEntity) be;
+
+    // Verify 4 standard upgrades are supported
+    var upgrades = machine.getUpgradeHolder();
+    for (var type : aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.STANDARD_MACHINE_UPGRADES) {
+      helper.assertTrue(
+        upgrades.supports(type),
+        "Element transmutation machine should support upgrade: " + type
+      );
+    }
+
+    // Place unordered inputs for coraconic_element (stone x8, redstone x1)
+    machine.setEnergyStored(500_000L);
+    machine.setItem(
+      3,
+      new net.minecraft.world.item.ItemStack(
+        net.minecraft.world.item.Items.STONE,
+        8
+      )
+    );
+    machine.setItem(
+      1,
+      new net.minecraft.world.item.ItemStack(
+        net.minecraft.world.item.Items.REDSTONE,
+        1
+      )
+    );
+
+    for (int t = 0; t < 65; t++) {
+      machine.tick();
+    }
+
+    var out = machine.getItem(
+      aestastel.coraconic.common.blockentity.ElementTransmutationMachineBlockEntity.OUTPUT_SLOT
+    );
+    helper.assertTrue(
+      !out.isEmpty() &&
+        out.is(aestastel.coraconic.common.item.ModItems.CORACONIC_ELEMENT.get()) &&
+        out.getCount() == 16,
+      "Expected 16x coraconic_element output, got: " + out
+    );
+    helper.assertTrue(
+      machine.getEnergyStoredLong() == 340_000L,
+      "Expected 340,000 FE remaining after 160,000 FE recipe, got: " +
+        machine.getEnergyStoredLong()
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE)
+  public static void fluidCrystallizingMachineEndToEnd(GameTestHelper helper) {
+    var primitive = aestastel.coraconic.common.machine.MachineProfiles.FLUID_CRYSTALLIZING_PRIMITIVE;
+    var enhanced = aestastel.coraconic.common.machine.MachineProfiles.FLUID_CRYSTALLIZING_ENHANCED;
+    var ascendant = aestastel.coraconic.common.machine.MachineProfiles.FLUID_CRYSTALLIZING_ASCENDANT;
+    var superior = aestastel.coraconic.common.machine.MachineProfiles.FLUID_CRYSTALLIZING_SUPERIOR;
+    helper.assertTrue(
+      primitive.processingCapacity() == 1 &&
+        enhanced.processingCapacity() == 3 &&
+        ascendant.processingCapacity() == 5 &&
+        superior.processingCapacity() == 7 &&
+        primitive.energyCapacity() == 320_000L &&
+        enhanced.energyCapacity() == 640_000L &&
+        ascendant.energyCapacity() == 2_080_000L &&
+        superior.energyCapacity() == 8_000_000L,
+      "Unexpected Fluid Crystallizer tier profiles"
+    );
+
+    var recipeManager = helper.getLevel().getRecipeManager();
+    String[] recipes = { "water_to_ice", "lava_to_obsidian" };
+    for (String name : recipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "fluid_crystallizing/" + name
+      );
+      var holder = recipeManager.byKey(id).orElse(null);
+      helper.assertTrue(
+        holder != null &&
+          holder.value() instanceof
+            aestastel.coraconic.common.recipe.FluidCrystallizingRecipe recipe &&
+          recipe.energy() > 0 &&
+          recipe.time() > 0,
+        "Missing or invalid fluid crystallizing recipe: " + id
+      );
+    }
+
+    var pos = new net.minecraft.core.BlockPos(1, 2, 1);
+    helper.setBlock(pos, ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get());
+    var be = helper.getBlockEntity(pos);
+    helper.assertTrue(
+      be instanceof
+        aestastel.coraconic.common.blockentity.FluidCrystallizingMachineBlockEntity,
+      "Expected FluidCrystallizingMachineBlockEntity at " + pos
+    );
+    var machine =
+      (aestastel.coraconic.common.blockentity.FluidCrystallizingMachineBlockEntity) be;
+
+    helper.assertTrue(
+      machine.getThreadCount() == 3 &&
+        machine.getTankCapacity() == 16_000 &&
+        machine.getEnergySlotIndex() == 6,
+      "Unexpected Enhanced Fluid Crystallizer slot/tank layout"
+    );
+
+    var upgrades = machine.getUpgradeHolder();
+    for (var type : aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.STANDARD_MACHINE_UPGRADES) {
+      helper.assertTrue(
+        upgrades.supports(type),
+        "Fluid crystallizer should support upgrade: " + type
+      );
+    }
+
+    // Put a water bucket in thread 0's container input slot (slot 0) and 50,000 FE
+    machine.setEnergyStored(50_000L);
+    machine.setItem(
+      0,
+      new net.minecraft.world.item.ItemStack(
+        net.minecraft.world.item.Items.WATER_BUCKET,
+        1
+      )
+    );
+
+    for (int t = 0; t < 65; t++) {
+      machine.tick();
+    }
+
+    var drainedContainer = machine.getItem(0);
+    helper.assertTrue(
+      drainedContainer.is(net.minecraft.world.item.Items.BUCKET) &&
+        drainedContainer.getCount() == 1,
+      "Expected empty bucket in thread 0 input slot, got: " + drainedContainer
+    );
+
+    var out = machine.getItem(3); // threadCount (3) + line 0
+    helper.assertTrue(
+      !out.isEmpty() &&
+        out.is(net.minecraft.world.item.Items.ICE) &&
+        out.getCount() == 1,
+      "Expected 1x minecraft:ice output, got: " + out
+    );
+    helper.assertTrue(
+      machine.getFluidInLine(0).isEmpty(),
+      "Expected thread 0 fluid tank to be empty after crystallization, got: " +
+        machine.getFluidInLine(0)
+    );
+    helper.assertTrue(
+      machine.getEnergyStoredLong() == 40_000L,
+      "Expected 40,000 FE remaining after 10,000 FE recipe, got: " +
+        machine.getEnergyStoredLong()
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE)
+  public static void dragonBreathFluidEndToEnd(GameTestHelper helper) {
+    var still = aestastel.coraconic.common.fluid.ModFluids.DRAGON_BREATH.get();
+    var flowing =
+      aestastel.coraconic.common.fluid.ModFluids.FLOWING_DRAGON_BREATH.get();
+    helper.assertTrue(
+      still.builtInRegistryHolder().is(
+        aestastel.coraconic.common.tag.ModFluidTags.DRAGON_BREATH
+      ) &&
+        flowing.builtInRegistryHolder().is(
+          aestastel.coraconic.common.tag.ModFluidTags.DRAGON_BREATH
+        ),
+      "Dragon's breath fluid should carry common tag #c:dragon_breath"
+    );
+
+    var bucket = ModItems.DRAGON_BREATH_BUCKET.get();
+    helper.assertTrue(
+      bucket.builtInRegistryHolder().is(
+        aestastel.coraconic.common.tag.ModItemTags.BUCKETS_DRAGON_BREATH
+      ),
+      "Dragon's breath bucket should carry common tag #c:buckets/dragon_breath"
+    );
+
+    var bottle = new net.minecraft.world.item.ItemStack(
+      net.minecraft.world.item.Items.DRAGON_BREATH,
+      1
+    );
+    var cap = bottle.getCapability(
+      net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM
+    );
+    helper.assertTrue(
+      cap != null &&
+        cap.getFluidInTank(0).getFluid().isSame(still) &&
+        cap.getFluidInTank(0).getAmount() == 250,
+      "Expected vanilla dragon_breath bottle to provide 250 mB dragon_breath fluid"
+    );
+
+    var pos = new net.minecraft.core.BlockPos(1, 2, 1);
+    helper.setBlock(pos, ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get());
+    var machine =
+      (aestastel.coraconic.common.blockentity.FluidCrystallizingMachineBlockEntity) helper.getBlockEntity(
+        pos
+      );
+    machine.setEnergyStored(30_000L);
+    machine.setItem(0, bottle);
+    machine.tick();
+
+    helper.assertTrue(
+      machine.getItem(0).is(net.minecraft.world.item.Items.GLASS_BOTTLE) &&
+        machine.getItem(0).getCount() == 1,
+      "Expected drained dragon_breath bottle to become glass_bottle, got: " +
+        machine.getItem(0)
+    );
+    helper.assertTrue(
+      machine.getFluidInLine(0).getFluid().isSame(still) &&
+        machine.getFluidInLine(0).getAmount() == 250,
+      "Expected 250 mB dragon_breath in line 0 tank, got: " +
+        machine.getFluidInLine(0)
+    );
+
+    for (int t = 0; t < 85; t++) {
+      machine.tick();
+    }
+
+    var crystalOut = machine.getItem(1); // primitive has 1 thread: output slot = 1
+    helper.assertTrue(
+      crystalOut.is(ModItems.DRAGON_BREATH_CRYSTAL.get()) &&
+        crystalOut.getCount() == 1,
+      "Expected 1x dragon_breath_crystal from 250 mB dragon_breath, got: " +
+        crystalOut
+    );
+    helper.assertTrue(
+      machine.getFluidInLine(0).isEmpty(),
+      "Expected line 0 tank empty after crystallizing dragon_breath"
+    );
+    helper.assertTrue(
+      machine.getEnergyStoredLong() == 10_000L,
+      "Expected 10,000 FE remaining after 20,000 FE recipe, got: " +
+        machine.getEnergyStoredLong()
+    );
+
+    helper.succeed();
+  }
 }

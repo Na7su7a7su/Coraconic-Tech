@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 8000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:blank_suite_module"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_enhanced"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/bronze"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:durability_module_1"
+  },
+  "time": 60
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "coraconic:commonmetal_core"
+    },
+    "F": {
+      "item": "minecraft:bucket"
+    },
+    "M": {
+      "tag": "c:ingots/bronze"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    },
+    "W": {
+      "item": "coraconic:wireless_transceiver"
+    }
+  },
+  "pattern": [
+    " W ",
+    "MFM",
+    "SCS"
+  ],
+  "result": {
+    "count": 2,
+    "id": "coraconic:fluid_relay_primitive"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 51200,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_suite_kit"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:aviraconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:resonance_module_coupler"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:aviraconic_suite_kit"
+  }
+}

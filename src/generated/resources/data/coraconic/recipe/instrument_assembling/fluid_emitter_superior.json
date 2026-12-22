@@ -1,0 +1,40 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 40960,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:fluid_emitter_ascendant"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:crying_obsidian"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:fluid_emitter_superior"
+  }
+}

@@ -39,6 +39,10 @@ public final class TierNameColoring {
     "creative", 0x4F8A4A
   );
 
+  private static final Map<String, Integer> EXPLICIT_ITEM_COLORS = Map.of(
+    "element_transmutation_machine", 0xE05C4F
+  );
+
   private TierNameColoring() {}
 
   /**
@@ -76,6 +80,10 @@ public final class TierNameColoring {
    */
   @Nullable
   public static Integer resolveTierColor(String path) {
+    Integer explicit = EXPLICIT_ITEM_COLORS.get(path);
+    if (explicit != null) {
+      return explicit;
+    }
     for (String segment : path.split("_")) {
       Integer color = TIER_COLORS.get(segment);
       if (color != null) {

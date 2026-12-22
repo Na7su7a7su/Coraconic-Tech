@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 16000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:blank_suite_module"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:honeycomb"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:fermented_spider_eye"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:effect_filter_module_1"
+  },
+  "time": 80
+}

@@ -12,6 +12,7 @@ package aestastel.coraconic;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.creativetab.ModCreativeModeTabs;
+import aestastel.coraconic.common.fluid.ModFluids;
 import aestastel.coraconic.common.item.ModDataComponents;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.item.TierNameColoring;
@@ -61,6 +62,7 @@ public class CoraconicTech {
 
   public CoraconicTech(IEventBus modEventBus) {
     ModDataComponents.register(modEventBus);
+    ModFluids.register(modEventBus);
     ModItems.register(modEventBus);
     ModBlocks.register(modEventBus);
     ModBlockEntityType.register(modEventBus);

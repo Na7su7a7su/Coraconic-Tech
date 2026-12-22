@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "coraconic:commonmetal_core"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "P": {
+      "tag": "c:circuits/primitive"
+    },
+    "W": {
+      "item": "coraconic:wireless_transceiver"
+    }
+  },
+  "pattern": [
+    "APA",
+    "WCW",
+    "EPE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:frequency_resonator"
+  }
+}

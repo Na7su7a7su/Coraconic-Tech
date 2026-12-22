@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 1024000,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:obsidian"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:blaze_powder"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_element"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "minecraft:netherite_scrap"
+  },
+  "time": 100
+}

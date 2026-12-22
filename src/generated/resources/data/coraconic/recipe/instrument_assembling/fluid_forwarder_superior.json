@@ -1,0 +1,40 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 81920,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:fluid_forwarder_ascendant"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:plume_of_dusk"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:fluid_forwarder_superior"
+  }
+}

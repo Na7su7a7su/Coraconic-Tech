@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 32000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:knockback_resistance_module_1"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:resonance_module_coupler"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:crying_obsidian"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:knockback_resistance_module_2"
+  },
+  "time": 80
+}

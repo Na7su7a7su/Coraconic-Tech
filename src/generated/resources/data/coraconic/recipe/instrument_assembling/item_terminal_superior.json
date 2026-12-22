@@ -1,0 +1,40 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 40960,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:item_terminal_ascendant"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:sculk_catalyst"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:item_terminal_superior"
+  }
+}

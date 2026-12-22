@@ -19,7 +19,9 @@ import aestastel.coraconic.common.item.EnergyStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.EnergyStorageUnitItem;
 import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.FluidStorageUnitItem;
+import aestastel.coraconic.common.fluid.DragonBreathBottleFluidHandler;
 import aestastel.coraconic.common.item.ModItems;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -92,6 +94,16 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.ItemHandler.BLOCK,
       ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.ELEMENT_TRANSMUTATION_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
     );
     event.registerBlockEntity(
@@ -193,6 +205,16 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.INSTRUMENT_ASSEMBLING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.ELEMENT_TRANSMUTATION_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
@@ -359,6 +381,11 @@ public final class ModCapabilities {
     // Fluid storage units: expose face-gated fluid handlers and item capability.
     event.registerBlockEntity(
       Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
       ModBlockEntityType.FLUID_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
     );
@@ -428,6 +455,11 @@ public final class ModCapabilities {
           ? creativeFluid.getFluidHandler(stack)
           : null,
       ModItems.FLUID_STORAGE_UNIT_CREATIVE.get()
+    );
+    event.registerItem(
+      Capabilities.FluidHandler.ITEM,
+      (stack, context) -> new DragonBreathBottleFluidHandler(stack),
+      Items.DRAGON_BREATH
     );
   }
 

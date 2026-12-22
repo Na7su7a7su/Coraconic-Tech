@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "coraconic:energy_center_chip_primitive"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "tag": "c:ingots/amber_gold"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    },
+    "W": {
+      "item": "coraconic:wireless_transceiver"
+    }
+  },
+  "pattern": [
+    "MWM",
+    "SFS",
+    "IRI"
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:energy_terminal_primitive"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 2560,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:item_emitter_primitive"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/rose_gold"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:item_emitter_enhanced"
+  },
+  "time": 60
+}

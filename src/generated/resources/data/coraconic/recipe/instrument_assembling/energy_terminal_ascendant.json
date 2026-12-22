@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 10240,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:energy_terminal_enhanced"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_ascendant"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:energy_terminal_ascendant"
+  },
+  "time": 80
+}

@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 2560,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:item_terminal_primitive"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:wireless_transceiver"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/rose_gold"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:item_terminal_enhanced"
+  },
+  "time": 60
+}

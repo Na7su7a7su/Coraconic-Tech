@@ -32,6 +32,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
@@ -77,6 +78,14 @@ public class ModBlockStatesProvider extends BlockStateProvider {
       }
 
       String path = BuiltInRegistries.BLOCK.getKey(blockObject).getPath();
+
+      if (blockObject instanceof LiquidBlock) {
+        simpleBlock(
+          blockObject,
+          models().getBuilder(path).texture("particle", mcLoc("block/water_still"))
+        );
+        continue;
+      }
 
       // 能量与流体存储单元使用与物品存储单元同构的凹槽立体框架手写模型，并支持水平朝向。
       // Energy and fluid storage units reference their hand-authored recessed-frame models with horizontal facing.
@@ -489,6 +498,11 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         "block/" + tierPrefix + "_resonance_crystallizing_machine_front"
       );
     }
+    if (path.startsWith("fluid_crystallizing_machine_")) {
+      return modLoc(
+        "block/" + tierPrefix + "_fluid_crystallizing_machine_front"
+      );
+    }
     if (path.startsWith("smelting_metallurgy_furnace_")) {
       return modLoc(
         "block/" + tierPrefix + "_smelting_metallurgy_furnace_front"
@@ -513,6 +527,9 @@ public class ModBlockStatesProvider extends BlockStateProvider {
     }
     if (path.startsWith("geomagnetic_generator_")) {
       return modLoc("block/" + tierPrefix + "_geomagnetic_generator_front");
+    }
+    if (path.equals("element_transmutation_machine")) {
+      return modLoc("block/element_transmutation_machine_front");
     }
     return modLoc("block/" + tierPrefix + "_smelting_metallurgy_furnace_front");
   }

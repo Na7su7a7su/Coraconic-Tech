@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 2560,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:energy_emitter_primitive"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_enhanced"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:energy_emitter_enhanced"
+  },
+  "time": 60
+}

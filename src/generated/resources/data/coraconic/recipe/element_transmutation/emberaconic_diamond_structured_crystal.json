@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 2560000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:aviraconic_diamond-structured_crystal"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:emberaconic_element"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:diamond"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:blaze_powder"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:emberaconic_diamond-structured_crystal"
+  },
+  "time": 140
+}

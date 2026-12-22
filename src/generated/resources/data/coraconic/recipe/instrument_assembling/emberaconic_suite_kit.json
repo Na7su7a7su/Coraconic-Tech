@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 163840,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:aviraconic_suite_kit"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:plume_of_dusk"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:emberaconic_suite_kit"
+  },
+  "time": 160
+}

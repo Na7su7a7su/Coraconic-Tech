@@ -40,6 +40,9 @@ public final class CoraconicTechSuiteCreativeTab {
         .title(Component.translatable("itemGroup.coraconic_tech_suite"))
         .displayItems((parameter, output) -> {
           output.accept(ModBlocks.SYSTEM_INSTALLER.get());
+          output.accept(ModItems.SUITE_CHASSIS_FRAME.get());
+          output.accept(ModItems.BLANK_SUITE_MODULE.get());
+          output.accept(ModItems.RESONANCE_MODULE_COUPLER.get());
           output.accept(ModItems.CORACONIC_SUITE_KIT.get());
           output.accept(ModItems.AVIRACONIC_SUITE_KIT.get());
           output.accept(ModItems.EMBERACONIC_SUITE_KIT.get());

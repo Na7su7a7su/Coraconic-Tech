@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 6400,
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:wireless_transceiver"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:ender_pearl"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:amethyst_shard"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/primitive"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/silver"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "coraconic:frequency_resonator"
+  },
+  "time": 60
+}

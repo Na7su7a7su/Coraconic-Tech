@@ -234,6 +234,36 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       )
     );
     add(
+      ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get()
+      )
+    );
+    add(
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+      )
+    );
+    add(
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get()
+      )
+    );
+    add(
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get()
+      )
+    );
+    add(
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get()
+      )
+    );
+    add(
       ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get(),
       createBlockEntityDataDrop(
         ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()

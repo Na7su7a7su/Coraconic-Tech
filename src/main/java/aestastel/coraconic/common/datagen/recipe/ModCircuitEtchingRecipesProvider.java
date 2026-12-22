@@ -283,5 +283,151 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       null
     );
+
+    // 空白增强基板（常规晶圆路线，产出 ×2）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "circuit_etching/blank_suite_module"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.WAFER_BASIC),
+            2
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            1
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 2)
+        ),
+        new ItemStack(ModItems.BLANK_SUITE_MODULE.get(), 2),
+        5_120,
+        60
+      ),
+      null
+    );
+
+    // 空白增强基板（澄澈晶圆高产路线，产出 ×4）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "circuit_etching/blank_suite_module_from_clear_wafer"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.WAFER_CLEAR),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+            2
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            2
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 4)
+        ),
+        new ItemStack(ModItems.BLANK_SUITE_MODULE.get(), 4),
+        8_192,
+        60
+      ),
+      null
+    );
+
+    // 共振模块耦合器（产出 ×2）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "circuit_etching/resonance_module_coupler"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItems.BLANK_SUITE_MODULE.get()),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_AMBER_GOLD),
+            2
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItems.ENERGY_CENTER_CHIP_ENHANCED.get()),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(Items.AMETHYST_SHARD),
+            2
+          )
+        ),
+        new ItemStack(ModItems.RESONANCE_MODULE_COUPLER.get(), 2),
+        10_240,
+        80
+      ),
+      null
+    );
+
+    // 无线收发器（电路蚀刻高产路线，产出 ×4）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "circuit_etching/wireless_transceiver"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.WAFER_BASIC),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_SILVER),
+            2
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.COPPER_INGOT), 2),
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 4)
+        ),
+        new ItemStack(ModItems.WIRELESS_TRANSCEIVER.get(), 4),
+        2_560,
+        40
+      ),
+      null
+    );
+
+    // 频段谐振件（电路蚀刻高产路线，产出 ×2）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "circuit_etching/frequency_resonator"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItems.WIRELESS_TRANSCEIVER.get()),
+            2
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.ENDER_PEARL), 2),
+          new CircuitEtchingIngredient(Ingredient.of(Items.AMETHYST_SHARD), 2),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_PRIMITIVE),
+            2
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_SILVER),
+            2
+          )
+        ),
+        new ItemStack(ModItems.FREQUENCY_RESONATOR.get(), 2),
+        6_400,
+        60
+      ),
+      null
+    );
   }
 }

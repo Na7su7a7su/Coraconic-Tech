@@ -22,6 +22,8 @@ import aestastel.coraconic.client.screen.machine.AlloyingMachineAscendantScreen;
 import aestastel.coraconic.client.screen.machine.AlloyingMachineEnhancedScreen;
 import aestastel.coraconic.client.screen.machine.CircuitEtchingMachineScreen;
 import aestastel.coraconic.client.screen.machine.CrushingMachineScreen;
+import aestastel.coraconic.client.screen.machine.ElementTransmutationMachineScreen;
+import aestastel.coraconic.client.screen.machine.FluidCrystallizingMachineScreen;
 import aestastel.coraconic.client.screen.machine.InstrumentAssemblingMachineScreen;
 import aestastel.coraconic.client.screen.machine.MultiLineProcessingMachineScreen;
 import aestastel.coraconic.client.screen.machine.ResonanceCrystallizingMachineScreen;
@@ -34,6 +36,7 @@ import aestastel.coraconic.client.screen.transfer.TransferForwarderScreen;
 import aestastel.coraconic.client.screen.transfer.TransferTerminalScreen;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
+import aestastel.coraconic.common.fluid.ModFluids;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.menu.ModMenuType;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -55,6 +58,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
@@ -153,6 +157,31 @@ public class CoraconicTechClient {
         }
       },
       ModBlocks.ACTIVE_MINER.asItem()
+    );
+
+    event.registerFluidType(
+      new IClientFluidTypeExtensions() {
+        private static final ResourceLocation STILL =
+          ResourceLocation.withDefaultNamespace("block/water_still");
+        private static final ResourceLocation FLOWING =
+          ResourceLocation.withDefaultNamespace("block/water_flow");
+
+        @Override
+        public ResourceLocation getStillTexture() {
+          return STILL;
+        }
+
+        @Override
+        public ResourceLocation getFlowingTexture() {
+          return FLOWING;
+        }
+
+        @Override
+        public int getTintColor() {
+          return 0xFFD93BFF;
+        }
+      },
+      ModFluids.DRAGON_BREATH_TYPE.get()
     );
   }
 
@@ -263,6 +292,14 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.INSTRUMENT_ASSEMBLING_MACHINE.get(),
       InstrumentAssemblingMachineScreen::new
+    );
+    event.register(
+      ModMenuType.ELEMENT_TRANSMUTATION_MACHINE.get(),
+      ElementTransmutationMachineScreen::new
+    );
+    event.register(
+      ModMenuType.FLUID_CRYSTALLIZING_MACHINE.get(),
+      FluidCrystallizingMachineScreen::new
     );
     event.register(
       ModMenuType.CIRCUIT_ETCHING_MACHINE.get(),

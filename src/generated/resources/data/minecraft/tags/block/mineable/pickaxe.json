@@ -91,6 +91,11 @@
     "coraconic:void_extractor_fortune_module",
     "coraconic:void_extractor_precision_module",
     "coraconic:void_extractor_buffer_module",
-    "coraconic:system_installer"
+    "coraconic:system_installer",
+    "coraconic:element_transmutation_machine",
+    "coraconic:fluid_crystallizing_machine_primitive",
+    "coraconic:fluid_crystallizing_machine_enhanced",
+    "coraconic:fluid_crystallizing_machine_ascendant",
+    "coraconic:fluid_crystallizing_machine_superior"
   ]
 }

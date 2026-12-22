@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 16000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:blank_suite_module"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:amethyst_block"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:slime_ball"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:silk_touch_module"
+  },
+  "time": 80
+}

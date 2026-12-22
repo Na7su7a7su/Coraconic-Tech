@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/ascendant_machine_bottom",
+    "east": "coraconic:block/ascendant_machine_left",
+    "north": "coraconic:block/ascendant_fluid_crystallizing_machine_front",
+    "particle": "coraconic:block/ascendant_fluid_crystallizing_machine_front",
+    "south": "coraconic:block/ascendant_machine_back",
+    "up": "coraconic:block/ascendant_machine_top",
+    "west": "coraconic:block/ascendant_machine_right"
+  }
+}

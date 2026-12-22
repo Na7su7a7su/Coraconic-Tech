@@ -418,5 +418,12 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.SUITE_MODULES_LEGGINGS)
       .addTag(ModItemTags.SUITE_MODULES_BOOTS)
       .addTag(ModItemTags.SUITE_MODULES_UNIVERSAL);
+
+    tag(ModItemTags.BUCKETS_DRAGON_BREATH).add(
+      ModItems.DRAGON_BREATH_BUCKET.get()
+    );
+    tag(net.neoforged.neoforge.common.Tags.Items.BUCKETS).addTag(
+      ModItemTags.BUCKETS_DRAGON_BREATH
+    );
   }
 }

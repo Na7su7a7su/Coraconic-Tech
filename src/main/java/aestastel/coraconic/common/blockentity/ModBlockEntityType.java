@@ -14,7 +14,9 @@ import aestastel.coraconic.common.block.AlloyingMachineAscendantBlock;
 import aestastel.coraconic.common.block.AlloyingMachineEnhancedBlock;
 import aestastel.coraconic.common.block.CircuitEtchingMachineBlock;
 import aestastel.coraconic.common.block.CrushingMachineBlock;
+import aestastel.coraconic.common.block.ElementTransmutationMachineBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
+import aestastel.coraconic.common.block.FluidCrystallizingMachineBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
@@ -387,6 +389,43 @@ public class ModBlockEntityType {
       BlockEntityType.Builder.of(
         ModBlockEntityType::createInstrumentAssemblingMachineBlockEntity,
         ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE.get()
+      ).build(null)
+  );
+
+  /**
+   * 元素嬗变仪（单产线，卓越规格）。
+   *
+   * <p>Element Transmutation Machine (single-line, Superior specs).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<ElementTransmutationMachineBlockEntity>
+  > ELEMENT_TRANSMUTATION_MACHINE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "element_transmutation_machine_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createElementTransmutationMachineBlockEntity,
+        ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get()
+      ).build(null)
+  );
+
+  /**
+   * 流体结晶器（四级共用）。
+   *
+   * <p>Fluid Crystallizer (shared across all 4 tiers).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<FluidCrystallizingMachineBlockEntity>
+  > FLUID_CRYSTALLIZING_MACHINE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "fluid_crystallizing_machine_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createFluidCrystallizingMachineBlockEntity,
+        ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
+        ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get(),
+        ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get(),
+        ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get()
       ).build(null)
   );
 
@@ -967,6 +1006,47 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for instrument assembling machine block entity: " +
+        state
+    );
+  }
+
+  private static ElementTransmutationMachineBlockEntity createElementTransmutationMachineBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (
+      state.getBlock() instanceof ElementTransmutationMachineBlock machineBlock
+    ) {
+      return new ElementTransmutationMachineBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.machineProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for element transmutation machine block entity: " +
+        state
+    );
+  }
+
+  private static FluidCrystallizingMachineBlockEntity createFluidCrystallizingMachineBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (
+      state.getBlock() instanceof FluidCrystallizingMachineBlock machineBlock
+    ) {
+      return new FluidCrystallizingMachineBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.machineProfile(),
+        machineBlock.getTankCapacity()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for fluid crystallizing machine block entity: " +
         state
     );
   }

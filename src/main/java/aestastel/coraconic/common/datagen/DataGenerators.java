@@ -17,6 +17,7 @@ import aestastel.coraconic.common.datagen.model.ModItemsProvider;
 import aestastel.coraconic.common.datagen.recipe.ModRecipesProvider;
 import aestastel.coraconic.common.datagen.tag.ModBlockTagsProvider;
 import aestastel.coraconic.common.datagen.tag.ModEntityTypeTagsProvider;
+import aestastel.coraconic.common.datagen.tag.ModFluidTagsProvider;
 import aestastel.coraconic.common.datagen.tag.ModItemTagsProvider;
 import aestastel.coraconic.common.datagen.worldgen.ModWorldgenProvider;
 import java.util.List;
@@ -74,6 +75,14 @@ public class DataGenerators {
         output,
         event.getLookupProvider(),
         blockTags.contentsGetter(),
+        existingFileHelper
+      )
+    );
+    generator.addProvider(
+      event.includeServer(),
+      new ModFluidTagsProvider(
+        output,
+        event.getLookupProvider(),
         existingFileHelper
       )
     );

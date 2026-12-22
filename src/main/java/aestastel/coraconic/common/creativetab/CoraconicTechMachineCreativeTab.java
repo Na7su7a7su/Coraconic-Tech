@@ -75,6 +75,15 @@ public final class CoraconicTechMachineCreativeTab {
           );
           output.accept(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get());
 
+          // 元素嬗变仪 / Element Transmutation Machine
+          output.accept(ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get());
+
+          // 流体结晶器 / Fluid Crystallizers
+          output.accept(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get());
+          output.accept(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get());
+          output.accept(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get());
+          output.accept(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get());
+
           // 电路蚀刻仪 / Circuit Etching Machines
           output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get());
           output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED.get());
@@ -141,6 +150,8 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get());
 
           // 转运传递系统 / Transfer Relay System
+          output.accept(ModItems.WIRELESS_TRANSCEIVER.get());
+          output.accept(ModItems.FREQUENCY_RESONATOR.get());
           ModBlocks.allTransferNodes().forEach(block -> output.accept(block.get()));
         })
         .build()

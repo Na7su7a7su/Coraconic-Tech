@@ -10,6 +10,9 @@
 package aestastel.coraconic.common.block;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.fluid.ModFluids;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
@@ -635,6 +638,60 @@ public class ModBlocks {
         MachineProfiles.INSTRUMENT_ASSEMBLING_SUPERIOR
       )
     );
+  public static final DeferredBlock<Block> ELEMENT_TRANSMUTATION_MACHINE =
+    registerBlocks("element_transmutation_machine", () ->
+      new ElementTransmutationMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.ELEMENT_TRANSMUTATION_MACHINE_ENTITY.get(),
+        MachineProfiles.ELEMENT_TRANSMUTATION
+      )
+    );
+  public static final DeferredBlock<Block> FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE =
+    registerBlocks("fluid_crystallizing_machine_primitive", () ->
+      new FluidCrystallizingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
+        MachineProfiles.FLUID_CRYSTALLIZING_PRIMITIVE,
+        8_000
+      )
+    );
+  public static final DeferredBlock<Block> FLUID_CRYSTALLIZING_MACHINE_ENHANCED =
+    registerBlocks("fluid_crystallizing_machine_enhanced", () ->
+      new FluidCrystallizingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
+        MachineProfiles.FLUID_CRYSTALLIZING_ENHANCED,
+        16_000
+      )
+    );
+  public static final DeferredBlock<Block> FLUID_CRYSTALLIZING_MACHINE_ASCENDANT =
+    registerBlocks("fluid_crystallizing_machine_ascendant", () ->
+      new FluidCrystallizingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
+        MachineProfiles.FLUID_CRYSTALLIZING_ASCENDANT,
+        32_000
+      )
+    );
+  public static final DeferredBlock<Block> FLUID_CRYSTALLIZING_MACHINE_SUPERIOR =
+    registerBlocks("fluid_crystallizing_machine_superior", () ->
+      new FluidCrystallizingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
+        MachineProfiles.FLUID_CRYSTALLIZING_SUPERIOR,
+        64_000
+      )
+    );
   public static final DeferredBlock<Block> CIRCUIT_ETCHING_MACHINE_PRIMITIVE =
     registerBlocks("circuit_etching_machine_primitive", () ->
       new CircuitEtchingMachineBlock(
@@ -916,6 +973,16 @@ public class ModBlocks {
           .sound(SoundType.METAL)
       )
   );
+
+  public static final DeferredBlock<LiquidBlock> DRAGON_BREATH_BLOCK =
+    BLOCK.register("dragon_breath", () ->
+      new LiquidBlock(
+        ModFluids.DRAGON_BREATH.get(),
+        BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
+          .noLootTable()
+          .lightLevel(state -> 7)
+      )
+    );
 
   public static final DeferredBlock<Block> ACTIVE_MINER_PART = BLOCK.register(
     "active_miner_part",

@@ -227,6 +227,10 @@ public class ModItemTags {
     "suite_modules/universal"
   );
 
+  public static final TagKey<Item> BUCKETS_DRAGON_BREATH = commonTag(
+    "buckets/dragon_breath"
+  );
+
   private ModItemTags() {}
 
   private static TagKey<Item> commonTag(String path) {

@@ -1,0 +1,23 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 160000,
+  "ingredients": [
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "minecraft:stone"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:redstone"
+      }
+    }
+  ],
+  "result": {
+    "count": 16,
+    "id": "coraconic:coraconic_element"
+  },
+  "time": 60
+}

@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 16000,
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:suite_chassis_frame"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_enhanced"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:anvil"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:system_installer"
+  },
+  "time": 80
+}

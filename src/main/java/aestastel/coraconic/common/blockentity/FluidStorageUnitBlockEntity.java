@@ -179,15 +179,39 @@ public class FluidStorageUnitBlockEntity
       return;
     }
     int maxDrain = Math.min(this.transfer, this.tank.getSpace());
-    FluidActionResult result = FluidUtil.tryEmptyContainer(
-      stack,
+    if (stack.getCount() == 1) {
+      FluidActionResult result = FluidUtil.tryEmptyContainer(
+        stack,
+        this.tank,
+        maxDrain,
+        null,
+        true
+      );
+      if (result.isSuccess()) {
+        this.inventory.setStackInSlot(DRAIN_SLOT, result.getResult());
+      }
+      return;
+    }
+    ItemStack single = stack.copyWithCount(1);
+    FluidActionResult sim = FluidUtil.tryEmptyContainer(
+      single,
       this.tank,
       maxDrain,
       null,
-      true
+      false
     );
-    if (result.isSuccess()) {
-      this.inventory.setStackInSlot(DRAIN_SLOT, result.getResult());
+    if (sim.isSuccess() && sim.getResult().isEmpty()) {
+      FluidActionResult exec = FluidUtil.tryEmptyContainer(
+        single,
+        this.tank,
+        maxDrain,
+        null,
+        true
+      );
+      if (exec.isSuccess()) {
+        stack.shrink(1);
+        this.inventory.setStackInSlot(DRAIN_SLOT, stack);
+      }
     }
   }
 

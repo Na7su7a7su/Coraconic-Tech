@@ -272,7 +272,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get(),
       ModBlocks.VOID_EXTRACTOR_PRECISION_MODULE.get(),
       ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get(),
-      ModBlocks.SYSTEM_INSTALLER.get()
+      ModBlocks.SYSTEM_INSTALLER.get(),
+      ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get(),
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get(),
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get(),
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get()
     );
   }
 }

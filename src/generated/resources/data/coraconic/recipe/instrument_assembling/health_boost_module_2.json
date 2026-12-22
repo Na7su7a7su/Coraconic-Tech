@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 32000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:health_boost_module_1"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:resonance_module_coupler"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:golden_apple"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:health_boost_module_2"
+  },
+  "time": 80
+}

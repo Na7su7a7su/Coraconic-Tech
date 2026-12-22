@@ -101,6 +101,28 @@ public final class ModRecipes {
 
   public static final DeferredHolder<
     RecipeType<?>,
+    RecipeType<FluidCrystallizingRecipe>
+  > FLUID_CRYSTALLIZING_TYPE = RECIPE_TYPES.register(
+    "fluid_crystallizing",
+    () ->
+      RecipeType.simple(
+        ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "fluid_crystallizing"
+        )
+      )
+  );
+
+  public static final DeferredHolder<
+    RecipeSerializer<?>,
+    RecipeSerializer<FluidCrystallizingRecipe>
+  > FLUID_CRYSTALLIZING_SERIALIZER = RECIPE_SERIALIZERS.register(
+    "fluid_crystallizing",
+    FluidCrystallizingRecipeSerializer::new
+  );
+
+  public static final DeferredHolder<
+    RecipeType<?>,
     RecipeType<InstrumentAssemblingRecipe>
   > INSTRUMENT_ASSEMBLING_TYPE = RECIPE_TYPES.register(
     "instrument_assembling",
@@ -120,6 +142,29 @@ public final class ModRecipes {
     RECIPE_SERIALIZERS.register(
       "instrument_assembling",
       InstrumentAssemblingRecipeSerializer::new
+    );
+
+  public static final DeferredHolder<
+    RecipeType<?>,
+    RecipeType<ElementTransmutationRecipe>
+  > ELEMENT_TRANSMUTATION_TYPE = RECIPE_TYPES.register(
+    "element_transmutation",
+    () ->
+      RecipeType.simple(
+        ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "element_transmutation"
+        )
+      )
+  );
+
+  public static final DeferredHolder<
+    RecipeSerializer<?>,
+    RecipeSerializer<ElementTransmutationRecipe>
+  > ELEMENT_TRANSMUTATION_SERIALIZER =
+    RECIPE_SERIALIZERS.register(
+      "element_transmutation",
+      ElementTransmutationRecipeSerializer::new
     );
 
   public static final DeferredHolder<

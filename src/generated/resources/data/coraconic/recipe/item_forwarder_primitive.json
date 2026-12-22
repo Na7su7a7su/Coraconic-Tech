@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "coraconic:commonmetal_core"
+    },
+    "F": {
+      "item": "minecraft:hopper"
+    },
+    "M": {
+      "tag": "c:ingots/rose_gold"
+    },
+    "Q": {
+      "item": "coraconic:frequency_resonator"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    },
+    "W": {
+      "item": "coraconic:wireless_transceiver"
+    }
+  },
+  "pattern": [
+    "MQM",
+    "QFC",
+    "SWS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:item_forwarder_primitive"
+  }
+}

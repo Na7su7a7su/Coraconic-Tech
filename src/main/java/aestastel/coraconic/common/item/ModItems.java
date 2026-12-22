@@ -10,6 +10,9 @@
 package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.fluid.ModFluids;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Items;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.item.suite.AttackSpeedBoostModuleItem;
 import aestastel.coraconic.common.item.suite.DamageBoostModuleItem;
@@ -498,6 +501,14 @@ public class ModItems {
     "transfer_linker",
     () -> new TransferLinkerItem(new Item.Properties().stacksTo(1))
   );
+  public static final DeferredItem<Item> WIRELESS_TRANSCEIVER = ITEMS.register(
+    "wireless_transceiver",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> FREQUENCY_RESONATOR = ITEMS.register(
+    "frequency_resonator",
+    () -> new Item(new Item.Properties())
+  );
 
   public static final DeferredItem<Item> SILICON = ITEMS.register(
     "silicon",
@@ -615,9 +626,35 @@ public class ModItems {
         new Item.Properties().stacksTo(8)
       )
     );
+  public static final DeferredItem<Item> DRAGON_BREATH_BUCKET = ITEMS.register(
+    "dragon_breath_bucket",
+    () ->
+      new BucketItem(
+        ModFluids.DRAGON_BREATH.get(),
+        new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+      )
+  );
+  public static final DeferredItem<Item> DRAGON_BREATH_CRYSTAL = ITEMS.register(
+    "dragon_breath_crystal",
+    () -> new Item(new Item.Properties())
+  );
   public static final DeferredItem<InstallationRodItem> INSTALLATION_ROD =
     ITEMS.register("installation_rod", () ->
       new InstallationRodItem(new Item.Properties().stacksTo(1))
+    );
+
+  // 套件系统中间组件（套件框架 / 空白增强基板 / 共振模块耦合器）
+  public static final DeferredItem<Item> SUITE_CHASSIS_FRAME = ITEMS.register(
+    "suite_chassis_frame",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> BLANK_SUITE_MODULE = ITEMS.register(
+    "blank_suite_module",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> RESONANCE_MODULE_COUPLER =
+    ITEMS.register("resonance_module_coupler", () ->
+      new Item(new Item.Properties())
     );
 
   // 套件主系统安装套件（核龙 / 腾龙 / 烬龙）

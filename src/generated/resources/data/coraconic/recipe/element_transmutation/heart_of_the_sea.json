@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 2560000,
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:nautilus_shell"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:prismarine_crystals"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:diamond"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:coraconic_element"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:heart_of_the_sea"
+  },
+  "time": 140
+}

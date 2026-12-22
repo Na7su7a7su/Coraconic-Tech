@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 4000,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/steel"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/rose_gold"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:commonmetal_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/primitive"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "coraconic:suite_chassis_frame"
+  },
+  "time": 60
+}

@@ -106,6 +106,8 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.AVIRACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.PLUME_OF_DUSK);
+          output.accept(ModItems.DRAGON_BREATH_BUCKET);
+          output.accept(ModItems.DRAGON_BREATH_CRYSTAL);
           output.accept(ModBlocks.DUSK_FLOWER.get());
           output.accept(ModBlocks.TIN_BLOCK.get());
           output.accept(ModBlocks.LEAD_BLOCK.get());

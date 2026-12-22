@@ -570,6 +570,41 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
       ),
       null
     );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/element_transmutation_machine"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+            8
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get()),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.PLUME_OF_DUSK.get()),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get(), 1),
+        327_680,
+        200
+      ),
+      null
+    );
   }
 
   /**

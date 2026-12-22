@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 16000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:blank_suite_module"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:gems/coraconic-diamond-structured"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:magma_cream"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:damage_multiplier_module_1"
+  },
+  "time": 80
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "coraconic:transfer_linker"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_wireless_transceiver": {
+      "conditions": {
+        "items": [
+          {
+            "items": "coraconic:wireless_transceiver"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_wireless_transceiver"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "coraconic:transfer_linker"
+    ]
+  }
+}

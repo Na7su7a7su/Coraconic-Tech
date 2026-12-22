@@ -14,18 +14,22 @@ import aestastel.coraconic.common.recipe.AlloyingIngredient;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import aestastel.coraconic.common.recipe.CircuitEtchingIngredient;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
+import aestastel.coraconic.common.recipe.FluidCrystallizingRecipe;
 import aestastel.coraconic.common.recipe.ItemStackReference;
 import aestastel.coraconic.common.recipe.ResourceLocationIngredient;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
  * Mekanism 兼容配方生成器。
@@ -254,5 +258,57 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
       ),
       null
     );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/fluid_crystallizing_lithium"
+      ),
+      new FluidCrystallizingRecipe(
+        sizedModFluid(
+          ResourceLocation.fromNamespaceAndPath("mekanism", "lithium"),
+          ResourceLocation.fromNamespaceAndPath("c", "lithium"),
+          100
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath("mekanism", "dust_lithium"),
+          1
+        ),
+        12_800,
+        60
+      ),
+      null
+    );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/fluid_crystallizing_brine"
+      ),
+      new FluidCrystallizingRecipe(
+        sizedModFluid(
+          ResourceLocation.fromNamespaceAndPath("mekanism", "brine"),
+          ResourceLocation.fromNamespaceAndPath("c", "brine"),
+          15
+        ),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath("mekanism", "salt"),
+          1
+        ),
+        3_200,
+        40
+      ),
+      null
+    );
+  }
+
+  private static SizedFluidIngredient sizedModFluid(
+    ResourceLocation fluidId,
+    ResourceLocation fallbackTagId,
+    int amount
+  ) {
+    return BuiltInRegistries.FLUID.getOptional(fluidId)
+      .map(fluid -> SizedFluidIngredient.of(fluid, amount))
+      .orElseGet(() ->
+        SizedFluidIngredient.of(FluidTags.create(fallbackTagId), amount)
+      );
   }
 }

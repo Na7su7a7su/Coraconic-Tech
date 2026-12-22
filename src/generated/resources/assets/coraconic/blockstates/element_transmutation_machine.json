@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "coraconic:block/element_transmutation_machine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coraconic:block/element_transmutation_machine"
+    },
+    "facing=south": {
+      "model": "coraconic:block/element_transmutation_machine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/element_transmutation_machine",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/superior_machine_bottom",
+    "east": "coraconic:block/superior_machine_left",
+    "north": "coraconic:block/element_transmutation_machine_front",
+    "particle": "coraconic:block/element_transmutation_machine_front",
+    "south": "coraconic:block/superior_machine_back",
+    "up": "coraconic:block/superior_machine_top",
+    "west": "coraconic:block/superior_machine_right"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 8192,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:wafer/clear"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:redstone"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:blank_suite_module"
+  },
+  "time": 60
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "tag": "c:ingots/amber_gold"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    },
+    "W": {
+      "item": "coraconic:wireless_transceiver"
+    }
+  },
+  "pattern": [
+    "  W",
+    " AS",
+    "S  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:transfer_linker"
+  }
+}

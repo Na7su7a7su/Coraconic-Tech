@@ -143,6 +143,28 @@ public class ModMenuType {
 
   public static final DeferredHolder<
     MenuType<?>,
+    MenuType<ElementTransmutationMachineMenu>
+  > ELEMENT_TRANSMUTATION_MACHINE = MENU_TYPES.register(
+    "element_transmutation_machine",
+    () ->
+      IMenuTypeExtension.create(
+        ElementTransmutationMachineMenu::fromNetwork
+      )
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<FluidCrystallizingMachineMenu>
+  > FLUID_CRYSTALLIZING_MACHINE = MENU_TYPES.register(
+    "fluid_crystallizing_machine",
+    () ->
+      IMenuTypeExtension.create(
+        FluidCrystallizingMachineMenu::fromNetwork
+      )
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
     MenuType<CircuitEtchingMachineMenu>
   > CIRCUIT_ETCHING_MACHINE = MENU_TYPES.register(
     "circuit_etching_machine",

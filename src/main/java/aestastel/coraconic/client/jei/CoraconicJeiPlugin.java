@@ -16,6 +16,8 @@ import aestastel.coraconic.common.mining.voidextractor.VoidMiningPoolManager;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.CrushingRecipe;
+import aestastel.coraconic.common.recipe.ElementTransmutationRecipe;
+import aestastel.coraconic.common.recipe.FluidCrystallizingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.ModRecipes;
 import aestastel.coraconic.common.recipe.ResonanceCrystallizingRecipe;
@@ -66,6 +68,25 @@ public class CoraconicJeiPlugin implements IModPlugin {
         "instrument_assembling"
       )
     );
+
+  public static final RecipeType<
+    RecipeHolder<ElementTransmutationRecipe>
+  > ELEMENT_TRANSMUTATION_RECIPE_TYPE =
+    RecipeType.createRecipeHolderType(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "element_transmutation"
+      )
+    );
+
+  public static final RecipeType<
+    RecipeHolder<FluidCrystallizingRecipe>
+  > FLUID_CRYSTALLIZING_RECIPE_TYPE = RecipeType.createRecipeHolderType(
+    ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "fluid_crystallizing"
+    )
+  );
 
   public static final RecipeType<
     RecipeHolder<CircuitEtchingRecipe>
@@ -124,6 +145,12 @@ public class CoraconicJeiPlugin implements IModPlugin {
       new InstrumentAssemblingRecipeCategory(
         registration.getJeiHelpers().getGuiHelper()
       ),
+      new ElementTransmutationRecipeCategory(
+        registration.getJeiHelpers().getGuiHelper()
+      ),
+      new FluidCrystallizingRecipeCategory(
+        registration.getJeiHelpers().getGuiHelper()
+      ),
       new CircuitEtchingRecipeCategory(
         registration.getJeiHelpers().getGuiHelper()
       ),
@@ -167,6 +194,25 @@ public class CoraconicJeiPlugin implements IModPlugin {
     registration.addRecipes(
       INSTRUMENT_ASSEMBLING_RECIPE_TYPE,
       instrumentRecipes
+    );
+
+    List<RecipeHolder<ElementTransmutationRecipe>> transmutationRecipes =
+      level
+        .getRecipeManager()
+        .getAllRecipesFor(
+          ModRecipes.ELEMENT_TRANSMUTATION_TYPE.get()
+        );
+    registration.addRecipes(
+      ELEMENT_TRANSMUTATION_RECIPE_TYPE,
+      transmutationRecipes
+    );
+
+    List<RecipeHolder<FluidCrystallizingRecipe>> fluidCrystallizingRecipes = level
+      .getRecipeManager()
+      .getAllRecipesFor(ModRecipes.FLUID_CRYSTALLIZING_TYPE.get());
+    registration.addRecipes(
+      FLUID_CRYSTALLIZING_RECIPE_TYPE,
+      fluidCrystallizingRecipes
     );
 
     List<RecipeHolder<CircuitEtchingRecipe>> etchingRecipes = level
@@ -281,6 +327,26 @@ public class CoraconicJeiPlugin implements IModPlugin {
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR.get()),
       INSTRUMENT_ASSEMBLING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get()),
+      ELEMENT_TRANSMUTATION_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get()),
+      FLUID_CRYSTALLIZING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get()),
+      FLUID_CRYSTALLIZING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get()),
+      FLUID_CRYSTALLIZING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get()),
+      FLUID_CRYSTALLIZING_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()),

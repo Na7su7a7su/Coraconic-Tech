@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 640000,
+  "ingredients": [
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "coraconic:coraconic_element"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "item": "coraconic:dragon_breath_crystal"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:blaze_powder"
+      }
+    }
+  ],
+  "result": {
+    "count": 16,
+    "id": "coraconic:aviraconic_element"
+  },
+  "time": 80
+}
