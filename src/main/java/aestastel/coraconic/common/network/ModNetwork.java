@@ -77,5 +77,10 @@ public final class ModNetwork {
       C2SToggleSuiteAugmentPayload.STREAM_CODEC,
       C2SToggleSuiteAugmentPayload::handle
     );
+    registrar.playToServer(
+      C2SSetSuiteNameColorPayload.TYPE,
+      C2SSetSuiteNameColorPayload.STREAM_CODEC,
+      C2SSetSuiteNameColorPayload::handle
+    );
   }
 }

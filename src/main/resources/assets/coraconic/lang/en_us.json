@@ -675,6 +675,14 @@
   "item.coraconic.anti_adaptation_module": "Anti-Adaptation Module",
   "tooltip.coraconic.suite.augment.anti_adaptation_entry": "Anti-Adaptation Single",
   "tooltip.coraconic.suite.augment.anti_adaptation.desc": "Backfills damage truncated by per-hit caps, resistance, or adaptation while respecting invulnerability phases (max 1 per slot)",
+  "gui.coraconic.suite_config.color_mode.default": "Default",
+  "gui.coraconic.suite_config.color_mode.solid": "Solid",
+  "gui.coraconic.suite_config.color_mode.rainbow_whole": "Rainbow",
+  "gui.coraconic.suite_config.color_mode.rainbow_wave": "Wave",
+  "gui.coraconic.suite_config.color_mode.hint": "Click to cycle name color mode: Default / Solid / Whole Rainbow / Wave Rainbow",
   "item.coraconic.resonance_drill_head": "Resonance Drill Head",
-  "item.coraconic.geological_scanner_array": "Geological Scanner Array"
+  "item.coraconic.geological_scanner_array": "Geological Scanner Array",
+  "item.coraconic.uniform_mining_module": "Uniform Mining Module",
+  "tooltip.coraconic.suite.augment.uniform_mining_entry": "Uniform Mining Lv.%d (%ss)",
+  "tooltip.coraconic.suite.augment.uniform_mining.desc": "Exponentially unifies break time of all mineable-tagged blocks to 1.2s–0.3s; overrides Mining Speed when enabled (max %d per slot)"
 }

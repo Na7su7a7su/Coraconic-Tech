@@ -58,6 +58,7 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.MINING_SPEED_MODULE_1.get());
           output.accept(ModItems.MINING_SPEED_MODULE_2.get());
           output.accept(ModItems.MINING_SPEED_MODULE_3.get());
+          output.accept(ModItems.UNIFORM_MINING_MODULE.get());
 
           output.accept(ModItems.ATTACK_SPEED_BOOST_MODULE_1.get());
           output.accept(ModItems.ATTACK_SPEED_BOOST_MODULE_2.get());

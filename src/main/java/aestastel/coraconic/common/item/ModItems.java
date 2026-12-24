@@ -15,6 +15,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.item.suite.AntiAdaptationModuleItem;
+import aestastel.coraconic.common.item.suite.UniformMiningModuleItem;
 import aestastel.coraconic.common.item.suite.AttackSpeedBoostModuleItem;
 import aestastel.coraconic.common.item.suite.DamageBoostModuleItem;
 import aestastel.coraconic.common.item.suite.DamageMultiplierModuleItem;
@@ -917,6 +918,12 @@ public class ModItems {
   public static final DeferredItem<AntiAdaptationModuleItem> ANTI_ADAPTATION_MODULE =
     ITEMS.register("anti_adaptation_module", () ->
       new AntiAdaptationModuleItem(new Item.Properties().fireResistant())
+    );
+
+  // 套件增强模块：统速挖掘模块（单类别，武器/工具专属，单槽上限 8 个，烬龙级核心）
+  public static final DeferredItem<UniformMiningModuleItem> UNIFORM_MINING_MODULE =
+    ITEMS.register("uniform_mining_module", () ->
+      new UniformMiningModuleItem(new Item.Properties().fireResistant())
     );
 
   /**

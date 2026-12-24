@@ -13,16 +13,20 @@ import aestastel.coraconic.client.event.SuiteConfigKeyHandler;
 import aestastel.coraconic.client.event.SuiteTooltipEvents;
 import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets;
 import aestastel.coraconic.common.item.ModDataComponents;
+import aestastel.coraconic.common.network.C2SSetSuiteNameColorPayload;
 import aestastel.coraconic.common.network.C2SToggleSuiteAugmentPayload;
 import aestastel.coraconic.common.suite.EquipmentSuiteData;
 import aestastel.coraconic.common.suite.InstalledAugmentEntry;
 import aestastel.coraconic.common.suite.SuiteAugment;
 import aestastel.coraconic.common.suite.SuiteAugmentRegistry;
+import aestastel.coraconic.common.suite.SuiteNameColor;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -41,24 +45,37 @@ import org.jetbrains.annotations.Nullable;
 public class SuiteConfigScreen extends Screen {
 
   private static final int WINDOW_WIDTH = 324;
-  private static final int WINDOW_HEIGHT = 216;
+  private static final int WINDOW_HEIGHT = 240;
 
   private static final int LEFT_LIST_X = 8;
   private static final int LEFT_LIST_Y = 24;
   private static final int LEFT_LIST_W = 118;
-  private static final int LEFT_LIST_H = 184;
+  private static final int LEFT_LIST_H = 208;
   private static final int EQUIP_ROW_H = 30;
   private static final int EQUIP_VISIBLE_ROWS = 6;
 
   private static final int RIGHT_PANEL_X = 132;
   private static final int RIGHT_PANEL_Y = 24;
   private static final int RIGHT_PANEL_W = 184;
-  private static final int RIGHT_PANEL_H = 184;
+  private static final int RIGHT_PANEL_H = 208;
 
-  private static final int MODULE_LIST_Y_OFFSET = 36;
+  private static final int COLOR_BAR_Y_OFFSET = 34;
+  private static final int COLOR_BAR_H = 22;
+  private static final int MODULE_LIST_Y_OFFSET = 60;
   private static final int MODULE_LIST_H = RIGHT_PANEL_H - MODULE_LIST_Y_OFFSET - 4;
   private static final int MODULE_ROW_H = 28;
   private static final int MODULE_VISIBLE_ROWS = 5;
+
+  private static final int[] PRESET_COLORS = new int[] {
+    0xFFFFFF,
+    0xFF5555,
+    0xECAA4D,
+    0xFFFF55,
+    0x54FB0D,
+    0x54D2CA,
+    0x55AAFF,
+    0xBA76F9,
+  };
 
   private static final int CLOSE_BTN_SIZE = 12;
 
@@ -67,6 +84,10 @@ public class SuiteConfigScreen extends Screen {
   private int selectedInventorySlot = -1;
   private int equipScroll = 0;
   private int moduleScroll = 0;
+  @Nullable
+  private EditBox hexColorBox;
+  private int syncedHexSlot = -1;
+  private boolean suppressingHexChange;
 
   public SuiteConfigScreen() {
     super(Component.translatable("gui.coraconic.suite_config.title"));
@@ -82,6 +103,69 @@ public class SuiteConfigScreen extends Screen {
     super.init();
     this.leftPos = (this.width - WINDOW_WIDTH) / 2;
     this.topPos = (this.height - WINDOW_HEIGHT) / 2;
+
+    int rx = this.leftPos + RIGHT_PANEL_X;
+    int ry = this.topPos + RIGHT_PANEL_Y;
+    int hexX = rx + RIGHT_PANEL_W - 48;
+    int hexY = ry + COLOR_BAR_Y_OFFSET + 4;
+    this.hexColorBox = new EditBox(
+      this.font,
+      hexX,
+      hexY,
+      43,
+      14,
+      Component.literal("HEX")
+    );
+    this.hexColorBox.setMaxLength(7);
+    this.hexColorBox.setFilter(s -> s.matches("^#?[0-9a-fA-F]{0,6}$"));
+    this.hexColorBox.setResponder(this::onHexChanged);
+    this.hexColorBox.setVisible(false);
+    this.addRenderableWidget(this.hexColorBox);
+    this.syncedHexSlot = -1;
+  }
+
+  private void onHexChanged(String text) {
+    if (this.suppressingHexChange) {
+      return;
+    }
+    String clean = text.startsWith("#") ? text.substring(1) : text;
+    if (clean.length() != 6) {
+      return;
+    }
+    int parsed;
+    try {
+      parsed = Integer.parseInt(clean, 16) & 0xFFFFFF;
+    } catch (NumberFormatException ignored) {
+      return;
+    }
+    EquippedItemEntry selected = resolveSelected(collectSuiteItems());
+    if (selected == null) {
+      return;
+    }
+    sendNameColor(selected, SuiteNameColor.solid(parsed), false);
+  }
+
+  private void syncHexBox(@Nullable EquippedItemEntry selected) {
+    if (this.hexColorBox == null) {
+      return;
+    }
+    boolean show =
+      selected != null &&
+      selected.data().nameColor().mode() == SuiteNameColor.Mode.SOLID;
+    this.hexColorBox.setVisible(show);
+    this.hexColorBox.active = show;
+    if (show && this.syncedHexSlot != selected.inventorySlot()) {
+      this.syncedHexSlot = selected.inventorySlot();
+      this.suppressingHexChange = true;
+      try {
+        this.hexColorBox.setValue("#" + selected.data().nameColor().hexString());
+      } finally {
+        this.suppressingHexChange = false;
+      }
+    } else if (!show) {
+      this.hexColorBox.setFocused(false);
+      this.syncedHexSlot = -1;
+    }
   }
 
   private record EquippedItemEntry(
@@ -185,9 +269,11 @@ public class SuiteConfigScreen extends Screen {
         .getById(entry.augmentId())
         .orElse(null);
       ItemStack icon = SuiteAugmentRegistry.createItemStack(entry.augmentId());
-      Component label = augment != null
-        ? augment.formatInstalledEntry(entry)
-        : Component.literal(entry.augmentId().toString());
+      Component label = !icon.isEmpty()
+        ? icon.getHoverName()
+        : (augment != null
+          ? augment.formatInstalledEntry(entry)
+          : Component.literal(entry.augmentId().toString()));
       rows.add(new ModuleRow(i, entry, augment, icon, label));
     }
     return rows;
@@ -378,18 +464,30 @@ public class SuiteConfigScreen extends Screen {
       int btnY = headerY + 8;
 
       int titleMaxW = onBtnX - (headerX + 24) - 4;
-      String itemTitle = this.font.plainSubstrByWidth(
-        selected.stack().getHoverName().getString(),
-        Math.max(20, titleMaxW)
-      );
-      graphics.drawString(
-        this.font,
-        itemTitle,
-        headerX + 24,
-        headerY + 5,
-        0xFFFFFFFF,
-        false
-      );
+      Component hoverTitle = selected.stack().getHoverName();
+      if (this.font.width(hoverTitle.getString()) <= Math.max(20, titleMaxW)) {
+        graphics.drawString(
+          this.font,
+          hoverTitle,
+          headerX + 24,
+          headerY + 5,
+          0xFFFFFFFF,
+          false
+        );
+      } else {
+        String clippedTitle = this.font.plainSubstrByWidth(
+          hoverTitle.getString(),
+          Math.max(20, titleMaxW)
+        );
+        graphics.drawString(
+          this.font,
+          clippedTitle,
+          headerX + 24,
+          headerY + 5,
+          0xFFFFFFFF,
+          false
+        );
+      }
       Component tierLabel = Component.translatable(
         selected.data().coreTier().tooltipTitleKey()
       );
@@ -430,6 +528,88 @@ public class SuiteConfigScreen extends Screen {
         mouseY,
         0xFF7F1D1D
       );
+
+      // 名称色彩配置栏（默认 / 纯色 / 整体循环 / 逐字滚动）
+      syncHexBox(selected);
+      int cbarX = rx + 2;
+      int cbarY = ry + COLOR_BAR_Y_OFFSET;
+      int cbarW = RIGHT_PANEL_W - 4;
+      graphics.fill(cbarX, cbarY, cbarX + cbarW, cbarY + COLOR_BAR_H, 0xFF21262D);
+      graphics.renderOutline(cbarX, cbarY, cbarW, COLOR_BAR_H, 0xFF374151);
+
+      SuiteNameColor nameColor = selected.data().nameColor();
+      int modeBtnX = cbarX + 3;
+      int modeBtnY = cbarY + 4;
+      int modeBtnW = 36;
+      int modeBtnH = 14;
+      drawMiniButton(
+        graphics,
+        modeBtnX,
+        modeBtnY,
+        modeBtnW,
+        modeBtnH,
+        Component.translatable(nameColor.mode().translationKey()),
+        true,
+        mouseX,
+        mouseY,
+        0xFF334155
+      );
+      if (
+        mouseX >= modeBtnX &&
+        mouseX < modeBtnX + modeBtnW &&
+        mouseY >= modeBtnY &&
+        mouseY < modeBtnY + modeBtnH
+      ) {
+        hoveredTooltip = Component.translatable(
+          "gui.coraconic.suite_config.color_mode.hint"
+        );
+      }
+
+      if (nameColor.mode() == SuiteNameColor.Mode.SOLID) {
+        int swatchStartX = modeBtnX + modeBtnW + 4;
+        int swatchY = cbarY + 6;
+        int swatchSize = 10;
+        int swatchStep = 11;
+        for (int s = 0; s < PRESET_COLORS.length; s++) {
+          int sx = swatchStartX + s * swatchStep;
+          int rgb = PRESET_COLORS[s];
+          graphics.fill(
+            sx,
+            swatchY,
+            sx + swatchSize,
+            swatchY + swatchSize,
+            0xFF000000 | rgb
+          );
+          if ((nameColor.rgb() & 0xFFFFFF) == rgb) {
+            graphics.renderOutline(
+              sx - 1,
+              swatchY - 1,
+              swatchSize + 2,
+              swatchSize + 2,
+              0xFFFFFFFF
+            );
+          }
+        }
+        if (this.hexColorBox != null) {
+          this.hexColorBox.render(graphics, mouseX, mouseY, partialTick);
+        }
+      } else {
+        Component preview = Component.translatable(
+          nameColor.mode().translationKey()
+        );
+        Component styledPreview = SuiteTooltipEvents.formatSuiteNameColor(
+          preview,
+          nameColor
+        );
+        graphics.drawString(
+          this.font,
+          styledPreview,
+          modeBtnX + modeBtnW + 6,
+          cbarY + 7,
+          0xFFE2E8F0,
+          false
+        );
+      }
 
       int modTop = ry + MODULE_LIST_Y_OFFSET;
       if (modules.isEmpty()) {
@@ -484,24 +664,16 @@ public class SuiteConfigScreen extends Screen {
           int toggleY = rowY + (rowH - toggleH) / 2;
           drawTogglePill(graphics, toggleX, toggleY, toggleW, toggleH, enabled);
 
-          // 模块名称
+          // 模块名称（仅显示模块本身名称）
           int textX = rowX + 24;
           int maxLabelW = toggleX - textX - 4;
-          Component displayLabel =
-            enabled && row.augment() != null
-              ? SuiteTooltipEvents.applyMaxLevelRainbow(
-                  row.label(),
-                  row.augment(),
-                  row.entry(),
-                  0xFFFFFF
-                )
-              : row.label();
-          String fullLabel = row.label().getString();
+          Component displayLabel = row.label();
+          String fullLabel = displayLabel.getString();
           int maxW = Math.max(20, maxLabelW);
           if (this.font.width(fullLabel) <= maxW) {
             graphics.drawString(
               this.font,
-              displayLabel,
+              fullLabel,
               textX,
               rowY + 9,
               enabled ? 0xFFFFFFFF : 0xFF8B949E,
@@ -758,14 +930,72 @@ public class SuiteConfigScreen extends Screen {
       return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    int rx = this.leftPos + RIGHT_PANEL_X;
+    int ry = this.topPos + RIGHT_PANEL_Y;
+
+    // 名称色彩模式切换按钮与纯色色块
+    int cbarX = rx + 2;
+    int cbarY = ry + COLOR_BAR_Y_OFFSET;
+    int modeBtnX = cbarX + 3;
+    int modeBtnY = cbarY + 4;
+    int modeBtnW = 36;
+    int modeBtnH = 14;
+    if (
+      mouseX >= modeBtnX &&
+      mouseX < modeBtnX + modeBtnW &&
+      mouseY >= modeBtnY &&
+      mouseY < modeBtnY + modeBtnH
+    ) {
+      SuiteNameColor cur = selected.data().nameColor();
+      SuiteNameColor.Mode nextMode = cur.mode().next();
+      SuiteNameColor nextColor = new SuiteNameColor(nextMode, cur.rgb());
+      sendNameColor(selected, nextColor, true);
+      syncHexBox(selected);
+      return true;
+    }
+    if (selected.data().nameColor().mode() == SuiteNameColor.Mode.SOLID) {
+      int swatchStartX = modeBtnX + modeBtnW + 4;
+      int swatchY = cbarY + 6;
+      int swatchSize = 10;
+      int swatchStep = 11;
+      for (int s = 0; s < PRESET_COLORS.length; s++) {
+        int sx = swatchStartX + s * swatchStep;
+        if (
+          mouseX >= sx &&
+          mouseX < sx + swatchSize &&
+          mouseY >= swatchY &&
+          mouseY < swatchY + swatchSize
+        ) {
+          int rgb = PRESET_COLORS[s];
+          sendNameColor(selected, SuiteNameColor.solid(rgb), true);
+          if (this.hexColorBox != null) {
+            this.suppressingHexChange = true;
+            try {
+              this.hexColorBox.setValue(
+                String.format(Locale.ROOT, "#%06X", rgb)
+              );
+            } finally {
+              this.suppressingHexChange = false;
+            }
+          }
+          return true;
+        }
+      }
+      if (
+        this.hexColorBox != null &&
+        this.hexColorBox.mouseClicked(mouseX, mouseY, button)
+      ) {
+        this.setFocused(this.hexColorBox);
+        return true;
+      }
+    }
+
     List<ModuleRow> modules = collectModules(selected.data());
     if (modules.isEmpty()) {
       return super.mouseClicked(mouseX, mouseY, button);
     }
 
     // 右侧顶部全开 / 全关按钮
-    int rx = this.leftPos + RIGHT_PANEL_X;
-    int ry = this.topPos + RIGHT_PANEL_Y;
     int headerX = rx + 2;
     int headerY = ry + 2;
     int headerW = RIGHT_PANEL_W - 4;
@@ -852,6 +1082,23 @@ public class SuiteConfigScreen extends Screen {
     );
   }
 
+  private void sendNameColor(
+    EquippedItemEntry selected,
+    SuiteNameColor color,
+    boolean playSound
+  ) {
+    if (playSound) {
+      playClickSound();
+    }
+    EquipmentSuiteData updated = selected.data().withNameColor(color);
+    if (!updated.equals(selected.data())) {
+      selected.stack().set(ModDataComponents.EQUIPMENT_SUITE.get(), updated);
+      PacketDistributor.sendToServer(
+        new C2SSetSuiteNameColorPayload(selected.inventorySlot(), color)
+      );
+    }
+  }
+
   @Override
   public boolean mouseScrolled(
     double mouseX,
@@ -903,6 +1150,15 @@ public class SuiteConfigScreen extends Screen {
 
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    if (this.hexColorBox != null && this.hexColorBox.isFocused()) {
+      if (this.hexColorBox.keyPressed(keyCode, scanCode, modifiers)) {
+        return true;
+      }
+      if (keyCode == 256) {
+        this.hexColorBox.setFocused(false);
+        return true;
+      }
+    }
     if (SuiteConfigKeyHandler.OPEN_SUITE_CONFIG.matches(keyCode, scanCode)) {
       this.onClose();
       return true;

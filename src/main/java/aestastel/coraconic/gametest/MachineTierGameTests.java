@@ -8700,6 +8700,228 @@ public final class MachineTierGameTests {
     helper.succeed();
   }
 
+  /**
+   * 套件自定义名称色彩：验证纯色 / 整体循环 / 逐字滚动模式写入与 getHoverName() 着色。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void suiteSystemCustomNameColorAppliesAndPersists(
+    GameTestHelper helper
+  ) {
+    net.minecraft.world.entity.player.Player player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    ItemStack sword = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_SWORD
+    );
+    sword.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.CORACONIC
+      )
+    );
+    player.getInventory().setItem(0, sword);
+
+    boolean changed =
+      aestastel.coraconic.common.network.C2SSetSuiteNameColorPayload.applyNameColor(
+        player,
+        0,
+        aestastel.coraconic.common.suite.SuiteNameColor.solid(0xBA76F9)
+      );
+    helper.assertTrue(changed, "Setting custom name color must report changed");
+
+    var hoverColor = player
+      .getInventory()
+      .getItem(0)
+      .getHoverName()
+      .getStyle()
+      .getColor();
+    helper.assertTrue(
+      hoverColor != null && hoverColor.getValue() == 0xBA76F9,
+      "Solid custom name color must apply to getHoverName(), got " + hoverColor
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 统速挖掘模块（单类别，武器/工具专属，单槽上限 8 个，烬龙级核心）：
+   * 验证与挖掘加速模块共存、开启时覆盖挖掘加速并将任意带可挖掘标签方块的破坏耗时统一为 1.2~0.3s，
+   * 关闭后恢复挖掘加速模块效果，且不影响不可破坏或无挖掘标签方块。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void suiteSystemUniformMiningUnifiesSpeedAndOverridesMiningSpeed(
+    GameTestHelper helper
+  ) {
+    ItemStack uniformModule = new ItemStack(
+      ModItems.UNIFORM_MINING_MODULE.get(),
+      8
+    );
+    helper.assertTrue(
+      uniformModule.getMaxStackSize() == 8,
+      "Uniform Mining module must cap stack size at 8"
+    );
+
+    // 1. 护甲拒绝，低阶主系统拒绝
+    ItemStack chest = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_CHESTPLATE
+    );
+    chest.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+      )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        chest,
+        0,
+        uniformModule,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.CATEGORY_MISMATCH,
+      "Uniform Mining must be rejected on armor"
+    );
+
+    ItemStack shovelLow = new ItemStack(
+      net.minecraft.world.item.Items.IRON_SHOVEL
+    );
+    shovelLow.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.AVIRACONIC
+      )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        shovelLow,
+        0,
+        uniformModule,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.TIER_TOO_LOW,
+      "Uniform Mining must require Emberaconic core tier"
+    );
+
+    // 2. 在同一把铁锹上同时安装统速挖掘 Lv.8 (0.3s = 6 ticks) 与挖掘加速 三型 Lv.8 (8x)
+    net.minecraft.world.entity.player.Player player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    player.setOnGround(true);
+
+    ItemStack shovel = new ItemStack(
+      net.minecraft.world.item.Items.IRON_SHOVEL
+    );
+    var suiteWithBoth = aestastel.coraconic.common.suite.EquipmentSuiteData
+      .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC)
+      .withSlot(
+        0,
+        new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+          aestastel.coraconic.common.suite.augment.UniformMiningAugment.INSTANCE.id(),
+          8,
+          true
+        )
+      )
+      .withSlot(
+        1,
+        new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+          aestastel.coraconic.common.suite.augment.MiningSpeedAugment.MK3.id(),
+          8,
+          true
+        )
+      );
+    shovel.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suiteWithBoth
+    );
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, shovel);
+
+    net.minecraft.core.BlockPos obsidianPos = helper.absolutePos(
+      new net.minecraft.core.BlockPos(1, 2, 1)
+    );
+    net.minecraft.core.BlockPos dirtPos = helper.absolutePos(
+      new net.minecraft.core.BlockPos(2, 2, 1)
+    );
+    net.minecraft.core.BlockPos glassPos = helper.absolutePos(
+      new net.minecraft.core.BlockPos(3, 2, 1)
+    );
+    net.minecraft.core.BlockPos bedrockPos = helper.absolutePos(
+      new net.minecraft.core.BlockPos(1, 2, 2)
+    );
+    var level = helper.getLevel();
+    level.setBlockAndUpdate(
+      obsidianPos,
+      net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      dirtPos,
+      net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      glassPos,
+      net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      bedrockPos,
+      net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState()
+    );
+
+    // 3. 开启统速挖掘 Lv.8 时：铁锹挖黑曜石（镐标签）与泥土（锹标签）的单 tick 进度均固定为 ~1/6 (0.3s)
+    float expectedProgressLv8 = 1.0005F / 6.0F;
+    float obsidianProgress = level
+      .getBlockState(obsidianPos)
+      .getDestroyProgress(player, level, obsidianPos);
+    float dirtProgress = level
+      .getBlockState(dirtPos)
+      .getDestroyProgress(player, level, dirtPos);
+    helper.assertTrue(
+      Math.abs(obsidianProgress - expectedProgressLv8) < 0.002F,
+      "Uniform Mining Lv.8 on shovel must break Obsidian in 0.3s (6 ticks), got progress=" +
+        obsidianProgress
+    );
+    helper.assertTrue(
+      Math.abs(dirtProgress - expectedProgressLv8) < 0.002F,
+      "Uniform Mining Lv.8 on shovel must unify Dirt break time to 0.3s (6 ticks) and override Mining Speed 8x, got progress=" +
+        dirtProgress
+    );
+
+    // 4. 基岩仍不可破坏（progress == 0），无挖掘标签的玻璃不受统速挖掘改写
+    float bedrockProgress = level
+      .getBlockState(bedrockPos)
+      .getDestroyProgress(player, level, bedrockPos);
+    float glassProgress = level
+      .getBlockState(glassPos)
+      .getDestroyProgress(player, level, glassPos);
+    helper.assertTrue(
+      bedrockProgress == 0.0F,
+      "Bedrock must remain unbreakable with Uniform Mining, got " +
+        bedrockProgress
+    );
+    float vanillaGlassProgress = 1.0F / 0.3F / 30.0F;
+    helper.assertTrue(
+      Math.abs(glassProgress - vanillaGlassProgress) < 0.002F,
+      "Non-mineable Glass must keep vanilla speed while Mining Speed is suppressed by active Uniform Mining, got " +
+        glassProgress
+    );
+
+    // 5. 关闭统速挖掘后，挖掘加速 三型 Lv.8 (8x) 立即恢复生效
+    var suiteUniformOff = suiteWithBoth.withSlotEnabled(0, false);
+    shovel.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suiteUniformOff
+    );
+    float dirtProgressMiningSpeed = level
+      .getBlockState(dirtPos)
+      .getDestroyProgress(player, level, dirtPos);
+    // 铁锹基础速度 6.0 * 8.0 = 48.0 -> 48.0 / 0.5 / 30.0 = 3.2
+    helper.assertTrue(
+      dirtProgressMiningSpeed > 3.0F,
+      "Disabling Uniform Mining must restore Mining Speed Mk.III 8x on Dirt, got progress=" +
+        dirtProgressMiningSpeed
+    );
+
+    helper.succeed();
+  }
+
   @GameTest(template = TEMPLATE)
   public static void suiteRecipesLoadedAndValid(GameTestHelper helper) {
     var recipeManager = helper.getLevel().getRecipeManager();

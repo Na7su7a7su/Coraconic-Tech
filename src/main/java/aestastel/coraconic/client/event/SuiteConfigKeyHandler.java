@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * 升级套件配置界面热键注册与客户端按键监听（默认 L 键）。
+ * 升级套件配置界面热键注册与客户端按键监听（默认 N 键）。
  */
 @EventBusSubscriber(modid = CoraconicTech.MODID, value = Dist.CLIENT)
 public final class SuiteConfigKeyHandler {
@@ -32,7 +32,7 @@ public final class SuiteConfigKeyHandler {
     "key.coraconic.suite_config",
     KeyConflictContext.IN_GAME,
     InputConstants.Type.KEYSYM,
-    GLFW.GLFW_KEY_L,
+    GLFW.GLFW_KEY_N,
     "key.categories.coraconic"
   );
 

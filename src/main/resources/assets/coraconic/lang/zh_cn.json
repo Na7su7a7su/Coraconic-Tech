@@ -675,6 +675,14 @@
   "item.coraconic.anti_adaptation_module": "反适应模块",
   "tooltip.coraconic.suite.augment.anti_adaptation_entry": "反适应 Single",
   "tooltip.coraconic.suite.augment.anti_adaptation.desc": "命中后自动补扣被限伤、抵抗或适应性截断的伤害差值，保留无敌期（单槽最多 1 个）",
+  "gui.coraconic.suite_config.color_mode.default": "默认",
+  "gui.coraconic.suite_config.color_mode.solid": "纯色",
+  "gui.coraconic.suite_config.color_mode.rainbow_whole": "整彩",
+  "gui.coraconic.suite_config.color_mode.rainbow_wave": "逐彩",
+  "gui.coraconic.suite_config.color_mode.hint": "点击切换名称色彩模式：默认 / 纯色 / 整体循环彩色 / 逐字滚动彩色",
   "item.coraconic.resonance_drill_head": "共振钻探头",
-  "item.coraconic.geological_scanner_array": "地质扫描阵列"
+  "item.coraconic.geological_scanner_array": "地质扫描阵列",
+  "item.coraconic.uniform_mining_module": "统速挖掘模块",
+  "tooltip.coraconic.suite.augment.uniform_mining_entry": "统速挖掘 Lv.%d (%ss)",
+  "tooltip.coraconic.suite.augment.uniform_mining.desc": "将所有带可挖掘标签方块的挖掘耗时按指数统一为 1.2~0.3s；开启时覆盖挖掘加速模块（单槽最多 %d 个）"
 }

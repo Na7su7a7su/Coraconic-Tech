@@ -190,6 +190,9 @@ public final class MiningSpeedAugment implements SuiteAugment {
     ItemStack tool,
     InstalledAugmentEntry entry
   ) {
+    if (UniformMiningAugment.isActiveOn(tool)) {
+      return;
+    }
     float current = event.getNewSpeed();
     if (current > 0.0F) {
       event.setNewSpeed(current * multiplierForCount(entry.count()));

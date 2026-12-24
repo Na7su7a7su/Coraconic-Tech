@@ -29,7 +29,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public record EquipmentSuiteData(
   SuiteMaterialTier coreTier,
-  List<Optional<InstalledAugmentEntry>> slots
+  List<Optional<InstalledAugmentEntry>> slots,
+  SuiteNameColor nameColor
 ) {
   public static final Codec<EquipmentSuiteData> CODEC =
     RecordCodecBuilder.create(instance ->
@@ -41,7 +42,10 @@ public record EquipmentSuiteData(
           InstalledAugmentEntry.OPTIONAL_CODEC
             .listOf()
             .optionalFieldOf("slots", List.of())
-            .forGetter(EquipmentSuiteData::slots)
+            .forGetter(EquipmentSuiteData::slots),
+          SuiteNameColor.CODEC
+            .optionalFieldOf("name_color", SuiteNameColor.DEFAULT)
+            .forGetter(EquipmentSuiteData::nameColor)
         )
         .apply(instance, EquipmentSuiteData::new)
     );
@@ -53,8 +57,17 @@ public record EquipmentSuiteData(
       ByteBufCodecs.optional(InstalledAugmentEntry.STREAM_CODEC)
         .apply(ByteBufCodecs.list(SuiteMaterialTier.MAX_AUGMENT_SLOTS)),
       EquipmentSuiteData::slots,
+      SuiteNameColor.STREAM_CODEC,
+      EquipmentSuiteData::nameColor,
       EquipmentSuiteData::new
     );
+
+  public EquipmentSuiteData(
+    SuiteMaterialTier coreTier,
+    List<Optional<InstalledAugmentEntry>> slots
+  ) {
+    this(coreTier, slots, SuiteNameColor.DEFAULT);
+  }
 
   public EquipmentSuiteData {
     int cap = coreTier.slotCount();
@@ -70,6 +83,9 @@ public record EquipmentSuiteData(
       normalized.add(Optional.empty());
     }
     slots = Collections.unmodifiableList(normalized);
+    if (nameColor == null) {
+      nameColor = SuiteNameColor.DEFAULT;
+    }
   }
 
   public static EquipmentSuiteData empty(SuiteMaterialTier coreTier) {
@@ -96,11 +112,18 @@ public record EquipmentSuiteData(
     }
     List<Optional<InstalledAugmentEntry>> copy = new ArrayList<>(this.slots);
     copy.set(index, Optional.ofNullable(entry));
-    return new EquipmentSuiteData(this.coreTier, copy);
+    return new EquipmentSuiteData(this.coreTier, copy, this.nameColor);
   }
 
   public EquipmentSuiteData upgradedTo(SuiteMaterialTier newTier) {
-    return new EquipmentSuiteData(newTier, this.slots);
+    return new EquipmentSuiteData(newTier, this.slots, this.nameColor);
+  }
+
+  public EquipmentSuiteData withNameColor(SuiteNameColor color) {
+    SuiteNameColor next = color == null ? SuiteNameColor.DEFAULT : color;
+    return this.nameColor.equals(next)
+      ? this
+      : new EquipmentSuiteData(this.coreTier, this.slots, next);
   }
 
   public EquipmentSuiteData withSlotEnabled(int index, boolean enabled) {
@@ -113,7 +136,7 @@ public record EquipmentSuiteData(
     }
     List<Optional<InstalledAugmentEntry>> copy = new ArrayList<>(this.slots);
     copy.set(index, Optional.of(existing.get().withEnabled(enabled)));
-    return new EquipmentSuiteData(this.coreTier, copy);
+    return new EquipmentSuiteData(this.coreTier, copy, this.nameColor);
   }
 
   public EquipmentSuiteData withAllEnabled(boolean enabled) {
@@ -129,7 +152,9 @@ public record EquipmentSuiteData(
         copy.add(opt);
       }
     }
-    return changed ? new EquipmentSuiteData(this.coreTier, copy) : this;
+    return changed
+      ? new EquipmentSuiteData(this.coreTier, copy, this.nameColor)
+      : this;
   }
 
   public List<InstalledAugmentEntry> installedEntries() {

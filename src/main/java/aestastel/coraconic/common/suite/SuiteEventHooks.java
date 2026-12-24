@@ -55,11 +55,77 @@ public final class SuiteEventHooks {
   private static final ThreadLocal<Deque<PendingAdaptiveHit>> PENDING_HITS =
     ThreadLocal.withInitial(ArrayDeque::new);
 
-  private record PendingAdaptiveHit(
+  private static final class PendingAdaptiveHit {
+
+    final int targetId;
+    final float hpBefore;
+    float intendedDamage;
+    final boolean fromPlayerAttack;
+
+    PendingAdaptiveHit(
+      int targetId,
+      float hpBefore,
+      float intendedDamage,
+      boolean fromPlayerAttack
+    ) {
+      this.targetId = targetId;
+      this.hpBefore = hpBefore;
+      this.intendedDamage = intendedDamage;
+      this.fromPlayerAttack = fromPlayerAttack;
+    }
+  }
+
+  public static void beginPlayerAntiAdaptation(
     int targetId,
     float hpBefore,
     float intendedDamage
-  ) {}
+  ) {
+    PENDING_HITS.get().push(
+      new PendingAdaptiveHit(targetId, hpBefore, intendedDamage, true)
+    );
+  }
+
+  public static void finishPlayerAntiAdaptation(
+    int targetId,
+    @org.jetbrains.annotations.Nullable LivingEntity target,
+    @org.jetbrains.annotations.Nullable
+    net.minecraft.world.damagesource.DamageSource source
+  ) {
+    PendingAdaptiveHit matched = popPendingAdaptiveHit(targetId);
+    if (
+      matched == null ||
+      target == null ||
+      source == null ||
+      !target.isAlive() ||
+      target.isInvulnerable()
+    ) {
+      return;
+    }
+    if (Boolean.TRUE.equals(ANTI_ADAPTATION_GUARD.get())) {
+      return;
+    }
+    ANTI_ADAPTATION_GUARD.set(Boolean.TRUE);
+    try {
+      AntiAdaptationAugment.applyPostDamageBackfill(
+        target,
+        source,
+        matched.hpBefore,
+        matched.intendedDamage
+      );
+    } finally {
+      ANTI_ADAPTATION_GUARD.set(Boolean.FALSE);
+    }
+  }
+
+  private static PendingAdaptiveHit peekPendingAdaptiveHit(int targetId) {
+    Deque<PendingAdaptiveHit> stack = PENDING_HITS.get();
+    for (PendingAdaptiveHit candidate : stack) {
+      if (candidate.targetId == targetId) {
+        return candidate;
+      }
+    }
+    return null;
+  }
 
   private SuiteEventHooks() {}
 
@@ -284,6 +350,15 @@ public final class SuiteEventHooks {
     ) {
       return;
     }
+    float intended = Math.max(event.getOriginalAmount(), event.getAmount());
+    // 若外层 Player#attack 已建帧，则仅上调真实预期伤害（包含暴击、附魔等加成），交由 attack TAIL 统一结算
+    PendingAdaptiveHit existing = peekPendingAdaptiveHit(target.getId());
+    if (existing != null && existing.fromPlayerAttack) {
+      if (intended > existing.intendedDamage) {
+        existing.intendedDamage = intended;
+      }
+      return;
+    }
     if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) {
       return;
     }
@@ -291,12 +366,11 @@ public final class SuiteEventHooks {
     if (!AntiAdaptationAugment.isActiveOn(weapon)) {
       return;
     }
-    float intended = Math.max(event.getOriginalAmount(), event.getAmount());
     if (intended <= 0.0F) {
       return;
     }
     PENDING_HITS.get().push(
-      new PendingAdaptiveHit(target.getId(), target.getHealth(), intended)
+      new PendingAdaptiveHit(target.getId(), target.getHealth(), intended, false)
     );
   }
 
@@ -311,6 +385,10 @@ public final class SuiteEventHooks {
     if (target.level().isClientSide() || !target.isAlive()) {
       return;
     }
+    PendingAdaptiveHit existing = peekPendingAdaptiveHit(target.getId());
+    if (existing == null || existing.fromPlayerAttack) {
+      return;
+    }
     PendingAdaptiveHit matched = popPendingAdaptiveHit(target.getId());
     if (matched == null || target.isInvulnerable()) {
       return;
@@ -320,8 +398,8 @@ public final class SuiteEventHooks {
       AntiAdaptationAugment.applyPostDamageBackfill(
         target,
         event.getSource(),
-        matched.hpBefore(),
-        matched.intendedDamage()
+        matched.hpBefore,
+        matched.intendedDamage
       );
     } finally {
       ANTI_ADAPTATION_GUARD.set(Boolean.FALSE);
@@ -333,13 +411,13 @@ public final class SuiteEventHooks {
     if (stack.isEmpty()) {
       return null;
     }
-    if (stack.peek().targetId() == targetId) {
+    if (stack.peek().targetId == targetId) {
       return stack.pop();
     }
     var it = stack.iterator();
     while (it.hasNext()) {
       PendingAdaptiveHit candidate = it.next();
-      if (candidate.targetId() == targetId) {
+      if (candidate.targetId == targetId) {
         it.remove();
         return candidate;
       }
@@ -353,20 +431,23 @@ public final class SuiteEventHooks {
     if (victim.level().isClientSide()) {
       return;
     }
-    // 后置差值补扣 + 强制保底真伤（排除 isInvulnerable；100% 适应性 actual==0 仍强制穿透）
+    // 后置差值补扣 + 强制保底真伤（若由 Player#attack 托管则留待 attack TAIL 统一结算，避免重复补扣）
     if (!Boolean.TRUE.equals(ANTI_ADAPTATION_GUARD.get())) {
-      PendingAdaptiveHit matched = popPendingAdaptiveHit(victim.getId());
-      if (matched != null) {
-        ANTI_ADAPTATION_GUARD.set(Boolean.TRUE);
-        try {
-          AntiAdaptationAugment.applyPostDamageBackfill(
-            victim,
-            event.getSource(),
-            matched.hpBefore(),
-            matched.intendedDamage()
-          );
-        } finally {
-          ANTI_ADAPTATION_GUARD.set(Boolean.FALSE);
+      PendingAdaptiveHit existing = peekPendingAdaptiveHit(victim.getId());
+      if (existing != null && !existing.fromPlayerAttack) {
+        PendingAdaptiveHit matched = popPendingAdaptiveHit(victim.getId());
+        if (matched != null) {
+          ANTI_ADAPTATION_GUARD.set(Boolean.TRUE);
+          try {
+            AntiAdaptationAugment.applyPostDamageBackfill(
+              victim,
+              event.getSource(),
+              matched.hpBefore,
+              matched.intendedDamage
+            );
+          } finally {
+            ANTI_ADAPTATION_GUARD.set(Boolean.FALSE);
+          }
         }
       }
     }

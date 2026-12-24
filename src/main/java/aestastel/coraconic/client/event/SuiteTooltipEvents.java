@@ -15,6 +15,8 @@ import aestastel.coraconic.common.suite.EquipmentSuiteData;
 import aestastel.coraconic.common.suite.InstalledAugmentEntry;
 import aestastel.coraconic.common.suite.SuiteAugment;
 import aestastel.coraconic.common.suite.SuiteAugmentRegistry;
+import aestastel.coraconic.common.suite.SuiteNameColor;
+import aestastel.coraconic.common.suite.SuiteNameColorFormatter;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.Util;
@@ -33,7 +35,54 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 @EventBusSubscriber(modid = CoraconicTech.MODID, value = Dist.CLIENT)
 public final class SuiteTooltipEvents {
 
+  static {
+    SuiteNameColorFormatter.setClientFormatter(
+      SuiteTooltipEvents::formatSuiteNameColor
+    );
+  }
+
   private SuiteTooltipEvents() {}
+
+  /**
+   * 根据 {@link SuiteNameColor} 对物品名称组件应用纯色、整体循环彩色或逐字滚动彩色。
+   */
+  public static Component formatSuiteNameColor(
+    Component baseName,
+    SuiteNameColor color
+  ) {
+    if (baseName == null || color == null || color.isDefault()) {
+      return baseName;
+    }
+    if (color.mode() == SuiteNameColor.Mode.SOLID) {
+      return baseName
+        .copy()
+        .withStyle(style -> style.withColor(color.rgb() & 0xFFFFFF));
+    }
+    String text = baseName.getString();
+    if (text.isEmpty()) {
+      return baseName;
+    }
+    float baseHue = (Util.getMillis() % 2400L) / 2400.0F;
+    if (color.mode() == SuiteNameColor.Mode.RAINBOW_WHOLE) {
+      int rgb = Mth.hsvToRgb(baseHue, 0.85F, 1.0F) & 0xFFFFFF;
+      return Component.literal(text).withStyle(style -> style.withColor(rgb));
+    }
+    // RAINBOW_WAVE: 逐字滚动彩虹波
+    MutableComponent result = Component.empty();
+    int idx = 0;
+    for (int i = 0; i < text.length(); ) {
+      int cp = text.codePointAt(i);
+      String ch = new String(Character.toChars(cp));
+      float hue = (baseHue + idx * 0.08F) % 1.0F;
+      int rgb = Mth.hsvToRgb(hue, 0.85F, 1.0F) & 0xFFFFFF;
+      result.append(
+        Component.literal(ch).withStyle(style -> style.withColor(rgb))
+      );
+      i += Character.charCount(cp);
+      idx++;
+    }
+    return result;
+  }
 
   @SubscribeEvent
   public static void onItemTooltip(ItemTooltipEvent event) {
