@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 10240,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:void_extractor_frame_enhanced"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:aviraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:purpur_block"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:void_extractor_frame_ascendant"
+  },
+  "time": 80
+}

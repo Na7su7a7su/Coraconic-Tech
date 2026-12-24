@@ -27,9 +27,9 @@
       }
     },
     {
-      "count": 2,
+      "count": 1,
       "ingredient": {
-        "tag": "c:ingots/steel"
+        "item": "coraconic:steel_casing"
       }
     }
   ],

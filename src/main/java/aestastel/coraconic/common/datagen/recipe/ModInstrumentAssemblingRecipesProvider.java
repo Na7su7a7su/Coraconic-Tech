@@ -60,7 +60,7 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
             3
           ),
           new InstrumentAssemblingIngredient(
-            Ingredient.of(Blocks.IRON_BLOCK),
+            Ingredient.of(ModBlocks.STEEL_CASING.get()),
             1
           ),
           new InstrumentAssemblingIngredient(
@@ -103,8 +103,8 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
             2
           ),
           new InstrumentAssemblingIngredient(
-            Ingredient.of(ModItemTags.INGOTS_STEEL),
-            2
+            Ingredient.of(ModBlocks.STEEL_CASING.get()),
+            1
           )
         ),
         new ItemStack(ModBlocks.GEOMAGNETIC_GENERATOR_PRIMITIVE, 1),
@@ -122,13 +122,29 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
       "heat_generator_enhanced",
       ModBlocks.HEAT_GENERATOR_PRIMITIVE,
       ModItems.CORACONIC_CORE.get(),
-      Ingredient.of(Blocks.BLAST_FURNACE),
+      Ingredient.of(ModBlocks.STEEL_CASING.get()),
       1,
       Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
       2,
       Ingredient.of(ModItemTags.INGOTS_CORACONIC),
       4,
       ModBlocks.HEAT_GENERATOR_ENHANCED,
+      2_560,
+      60
+    );
+    // 合金炉 强化：首次引入钢制机壳并继承初始合金炉内部数据。
+    registerGeneratorUpgrade(
+      recipeOutput,
+      "alloying_furnace_enhanced",
+      ModBlocks.ALLOYING_MACHINE_PRIMITIVE,
+      ModItems.CORACONIC_CORE.get(),
+      Ingredient.of(ModBlocks.STEEL_CASING.get()),
+      1,
+      Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+      2,
+      Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+      4,
+      ModBlocks.ALLOYING_MACHINE_ENHANCED,
       2_560,
       60
     );
@@ -602,6 +618,138 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
         new ItemStack(ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get(), 1),
         327_680,
         200
+      ),
+      null
+    );
+
+    // 共振钻探头（主动采矿机远程采掘执行组件）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/resonance_drill_head"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.CORACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.GEMS_CORACONIC_DS),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModBlocks.STEEL_CASING.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Items.DIAMOND_PICKAXE),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            2
+          )
+        ),
+        new ItemStack(ModItems.RESONANCE_DRILL_HEAD.get(), 1),
+        10_240,
+        80
+      ),
+      null
+    );
+
+    // 主动采矿机（复用钢制机壳 + 共振钻探头 + 地质扫描阵列）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/active_miner"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.AVIRACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModBlocks.STEEL_CASING.get()),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.RESONANCE_DRILL_HEAD.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.GEOLOGICAL_SCANNER_ARRAY.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+            2
+          )
+        ),
+        new ItemStack(ModBlocks.ACTIVE_MINER.get(), 1),
+        40_960,
+        120
+      ),
+      null
+    );
+
+    // 回填升级插件（主动采矿机原位替换增强）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/backfill_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.WIRELESS_TRANSCEIVER.get()),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+            4
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.PISTON), 2),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.COBBLESTONE), 4)
+        ),
+        new ItemStack(ModItems.BACKFILL_UPGRADE_PLUGIN.get(), 1),
+        5_120,
+        60
+      ),
+      null
+    );
+
+    // 固化升级插件（主动采矿机流体固化增强）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/solidification_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.GEMS_CORACONIC_DS),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+            4
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.OBSIDIAN), 2),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.BLUE_ICE), 2)
+        ),
+        new ItemStack(ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get(), 1),
+        5_120,
+        60
       ),
       null
     );

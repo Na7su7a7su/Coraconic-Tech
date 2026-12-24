@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 10240,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:gems/coraconic-diamond-structured"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:steel_casing"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:diamond_pickaxe"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:resonance_drill_head"
+  },
+  "time": 80
+}

@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 5120,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:gems/coraconic-diamond-structured"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:obsidian"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:blue_ice"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:solidification_upgrade_plugin"
+  },
+  "time": 60
+}

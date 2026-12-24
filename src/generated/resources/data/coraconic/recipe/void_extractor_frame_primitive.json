@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": {
+      "item": "coraconic:steel_casing"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "pattern": [
+    "SOS",
+    "OKO",
+    "SOS"
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:void_extractor_frame_primitive"
+  }
+}

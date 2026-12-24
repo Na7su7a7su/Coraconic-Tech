@@ -1,0 +1,40 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 20480,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:coraconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:void_extractor_frame_primitive"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:geological_scanner_array"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:gems/coraconic-diamond-structured"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:void_extractor_core_primitive"
+  }
+}

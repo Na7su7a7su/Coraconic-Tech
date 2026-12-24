@@ -67,6 +67,7 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     dropSelf(ModBlocks.LEAD_BLOCK.get());
     dropSelf(ModBlocks.SILVER_BLOCK.get());
     dropSelf(ModBlocks.STEEL_BLOCK.get());
+    dropSelf(ModBlocks.STEEL_CASING.get());
     dropSelf(ModBlocks.BRONZE_BLOCK.get());
     dropSelf(ModBlocks.CORACONIC_METAL_BLOCK.get());
     dropSelf(ModBlocks.AVIRACONIC_METAL_BLOCK.get());

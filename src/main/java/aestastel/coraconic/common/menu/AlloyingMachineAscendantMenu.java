@@ -40,7 +40,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  */
 public class AlloyingMachineAscendantMenu
   extends AbstractContainerMenu
-  implements EnergyFaceMenu, MachineUpgradeMenu
+  implements EnergyFaceMenu, MachineUpgradeMenu, AutoBalanceMenu
 {
 
   public static final int LINE_COUNT =
@@ -71,6 +71,7 @@ public class AlloyingMachineAscendantMenu
   private final int faceModeDataStart;
   private final int itemFaceModeDataStart;
   private final int upgradeDataStart;
+  private final int autoBalanceDataIndex;
   private final int dataCount;
   private final ContainerData data;
   private final boolean clientSide;
@@ -80,6 +81,7 @@ public class AlloyingMachineAscendantMenu
   private final int[] maxProgress;
   private int energyLow;
   private int energyHigh;
+  private int autoBalanceFlag;
 
   public AlloyingMachineAscendantMenu(
     int containerId,
@@ -135,7 +137,8 @@ public class AlloyingMachineAscendantMenu
     this.faceModeDataStart = this.maxProgressStartIndex + lineCount;
     this.itemFaceModeDataStart = this.faceModeDataStart + FACE_MODE_COUNT;
     this.upgradeDataStart = this.itemFaceModeDataStart + FACE_MODE_COUNT;
-    this.dataCount = this.upgradeDataStart + UPGRADE_DATA_COUNT;
+    this.autoBalanceDataIndex = this.upgradeDataStart + UPGRADE_DATA_COUNT;
+    this.dataCount = this.autoBalanceDataIndex + 1;
     this.progress = new int[lineCount];
     this.maxProgress = new int[lineCount];
     checkContainerSize(container, this.machineSlots);
@@ -154,6 +157,7 @@ public class AlloyingMachineAscendantMenu
       long stored = blockEntity.getEnergyStoredLong();
       this.energyLow = (int) stored;
       this.energyHigh = (int) (stored >>> 32);
+      this.autoBalanceFlag = blockEntity.isAutoBalanceEnabled() ? 1 : 0;
       for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
         this.progress[lineIndex] = blockEntity.getProgress(lineIndex);
         this.maxProgress[lineIndex] = blockEntity.getMaxProgress(lineIndex);
@@ -180,6 +184,11 @@ public class AlloyingMachineAscendantMenu
             return clientSide
               ? progress[lineIndex]
               : blockEntity.getProgress(lineIndex);
+          }
+          if (index == autoBalanceDataIndex) {
+            return clientSide
+              ? autoBalanceFlag
+              : (blockEntity.isAutoBalanceEnabled() ? 1 : 0);
           }
           if (index >= upgradeDataStart) {
             return upgradeMenuHelper.getData(
@@ -230,6 +239,8 @@ public class AlloyingMachineAscendantMenu
             index < faceModeDataStart
           ) {
             maxProgress[index - maxProgressStartIndex] = value;
+          } else if (index == autoBalanceDataIndex) {
+            autoBalanceFlag = value != 0 ? 1 : 0;
           } else if (index >= upgradeDataStart) {
             upgradeMenuHelper.setData(index - upgradeDataStart, value);
           } else if (index >= itemFaceModeDataStart) {
@@ -468,8 +479,28 @@ public class AlloyingMachineAscendantMenu
   }
 
   @Override
+  public boolean hasAutoBalanceSupport() {
+    return this.lineCount > 1;
+  }
+
+  @Override
+  public boolean isAutoBalanceEnabled() {
+    return this.data.get(this.autoBalanceDataIndex) != 0;
+  }
+
+  @Override
   public boolean clickMenuButton(Player player, int id) {
     BlockPos pos = this.blockEntity != null ? this.blockEntity.getBlockPos() : BlockPos.ZERO;
+    if (id == AUTO_BALANCE_BUTTON_ID) {
+      if (this.blockEntity != null && this.lineCount > 1 && stillValid(player)) {
+        this.blockEntity.setAutoBalanceEnabled(
+          !this.blockEntity.isAutoBalanceEnabled()
+        );
+        broadcastChanges();
+        return true;
+      }
+      return false;
+    }
     if (
       this.upgradeMenuHelper.handleExtractButtonClick(
         player,

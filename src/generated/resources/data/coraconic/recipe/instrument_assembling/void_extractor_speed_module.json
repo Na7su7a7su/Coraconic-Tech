@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 5120,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:void_extractor_frame_primitive"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:redstone_block"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:void_extractor_speed_module"
+  },
+  "time": 60
+}

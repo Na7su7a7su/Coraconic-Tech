@@ -19,6 +19,7 @@ import aestastel.coraconic.common.fluid.FluidIOConfigurable;
 import aestastel.coraconic.common.item.ItemFaceConfigurable;
 import aestastel.coraconic.common.item.ItemFaceModeHolder;
 import aestastel.coraconic.common.item.ItemFaceTransfer;
+import aestastel.coraconic.common.machine.MachineAutoBalanceHelper;
 import aestastel.coraconic.common.machine.SimpleMachineProfile;
 import aestastel.coraconic.common.machine.upgrade.MachineBatchSupport;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
@@ -107,6 +108,7 @@ public class FluidCrystallizingMachineBlockEntity
     RecipeProcessState<FluidCrystallizingRecipeInput, FluidCrystallizingRecipe>
   > processStates;
   private final int[] batchSizes;
+  private boolean autoBalance;
   private boolean tanksDirtyForSync = false;
 
   public FluidCrystallizingMachineBlockEntity(
@@ -269,6 +271,13 @@ public class FluidCrystallizingMachineBlockEntity
       return;
     }
     this.upgrades.tryInstallFromSlot();
+    if (this.autoBalance && this.threadCount > 1) {
+      MachineAutoBalanceHelper.balanceColumns(
+        this.inventory,
+        this.threadCount,
+        1
+      );
+    }
     for (int line = 0; line < this.threadCount; line++) {
       drainContainerIntoTank(line);
       processLine(line);
@@ -548,6 +557,17 @@ public class FluidCrystallizingMachineBlockEntity
 
   public int getThreadCount() {
     return this.threadCount;
+  }
+
+  public boolean isAutoBalanceEnabled() {
+    return this.autoBalance;
+  }
+
+  public void setAutoBalanceEnabled(boolean enabled) {
+    if (this.autoBalance != enabled) {
+      this.autoBalance = enabled;
+      setChanged();
+    }
   }
 
   public int getTankCapacity() {
@@ -858,6 +878,9 @@ public class FluidCrystallizingMachineBlockEntity
     this.itemFaceModes.save(tag);
     this.fluidFaceModes.save(tag);
     this.upgrades.save(tag, registries);
+    if (this.autoBalance) {
+      tag.putBoolean(MachineAutoBalanceHelper.TAG_AUTO_BALANCE, true);
+    }
   }
 
   @Override
@@ -867,6 +890,9 @@ public class FluidCrystallizingMachineBlockEntity
   ) {
     super.loadAdditional(tag, registries);
     this.upgrades.load(tag, registries);
+    this.autoBalance = tag.getBoolean(
+      MachineAutoBalanceHelper.TAG_AUTO_BALANCE
+    );
     this.energyStorage.setCapacity(getCapacity());
     this.energyStorage.setEnergyStored(
       MachineStateSupport.clampEnergy(tag.getLong("energy"), getCapacity())

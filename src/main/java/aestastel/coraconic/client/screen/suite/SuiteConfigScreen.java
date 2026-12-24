@@ -10,6 +10,7 @@
 package aestastel.coraconic.client.screen.suite;
 
 import aestastel.coraconic.client.event.SuiteConfigKeyHandler;
+import aestastel.coraconic.client.event.SuiteTooltipEvents;
 import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets;
 import aestastel.coraconic.common.item.ModDataComponents;
 import aestastel.coraconic.common.network.C2SToggleSuiteAugmentPayload;
@@ -486,26 +487,43 @@ public class SuiteConfigScreen extends Screen {
           // 模块名称
           int textX = rowX + 24;
           int maxLabelW = toggleX - textX - 4;
+          Component displayLabel =
+            enabled && row.augment() != null
+              ? SuiteTooltipEvents.applyMaxLevelRainbow(
+                  row.label(),
+                  row.augment(),
+                  row.entry(),
+                  0xFFFFFF
+                )
+              : row.label();
           String fullLabel = row.label().getString();
-          String clipped = this.font.plainSubstrByWidth(
-            fullLabel,
-            Math.max(20, maxLabelW)
-          );
-          graphics.drawString(
-            this.font,
-            clipped,
-            textX,
-            rowY + 9,
-            enabled ? 0xFFFFFFFF : 0xFF8B949E,
-            false
-          );
+          int maxW = Math.max(20, maxLabelW);
+          if (this.font.width(fullLabel) <= maxW) {
+            graphics.drawString(
+              this.font,
+              displayLabel,
+              textX,
+              rowY + 9,
+              enabled ? 0xFFFFFFFF : 0xFF8B949E,
+              false
+            );
+          } else {
+            String clipped = this.font.plainSubstrByWidth(fullLabel, maxW);
+            graphics.drawString(
+              this.font,
+              clipped,
+              textX,
+              rowY + 9,
+              enabled ? 0xFFFFFFFF : 0xFF8B949E,
+              false
+            );
+          }
 
           if (isHovered) {
             if (mouseX < rowX + 22 && !row.iconStack().isEmpty()) {
               hoveredItemTooltip = row.iconStack();
             } else {
-              hoveredTooltip = row
-                .label()
+              hoveredTooltip = displayLabel
                 .copy()
                 .append(" — ")
                 .append(

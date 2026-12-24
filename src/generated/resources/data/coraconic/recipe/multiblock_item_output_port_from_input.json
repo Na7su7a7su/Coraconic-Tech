@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "coraconic:multiblock_item_input_port"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:multiblock_item_output_port"
+  }
+}

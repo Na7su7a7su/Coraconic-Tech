@@ -48,6 +48,7 @@ public class ModRecipesProvider implements DataProvider {
       new ModFluidCrystallizingRecipesProvider(output, registries),
       new ModSuiteRecipesProvider(output, registries),
       new ModTransferRecipesProvider(output, registries),
+      new ModMultiblockRecipesProvider(output, registries),
       new ModCircuitEtchingRecipesProvider(output, registries),
       new ModCrushingRecipesProvider(output, registries),
       new ModSmeltingRecipesProvider(output, registries),

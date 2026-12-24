@@ -429,5 +429,30 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
       ),
       null
     );
+
+    // 地质扫描阵列（主动采矿机扫描与过滤核心组件）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "circuit_etching/geological_scanner_array"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.WAFER_CLEAR),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItems.FREQUENCY_RESONATOR.get()),
+            2
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.AMETHYST_SHARD), 2)
+        ),
+        new ItemStack(ModItems.GEOLOGICAL_SCANNER_ARRAY.get(), 1),
+        10_240,
+        80
+      ),
+      null
+    );
   }
 }

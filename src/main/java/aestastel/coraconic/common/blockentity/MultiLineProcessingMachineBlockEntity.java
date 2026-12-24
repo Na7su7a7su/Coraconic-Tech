@@ -17,6 +17,7 @@ import aestastel.coraconic.common.energy.ModEnergyStorage;
 import aestastel.coraconic.common.item.ItemFaceConfigurable;
 import aestastel.coraconic.common.item.ItemFaceModeHolder;
 import aestastel.coraconic.common.item.ItemFaceTransfer;
+import aestastel.coraconic.common.machine.MachineAutoBalanceHelper;
 import aestastel.coraconic.common.machine.MachineProfile;
 import aestastel.coraconic.common.machine.MultiLineMachineKind;
 import aestastel.coraconic.common.machine.MultiLineMachineKind.LineState;
@@ -83,6 +84,7 @@ public class MultiLineProcessingMachineBlockEntity
   private final MachineUpgradeHolder upgrades;
   private final ItemStackHandler inventory;
   private final LineState[] lines;
+  private boolean autoBalance;
 
   public MultiLineProcessingMachineBlockEntity(
     BlockEntityType<?> type,
@@ -172,6 +174,17 @@ public class MultiLineProcessingMachineBlockEntity
     return this.lineCount;
   }
 
+  public boolean isAutoBalanceEnabled() {
+    return this.autoBalance;
+  }
+
+  public void setAutoBalanceEnabled(boolean enabled) {
+    if (this.autoBalance != enabled) {
+      this.autoBalance = enabled;
+      setChanged();
+    }
+  }
+
   public int getInputSlotCount() {
     return this.inputSlotCount;
   }
@@ -193,6 +206,13 @@ public class MultiLineProcessingMachineBlockEntity
       return;
     }
     this.upgrades.tryInstallFromSlot();
+    if (this.autoBalance && this.lineCount > 1) {
+      MachineAutoBalanceHelper.balanceColumns(
+        this.inventory,
+        this.lineCount,
+        this.inputsPerLine
+      );
+    }
     int speedCount = this.upgrades.getCount(MachineUpgradeType.SPEED);
     int energyCount = this.upgrades.getCount(
       MachineUpgradeType.ENERGY_CONSUMPTION
@@ -489,6 +509,7 @@ public class MultiLineProcessingMachineBlockEntity
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
     tag.remove(ItemFaceModeHolder.TAG_KEY);
     tag.remove(MachineUpgradeHolder.TAG_KEY);
+    tag.remove(MachineAutoBalanceHelper.TAG_AUTO_BALANCE);
   }
 
   @Override
@@ -510,6 +531,9 @@ public class MultiLineProcessingMachineBlockEntity
     this.faceModes.save(tag);
     this.itemFaceModes.save(tag);
     this.upgrades.save(tag, registries);
+    if (this.autoBalance) {
+      tag.putBoolean(MachineAutoBalanceHelper.TAG_AUTO_BALANCE, true);
+    }
   }
 
   @Override
@@ -519,6 +543,9 @@ public class MultiLineProcessingMachineBlockEntity
   ) {
     super.loadAdditional(tag, registries);
     this.upgrades.load(tag, registries);
+    this.autoBalance = tag.getBoolean(
+      MachineAutoBalanceHelper.TAG_AUTO_BALANCE
+    );
     this.energyStorage.setCapacity(getCapacity());
     this.energyStorage.setEnergyStored(
       MachineStateSupport.clampEnergy(tag.getLong("energy"), getCapacity())

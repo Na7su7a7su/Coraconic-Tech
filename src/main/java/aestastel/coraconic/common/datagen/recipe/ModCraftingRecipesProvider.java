@@ -23,6 +23,7 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * 独立合成配方生成器：负责直接编写的物品、方块与机器合成配方。
@@ -221,10 +222,7 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
       .save(recipeOutput);
 
-    // 器械组合仪 初始：铜锭、锡锭、合成器、铁锭、钢锭、常金属核心与
-    // 能量中心芯片 初始。
-    // Instrument Assembling Machine Primitive: copper, tin, a crafter, iron,
-    // steel, a common metal core, and a Primitive Energy Center Chip.
+    // 器械组合仪 初始：以钢制机壳为中心骨架，搭配合成器、铜/铁/锡锭、常金属核心与初始能量中心芯片。
     ShapedRecipeBuilder.shaped(
       RecipeCategory.MISC,
       ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE
@@ -233,19 +231,16 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .define('T', ModItemTags.INGOTS_TIN)
       .define('F', Blocks.CRAFTER)
       .define('I', Items.IRON_INGOT)
-      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('K', ModBlocks.STEEL_CASING.get())
       .define('O', ModItems.COMMONMETAL_CORE.get())
       .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
-      .pattern("CSC")
-      .pattern("IFI")
+      .pattern("CFC")
+      .pattern("IKI")
       .pattern("ETO")
-      .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
 
-    // 电路蚀刻仪 初始：铜锭、锡锭、切石机、金锭、钢锭、常金属核心与
-    // 能量中心芯片 初始。
-    // Circuit Etching Machine Primitive: copper, tin, a stonecutter, gold,
-    // steel, a common metal core, and a Primitive Energy Center Chip.
+    // 电路蚀刻仪 初始：以钢制机壳为中心骨架，搭配切石机、金锭、铜/锡锭、常金属核心与初始能量中心芯片。
     ShapedRecipeBuilder.shaped(
       RecipeCategory.MISC,
       ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE
@@ -254,15 +249,16 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .define('T', ModItemTags.INGOTS_TIN)
       .define('F', Blocks.STONECUTTER)
       .define('G', Items.GOLD_INGOT)
-      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('K', ModBlocks.STEEL_CASING.get())
       .define('O', ModItems.COMMONMETAL_CORE.get())
       .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
-      .pattern("CSC")
-      .pattern("GFG")
+      .pattern("CFC")
+      .pattern("GKG")
       .pattern("ETO")
-      .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
 
+    // 粉碎机 初始：以钢制机壳为中心骨架，搭配砂轮与铁锭。
     ShapedRecipeBuilder.shaped(
       RecipeCategory.MISC,
       ModBlocks.CRUSHING_MACHINE_PRIMITIVE
@@ -270,30 +266,85 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .define('C', Items.COPPER_INGOT)
       .define('T', ModItemTags.INGOTS_TIN)
       .define('F', Blocks.GRINDSTONE)
-      .define('G', Items.IRON_INGOT)
-      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('I', Items.IRON_INGOT)
+      .define('K', ModBlocks.STEEL_CASING.get())
       .define('O', ModItems.COMMONMETAL_CORE.get())
       .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
-      .pattern("CSC")
-      .pattern("GFG")
+      .pattern("CFC")
+      .pattern("IKI")
       .pattern("ETO")
-      .unlockedBy("has_tin_ingot", has(ModItemTags.INGOTS_TIN))
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
 
+    // 熔炼冶金炉 初始：以钢制机壳为中心骨架，搭配高炉与铁锭。
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('F', Blocks.BLAST_FURNACE)
+      .define('I', Items.IRON_INGOT)
+      .define('K', ModBlocks.STEEL_CASING.get())
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CFC")
+      .pattern("IKI")
+      .pattern("ETO")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
+      .save(recipeOutput);
+
+    // 共振晶化仪 初始：以钢制机壳为中心骨架，搭配紫水晶块与银锭。
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('F', Blocks.AMETHYST_BLOCK)
+      .define('A', ModItemTags.INGOTS_SILVER)
+      .define('K', ModBlocks.STEEL_CASING.get())
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CFC")
+      .pattern("AKA")
+      .pattern("ETO")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
+      .save(recipeOutput);
+
+    // 流体结晶器 初始：以钢制机壳为中心骨架，搭配铁桶与玻璃。
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('B', Items.BUCKET)
+      .define('G', Tags.Items.GLASS_BLOCKS)
+      .define('K', ModBlocks.STEEL_CASING.get())
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CBC")
+      .pattern("GKG")
+      .pattern("ETO")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
+      .save(recipeOutput);
+
+    // 三个初始存储单元：统一以钢制机壳居中替换原 2× 钢锭。
     ShapedRecipeBuilder.shaped(
       RecipeCategory.MISC,
       ModBlocks.ITEM_STORAGE_UNIT_PRIMITIVE
     )
       .define('R', ModItemTags.INGOTS_ROSE_GOLD)
-      .define('C', Blocks.CHEST)
+      .define('F', Blocks.CHEST)
       .define('T', ModItemTags.STORAGE_BLOCKS_TIN)
       .define('I', Items.IRON_INGOT)
-      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('K', ModBlocks.STEEL_CASING.get())
       .define('O', ModItems.COMMONMETAL_CORE.get())
       .pattern("RIR")
-      .pattern("CRO")
-      .pattern("STS")
-      .unlockedBy("has_rose_gold_ingot", has(ModItemTags.INGOTS_ROSE_GOLD))
+      .pattern("FKO")
+      .pattern("ITI")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
 
     ShapedRecipeBuilder.shaped(
@@ -301,15 +352,15 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE
     )
       .define('R', ModItemTags.INGOTS_BRONZE)
-      .define('B', Items.BUCKET)
+      .define('F', Items.BUCKET)
       .define('T', ModItemTags.STORAGE_BLOCKS_TIN)
       .define('I', Items.IRON_INGOT)
-      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('K', ModBlocks.STEEL_CASING.get())
       .define('O', ModItems.COMMONMETAL_CORE.get())
       .pattern("RIR")
-      .pattern("BRO")
-      .pattern("STS")
-      .unlockedBy("has_bronze_ingot", has(ModItemTags.INGOTS_BRONZE))
+      .pattern("FKO")
+      .pattern("ITI")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
 
     ShapedRecipeBuilder.shaped(
@@ -317,15 +368,15 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE
     )
       .define('R', ModItemTags.INGOTS_AMBER_GOLD)
-      .define('B', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .define('F', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
       .define('T', ModItemTags.STORAGE_BLOCKS_TIN)
       .define('I', Items.IRON_INGOT)
-      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('K', ModBlocks.STEEL_CASING.get())
       .define('O', ModItems.COMMONMETAL_CORE.get())
       .pattern("RIR")
-      .pattern("BRO")
-      .pattern("STS")
-      .unlockedBy("has_amber_gold_ingot", has(ModItemTags.INGOTS_AMBER_GOLD))
+      .pattern("FKO")
+      .pattern("ITI")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
     // 腾龙金属锭：两个钻石、绿宝石、核龙锭与四个腾龙元素无序合成。
     // Aviraconic ingot: shapeless recipe from diamonds, emerald, coraconic ingot, and four aviraconic elements.
@@ -370,6 +421,20 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .requires(ModItemTags.SILICON)
       .requires(ModItemTags.SILICON)
       .unlockedBy("has_silicon", has(ModItemTags.SILICON))
+      .save(recipeOutput);
+
+    // 钢制机壳：5 个钢锭按 X 形交叉合成 1 个。
+    // Steel casing: 5 steel ingots in an X-cross pattern yield 1 steel casing.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.STEEL_CASING.get(),
+      1
+    )
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .pattern("S S")
+      .pattern(" S ")
+      .pattern("S S")
+      .unlockedBy("has_steel_ingot", has(ModItemTags.INGOTS_STEEL))
       .save(recipeOutput);
   }
 }

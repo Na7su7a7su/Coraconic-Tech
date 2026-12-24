@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 40960,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:aviraconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:steel_casing"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:resonance_drill_head"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:geological_scanner_array"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:active_miner"
+  },
+  "time": 120
+}

@@ -68,6 +68,7 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.FORTUNE_LOOTING_MODULE_3.get());
 
           output.accept(ModItems.SILK_TOUCH_MODULE.get());
+          output.accept(ModItems.ANTI_ADAPTATION_MODULE.get());
 
           output.accept(ModItems.REACH_EXTENSION_MODULE_1.get());
           output.accept(ModItems.REACH_EXTENSION_MODULE_2.get());

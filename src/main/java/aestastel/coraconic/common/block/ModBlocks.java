@@ -134,6 +134,16 @@ public class ModBlocks {
           .requiresCorrectToolForDrops()
       )
   );
+  public static final DeferredBlock<Block> STEEL_CASING = registerBlocks(
+    "steel_casing",
+    () ->
+      new Block(
+        BlockBehaviour.Properties.of()
+          .strength(4.5F, 8.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
+      )
+  );
   public static final DeferredBlock<Block> BRONZE_BLOCK = registerBlocks(
     "bronze_block",
     () ->

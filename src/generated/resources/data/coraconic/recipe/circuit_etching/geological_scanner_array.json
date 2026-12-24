@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 10240,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:wafer/clear"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:frequency_resonator"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:amethyst_shard"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:geological_scanner_array"
+  },
+  "time": 80
+}

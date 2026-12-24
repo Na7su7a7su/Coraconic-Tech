@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_rose_gold_ingot": {
+    "has_steel_casing": {
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/rose_gold"
+            "items": "coraconic:steel_casing"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_rose_gold_ingot"
+      "has_steel_casing"
     ]
   ],
   "rewards": {

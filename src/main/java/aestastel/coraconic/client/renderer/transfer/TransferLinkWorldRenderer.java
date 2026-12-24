@@ -24,8 +24,10 @@ import aestastel.coraconic.common.transfer.TransferNodeRole;
 import aestastel.coraconic.common.transfer.TransferTargetFace;
 import aestastel.coraconic.common.transfer.TransferTerminalMode;
 import aestastel.coraconic.common.transfer.TransferLinkerSelection;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
@@ -37,6 +39,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,11 +85,46 @@ import org.joml.Matrix4f;
 public final class TransferLinkWorldRenderer {
 
   private static final int CHUNK_SCAN_RADIUS = 4;
-  private static final float BEAM_RADIUS = 0.030F;
-  private static final float PULSE_RADIUS = 0.056F;
+  private static final float BEAM_RADIUS = 0.015F;
+  private static final float CORE_RADIUS_SCALE = 0.45F;
+  private static final float HALO_RADIUS_SCALE = 2.25F;
+  private static final float PULSE_RADIUS = 0.028F;
   private static final float PULSE_SPACING = 2.4F;
   private static final float PULSE_SPEED = 2.6F;
-  private static final float PULSE_HALF_LEN = 0.18F;
+  private static final float PULSE_HALF_LEN = 0.075F;
+  private static final int CYLINDER_SEGMENTS = 12;
+  private static final float[] CYLINDER_COS = new float[CYLINDER_SEGMENTS + 1];
+  private static final float[] CYLINDER_SIN = new float[CYLINDER_SEGMENTS + 1];
+
+  static {
+    for (int i = 0; i <= CYLINDER_SEGMENTS; i++) {
+      double angle = (Math.PI * 2.0D * i) / CYLINDER_SEGMENTS;
+      CYLINDER_COS[i] = (float) Math.cos(angle);
+      CYLINDER_SIN[i] = (float) Math.sin(angle);
+    }
+  }
+
+  private static final class LaserRenderTypes extends RenderStateShard {
+
+    static final RenderType LASER_ADDITIVE = RenderType.create(
+      CoraconicTech.MODID + ":transfer_laser_additive",
+      DefaultVertexFormat.POSITION_COLOR,
+      VertexFormat.Mode.QUADS,
+      1536,
+      false,
+      true,
+      RenderType.CompositeState.builder()
+        .setShaderState(POSITION_COLOR_SHADER)
+        .setTransparencyState(ADDITIVE_TRANSPARENCY)
+        .setCullState(NO_CULL)
+        .setWriteMaskState(COLOR_WRITE)
+        .createCompositeState(false)
+    );
+
+    private LaserRenderTypes() {
+      super("transfer_laser_types", () -> {}, () -> {});
+    }
+  }
 
   private TransferLinkWorldRenderer() {}
 
@@ -133,7 +171,7 @@ public final class TransferLinkWorldRenderer {
     MultiBufferSource.BufferSource bufferSource =
       mc.renderBuffers().bufferSource();
     VertexConsumer quadConsumer = bufferSource.getBuffer(
-      RenderType.debugQuads()
+      LaserRenderTypes.LASER_ADDITIVE
     );
 
     Set<LongPair> drawnPairs = new HashSet<>();
@@ -242,7 +280,7 @@ public final class TransferLinkWorldRenderer {
       }
     }
 
-    bufferSource.endBatch(RenderType.debugQuads());
+    bufferSource.endBatch(LaserRenderTypes.LASER_ADDITIVE);
 
     if (
       selection != null &&
@@ -647,7 +685,9 @@ public final class TransferLinkWorldRenderer {
       return;
     }
     Vec3 dir = delta.scale(1.0D / length);
-    drawCrossedQuadBeam(
+    // Subtle breathing intensity for an energetic laser feel
+    float shimmer = 0.90F + 0.10F * Mth.sin(animTime * 4.5F);
+    drawLaserCylinder(
       pose,
       consumer,
       start,
@@ -657,7 +697,8 @@ public final class TransferLinkWorldRenderer {
       r,
       g,
       b,
-      alpha
+      Math.min(1.0F, alpha * shimmer + 0.18F),
+      false
     );
 
     if (flowDir != 0) {
@@ -665,16 +706,16 @@ public final class TransferLinkWorldRenderer {
         (animTime * PULSE_SPEED * (flowDir > 0 ? 1.0F : -1.0F)),
         PULSE_SPACING
       );
-      float pulseR = Math.min(1.0F, r + 0.30F);
-      float pulseG = Math.min(1.0F, g + 0.30F);
-      float pulseB = Math.min(1.0F, b + 0.30F);
+      float pulseR = Math.min(1.0F, r + 0.35F);
+      float pulseG = Math.min(1.0F, g + 0.35F);
+      float pulseB = Math.min(1.0F, b + 0.35F);
       for (float d = phase; d < (float) length; d += PULSE_SPACING) {
         double segStart = Math.max(0.0D, d - PULSE_HALF_LEN);
         double segEnd = Math.min(length, d + PULSE_HALF_LEN);
         if (segEnd - segStart < 0.04D) {
           continue;
         }
-        drawCrossedQuadBeam(
+        drawLaserCylinder(
           pose,
           consumer,
           start.add(dir.scale(segStart)),
@@ -684,7 +725,8 @@ public final class TransferLinkWorldRenderer {
           pulseR,
           pulseG,
           pulseB,
-          0.92F
+          0.95F,
+          true
         );
       }
     }
@@ -716,22 +758,27 @@ public final class TransferLinkWorldRenderer {
       if (segEnd - segStart < 0.05D) {
         continue;
       }
-      drawCrossedQuadBeam(
+      drawLaserCylinder(
         pose,
         consumer,
         start.add(dir.scale(segStart)),
         start.add(dir.scale(segEnd)),
         dir,
-        BEAM_RADIUS * 1.15F,
+        BEAM_RADIUS * 1.10F,
         r,
         g,
         b,
-        alpha
+        alpha,
+        true
       );
     }
   }
 
-  private static void drawCrossedQuadBeam(
+  /**
+   * 绘制三层同轴叠加发光激光圆柱：
+   * 白热内芯 + 饱和主光束 + 柔和外发光晕（配合加法混合）。
+   */
+  private static void drawLaserCylinder(
     Matrix4f pose,
     VertexConsumer consumer,
     Vec3 start,
@@ -741,46 +788,127 @@ public final class TransferLinkWorldRenderer {
     float r,
     float g,
     float b,
-    float a
+    float a,
+    boolean capEnds
   ) {
-    Vec3 up = Math.abs(dir.y) > 0.9D
-      ? new Vec3(1.0D, 0.0D, 0.0D)
-      : new Vec3(0.0D, 1.0D, 0.0D);
-    Vec3 sideU = dir.cross(up).normalize().scale(radius);
-    Vec3 sideV = dir.cross(sideU).normalize().scale(radius);
-
-    emitBeamQuad(pose, consumer, start, end, sideU, r, g, b, a);
-    emitBeamQuad(pose, consumer, start, end, sideV, r, g, b, a);
+    // 1. Outer soft additive glow halo
+    drawCylinderBeam(
+      pose,
+      consumer,
+      start,
+      end,
+      dir,
+      radius * HALO_RADIUS_SCALE,
+      r,
+      g,
+      b,
+      a * 0.24F,
+      false
+    );
+    // 2. Main colored laser body
+    drawCylinderBeam(
+      pose,
+      consumer,
+      start,
+      end,
+      dir,
+      radius,
+      r,
+      g,
+      b,
+      a * 0.68F,
+      capEnds
+    );
+    // 3. Bright white-hot inner laser core
+    float coreR = r + (1.0F - r) * 0.78F;
+    float coreG = g + (1.0F - g) * 0.78F;
+    float coreB = b + (1.0F - b) * 0.78F;
+    drawCylinderBeam(
+      pose,
+      consumer,
+      start,
+      end,
+      dir,
+      radius * CORE_RADIUS_SCALE,
+      coreR,
+      coreG,
+      coreB,
+      Math.min(1.0F, a * 0.98F),
+      capEnds
+    );
   }
 
-  private static void emitBeamQuad(
+  private static void drawCylinderBeam(
     Matrix4f pose,
     VertexConsumer consumer,
     Vec3 start,
     Vec3 end,
-    Vec3 offset,
+    Vec3 dir,
+    float radius,
     float r,
     float g,
     float b,
-    float a
+    float a,
+    boolean capEnds
   ) {
-    float x0 = (float) (start.x - offset.x);
-    float y0 = (float) (start.y - offset.y);
-    float z0 = (float) (start.z - offset.z);
-    float x1 = (float) (start.x + offset.x);
-    float y1 = (float) (start.y + offset.y);
-    float z1 = (float) (start.z + offset.z);
-    float x2 = (float) (end.x + offset.x);
-    float y2 = (float) (end.y + offset.y);
-    float z2 = (float) (end.z + offset.z);
-    float x3 = (float) (end.x - offset.x);
-    float y3 = (float) (end.y - offset.y);
-    float z3 = (float) (end.z - offset.z);
+    Vec3 up = Math.abs(dir.y) > 0.9D
+      ? new Vec3(1.0D, 0.0D, 0.0D)
+      : new Vec3(0.0D, 1.0D, 0.0D);
+    Vec3 axisU = dir.cross(up).normalize();
+    Vec3 axisV = dir.cross(axisU).normalize();
 
-    consumer.addVertex(pose, x0, y0, z0).setColor(r, g, b, a);
-    consumer.addVertex(pose, x1, y1, z1).setColor(r, g, b, a);
-    consumer.addVertex(pose, x2, y2, z2).setColor(r, g, b, a);
-    consumer.addVertex(pose, x3, y3, z3).setColor(r, g, b, a);
+    float ux = (float) axisU.x * radius;
+    float uy = (float) axisU.y * radius;
+    float uz = (float) axisU.z * radius;
+    float vx = (float) axisV.x * radius;
+    float vy = (float) axisV.y * radius;
+    float vz = (float) axisV.z * radius;
+
+    float sx = (float) start.x;
+    float sy = (float) start.y;
+    float sz = (float) start.z;
+    float ex = (float) end.x;
+    float ey = (float) end.y;
+    float ez = (float) end.z;
+
+    for (int i = 0; i < CYLINDER_SEGMENTS; i++) {
+      float c0 = CYLINDER_COS[i];
+      float s0 = CYLINDER_SIN[i];
+      float c1 = CYLINDER_COS[i + 1];
+      float s1 = CYLINDER_SIN[i + 1];
+
+      float ox0 = ux * c0 + vx * s0;
+      float oy0 = uy * c0 + vy * s0;
+      float oz0 = uz * c0 + vz * s0;
+      float ox1 = ux * c1 + vx * s1;
+      float oy1 = uy * c1 + vy * s1;
+      float oz1 = uz * c1 + vz * s1;
+
+      // Subtle cylindrical shading so roundness reads clearly from every angle
+      float shade = 0.86F + 0.14F * ((c0 + c1) * 0.5F + (s0 + s1) * 0.5F) * 0.7071F;
+      float sr = Math.min(1.0F, r * shade);
+      float sg = Math.min(1.0F, g * shade);
+      float sb = Math.min(1.0F, b * shade);
+
+      consumer.addVertex(pose, sx + ox0, sy + oy0, sz + oz0).setColor(sr, sg, sb, a);
+      consumer.addVertex(pose, ex + ox0, ey + oy0, ez + oz0).setColor(sr, sg, sb, a);
+      consumer.addVertex(pose, ex + ox1, ey + oy1, ez + oz1).setColor(sr, sg, sb, a);
+      consumer.addVertex(pose, sx + ox1, sy + oy1, sz + oz1).setColor(sr, sg, sb, a);
+
+      if (capEnds) {
+        // Start cap (degenerate quad as triangle)
+        consumer.addVertex(pose, sx, sy, sz).setColor(r, g, b, a);
+        consumer.addVertex(pose, sx + ox1, sy + oy1, sz + oz1).setColor(sr, sg, sb, a);
+        consumer.addVertex(pose, sx + ox0, sy + oy0, sz + oz0).setColor(sr, sg, sb, a);
+        consumer.addVertex(pose, sx, sy, sz).setColor(r, g, b, a);
+
+        // End cap
+        consumer.addVertex(pose, ex, ey, ez).setColor(r, g, b, a);
+        consumer.addVertex(pose, ex + ox0, ey + oy0, ez + oz0).setColor(sr, sg, sb, a);
+        consumer.addVertex(pose, ex + ox1, ey + oy1, ez + oz1).setColor(sr, sg, sb, a);
+        consumer.addVertex(pose, ex, ey, ez).setColor(r, g, b, a);
+      }
+    }
   }
 
   private static void drawTargetFaceHighlight(

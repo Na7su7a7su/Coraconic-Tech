@@ -14,6 +14,7 @@ import aestastel.coraconic.common.fluid.ModFluids;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.item.suite.AntiAdaptationModuleItem;
 import aestastel.coraconic.common.item.suite.AttackSpeedBoostModuleItem;
 import aestastel.coraconic.common.item.suite.DamageBoostModuleItem;
 import aestastel.coraconic.common.item.suite.DamageMultiplierModuleItem;
@@ -638,6 +639,15 @@ public class ModItems {
     "dragon_breath_crystal",
     () -> new Item(new Item.Properties())
   );
+  // 主动采矿机配方链中间组件（共振钻探头 / 地质扫描阵列）
+  public static final DeferredItem<Item> RESONANCE_DRILL_HEAD = ITEMS.register(
+    "resonance_drill_head",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> GEOLOGICAL_SCANNER_ARRAY =
+    ITEMS.register("geological_scanner_array", () ->
+      new Item(new Item.Properties())
+    );
   public static final DeferredItem<InstallationRodItem> INSTALLATION_ROD =
     ITEMS.register("installation_rod", () ->
       new InstallationRodItem(new Item.Properties().stacksTo(1))
@@ -901,6 +911,12 @@ public class ModItems {
   public static final DeferredItem<SilkTouchModuleItem> SILK_TOUCH_MODULE =
     ITEMS.register("silk_touch_module", () ->
       new SilkTouchModuleItem(new Item.Properties())
+    );
+
+  // 套件增强模块：反适应模块（单类别，武器/工具专属，单槽上限 1 个，烬龙级核心）
+  public static final DeferredItem<AntiAdaptationModuleItem> ANTI_ADAPTATION_MODULE =
+    ITEMS.register("anti_adaptation_module", () ->
+      new AntiAdaptationModuleItem(new Item.Properties().fireResistant())
     );
 
   /**

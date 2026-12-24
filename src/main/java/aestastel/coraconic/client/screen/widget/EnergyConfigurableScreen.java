@@ -9,11 +9,17 @@
 
 package aestastel.coraconic.client.screen.widget;
 
+import aestastel.coraconic.common.menu.AutoBalanceMenu;
 import aestastel.coraconic.common.menu.EnergyFaceMenu;
 import aestastel.coraconic.common.menu.MachineUpgradeMenu;
+import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +39,15 @@ public abstract class EnergyConfigurableScreen<
 >
   extends AbstractContainerScreen<T>
 {
+
+  private static final ResourceLocation AUTO_BALANCE_BTN_SPRITE =
+    ResourceLocation.withDefaultNamespace("widget/button");
+  private static final ResourceLocation AUTO_BALANCE_BTN_HI_SPRITE =
+    ResourceLocation.withDefaultNamespace("widget/button_highlighted");
+  private static final int AUTO_BALANCE_BTN_W = 22;
+  private static final int AUTO_BALANCE_BTN_H = 16;
+  private static final int AUTO_BALANCE_BTN_OFFSET_X = 26;
+  private static final int AUTO_BALANCE_BTN_OFFSET_Y = 40;
 
   private final EnergyFaceConfigPanel faceConfigPanel;
   @Nullable
@@ -137,6 +152,7 @@ public abstract class EnergyConfigurableScreen<
         this.font
       );
     }
+    renderAutoBalanceToggleButton(graphics, mouseX, mouseY);
 
     if (this.upgradeOnTop) {
       renderFacePanelWithZ(graphics, mouseX, mouseY, 310.0F);
@@ -197,7 +213,7 @@ public abstract class EnergyConfigurableScreen<
         this.font
       );
       if (!tooltipHandled && this.upgradePanel != null) {
-        this.upgradePanel.renderTooltips(
+        tooltipHandled = this.upgradePanel.renderTooltips(
           graphics,
           this.leftPos,
           this.topPos,
@@ -209,7 +225,92 @@ public abstract class EnergyConfigurableScreen<
         );
       }
     }
+    if (!tooltipHandled && isHoveringAutoBalanceButton(mouseX, mouseY)) {
+      if (this.menu instanceof AutoBalanceMenu autoMenu) {
+        boolean on = autoMenu.isAutoBalanceEnabled();
+        graphics.renderComponentTooltip(
+          this.font,
+          List.of(
+            Component.translatable(
+              on
+                ? "gui.coraconic.auto_balance.tooltip_on"
+                : "gui.coraconic.auto_balance.tooltip_off"
+            ).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY),
+            Component.translatable("gui.coraconic.auto_balance.desc").withStyle(
+              ChatFormatting.GRAY
+            )
+          ),
+          mouseX,
+          mouseY
+        );
+      }
+    }
     graphics.pose().popPose();
+  }
+
+  private boolean showAutoBalanceButton() {
+    return (
+      this.menu instanceof AutoBalanceMenu autoMenu &&
+      autoMenu.hasAutoBalanceSupport()
+    );
+  }
+
+  private boolean isHoveringAutoBalanceButton(double mouseX, double mouseY) {
+    if (!showAutoBalanceButton()) {
+      return false;
+    }
+    int bx = this.leftPos - AUTO_BALANCE_BTN_OFFSET_X;
+    int by = this.topPos + AUTO_BALANCE_BTN_OFFSET_Y;
+    return (
+      mouseX >= bx &&
+      mouseX < bx + AUTO_BALANCE_BTN_W &&
+      mouseY >= by &&
+      mouseY < by + AUTO_BALANCE_BTN_H
+    );
+  }
+
+  private void renderAutoBalanceToggleButton(
+    GuiGraphics graphics,
+    int mouseX,
+    int mouseY
+  ) {
+    if (
+      !(this.menu instanceof AutoBalanceMenu autoMenu) ||
+      !autoMenu.hasAutoBalanceSupport()
+    ) {
+      return;
+    }
+    int bx = this.leftPos - AUTO_BALANCE_BTN_OFFSET_X;
+    int by = this.topPos + AUTO_BALANCE_BTN_OFFSET_Y;
+    boolean enabled = autoMenu.isAutoBalanceEnabled();
+    boolean hovered = isHoveringAutoBalanceButton(mouseX, mouseY);
+    graphics.blitSprite(
+      hovered ? AUTO_BALANCE_BTN_HI_SPRITE : AUTO_BALANCE_BTN_SPRITE,
+      bx,
+      by,
+      AUTO_BALANCE_BTN_W,
+      AUTO_BALANCE_BTN_H
+    );
+    if (enabled) {
+      graphics.renderOutline(
+        bx,
+        by,
+        AUTO_BALANCE_BTN_W,
+        AUTO_BALANCE_BTN_H,
+        0xFF54FB0D
+      );
+    }
+    Component label = Component.translatable("gui.coraconic.auto_balance.short");
+    int color = enabled
+      ? 0xFF54FB0D
+      : (hovered ? 0xFFFFFFA0 : 0xFFE0E0E0);
+    graphics.drawCenteredString(
+      this.font,
+      label,
+      bx + AUTO_BALANCE_BTN_W / 2,
+      by + (AUTO_BALANCE_BTN_H - 8) / 2,
+      color
+    );
   }
 
   private void renderFacePanelWithZ(
@@ -334,6 +435,18 @@ public abstract class EnergyConfigurableScreen<
         this.upgradeOnTop = true;
       }
       return true;
+    }
+    if (button == 0 && isHoveringAutoBalanceButton(mouseX, mouseY)) {
+      if (this.minecraft != null && this.minecraft.gameMode != null) {
+        this.minecraft.getSoundManager().play(
+          SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
+        );
+        this.minecraft.gameMode.handleInventoryButtonClick(
+          this.menu.containerId,
+          AutoBalanceMenu.AUTO_BALANCE_BUTTON_ID
+        );
+        return true;
+      }
     }
 
     if (this.upgradeOnTop) {

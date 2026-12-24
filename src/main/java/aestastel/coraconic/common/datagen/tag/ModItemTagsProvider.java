@@ -388,7 +388,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .add(ModItems.REACH_EXTENSION_MODULE_1.get())
       .add(ModItems.REACH_EXTENSION_MODULE_2.get())
       .add(ModItems.REACH_EXTENSION_MODULE_3.get())
-      .add(ModItems.SILK_TOUCH_MODULE.get());
+      .add(ModItems.SILK_TOUCH_MODULE.get())
+      .add(ModItems.ANTI_ADAPTATION_MODULE.get());
     tag(ModItemTags.SUITE_MODULES_ARMOR)
       .add(ModItems.DAMAGE_REFLECTION_MODULE_1.get())
       .add(ModItems.DAMAGE_REFLECTION_MODULE_2.get())

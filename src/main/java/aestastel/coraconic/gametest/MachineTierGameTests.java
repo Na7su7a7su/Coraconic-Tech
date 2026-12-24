@@ -1279,7 +1279,7 @@ public final class MachineTierGameTests {
     InstrumentAssemblingMachineBlockEntity assembler = helper.getBlockEntity(assemblerPos);
     assembler.getInventory().setStackInSlot(0, heatItem);
     assembler.getInventory().setStackInSlot(1, new ItemStack(ModItems.CORACONIC_CORE.get(), 1));
-    assembler.getInventory().setStackInSlot(2, new ItemStack(Items.BLAST_FURNACE, 1));
+    assembler.getInventory().setStackInSlot(2, new ItemStack(ModBlocks.STEEL_CASING.get(), 1));
     assembler.getInventory().setStackInSlot(3, new ItemStack(ModItems.ENHANCED_COMPUTATION_CIRCUIT.get(), 2));
     assembler.getInventory().setStackInSlot(4, new ItemStack(ModItems.CORACONIC_METAL_INGOT.get(), 4));
 
@@ -8485,6 +8485,221 @@ public final class MachineTierGameTests {
     helper.succeed();
   }
 
+  /**
+   * 多线程机器自动均分：验证单种物品跨空槽均分、多列独立、混合不同物品不串料，
+   * 以及已均分后再次执行返回 false（无多余写入）。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void multiLineAutoBalanceDistributesVertically(
+    GameTestHelper helper
+  ) {
+    // 5 行 × 2 列测试库存
+    var inv = new net.neoforged.neoforge.items.ItemStackHandler(10);
+    // 第 0 列：仅第 0 行放 64 个铜锭 → 应均分为 13, 13, 13, 13, 12
+    inv.setStackInSlot(
+      0,
+      new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 64)
+    );
+    // 第 1 列：混放铁锭（第 0、2 行）与金锭（第 1 行）→ 铁锭只在其自身槽位内均分，金锭不动
+    inv.setStackInSlot(
+      1,
+      new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 10)
+    );
+    inv.setStackInSlot(
+      3,
+      new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5)
+    );
+    inv.setStackInSlot(
+      5,
+      new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 1)
+    );
+
+    boolean changed =
+      aestastel.coraconic.common.machine.MachineAutoBalanceHelper.balanceColumns(
+        inv,
+        5,
+        2
+      );
+    helper.assertTrue(changed, "First balance pass must redistribute items");
+
+    int[] expectedCol0 = { 13, 13, 13, 13, 12 };
+    for (int r = 0; r < 5; r++) {
+      ItemStack s = inv.getStackInSlot(r * 2);
+      helper.assertTrue(
+        s.is(net.minecraft.world.item.Items.COPPER_INGOT) &&
+          s.getCount() == expectedCol0[r],
+        "Row " +
+          r +
+          " col 0 expected " +
+          expectedCol0[r] +
+          " copper, got " +
+          s.getCount()
+      );
+    }
+
+    helper.assertTrue(
+      inv.getStackInSlot(1).is(net.minecraft.world.item.Items.IRON_INGOT) &&
+        inv.getStackInSlot(1).getCount() == 6 &&
+        inv.getStackInSlot(5).is(net.minecraft.world.item.Items.IRON_INGOT) &&
+        inv.getStackInSlot(5).getCount() == 5 &&
+        inv.getStackInSlot(3).is(net.minecraft.world.item.Items.GOLD_INGOT) &&
+        inv.getStackInSlot(3).getCount() == 5 &&
+        inv.getStackInSlot(7).isEmpty() &&
+        inv.getStackInSlot(9).isEmpty(),
+      "Mixed column must balance same-item slots only without contaminating empty or other-item slots"
+    );
+
+    boolean secondPass =
+      aestastel.coraconic.common.machine.MachineAutoBalanceHelper.balanceColumns(
+        inv,
+        5,
+        2
+      );
+    helper.assertTrue(
+      !secondPass,
+      "Already-balanced inventory must report no change on second pass"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 反适应模块（单类别，武器/工具专属，单槽上限 1 个）：
+   * 验证仅允许武器/工具安装、无敌期（actual == 0）不触发补扣、
+   * 被限伤（0 < actual < intended）时精确补齐差值。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void suiteSystemAntiAdaptationBackfillsCappedDamage(
+    GameTestHelper helper
+  ) {
+    ItemStack module = new ItemStack(ModItems.ANTI_ADAPTATION_MODULE.get(), 1);
+    helper.assertTrue(
+      module.getMaxStackSize() == 1,
+      "Anti-Adaptation module must cap stack size at 1"
+    );
+
+    // 1. 护甲拒绝，烬龙级武器允许安装，低级核心拒绝
+    ItemStack chest = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_CHESTPLATE
+    );
+    chest.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+      )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        chest,
+        0,
+        module,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.CATEGORY_MISMATCH,
+      "Anti-Adaptation must be rejected on armor"
+    );
+
+    ItemStack swordLow = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_SWORD
+    );
+    swordLow.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData.empty(
+        aestastel.coraconic.common.suite.SuiteMaterialTier.AVIRACONIC
+      )
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.validateAugmentInstall(
+        swordLow,
+        0,
+        module,
+        false
+      ) ==
+        aestastel.coraconic.common.suite.SuiteValidationResult.TIER_TOO_LOW,
+      "Anti-Adaptation must require Emberaconic core tier"
+    );
+
+    // 2. 差值计算：100% 适应性（actual == 0）也全额保底补扣 100；被限伤（actual=12, intended=100）补扣 88
+    float fullBackfill =
+      aestastel.coraconic.common.suite.augment.AntiAdaptationAugment.computeBackfill(
+        100.0F,
+        100.0F,
+        100.0F
+      );
+    helper.assertTrue(
+      Math.abs(fullBackfill - 100.0F) < 0.001F,
+      "100% adapted hit (actual == 0) must still backfill full floor damage, got " +
+        fullBackfill
+    );
+    float backfill =
+      aestastel.coraconic.common.suite.augment.AntiAdaptationAugment.computeBackfill(
+        100.0F,
+        88.0F,
+        100.0F
+      );
+    helper.assertTrue(
+      Math.abs(backfill - 88.0F) < 0.001F,
+      "Capped hit (actual=12, intended=100) must backfill 88, got " + backfill
+    );
+
+    // 3. 真无敌（isInvulnerable == true）必须被排除，不触发补扣
+    net.minecraft.world.entity.monster.Zombie zombie =
+      helper.spawnWithNoFreeWill(
+        net.minecraft.world.entity.EntityType.ZOMBIE,
+        new net.minecraft.core.BlockPos(1, 2, 1)
+      );
+    zombie
+      .getAttribute(
+        net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH
+      )
+      .setBaseValue(200.0D);
+    zombie.setHealth(200.0F);
+    zombie.setInvulnerable(true);
+    float skipped =
+      aestastel.coraconic.common.suite.augment.AntiAdaptationAugment.applyPostDamageBackfill(
+        zombie,
+        helper.getLevel().damageSources().generic(),
+        200.0F,
+        50.0F
+      );
+    helper.assertTrue(
+      skipped == 0.0F && Math.abs(zombie.getHealth() - 200.0F) < 0.001F,
+      "True invulnerable entity must not be backfilled"
+    );
+
+    // 4. 非无敌实体：模拟 100% 适应性（hpAfter=200）→ 强制补扣 50 降至 150
+    zombie.setInvulnerable(false);
+    float applied =
+      aestastel.coraconic.common.suite.augment.AntiAdaptationAugment.applyPostDamageBackfill(
+        zombie,
+        helper.getLevel().damageSources().generic(),
+        200.0F,
+        50.0F
+      );
+    helper.assertTrue(
+      Math.abs(applied - 50.0F) < 0.001F &&
+        Math.abs(zombie.getHealth() - 150.0F) < 0.001F,
+      "Expected floor backfill=50 and remaining hp=150, got applied=" +
+        applied +
+        ", hp=" +
+        zombie.getHealth()
+    );
+
+    // 5. 足以致死：压至 1.0F 清零无敌帧并补发 BYPASSES_INVULNERABILITY 击杀伤害
+    aestastel.coraconic.common.suite.augment.AntiAdaptationAugment.applyPostDamageBackfill(
+      zombie,
+      helper.getLevel().damageSources().generic(),
+      150.0F,
+      200.0F
+    );
+    helper.assertTrue(
+      !zombie.isAlive() || zombie.getHealth() <= 0.0F,
+      "Lethal floor backfill must kill the target"
+    );
+
+    helper.succeed();
+  }
+
   @GameTest(template = TEMPLATE)
   public static void suiteRecipesLoadedAndValid(GameTestHelper helper) {
     var recipeManager = helper.getLevel().getRecipeManager();
@@ -8968,6 +9183,101 @@ public final class MachineTierGameTests {
         machine.getEnergyStoredLong()
     );
 
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE)
+  public static void activeMinerRecipeChainLoaded(GameTestHelper helper) {
+    var recipeManager = helper.getLevel().getRecipeManager();
+    String[] requiredRecipes = {
+      "steel_casing",
+      "circuit_etching/geological_scanner_array",
+      "instrument_assembling/resonance_drill_head",
+      "instrument_assembling/active_miner",
+      "instrument_assembling/backfill_upgrade_plugin",
+      "instrument_assembling/solidification_upgrade_plugin",
+    };
+    for (String path : requiredRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(
+        recipeManager.byKey(id).isPresent(),
+        "Missing active miner recipe chain entry: " + id
+      );
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE)
+  public static void primitiveSteelCasingRecipesLoaded(GameTestHelper helper) {
+    var recipeManager = helper.getLevel().getRecipeManager();
+    String[] requiredRecipes = {
+      "instrument_assembling_machine_primitive",
+      "circuit_etching_machine_primitive",
+      "crushing_machine_primitive",
+      "smelting_metallurgy_furnace_primitive",
+      "resonance_crystallizing_machine_primitive",
+      "fluid_crystallizing_machine_primitive",
+      "item_storage_unit_primitive",
+      "fluid_storage_unit_primitive",
+      "energy_storage_unit_primitive",
+      "instrument_assembling/solar_generator_primitive",
+      "instrument_assembling/geomagnetic_generator_primitive",
+      "instrument_assembling/heat_generator_enhanced",
+      "instrument_assembling/alloying_furnace_enhanced",
+    };
+    for (String path : requiredRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(
+        recipeManager.byKey(id).isPresent(),
+        "Missing primitive/enhanced steel casing recipe: " + id
+      );
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE)
+  public static void multiblockRecipesLoaded(GameTestHelper helper) {
+    var recipeManager = helper.getLevel().getRecipeManager();
+    String[] requiredRecipes = {
+      "multiblock_blank_port",
+      "multiblock_energy_input_port",
+      "multiblock_energy_output_port",
+      "multiblock_item_input_port",
+      "multiblock_item_output_port",
+      "multiblock_energy_input_port_from_output",
+      "multiblock_energy_output_port_from_input",
+      "multiblock_item_input_port_from_output",
+      "multiblock_item_output_port_from_input",
+      "void_extractor_frame_primitive",
+      "instrument_assembling/void_extractor_frame_enhanced",
+      "instrument_assembling/void_extractor_frame_ascendant",
+      "instrument_assembling/void_extractor_frame_superior",
+      "instrument_assembling/void_extractor_core_primitive",
+      "instrument_assembling/void_extractor_core_enhanced",
+      "instrument_assembling/void_extractor_core_ascendant",
+      "instrument_assembling/void_extractor_core_superior",
+      "instrument_assembling/void_extractor_speed_module",
+      "instrument_assembling/void_extractor_efficiency_module",
+      "instrument_assembling/void_extractor_fortune_module",
+      "instrument_assembling/void_extractor_precision_module",
+      "instrument_assembling/void_extractor_buffer_module",
+    };
+    for (String path : requiredRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(
+        recipeManager.byKey(id).isPresent(),
+        "Missing multiblock structure recipe: " + id
+      );
+    }
     helper.succeed();
   }
 }

@@ -18,6 +18,7 @@ import aestastel.coraconic.common.item.ItemFaceConfigurable;
 import aestastel.coraconic.common.item.ItemFaceModeHolder;
 import aestastel.coraconic.common.item.ItemFaceTransfer;
 import aestastel.coraconic.common.machine.AlloyingMachineProfile;
+import aestastel.coraconic.common.machine.MachineAutoBalanceHelper;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.upgrade.MachineBatchSupport;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
@@ -103,6 +104,7 @@ public class AlloyingMachineAscendantBlockEntity
   private final ItemStackHandler inventory;
 
   private final Line[] lines;
+  private boolean autoBalance;
 
   public AlloyingMachineAscendantBlockEntity(
     BlockEntityType<?> type,
@@ -172,6 +174,17 @@ public class AlloyingMachineAscendantBlockEntity
     return this.inputSlotCount;
   }
 
+  public boolean isAutoBalanceEnabled() {
+    return this.autoBalance;
+  }
+
+  public void setAutoBalanceEnabled(boolean enabled) {
+    if (this.autoBalance != enabled) {
+      this.autoBalance = enabled;
+      setChanged();
+    }
+  }
+
   /** {@return 成品槽起始下标} */
   public int getOutputSlotStart() {
     return this.outputSlotStart;
@@ -203,6 +216,13 @@ public class AlloyingMachineAscendantBlockEntity
       return;
     }
     this.upgrades.tryInstallFromSlot();
+    if (this.autoBalance && this.lineCount > 1) {
+      MachineAutoBalanceHelper.balanceColumns(
+        this.inventory,
+        this.lineCount,
+        INPUTS_PER_LINE
+      );
+    }
     for (int lineIndex = 0; lineIndex < this.lines.length; lineIndex++) {
       processLine(lineIndex);
     }
@@ -712,6 +732,7 @@ public class AlloyingMachineAscendantBlockEntity
     tag.remove(EnergyFaceModeHolder.TAG_KEY);
     tag.remove(ItemFaceModeHolder.TAG_KEY);
     tag.remove(MachineUpgradeHolder.TAG_KEY);
+    tag.remove(MachineAutoBalanceHelper.TAG_AUTO_BALANCE);
   }
 
   @Override
@@ -735,6 +756,9 @@ public class AlloyingMachineAscendantBlockEntity
     this.faceModes.save(tag);
     this.itemFaceModes.save(tag);
     this.upgrades.save(tag, registries);
+    if (this.autoBalance) {
+      tag.putBoolean(MachineAutoBalanceHelper.TAG_AUTO_BALANCE, true);
+    }
   }
 
   @Override
@@ -744,6 +768,9 @@ public class AlloyingMachineAscendantBlockEntity
   ) {
     super.loadAdditional(tag, registries);
     this.upgrades.load(tag, registries);
+    this.autoBalance = tag.getBoolean(
+      MachineAutoBalanceHelper.TAG_AUTO_BALANCE
+    );
     this.energyStorage.setCapacity(getCapacity());
     this.energyStorage.setEnergyStored(
       MachineStateSupport.clampEnergy(tag.getLong("energy"), getCapacity())

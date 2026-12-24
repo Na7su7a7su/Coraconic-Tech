@@ -14,19 +14,19 @@
     "I": {
       "item": "minecraft:iron_ingot"
     },
+    "K": {
+      "item": "coraconic:steel_casing"
+    },
     "O": {
       "item": "coraconic:commonmetal_core"
-    },
-    "S": {
-      "tag": "c:ingots/steel"
     },
     "T": {
       "tag": "c:ingots/tin"
     }
   },
   "pattern": [
-    "CSC",
-    "IFI",
+    "CFC",
+    "IKI",
     "ETO"
   ],
   "result": {

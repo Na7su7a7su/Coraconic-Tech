@@ -108,11 +108,14 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.PLUME_OF_DUSK);
           output.accept(ModItems.DRAGON_BREATH_BUCKET);
           output.accept(ModItems.DRAGON_BREATH_CRYSTAL);
+          output.accept(ModItems.RESONANCE_DRILL_HEAD);
+          output.accept(ModItems.GEOLOGICAL_SCANNER_ARRAY);
           output.accept(ModBlocks.DUSK_FLOWER.get());
           output.accept(ModBlocks.TIN_BLOCK.get());
           output.accept(ModBlocks.LEAD_BLOCK.get());
           output.accept(ModBlocks.SILVER_BLOCK.get());
           output.accept(ModBlocks.STEEL_BLOCK.get());
+          output.accept(ModBlocks.STEEL_CASING.get());
           output.accept(ModBlocks.BRONZE_BLOCK.get());
           output.accept(ModBlocks.CORACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.AVIRACONIC_METAL_BLOCK.get());

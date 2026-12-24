@@ -17,7 +17,10 @@ import aestastel.coraconic.common.suite.SuiteAugment;
 import aestastel.coraconic.common.suite.SuiteAugmentRegistry;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -70,8 +73,11 @@ public final class SuiteTooltipEvents {
         ? augOpt.get().formatInstalledEntry(entry)
         : Component.literal(entry.augmentId().toString());
       if (entry.enabled()) {
+        Component styledName = augOpt.isPresent()
+          ? applyMaxLevelRainbow(name, augOpt.get(), entry, colorRgb)
+          : name;
         tooltip.add(
-          Component.translatable("tooltip.coraconic.suite.entry", name)
+          Component.translatable("tooltip.coraconic.suite.entry", styledName)
             .withStyle(style -> style.withColor(colorRgb))
         );
       } else {
@@ -84,5 +90,58 @@ public final class SuiteTooltipEvents {
         aug.appendAugmentTooltip(stack, tooltip, event.getFlags())
       );
     }
+  }
+
+  /**
+   * 若增强模块已达单槽满级（{@code maxStackPerSlot() > 1 && count >= maxStackPerSlot()}），
+   * 或属于单槽上限为 1 的 {@code Single} 模块，则将条目中的 {@code Lv.%d} / {@code Single}
+   * 片段整体着色为随时间平滑循环的统一彩色，其余部分保留 {@code baseColorRgb}。
+   */
+  public static Component applyMaxLevelRainbow(
+    Component entryComponent,
+    SuiteAugment augment,
+    InstalledAugmentEntry entry,
+    int baseColorRgb
+  ) {
+    String target;
+    if (augment.maxStackPerSlot() == 1) {
+      target = "Single";
+    } else if (entry.count() >= augment.maxStackPerSlot()) {
+      target = "Lv." + entry.count();
+    } else {
+      return entryComponent;
+    }
+
+    String text = entryComponent.getString();
+    int idx = text.indexOf(target);
+    if (idx < 0) {
+      return entryComponent;
+    }
+
+    MutableComponent result = Component.empty();
+    String prefix = text.substring(0, idx);
+    String suffix = text.substring(idx + target.length());
+    if (!prefix.isEmpty()) {
+      result.append(
+        Component.literal(prefix).withStyle(style ->
+          style.withColor(baseColorRgb)
+        )
+      );
+    }
+
+    float hue = (Util.getMillis() % 2400L) / 2400.0F;
+    int rgb = Mth.hsvToRgb(hue, 0.85F, 1.0F) & 0xFFFFFF;
+    result.append(
+      Component.literal(target).withStyle(style -> style.withColor(rgb))
+    );
+
+    if (!suffix.isEmpty()) {
+      result.append(
+        Component.literal(suffix).withStyle(style ->
+          style.withColor(baseColorRgb)
+        )
+      );
+    }
+    return result;
   }
 }

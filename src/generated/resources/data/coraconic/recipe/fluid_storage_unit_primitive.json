@@ -2,11 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
+    "F": {
       "item": "minecraft:bucket"
     },
     "I": {
       "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "coraconic:steel_casing"
     },
     "O": {
       "item": "coraconic:commonmetal_core"
@@ -14,17 +17,14 @@
     "R": {
       "tag": "c:ingots/bronze"
     },
-    "S": {
-      "tag": "c:ingots/steel"
-    },
     "T": {
       "tag": "c:storage_blocks/tin"
     }
   },
   "pattern": [
     "RIR",
-    "BRO",
-    "STS"
+    "FKO",
+    "ITI"
   ],
   "result": {
     "count": 1,

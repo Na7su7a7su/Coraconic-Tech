@@ -38,7 +38,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
  */
 public class FluidCrystallizingMachineMenu
   extends AbstractContainerMenu
-  implements EnergyFaceMenu, MachineUpgradeMenu
+  implements EnergyFaceMenu, MachineUpgradeMenu, AutoBalanceMenu
 {
 
   public static final int IMAGE_WIDTH = 176;
@@ -126,6 +126,8 @@ public class FluidCrystallizingMachineMenu
   private int energyHigh;
   private final int[] progress;
   private final int[] maxProgress;
+  private int autoBalanceFlag;
+  private final int autoBalanceDataIndex;
 
   public FluidCrystallizingMachineMenu(
     int containerId,
@@ -173,11 +175,13 @@ public class FluidCrystallizingMachineMenu
     this.progress = new int[this.threadCount];
     this.maxProgress = new int[this.threadCount];
 
-    int dataCount = PROGRESS_DATA_START + this.threadCount * 2;
+    this.autoBalanceDataIndex = PROGRESS_DATA_START + this.threadCount * 2;
+    int dataCount = this.autoBalanceDataIndex + 1;
     if (blockEntity != null) {
       long initialEnergy = blockEntity.getEnergyStoredLong();
       this.energyLow = (int) initialEnergy;
       this.energyHigh = (int) (initialEnergy >>> 32);
+      this.autoBalanceFlag = blockEntity.isAutoBalanceEnabled() ? 1 : 0;
       for (int i = 0; i < this.threadCount; i++) {
         this.progress[i] = blockEntity.getLineProgress(i);
         this.maxProgress[i] = blockEntity.getLineMaxProgress(i);
@@ -195,6 +199,11 @@ public class FluidCrystallizingMachineMenu
             return clientSide
               ? energyHigh
               : (int) (blockEntity.getEnergyStoredLong() >>> 32);
+          }
+          if (index == autoBalanceDataIndex) {
+            return clientSide
+              ? autoBalanceFlag
+              : (blockEntity.isAutoBalanceEnabled() ? 1 : 0);
           }
           if (index >= PROGRESS_DATA_START) {
             int offset = index - PROGRESS_DATA_START;
@@ -251,6 +260,8 @@ public class FluidCrystallizingMachineMenu
                 ((long) energyHigh << 32) | (energyLow & 0xFFFFFFFFL);
               blockEntity.setEnergyStored(combined);
             }
+          } else if (index == autoBalanceDataIndex) {
+            autoBalanceFlag = value != 0 ? 1 : 0;
           } else if (index >= PROGRESS_DATA_START) {
             int offset = index - PROGRESS_DATA_START;
             int line = offset / 2;
@@ -482,10 +493,30 @@ public class FluidCrystallizingMachineMenu
   }
 
   @Override
+  public boolean hasAutoBalanceSupport() {
+    return this.threadCount > 1;
+  }
+
+  @Override
+  public boolean isAutoBalanceEnabled() {
+    return this.data.get(this.autoBalanceDataIndex) != 0;
+  }
+
+  @Override
   public boolean clickMenuButton(Player player, int id) {
     BlockPos pos = this.blockEntity != null
       ? this.blockEntity.getBlockPos()
       : BlockPos.ZERO;
+    if (id == AUTO_BALANCE_BUTTON_ID) {
+      if (this.blockEntity != null && this.threadCount > 1 && stillValid(player)) {
+        this.blockEntity.setAutoBalanceEnabled(
+          !this.blockEntity.isAutoBalanceEnabled()
+        );
+        broadcastChanges();
+        return true;
+      }
+      return false;
+    }
     if (
       this.upgradeMenuHelper.handleExtractButtonClick(
         player,

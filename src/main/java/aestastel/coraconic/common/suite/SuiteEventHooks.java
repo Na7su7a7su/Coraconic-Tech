@@ -11,10 +11,13 @@ package aestastel.coraconic.common.suite;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.item.ModDataComponents;
+import aestastel.coraconic.common.suite.augment.AntiAdaptationAugment;
 import aestastel.coraconic.common.suite.augment.DurabilityAugment;
 import aestastel.coraconic.common.suite.augment.EffectFilterAugment;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -47,6 +50,16 @@ public final class SuiteEventHooks {
   };
   private static final ThreadLocal<Boolean> REFLECTING_GUARD =
     ThreadLocal.withInitial(() -> Boolean.FALSE);
+  private static final ThreadLocal<Boolean> ANTI_ADAPTATION_GUARD =
+    ThreadLocal.withInitial(() -> Boolean.FALSE);
+  private static final ThreadLocal<Deque<PendingAdaptiveHit>> PENDING_HITS =
+    ThreadLocal.withInitial(ArrayDeque::new);
+
+  private record PendingAdaptiveHit(
+    int targetId,
+    float hpBefore,
+    float intendedDamage
+  ) {}
 
   private SuiteEventHooks() {}
 
@@ -258,11 +271,104 @@ public final class SuiteEventHooks {
     }
   }
 
+  @SubscribeEvent(priority = EventPriority.HIGHEST)
+  public static void onAntiAdaptationRecord(LivingIncomingDamageEvent event) {
+    if (Boolean.TRUE.equals(ANTI_ADAPTATION_GUARD.get())) {
+      return;
+    }
+    LivingEntity target = event.getEntity();
+    if (
+      target.level().isClientSide() ||
+      !target.isAlive() ||
+      target.isInvulnerable()
+    ) {
+      return;
+    }
+    if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) {
+      return;
+    }
+    ItemStack weapon = attacker.getMainHandItem();
+    if (!AntiAdaptationAugment.isActiveOn(weapon)) {
+      return;
+    }
+    float intended = Math.max(event.getOriginalAmount(), event.getAmount());
+    if (intended <= 0.0F) {
+      return;
+    }
+    PENDING_HITS.get().push(
+      new PendingAdaptiveHit(target.getId(), target.getHealth(), intended)
+    );
+  }
+
+  @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+  public static void onAntiAdaptationCanceledFallback(
+    LivingIncomingDamageEvent event
+  ) {
+    if (!event.isCanceled() || Boolean.TRUE.equals(ANTI_ADAPTATION_GUARD.get())) {
+      return;
+    }
+    LivingEntity target = event.getEntity();
+    if (target.level().isClientSide() || !target.isAlive()) {
+      return;
+    }
+    PendingAdaptiveHit matched = popPendingAdaptiveHit(target.getId());
+    if (matched == null || target.isInvulnerable()) {
+      return;
+    }
+    ANTI_ADAPTATION_GUARD.set(Boolean.TRUE);
+    try {
+      AntiAdaptationAugment.applyPostDamageBackfill(
+        target,
+        event.getSource(),
+        matched.hpBefore(),
+        matched.intendedDamage()
+      );
+    } finally {
+      ANTI_ADAPTATION_GUARD.set(Boolean.FALSE);
+    }
+  }
+
+  private static PendingAdaptiveHit popPendingAdaptiveHit(int targetId) {
+    Deque<PendingAdaptiveHit> stack = PENDING_HITS.get();
+    if (stack.isEmpty()) {
+      return null;
+    }
+    if (stack.peek().targetId() == targetId) {
+      return stack.pop();
+    }
+    var it = stack.iterator();
+    while (it.hasNext()) {
+      PendingAdaptiveHit candidate = it.next();
+      if (candidate.targetId() == targetId) {
+        it.remove();
+        return candidate;
+      }
+    }
+    return null;
+  }
+
   @SubscribeEvent(priority = EventPriority.LOWEST)
   public static void onLivingDamagePost(LivingDamageEvent.Post event) {
     LivingEntity victim = event.getEntity();
     if (victim.level().isClientSide()) {
       return;
+    }
+    // 后置差值补扣 + 强制保底真伤（排除 isInvulnerable；100% 适应性 actual==0 仍强制穿透）
+    if (!Boolean.TRUE.equals(ANTI_ADAPTATION_GUARD.get())) {
+      PendingAdaptiveHit matched = popPendingAdaptiveHit(victim.getId());
+      if (matched != null) {
+        ANTI_ADAPTATION_GUARD.set(Boolean.TRUE);
+        try {
+          AntiAdaptationAugment.applyPostDamageBackfill(
+            victim,
+            event.getSource(),
+            matched.hpBefore(),
+            matched.intendedDamage()
+          );
+        } finally {
+          ANTI_ADAPTATION_GUARD.set(Boolean.FALSE);
+        }
+      }
     }
     for (EquipmentSlot slot : ARMOR_SLOTS) {
       ItemStack armorStack = victim.getItemBySlot(slot);
