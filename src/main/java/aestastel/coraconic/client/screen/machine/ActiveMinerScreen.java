@@ -448,20 +448,6 @@ public class ActiveMinerScreen extends AbstractContainerScreen<ActiveMinerMenu> 
       this.leftPos + ActiveMinerMenu.DISCHARGE_SLOT_X - 1,
       this.topPos + ActiveMinerMenu.DISCHARGE_SLOT_Y - 1
     );
-    if (
-      this.menu
-        .getSlot(ActiveMinerBlockEntity.DISCHARGE_SLOT)
-        .getItem()
-        .isEmpty()
-    ) {
-      graphics.drawCenteredString(
-        this.font,
-        "⚡",
-        this.leftPos + ActiveMinerMenu.DISCHARGE_SLOT_X + 8,
-        this.topPos + ActiveMinerMenu.DISCHARGE_SLOT_Y + 4,
-        0xFF555555
-      );
-    }
 
     // 27 格输出槽 + 3 格替换供给槽 + 玩家背包槽
     for (int row = 0; row < 3; row++) {

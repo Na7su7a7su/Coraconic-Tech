@@ -12,11 +12,13 @@ package aestastel.coraconic;
 import aestastel.coraconic.client.renderer.FluidStorageUnitItemRenderer;
 import aestastel.coraconic.client.renderer.FluidStorageUnitRenderer;
 import aestastel.coraconic.client.renderer.mining.ActiveMinerItemRenderer;
+import aestastel.coraconic.client.renderer.mining.ChunkDestroyerItemRenderer;
 import aestastel.coraconic.client.renderer.mining.VoidExtractorBeamRenderer;
 import aestastel.coraconic.client.screen.generator.GeomagneticGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.HeatGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.SolarGeneratorScreen;
 import aestastel.coraconic.client.screen.machine.ActiveMinerScreen;
+import aestastel.coraconic.client.screen.machine.ChunkDestroyerScreen;
 import aestastel.coraconic.client.screen.mining.VoidExtractorCoreScreen;
 import aestastel.coraconic.client.screen.machine.AlloyingMachineAscendantScreen;
 import aestastel.coraconic.client.screen.machine.AlloyingMachineEnhancedScreen;
@@ -159,6 +161,21 @@ public class CoraconicTechClient {
       ModBlocks.ACTIVE_MINER.asItem()
     );
 
+    event.registerItem(
+      new IClientItemExtensions() {
+        private ChunkDestroyerItemRenderer renderer;
+
+        @Override
+        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+          if (this.renderer == null) {
+            this.renderer = new ChunkDestroyerItemRenderer();
+          }
+          return this.renderer;
+        }
+      },
+      ModBlocks.CHUNK_DESTROYER.asItem()
+    );
+
     event.registerFluidType(
       new IClientFluidTypeExtensions() {
         private static final ResourceLocation STILL =
@@ -214,6 +231,21 @@ public class CoraconicTechClient {
       models.put(
         activeMinerInvId,
         wrapCustomRendererModel(activeMinerOriginal)
+      );
+    }
+
+    Item chunkDestroyerItem = ModBlocks.CHUNK_DESTROYER.asItem();
+    ModelResourceLocation chunkDestroyerInvId = ModelResourceLocation.inventory(
+      BuiltInRegistries.ITEM.getKey(chunkDestroyerItem)
+    );
+    BakedModel chunkDestroyerOriginal = models.get(chunkDestroyerInvId);
+    if (chunkDestroyerOriginal != null) {
+      ChunkDestroyerItemRenderer.registerUnwrappedMasterModel(
+        chunkDestroyerOriginal
+      );
+      models.put(
+        chunkDestroyerInvId,
+        wrapCustomRendererModel(chunkDestroyerOriginal)
       );
     }
   }
@@ -326,6 +358,7 @@ public class CoraconicTechClient {
       TransferTerminalScreen::new
     );
     event.register(ModMenuType.ACTIVE_MINER.get(), ActiveMinerScreen::new);
+    event.register(ModMenuType.CHUNK_DESTROYER.get(), ChunkDestroyerScreen::new);
     event.register(
       ModMenuType.VOID_EXTRACTOR_CORE.get(),
       VoidExtractorCoreScreen::new

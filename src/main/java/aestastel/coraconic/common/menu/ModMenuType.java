@@ -222,6 +222,14 @@ public class ModMenuType {
 
   public static final DeferredHolder<
     MenuType<?>,
+    MenuType<ChunkDestroyerMenu>
+  > CHUNK_DESTROYER = MENU_TYPES.register(
+    "chunk_destroyer",
+    () -> IMenuTypeExtension.create(ChunkDestroyerMenu::fromNetwork)
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
     MenuType<VoidExtractorCoreMenu>
   > VOID_EXTRACTOR_CORE = MENU_TYPES.register(
     "void_extractor_core",

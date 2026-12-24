@@ -10,6 +10,8 @@
 package aestastel.coraconic.common.suite.augment;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.item.ModDataComponents;
+import aestastel.coraconic.common.suite.EquipmentSuiteData;
 import aestastel.coraconic.common.suite.InstalledAugmentEntry;
 import aestastel.coraconic.common.suite.SuiteAugment;
 import aestastel.coraconic.common.suite.SuiteMaterialTier;
@@ -100,6 +102,32 @@ public final class ReachExtensionAugment implements SuiteAugment {
       return MAX_PER_SLOT;
     }
     return count;
+  }
+
+  /**
+   * 判断指定套件数据中是否已启用任一型号的触及距离模块。
+   */
+  public static boolean isActiveIn(EquipmentSuiteData data) {
+    if (data == null || !data.hasAnyAugment()) {
+      return false;
+    }
+    for (InstalledAugmentEntry entry : data.installedEntries()) {
+      if (!entry.enabled()) {
+        continue;
+      }
+      ResourceLocation id = entry.augmentId();
+      if (MK1.id.equals(id) || MK2.id.equals(id) || MK3.id.equals(id)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public static boolean isActiveOn(ItemStack stack) {
+    if (stack.isEmpty()) {
+      return false;
+    }
+    return isActiveIn(stack.get(ModDataComponents.EQUIPMENT_SUITE.get()));
   }
 
   public int markIndex() {

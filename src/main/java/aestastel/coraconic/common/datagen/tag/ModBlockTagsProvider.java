@@ -256,6 +256,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
       ModBlocks.ACTIVE_MINER.get(),
       ModBlocks.ACTIVE_MINER_PART.get(),
+      ModBlocks.CHUNK_DESTROYER.get(),
+      ModBlocks.CHUNK_DESTROYER_PART.get(),
       ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get(),
       ModBlocks.VOID_EXTRACTOR_CORE_ENHANCED.get(),
       ModBlocks.VOID_EXTRACTOR_CORE_ASCENDANT.get(),

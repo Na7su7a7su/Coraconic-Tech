@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "coraconic:block/chunk_destroyer",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coraconic:block/chunk_destroyer"
+    },
+    "facing=south": {
+      "model": "coraconic:block/chunk_destroyer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/chunk_destroyer",
+      "y": 270
+    }
+  }
+}

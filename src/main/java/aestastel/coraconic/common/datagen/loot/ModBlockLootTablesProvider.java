@@ -368,6 +368,12 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.ACTIVE_MINER.get())
     );
 
+    // 区块破坏器：掉落自身主核并复制能量、区块范围参数、升级插件与缓存物品。
+    add(
+      ModBlocks.CHUNK_DESTROYER.get(),
+      createBlockEntityDataDrop(ModBlocks.CHUNK_DESTROYER.get())
+    );
+
     // 虚空提矿机四阶主核、框架、端口与功能模块：掉落自身。
     dropSelf(ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_CORE_ENHANCED.get());

@@ -684,5 +684,18 @@
   "item.coraconic.geological_scanner_array": "Geological Scanner Array",
   "item.coraconic.uniform_mining_module": "Uniform Mining Module",
   "tooltip.coraconic.suite.augment.uniform_mining_entry": "Uniform Mining Lv.%d (%ss)",
-  "tooltip.coraconic.suite.augment.uniform_mining.desc": "Exponentially unifies break time of all mineable-tagged blocks to 1.2s–0.3s; overrides Mining Speed when enabled (max %d per slot)"
+  "tooltip.coraconic.suite.augment.uniform_mining.desc": "Exponentially unifies break time of all mineable-tagged blocks to 1.2s–0.3s; overrides Mining Speed when enabled (max %d per slot)",
+  "block.coraconic.chunk_destroyer": "Chunk Destroyer",
+  "block.coraconic.chunk_destroyer_part": "Chunk Destroyer Frame",
+  "block.coraconic.chunk_destroyer.no_space": "Not enough 3×2×3 space to place the Chunk Destroyer",
+  "gui.coraconic.chunk_destroyer.chunk_summary": "%d Chunks | %d/t",
+  "gui.coraconic.chunk_destroyer.btn.void_on": "Void: ON",
+  "gui.coraconic.chunk_destroyer.btn.void_off": "Void: OFF",
+  "gui.coraconic.chunk_destroyer.tooltip.rate": "Energy: %s FE/block | Speed: %d blocks/t",
+  "gui.coraconic.chunk_destroyer.tooltip.max_in": "Max Input: %s FE/t",
+  "gui.coraconic.chunk_destroyer.tooltip.neg_x": "West (-X) Chunk Extension (0–8 chunks from center chunk)",
+  "gui.coraconic.chunk_destroyer.tooltip.pos_x": "East (+X) Chunk Extension (0–8 chunks from center chunk)",
+  "gui.coraconic.chunk_destroyer.tooltip.neg_z": "North (-Z) Chunk Extension (0–8 chunks from center chunk)",
+  "gui.coraconic.chunk_destroyer.tooltip.pos_z": "South (+Z) Chunk Extension (0–8 chunks from center chunk)",
+  "gui.coraconic.chunk_destroyer.tooltip.void_output": "Void Output: destroys mined drops directly instead of storing them"
 }

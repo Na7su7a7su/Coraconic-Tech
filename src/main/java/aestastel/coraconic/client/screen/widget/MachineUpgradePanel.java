@@ -1170,6 +1170,13 @@ public final class MachineUpgradePanel {
     }
   }
 
+  private static final ResourceLocation PANEL_BUTTONS_TEXTURE =
+    ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "textures/gui/panel_buttons.png"
+    );
+  private static final int PANEL_BUTTONS_TEX_SIZE = 22;
+
   private void renderHelpButton(
     GuiGraphics graphics,
     int panelX,
@@ -1181,23 +1188,17 @@ public final class MachineUpgradePanel {
     int x = panelX + HELP_OFFSET_X;
     int y = panelY + HELP_OFFSET_Y;
     boolean hovered = isHovering(x, y, CLOSE_SIZE, CLOSE_SIZE, mouseX, mouseY);
-    graphics.blitSprite(
-      (this.supportSubOpen || hovered)
-        ? BUTTON_HIGHLIGHTED_SPRITE
-        : BUTTON_SPRITE,
+    int u = (this.supportSubOpen || hovered) ? CLOSE_SIZE : 0;
+    graphics.blit(
+      PANEL_BUTTONS_TEXTURE,
       x,
       y,
+      u,
       CLOSE_SIZE,
-      CLOSE_SIZE
-    );
-    graphics.drawCenteredString(
-      font,
-      "?",
-      x + CLOSE_SIZE / 2 + 1,
-      y + 1,
-      (this.supportSubOpen || hovered)
-        ? BUTTON_HOVER_TEXT_COLOR
-        : BUTTON_TEXT_COLOR
+      CLOSE_SIZE,
+      CLOSE_SIZE,
+      PANEL_BUTTONS_TEX_SIZE,
+      PANEL_BUTTONS_TEX_SIZE
     );
   }
 
@@ -1210,19 +1211,17 @@ public final class MachineUpgradePanel {
     Font font
   ) {
     boolean hovered = isHovering(x, y, CLOSE_SIZE, CLOSE_SIZE, mouseX, mouseY);
-    graphics.blitSprite(
-      hovered ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE,
+    int u = hovered ? CLOSE_SIZE : 0;
+    graphics.blit(
+      PANEL_BUTTONS_TEXTURE,
       x,
       y,
+      u,
+      0,
       CLOSE_SIZE,
-      CLOSE_SIZE
-    );
-    graphics.drawCenteredString(
-      font,
-      "x",
-      x + CLOSE_SIZE / 2 + 1,
-      y + 1,
-      hovered ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
+      CLOSE_SIZE,
+      PANEL_BUTTONS_TEX_SIZE,
+      PANEL_BUTTONS_TEX_SIZE
     );
   }
 

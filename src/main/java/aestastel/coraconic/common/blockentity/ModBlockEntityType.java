@@ -31,6 +31,7 @@ import aestastel.coraconic.common.block.SmeltingMetallurgyMachineBlock;
 import aestastel.coraconic.common.block.SolarGeneratorBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
+import aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity;
 import aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity;
 import aestastel.coraconic.common.blockentity.multiblock.MultiblockPortBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
@@ -750,6 +751,23 @@ public class ModBlockEntityType {
             state
           ),
         ModBlocks.ACTIVE_MINER.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<ChunkDestroyerBlockEntity>
+  > CHUNK_DESTROYER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "chunk_destroyer_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new ChunkDestroyerBlockEntity(
+            ModBlockEntityType.CHUNK_DESTROYER_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.CHUNK_DESTROYER.get()
       ).build(null)
   );
 

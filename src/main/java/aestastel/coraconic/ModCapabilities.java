@@ -11,8 +11,10 @@ package aestastel.coraconic;
 
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
+import aestastel.coraconic.common.block.mining.ChunkDestroyerPartBlock;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
+import aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity;
 import aestastel.coraconic.common.mining.active.ActiveMinerPartRole;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import aestastel.coraconic.common.item.EnergyStorageUnitCreativeItem;
@@ -340,6 +342,58 @@ public final class ModCapabilities {
         return null;
       },
       ModBlocks.ACTIVE_MINER_PART.get()
+    );
+
+    // 区块破坏器占位端口能力转发（与主动采矿机同规格能源/物品接口）
+    event.registerBlock(
+      Capabilities.EnergyStorage.BLOCK,
+      (level, pos, state, blockEntity, side) -> {
+        if (
+          ChunkDestroyerPartBlock.getRole(state) !=
+            ActiveMinerPartRole.ENERGY_PORT ||
+          !ActiveMinerStructure.isExposedFace(
+            state.getValue(ChunkDestroyerPartBlock.FACING),
+            state.getValue(ChunkDestroyerPartBlock.PART_INDEX),
+            side
+          )
+        ) {
+          return null;
+        }
+        if (
+          level.getBlockEntity(
+            ChunkDestroyerPartBlock.resolveMasterPos(pos, state)
+          ) instanceof ChunkDestroyerBlockEntity destroyer
+        ) {
+          return destroyer.getEnergyStorageForPort();
+        }
+        return null;
+      },
+      ModBlocks.CHUNK_DESTROYER_PART.get()
+    );
+    event.registerBlock(
+      Capabilities.ItemHandler.BLOCK,
+      (level, pos, state, blockEntity, side) -> {
+        if (
+          ChunkDestroyerPartBlock.getRole(state) !=
+            ActiveMinerPartRole.ITEM_PORT ||
+          !ActiveMinerStructure.isExposedFace(
+            state.getValue(ChunkDestroyerPartBlock.FACING),
+            state.getValue(ChunkDestroyerPartBlock.PART_INDEX),
+            side
+          )
+        ) {
+          return null;
+        }
+        if (
+          level.getBlockEntity(
+            ChunkDestroyerPartBlock.resolveMasterPos(pos, state)
+          ) instanceof ChunkDestroyerBlockEntity destroyer
+        ) {
+          return destroyer.getItemHandlerForPort();
+        }
+        return null;
+      },
+      ModBlocks.CHUNK_DESTROYER_PART.get()
     );
 
     // 通用多方块端口能力转发（仅成型后按端口类型对外暴露定向能量/物品能力）

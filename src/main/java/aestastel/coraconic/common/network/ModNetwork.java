@@ -53,6 +53,16 @@ public final class ModNetwork {
       S2CActiveMinerSyncPayload::handle
     );
     registrar.playToServer(
+      C2SChunkDestroyerConfigPayload.TYPE,
+      C2SChunkDestroyerConfigPayload.STREAM_CODEC,
+      C2SChunkDestroyerConfigPayload::handle
+    );
+    registrar.playToClient(
+      S2CChunkDestroyerSyncPayload.TYPE,
+      S2CChunkDestroyerSyncPayload.STREAM_CODEC,
+      S2CChunkDestroyerSyncPayload::handle
+    );
+    registrar.playToServer(
       C2SVoidExtractorActionPayload.TYPE,
       C2SVoidExtractorActionPayload.STREAM_CODEC,
       C2SVoidExtractorActionPayload::handle

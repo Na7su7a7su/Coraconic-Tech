@@ -30,6 +30,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -77,7 +78,13 @@ public class SuiteConfigScreen extends Screen {
     0xBA76F9,
   };
 
-  private static final int CLOSE_BTN_SIZE = 12;
+  private static final ResourceLocation PANEL_BUTTONS_TEXTURE =
+    ResourceLocation.fromNamespaceAndPath(
+      aestastel.coraconic.CoraconicTech.MODID,
+      "textures/gui/panel_buttons.png"
+    );
+  private static final int PANEL_BUTTONS_TEX_SIZE = 22;
+  private static final int CLOSE_BTN_SIZE = 11;
 
   private int leftPos;
   private int topPos;
@@ -738,26 +745,17 @@ public class SuiteConfigScreen extends Screen {
       mouseX < bx + CLOSE_BTN_SIZE &&
       mouseY >= by &&
       mouseY < by + CLOSE_BTN_SIZE;
-    graphics.fill(
+    int u = hovered ? CLOSE_BTN_SIZE : 0;
+    graphics.blit(
+      PANEL_BUTTONS_TEXTURE,
       bx,
       by,
-      bx + CLOSE_BTN_SIZE,
-      by + CLOSE_BTN_SIZE,
-      hovered ? 0xFFB91C1C : 0xFF8B8B8B
-    );
-    graphics.renderOutline(
-      bx,
-      by,
+      u,
+      0,
       CLOSE_BTN_SIZE,
       CLOSE_BTN_SIZE,
-      0xFF373737
-    );
-    graphics.drawCenteredString(
-      this.font,
-      "×",
-      bx + CLOSE_BTN_SIZE / 2,
-      by + 2,
-      0xFFFFFFFF
+      PANEL_BUTTONS_TEX_SIZE,
+      PANEL_BUTTONS_TEX_SIZE
     );
   }
 

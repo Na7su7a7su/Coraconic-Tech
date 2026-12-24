@@ -9007,6 +9007,182 @@ public final class MachineTierGameTests {
     helper.succeed();
   }
 
+  /**
+   * 区块破坏器（单实体 3×2×3 多方块）：
+   * 验证区块矩形偏移计算、基础 1 tick/格极速挖掘、跳过带方块实体的方块（箱子/熔炉）、
+   * 接受与主动采矿机相同的全套升级插件、销毁产出模式与联动拆除。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void chunkDestroyerMinesChunkSkipsBlockEntitiesAndVoidsOutput(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    net.minecraft.core.BlockPos absMaster = helper.absolutePos(
+      new net.minecraft.core.BlockPos(2, 2, 1)
+    );
+    net.minecraft.core.Direction facing = net.minecraft.core.Direction.NORTH;
+
+    // 1. 验证以机器所在区块为中心、向 -X/+X/-Z/+Z 扩展的全高度区块边界计算
+    var bounds = aestastel.coraconic.common.mining.chunk.ChunkDestroyerBounds.compute(
+      new net.minecraft.core.BlockPos(16, 64, 32),
+      1,
+      2,
+      2,
+      1,
+      level.getMinBuildHeight(),
+      level.getMaxBuildHeight() - 1
+    );
+    helper.assertTrue(
+      bounds.minChunkX() == 0 &&
+        bounds.maxChunkX() == 3 &&
+        bounds.minChunkZ() == 0 &&
+        bounds.maxChunkZ() == 3 &&
+        bounds.minY() == level.getMinBuildHeight() &&
+        bounds.maxY() == level.getMaxBuildHeight() - 1 &&
+        bounds.totalChunks() == 16,
+      "Unexpected X/Z chunk bounds: " + bounds
+    );
+
+    // 2. 放置 3×2×3 区块破坏器主核与 17 个占位格
+    BlockState masterState = ModBlocks.CHUNK_DESTROYER
+      .get()
+      .defaultBlockState()
+      .setValue(
+        aestastel.coraconic.common.block.mining.ChunkDestroyerBlock.FACING,
+        facing
+      );
+    level.setBlockAndUpdate(absMaster, masterState);
+    aestastel.coraconic.common.block.mining.ChunkDestroyerBlock.placeParts(
+      level,
+      absMaster,
+      facing
+    );
+
+    var be = level.getBlockEntity(absMaster);
+    helper.assertTrue(
+      be instanceof
+        aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity,
+      "Master pos must host ChunkDestroyerBlockEntity"
+    );
+    var destroyer =
+      (aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity) be;
+
+    // 验证支持与主动采矿机完全一致的 6 类升级插件与基础 1 格/tick 速度
+    helper.assertTrue(
+      destroyer
+        .getSupportedUpgrades()
+        .containsAll(
+          java.util.EnumSet.allOf(
+            aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.class
+          )
+        ),
+      "ChunkDestroyer must support all MachineUpgradeType upgrades"
+    );
+    helper.assertTrue(
+      destroyer.effectiveBlocksPerTick() == 1,
+      "Base ChunkDestroyer speed must be 1 block/tick, got " +
+        destroyer.effectiveBlocksPerTick()
+    );
+
+    // 3. 在机器当前区块（0,0,0,0 -> 1×1 整区块全高度）的高层放置普通方块与箱子（带方块实体）
+    // 扫描从世界最高层向下进行，放置于最高可建层便于少量 tick 即扫描并测试
+    int targetY = level.getMaxBuildHeight() - 1;
+    int chunkMinX = (absMaster.getX() >> 4) << 4;
+    int chunkMinZ = (absMaster.getZ() >> 4) << 4;
+    net.minecraft.core.BlockPos stonePos = new net.minecraft.core.BlockPos(
+      chunkMinX + 1,
+      targetY,
+      chunkMinZ + 1
+    );
+    net.minecraft.core.BlockPos chestPos = new net.minecraft.core.BlockPos(
+      chunkMinX + 2,
+      targetY,
+      chunkMinZ + 1
+    );
+    net.minecraft.core.BlockPos voidStonePos = new net.minecraft.core.BlockPos(
+      chunkMinX + 3,
+      targetY,
+      chunkMinZ + 1
+    );
+    level.setBlockAndUpdate(
+      stonePos,
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      chestPos,
+      net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()
+    );
+
+    destroyer.setEnergyStored(1_000_000L);
+    destroyer.setAutoEject(false);
+    destroyer.setVoidOutput(false);
+    destroyer.setChunkExtents(0, 0, 0, 0);
+
+    for (int t = 0; t < 20; t++) {
+      destroyer.tick();
+    }
+
+    helper.assertTrue(
+      level.getBlockState(stonePos).isAir(),
+      "ChunkDestroyer must mine normal stone in target chunk"
+    );
+    helper.assertTrue(
+      level.getBlockState(chestPos).is(net.minecraft.world.level.block.Blocks.CHEST),
+      "ChunkDestroyer must skip blocks with BlockEntities (Chest)"
+    );
+    boolean gotCobble = false;
+    for (int i = 0; i < 27; i++) {
+      if (destroyer.getItem(i).is(net.minecraft.world.item.Items.COBBLESTONE)) {
+        gotCobble = true;
+        break;
+      }
+    }
+    helper.assertTrue(
+      gotCobble,
+      "Normal mode must store mined drops in output buffer"
+    );
+
+    // 4. 开启「销毁产出」模式：清空输出栏，放置新石头并重扫，挖掘后石头消失且输出栏保持为空
+    destroyer.clearContent();
+    level.setBlockAndUpdate(
+      voidStonePos,
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    destroyer.setVoidOutput(true);
+    destroyer.rescan();
+    for (int t = 0; t < 20; t++) {
+      destroyer.tick();
+    }
+    helper.assertTrue(
+      level.getBlockState(voidStonePos).isAir(),
+      "Void Output mode must still mine normal blocks"
+    );
+    helper.assertTrue(
+      destroyer.isEmpty(),
+      "Void Output mode must destroy drops instead of storing them"
+    );
+    helper.assertTrue(
+      level.getBlockState(chestPos).is(net.minecraft.world.level.block.Blocks.CHEST),
+      "Chest must remain untouched in Void Output mode too"
+    );
+
+    // 5. 拆除主核联动清理全部 17 个占位格
+    level.removeBlock(absMaster, false);
+    for (var def : aestastel.coraconic.common.mining.active.ActiveMinerStructure.parts()) {
+      var p = aestastel.coraconic.common.mining.active.ActiveMinerStructure.partWorldPos(
+        absMaster,
+        facing,
+        def.index()
+      );
+      helper.assertTrue(
+        !level.getBlockState(p).is(ModBlocks.CHUNK_DESTROYER_PART.get()),
+        "Removing master must dismantle all ChunkDestroyer parts at " + p
+      );
+    }
+
+    helper.succeed();
+  }
+
   @GameTest(template = TEMPLATE)
   public static void suiteRecipesLoadedAndValid(GameTestHelper helper) {
     var recipeManager = helper.getLevel().getRecipeManager();

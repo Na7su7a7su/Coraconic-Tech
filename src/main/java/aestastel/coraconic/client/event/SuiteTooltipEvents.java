@@ -17,12 +17,15 @@ import aestastel.coraconic.common.suite.SuiteAugment;
 import aestastel.coraconic.common.suite.SuiteAugmentRegistry;
 import aestastel.coraconic.common.suite.SuiteNameColor;
 import aestastel.coraconic.common.suite.SuiteNameColorFormatter;
+import aestastel.coraconic.common.suite.augment.ReachExtensionAugment;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -98,6 +101,9 @@ public final class SuiteTooltipEvents {
     }
 
     List<Component> tooltip = event.getToolTip();
+    if (ReachExtensionAugment.isActiveIn(data)) {
+      indentReachAttributeLines(tooltip);
+    }
     int colorRgb = data.coreTier().colorRgb();
 
     tooltip.add(
@@ -192,5 +198,51 @@ public final class SuiteTooltipEvents {
       );
     }
     return result;
+  }
+
+  /**
+   * 为装备的方块交互距离与实体交互距离属性提示行前置一个空格，使其与武器基础属性对齐。
+   */
+  private static void indentReachAttributeLines(List<Component> tooltip) {
+    String blockReachKey = Attributes.BLOCK_INTERACTION_RANGE
+      .value()
+      .getDescriptionId();
+    String entityReachKey = Attributes.ENTITY_INTERACTION_RANGE
+      .value()
+      .getDescriptionId();
+    for (int i = 0; i < tooltip.size(); i++) {
+      Component line = tooltip.get(i);
+      if (line == null || line.getString().startsWith(" ")) {
+        continue;
+      }
+      if (
+        containsTranslationKey(line, blockReachKey) ||
+        containsTranslationKey(line, entityReachKey)
+      ) {
+        tooltip.set(i, Component.literal(" ").append(line));
+      }
+    }
+  }
+
+  private static boolean containsTranslationKey(Component comp, String key) {
+    if (comp.getContents() instanceof TranslatableContents tc) {
+      if (key.equals(tc.getKey())) {
+        return true;
+      }
+      for (Object arg : tc.getArgs()) {
+        if (
+          arg instanceof Component argComp &&
+          containsTranslationKey(argComp, key)
+        ) {
+          return true;
+        }
+      }
+    }
+    for (Component sibling : comp.getSiblings()) {
+      if (containsTranslationKey(sibling, key)) {
+        return true;
+      }
+    }
+    return false;
   }
 }

@@ -559,5 +559,18 @@
   "item.coraconic.geological_scanner_array": "地質掃描陣列",
   "item.coraconic.uniform_mining_module": "統速挖掘模組",
   "tooltip.coraconic.suite.augment.uniform_mining_entry": "統速挖掘 Lv.%d (%ss)",
-  "tooltip.coraconic.suite.augment.uniform_mining.desc": "將所有帶可挖掘標籤方塊的挖掘耗時按指數統一為 1.2~0.3s；開啟時覆蓋挖掘加速模組（單槽最多 %d 個）"
+  "tooltip.coraconic.suite.augment.uniform_mining.desc": "將所有帶可挖掘標籤方塊的挖掘耗時按指數統一為 1.2~0.3s；開啟時覆蓋挖掘加速模組（單槽最多 %d 個）",
+  "block.coraconic.chunk_destroyer": "區塊破壞器",
+  "block.coraconic.chunk_destroyer_part": "區塊破壞器結構",
+  "block.coraconic.chunk_destroyer.no_space": "缺少完整的 3×2×3 空間以放置區塊破壞器",
+  "gui.coraconic.chunk_destroyer.chunk_summary": "%d 區塊 | %d格/t",
+  "gui.coraconic.chunk_destroyer.btn.void_on": "銷毀產出: 開",
+  "gui.coraconic.chunk_destroyer.btn.void_off": "銷毀產出: 關",
+  "gui.coraconic.chunk_destroyer.tooltip.rate": "單格能耗：%s FE | 速度：%d 格/t",
+  "gui.coraconic.chunk_destroyer.tooltip.max_in": "最大輸入：%s FE/t",
+  "gui.coraconic.chunk_destroyer.tooltip.neg_x": "向 -X（西）擴展區塊數（0~8，以機器所在區塊為中心）",
+  "gui.coraconic.chunk_destroyer.tooltip.pos_x": "向 +X（東）擴展區塊數（0~8，以機器所在區塊為中心）",
+  "gui.coraconic.chunk_destroyer.tooltip.neg_z": "向 -Z（北）擴展區塊數（0~8，以機器所在區塊為中心）",
+  "gui.coraconic.chunk_destroyer.tooltip.pos_z": "向 +Z（南）擴展區塊數（0~8，以機器所在區塊為中心）",
+  "gui.coraconic.chunk_destroyer.tooltip.void_output": "銷毀產出：開啟後直接銷毀挖掘產物，避免輸出欄爆滿"
 }

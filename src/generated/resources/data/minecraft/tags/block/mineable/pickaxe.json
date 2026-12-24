@@ -74,6 +74,8 @@
     "coraconic:item_forwarder_superior",
     "coraconic:active_miner",
     "coraconic:active_miner_part",
+    "coraconic:chunk_destroyer",
+    "coraconic:chunk_destroyer_part",
     "coraconic:void_extractor_core_primitive",
     "coraconic:void_extractor_core_enhanced",
     "coraconic:void_extractor_core_ascendant",

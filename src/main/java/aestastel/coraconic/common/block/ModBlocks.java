@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
+import aestastel.coraconic.common.block.mining.ChunkDestroyerBlock;
+import aestastel.coraconic.common.block.mining.ChunkDestroyerPartBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorFrameBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorModuleBlock;
@@ -1000,6 +1002,27 @@ public class ModBlocks {
       new ActiveMinerPartBlock(
         BlockBehaviour.Properties.of()
           .strength(4.0F, 8.0F)
+          .sound(SoundType.METAL)
+          .noLootTable()
+      )
+  );
+
+  public static final DeferredBlock<Block> CHUNK_DESTROYER = registerBlocks(
+    "chunk_destroyer",
+    () ->
+      new ChunkDestroyerBlock(
+        BlockBehaviour.Properties.of()
+          .strength(5.0F, 12.0F)
+          .sound(SoundType.METAL)
+      )
+  );
+
+  public static final DeferredBlock<Block> CHUNK_DESTROYER_PART = BLOCK.register(
+    "chunk_destroyer_part",
+    () ->
+      new ChunkDestroyerPartBlock(
+        BlockBehaviour.Properties.of()
+          .strength(5.0F, 12.0F)
           .sound(SoundType.METAL)
           .noLootTable()
       )

@@ -671,6 +671,13 @@ public final class EnergyFaceConfigPanel {
       : categories;
   }
 
+  private static final ResourceLocation PANEL_BUTTONS_TEXTURE =
+    ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "textures/gui/panel_buttons.png"
+    );
+  private static final int PANEL_BUTTONS_TEX_SIZE = 22;
+
   private void renderCloseButton(
     GuiGraphics graphics,
     int panelX,
@@ -682,19 +689,17 @@ public final class EnergyFaceConfigPanel {
     int x = panelX + CLOSE_OFFSET_X;
     int y = panelY + CLOSE_OFFSET_Y;
     boolean hovered = isHovering(x, y, CLOSE_SIZE, CLOSE_SIZE, mouseX, mouseY);
-    graphics.blitSprite(
-      hovered ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE,
+    int u = hovered ? CLOSE_SIZE : 0;
+    graphics.blit(
+      PANEL_BUTTONS_TEXTURE,
       x,
       y,
+      u,
+      0,
       CLOSE_SIZE,
-      CLOSE_SIZE
-    );
-    graphics.drawCenteredString(
-      font,
-      "x",
-      x + CLOSE_SIZE / 2 + 1,
-      y + 1,
-      hovered ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
+      CLOSE_SIZE,
+      PANEL_BUTTONS_TEX_SIZE,
+      PANEL_BUTTONS_TEX_SIZE
     );
   }
 

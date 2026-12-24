@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#bottom"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        1,
+        14,
+        1
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "bottom": "coraconic:block/chunk_destroyer_chassis_bottom",
+    "coil": "coraconic:block/chunk_destroyer_vent_coil",
+    "dark": "coraconic:block/chunk_destroyer_chassis_dark",
+    "energy": "coraconic:block/chunk_destroyer_energy_port",
+    "item": "coraconic:block/chunk_destroyer_item_port",
+    "particle": "coraconic:block/chunk_destroyer_chassis_dark",
+    "radar": "coraconic:block/chunk_destroyer_radar",
+    "top": "coraconic:block/chunk_destroyer_chassis_top"
+  }
+}

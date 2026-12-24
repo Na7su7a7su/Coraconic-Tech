@@ -19,6 +19,8 @@ import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.block.SystemInstallerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
+import aestastel.coraconic.common.block.mining.ChunkDestroyerBlock;
+import aestastel.coraconic.common.block.mining.ChunkDestroyerPartBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure.PartDefinition;
@@ -331,12 +333,47 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         for (PartDefinition def : ActiveMinerStructure.parts()) {
           partModels[def.index()] = buildActiveMinerPartModel(
             "active_miner_part_" + def.index(),
+            "active_miner",
             def
           );
         }
         getVariantBuilder(blockObject).forAllStates(state -> {
           Direction facing = state.getValue(ActiveMinerPartBlock.FACING);
           int partIdx = state.getValue(ActiveMinerPartBlock.PART_INDEX);
+          return ConfiguredModel.builder()
+            .modelFile(partModels[partIdx])
+            .rotationY(((int) facing.toYRot() + 180) % 360)
+            .build();
+        });
+        continue;
+      }
+
+      // 区块破坏器：18 格拼装重型工业静态模型（复用 3×2×3 骨架与专属重装贴图）
+      if (blockObject instanceof ChunkDestroyerBlock) {
+        ResourceLocation front = modLoc("block/chunk_destroyer_master_front");
+        ResourceLocation top = modLoc("block/chunk_destroyer_chassis_top");
+        ResourceLocation bottom = modLoc("block/chunk_destroyer_chassis_bottom");
+        ResourceLocation dark = modLoc("block/chunk_destroyer_chassis_dark");
+        horizontalBlock(
+          blockObject,
+          models()
+            .cube(path, bottom, top, front, dark, dark, dark)
+            .texture("particle", front)
+        );
+        continue;
+      }
+      if (blockObject instanceof ChunkDestroyerPartBlock) {
+        ModelFile[] partModels = new ModelFile[ActiveMinerStructure.PART_COUNT];
+        for (PartDefinition def : ActiveMinerStructure.parts()) {
+          partModels[def.index()] = buildActiveMinerPartModel(
+            "chunk_destroyer_part_" + def.index(),
+            "chunk_destroyer",
+            def
+          );
+        }
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(ChunkDestroyerPartBlock.FACING);
+          int partIdx = state.getValue(ChunkDestroyerPartBlock.PART_INDEX);
           return ConfiguredModel.builder()
             .modelFile(partModels[partIdx])
             .rotationY(((int) facing.toYRot() + 180) % 360)
@@ -536,18 +573,19 @@ public class ModBlockStatesProvider extends BlockStateProvider {
 
   private ModelFile buildActiveMinerPartModel(
     String name,
+    String texturePrefix,
     PartDefinition def
   ) {
     var builder = models()
       .withExistingParent(name, mcLoc("block/block"))
-      .texture("particle", modLoc("block/active_miner_chassis_dark"))
-      .texture("dark", modLoc("block/active_miner_chassis_dark"))
-      .texture("top", modLoc("block/active_miner_chassis_top"))
-      .texture("bottom", modLoc("block/active_miner_chassis_bottom"))
-      .texture("energy", modLoc("block/active_miner_energy_port"))
-      .texture("item", modLoc("block/active_miner_item_port"))
-      .texture("coil", modLoc("block/active_miner_vent_coil"))
-      .texture("radar", modLoc("block/active_miner_radar"));
+      .texture("particle", modLoc("block/" + texturePrefix + "_chassis_dark"))
+      .texture("dark", modLoc("block/" + texturePrefix + "_chassis_dark"))
+      .texture("top", modLoc("block/" + texturePrefix + "_chassis_top"))
+      .texture("bottom", modLoc("block/" + texturePrefix + "_chassis_bottom"))
+      .texture("energy", modLoc("block/" + texturePrefix + "_energy_port"))
+      .texture("item", modLoc("block/" + texturePrefix + "_item_port"))
+      .texture("coil", modLoc("block/" + texturePrefix + "_vent_coil"))
+      .texture("radar", modLoc("block/" + texturePrefix + "_radar"));
 
     int lx = def.localX();
     int ly = def.localY();

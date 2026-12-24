@@ -1,0 +1,153 @@
+/*
+ * Copyright (c) 2026 Aestastel
+ *
+ * This file is part of Coraconic Tech and is licensed under the MIT License.
+ * See the LICENSE file in the project root for the full license text.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+package aestastel.coraconic.common.block.mining;
+
+import aestastel.coraconic.common.mining.active.ActiveMinerPartRole;
+import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+
+/**
+ * 区块破坏器轻量化边界占位方块（无 {@code BlockEntity}，零物品形态）。
+ */
+public class ChunkDestroyerPartBlock extends Block {
+
+  public static final DirectionProperty FACING =
+    HorizontalDirectionalBlock.FACING;
+  public static final IntegerProperty PART_INDEX = IntegerProperty.create(
+    "part_index",
+    0,
+    ActiveMinerStructure.PART_COUNT - 1
+  );
+
+  public ChunkDestroyerPartBlock(Properties properties) {
+    super(properties);
+    registerDefaultState(
+      this.stateDefinition.any()
+        .setValue(FACING, Direction.NORTH)
+        .setValue(PART_INDEX, 0)
+    );
+  }
+
+  @Override
+  protected void createBlockStateDefinition(
+    StateDefinition.Builder<Block, BlockState> builder
+  ) {
+    builder.add(FACING, PART_INDEX);
+  }
+
+  public static BlockPos resolveMasterPos(BlockPos partPos, BlockState state) {
+    return ActiveMinerStructure.masterPosFromPart(
+      partPos,
+      state.getValue(FACING),
+      state.getValue(PART_INDEX)
+    );
+  }
+
+  public static ActiveMinerPartRole getRole(BlockState state) {
+    return ActiveMinerStructure.part(state.getValue(PART_INDEX)).role();
+  }
+
+  @Override
+  protected InteractionResult useWithoutItem(
+    BlockState state,
+    Level level,
+    BlockPos pos,
+    Player player,
+    BlockHitResult hitResult
+  ) {
+    BlockPos masterPos = resolveMasterPos(pos, state);
+    BlockState masterState = level.getBlockState(masterPos);
+    if (masterState.getBlock() instanceof ChunkDestroyerBlock masterBlock) {
+      return masterBlock.interactWithMaster(level, masterPos, player);
+    }
+    return InteractionResult.PASS;
+  }
+
+  @Override
+  public BlockState playerWillDestroy(
+    Level level,
+    BlockPos pos,
+    BlockState state,
+    Player player
+  ) {
+    if (!level.isClientSide && !ChunkDestroyerBlock.isDismantling()) {
+      BlockPos masterPos = resolveMasterPos(pos, state);
+      ChunkDestroyerBlock.dismantleFromPart(
+        level,
+        pos,
+        masterPos,
+        state.getValue(FACING),
+        player
+      );
+    }
+    return super.playerWillDestroy(level, pos, state, player);
+  }
+
+  @Override
+  protected void onRemove(
+    BlockState state,
+    Level level,
+    BlockPos pos,
+    BlockState newState,
+    boolean movedByPiston
+  ) {
+    if (
+      !state.is(newState.getBlock()) &&
+      !level.isClientSide &&
+      !ChunkDestroyerBlock.isDismantling()
+    ) {
+      BlockPos masterPos = resolveMasterPos(pos, state);
+      ChunkDestroyerBlock.dismantleFromPart(
+        level,
+        pos,
+        masterPos,
+        state.getValue(FACING),
+        null
+      );
+    }
+    super.onRemove(state, level, pos, newState, movedByPiston);
+  }
+
+  @Override
+  public ItemStack getCloneItemStack(
+    BlockState state,
+    HitResult target,
+    LevelReader level,
+    BlockPos pos,
+    Player player
+  ) {
+    BlockPos masterPos = resolveMasterPos(pos, state);
+    BlockState masterState = level.getBlockState(masterPos);
+    if (masterState.getBlock() instanceof ChunkDestroyerBlock masterBlock) {
+      return masterBlock.getCloneItemStack(
+        masterState,
+        target,
+        level,
+        masterPos,
+        player
+      );
+    }
+    return ItemStack.EMPTY;
+  }
+}

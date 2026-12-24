@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/chunk_destroyer_chassis_bottom",
+    "east": "coraconic:block/chunk_destroyer_chassis_dark",
+    "north": "coraconic:block/chunk_destroyer_master_front",
+    "particle": "coraconic:block/chunk_destroyer_master_front",
+    "south": "coraconic:block/chunk_destroyer_chassis_dark",
+    "up": "coraconic:block/chunk_destroyer_chassis_top",
+    "west": "coraconic:block/chunk_destroyer_chassis_dark"
+  }
+}

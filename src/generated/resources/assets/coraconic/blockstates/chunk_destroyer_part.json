@@ -1,0 +1,259 @@
+{
+  "variants": {
+    "facing=east,part_index=0": {
+      "model": "coraconic:block/chunk_destroyer_part_0",
+      "y": 90
+    },
+    "facing=east,part_index=1": {
+      "model": "coraconic:block/chunk_destroyer_part_1",
+      "y": 90
+    },
+    "facing=east,part_index=10": {
+      "model": "coraconic:block/chunk_destroyer_part_10",
+      "y": 90
+    },
+    "facing=east,part_index=11": {
+      "model": "coraconic:block/chunk_destroyer_part_11",
+      "y": 90
+    },
+    "facing=east,part_index=12": {
+      "model": "coraconic:block/chunk_destroyer_part_12",
+      "y": 90
+    },
+    "facing=east,part_index=13": {
+      "model": "coraconic:block/chunk_destroyer_part_13",
+      "y": 90
+    },
+    "facing=east,part_index=14": {
+      "model": "coraconic:block/chunk_destroyer_part_14",
+      "y": 90
+    },
+    "facing=east,part_index=15": {
+      "model": "coraconic:block/chunk_destroyer_part_15",
+      "y": 90
+    },
+    "facing=east,part_index=16": {
+      "model": "coraconic:block/chunk_destroyer_part_16",
+      "y": 90
+    },
+    "facing=east,part_index=2": {
+      "model": "coraconic:block/chunk_destroyer_part_2",
+      "y": 90
+    },
+    "facing=east,part_index=3": {
+      "model": "coraconic:block/chunk_destroyer_part_3",
+      "y": 90
+    },
+    "facing=east,part_index=4": {
+      "model": "coraconic:block/chunk_destroyer_part_4",
+      "y": 90
+    },
+    "facing=east,part_index=5": {
+      "model": "coraconic:block/chunk_destroyer_part_5",
+      "y": 90
+    },
+    "facing=east,part_index=6": {
+      "model": "coraconic:block/chunk_destroyer_part_6",
+      "y": 90
+    },
+    "facing=east,part_index=7": {
+      "model": "coraconic:block/chunk_destroyer_part_7",
+      "y": 90
+    },
+    "facing=east,part_index=8": {
+      "model": "coraconic:block/chunk_destroyer_part_8",
+      "y": 90
+    },
+    "facing=east,part_index=9": {
+      "model": "coraconic:block/chunk_destroyer_part_9",
+      "y": 90
+    },
+    "facing=north,part_index=0": {
+      "model": "coraconic:block/chunk_destroyer_part_0"
+    },
+    "facing=north,part_index=1": {
+      "model": "coraconic:block/chunk_destroyer_part_1"
+    },
+    "facing=north,part_index=10": {
+      "model": "coraconic:block/chunk_destroyer_part_10"
+    },
+    "facing=north,part_index=11": {
+      "model": "coraconic:block/chunk_destroyer_part_11"
+    },
+    "facing=north,part_index=12": {
+      "model": "coraconic:block/chunk_destroyer_part_12"
+    },
+    "facing=north,part_index=13": {
+      "model": "coraconic:block/chunk_destroyer_part_13"
+    },
+    "facing=north,part_index=14": {
+      "model": "coraconic:block/chunk_destroyer_part_14"
+    },
+    "facing=north,part_index=15": {
+      "model": "coraconic:block/chunk_destroyer_part_15"
+    },
+    "facing=north,part_index=16": {
+      "model": "coraconic:block/chunk_destroyer_part_16"
+    },
+    "facing=north,part_index=2": {
+      "model": "coraconic:block/chunk_destroyer_part_2"
+    },
+    "facing=north,part_index=3": {
+      "model": "coraconic:block/chunk_destroyer_part_3"
+    },
+    "facing=north,part_index=4": {
+      "model": "coraconic:block/chunk_destroyer_part_4"
+    },
+    "facing=north,part_index=5": {
+      "model": "coraconic:block/chunk_destroyer_part_5"
+    },
+    "facing=north,part_index=6": {
+      "model": "coraconic:block/chunk_destroyer_part_6"
+    },
+    "facing=north,part_index=7": {
+      "model": "coraconic:block/chunk_destroyer_part_7"
+    },
+    "facing=north,part_index=8": {
+      "model": "coraconic:block/chunk_destroyer_part_8"
+    },
+    "facing=north,part_index=9": {
+      "model": "coraconic:block/chunk_destroyer_part_9"
+    },
+    "facing=south,part_index=0": {
+      "model": "coraconic:block/chunk_destroyer_part_0",
+      "y": 180
+    },
+    "facing=south,part_index=1": {
+      "model": "coraconic:block/chunk_destroyer_part_1",
+      "y": 180
+    },
+    "facing=south,part_index=10": {
+      "model": "coraconic:block/chunk_destroyer_part_10",
+      "y": 180
+    },
+    "facing=south,part_index=11": {
+      "model": "coraconic:block/chunk_destroyer_part_11",
+      "y": 180
+    },
+    "facing=south,part_index=12": {
+      "model": "coraconic:block/chunk_destroyer_part_12",
+      "y": 180
+    },
+    "facing=south,part_index=13": {
+      "model": "coraconic:block/chunk_destroyer_part_13",
+      "y": 180
+    },
+    "facing=south,part_index=14": {
+      "model": "coraconic:block/chunk_destroyer_part_14",
+      "y": 180
+    },
+    "facing=south,part_index=15": {
+      "model": "coraconic:block/chunk_destroyer_part_15",
+      "y": 180
+    },
+    "facing=south,part_index=16": {
+      "model": "coraconic:block/chunk_destroyer_part_16",
+      "y": 180
+    },
+    "facing=south,part_index=2": {
+      "model": "coraconic:block/chunk_destroyer_part_2",
+      "y": 180
+    },
+    "facing=south,part_index=3": {
+      "model": "coraconic:block/chunk_destroyer_part_3",
+      "y": 180
+    },
+    "facing=south,part_index=4": {
+      "model": "coraconic:block/chunk_destroyer_part_4",
+      "y": 180
+    },
+    "facing=south,part_index=5": {
+      "model": "coraconic:block/chunk_destroyer_part_5",
+      "y": 180
+    },
+    "facing=south,part_index=6": {
+      "model": "coraconic:block/chunk_destroyer_part_6",
+      "y": 180
+    },
+    "facing=south,part_index=7": {
+      "model": "coraconic:block/chunk_destroyer_part_7",
+      "y": 180
+    },
+    "facing=south,part_index=8": {
+      "model": "coraconic:block/chunk_destroyer_part_8",
+      "y": 180
+    },
+    "facing=south,part_index=9": {
+      "model": "coraconic:block/chunk_destroyer_part_9",
+      "y": 180
+    },
+    "facing=west,part_index=0": {
+      "model": "coraconic:block/chunk_destroyer_part_0",
+      "y": 270
+    },
+    "facing=west,part_index=1": {
+      "model": "coraconic:block/chunk_destroyer_part_1",
+      "y": 270
+    },
+    "facing=west,part_index=10": {
+      "model": "coraconic:block/chunk_destroyer_part_10",
+      "y": 270
+    },
+    "facing=west,part_index=11": {
+      "model": "coraconic:block/chunk_destroyer_part_11",
+      "y": 270
+    },
+    "facing=west,part_index=12": {
+      "model": "coraconic:block/chunk_destroyer_part_12",
+      "y": 270
+    },
+    "facing=west,part_index=13": {
+      "model": "coraconic:block/chunk_destroyer_part_13",
+      "y": 270
+    },
+    "facing=west,part_index=14": {
+      "model": "coraconic:block/chunk_destroyer_part_14",
+      "y": 270
+    },
+    "facing=west,part_index=15": {
+      "model": "coraconic:block/chunk_destroyer_part_15",
+      "y": 270
+    },
+    "facing=west,part_index=16": {
+      "model": "coraconic:block/chunk_destroyer_part_16",
+      "y": 270
+    },
+    "facing=west,part_index=2": {
+      "model": "coraconic:block/chunk_destroyer_part_2",
+      "y": 270
+    },
+    "facing=west,part_index=3": {
+      "model": "coraconic:block/chunk_destroyer_part_3",
+      "y": 270
+    },
+    "facing=west,part_index=4": {
+      "model": "coraconic:block/chunk_destroyer_part_4",
+      "y": 270
+    },
+    "facing=west,part_index=5": {
+      "model": "coraconic:block/chunk_destroyer_part_5",
+      "y": 270
+    },
+    "facing=west,part_index=6": {
+      "model": "coraconic:block/chunk_destroyer_part_6",
+      "y": 270
+    },
+    "facing=west,part_index=7": {
+      "model": "coraconic:block/chunk_destroyer_part_7",
+      "y": 270
+    },
+    "facing=west,part_index=8": {
+      "model": "coraconic:block/chunk_destroyer_part_8",
+      "y": 270
+    },
+    "facing=west,part_index=9": {
+      "model": "coraconic:block/chunk_destroyer_part_9",
+      "y": 270
+    }
+  }
+}

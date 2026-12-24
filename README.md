@@ -12,7 +12,7 @@
 
 一个还在开发中的 Minecraft 1.21.1 / NeoForge 科技模组，包含基础材料、机器、发电、存储、无线转运和多方块采矿。
 
-- **当前版本**：`0.1.0b`（最近提交：`0.1.0b_A_261224_c`，2026-12-24）
+- **当前版本**：`0.1.1a`（最近提交：`0.1.1a_A_261225_a`，2026-12-25）
 - **环境**：Minecraft 1.21.1 / NeoForge 21.1.268+ / Java 21
 - **注意**：早期开发中，部分注册名、配方和数值还会调整，**不兼容旧存档**。
 
@@ -22,12 +22,13 @@
 - **存储单元**：物品、能量、流体三类存储单元（初始到卓越，能量和流体带创造版本）。
 - **机器与发电**：6 类多线加工机器（合金炉、共振晶化仪、熔炼冶金炉、器械组合仪、电路蚀刻仪、粉碎仪）和 3 类发电机（热力、太阳能、地磁），支持相对面 I/O 配置和升级插件。
 - **无线转运**：端子、中继子、无线发信子、远程转发子和绑定器，支持物品/流体/能量无线传输和跨维度转发。
-- **多方块采矿**：主动采矿机与虚空提矿机（含通用多方块输入/输出仓、无接口部件、全息预览和安装杆）。
+- **多方块采矿**：主动采矿机、区块破坏器与虚空提矿机（含通用多方块输入/输出仓、无接口部件、全息预览和安装杆）。
 - **装备套件系统**：系统安装器（支持速度/储能/能耗插件）与核龙/腾龙/烬龙主系统（4/8/12 槽），提供伤害提升、伤害倍增、攻速、挖掘加速、统速挖掘、时运抢夺、精准采集、反适应、触及距离、击退抗性、伤害反射、效果过滤、能效增长与生命提升等模块，并附带升级套件配置界面（默认 N 键，支持模块开关与自定义名称色彩）。
 - **兼容与本地化**：支持 JEI、AE2 与 Mekanism 部分兼容配方，内置中（简/繁）英语言。详细数值见 [VALUE_LIST.md](VALUE_LIST.md)。
 
 ### 近期记录
 
+- `0.1.1a_A_261225_a`：新增区块破坏器（`3×2×3` 单实体多方块，重型暗钢警示橙外观），以机器所在区块为中心调节 `-X / +X / -Z / +Z` 整区块全高度范围，基础 `1 tick/格` 极速高耗能并兼容全套采矿机升级，严格跳过带方块实体的方块，附带销毁产出开关与世界区块网格线框预览；为装备触及距离属性提示行补齐前置空格；移除主动采矿机与区块破坏器放电槽闪电字符，并将升级/面配置/套件配置界面的关闭与问号按钮改为纯贴图绘制。
 - `0.1.0b_A_261224_c`：新增龙之进化（`draconicevolution`）适配类，检测到龙之进化加载时将双足飞龙/神龙/混沌胸甲标记为支持全部四种护甲部位专用模块，并统一护甲槽位属性解析以保证击退抗性等部位模块在胸甲槽位正常生效。
 - `0.1.0a_A_261224_b`：升级 NeoForge 开发环境至 `21.1.268`；新增统速挖掘模块（`#BA76F9`，单槽上限 8 个，开启时覆盖挖掘加速并将所有带可挖掘标签方块的破坏耗时按指数统一为 `1.2~0.3s`）；修复反适应模块对重写 `hurt()` 或处于无敌帧目标未触发保底补扣的问题；为已安装套件物品新增自定义名称色彩功能（纯色、整体循环彩色、逐字滚动彩色），精简套件配置界面模块列表仅显示模块名称，并将默认配置快捷键改为 `N`。
 - `0.0.21a_A_261224_a`：新增钢制机壳（X 形交叉框架）及地质扫描阵列、共振钻探头等组件与多方块/机器配方；为多线程机器新增「自动均分」开关按钮（默认关闭，按垂直同列均分材料）；无线转运光效升级为发光细圆柱激光并缩短方向脉冲套筒，修复端子与无线发信子顶面纹理对称性；新增反适应模块（后置差值补扣 + 强制保底真伤，支持 `DATA_HEALTH_ID` 回退与归属玩家终结击杀），为单槽模块标注 `Single`，并为满级 `Lv.%d` 与 `Single` 加入整体循环彩色效果。
@@ -62,7 +63,7 @@
 
 A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, machines, generators, storage units, wireless transfer, and multiblock mining.
 
-- **Version**: `0.1.0b` (latest commit: `0.1.0b_A_261224_c`, 2026-12-24)
+- **Version**: `0.1.1a` (latest commit: `0.1.1a_A_261225_a`, 2026-12-25)
 - **Environment**: Minecraft 1.21.1 / NeoForge 21.1.268+ / Java 21
 - **Note**: Early development—IDs, recipes, and stats may change, and **older saves are not compatible**.
 
@@ -72,12 +73,13 @@ A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, m
 - **Storage Units**: Item, energy, and fluid storage units (Primitive–Superior, plus creative variants for energy and fluid).
 - **Machines & Generators**: Six multi-line processing machines and three generator types (heat, solar, geomagnetic) with relative-face I/O config and upgrade plugins.
 - **Wireless Transfer**: Terminals, relays, emitters, forwarders, and a linker for wireless item/fluid/energy transfer, including cross-dimension forwarding.
-- **Multiblock Mining**: Active Miner and Void Ore Extractor, with shared multiblock ports, a blank port filler, hologram preview, and an installation rod.
+- **Multiblock Mining**: Active Miner, Chunk Destroyer, and Void Ore Extractor, with shared multiblock ports, a blank port filler, hologram preview, and an installation rod.
 - **Equipment Suite System**: System Installer (supporting speed/storage/efficiency plugins) and 4/8/12-slot Coraconic/Aviraconic/Emberaconic cores with Damage Boost, Damage Multiplier, Attack Speed, Mining Speed, Uniform Mining, Fortune & Looting, Silk Touch, Anti-Adaptation, Reach Extension, Knockback Resistance, Damage Reflection, Effect Filter, Energy Efficiency, and Health Boost modules, plus an Upgrade Suite Configuration screen (default N key, supporting module toggles and custom item name colors).
 - **Compatibility & Languages**: JEI integration, optional AE2 and Mekanism recipes, and English / Chinese (Simplified & Traditional) localizations. See [VALUE_LIST.md](VALUE_LIST.md) for stats.
 
 ### Recent Changes
 
+- `0.1.1a_A_261225_a`: Added the Chunk Destroyer (`3×2×3` single-entity multiblock with heavy-industrial textures), supporting full-height chunk bounds centered on the machine (`-X / +X / -Z / +Z`), base `1 tick/block` high-power mining with all Active Miner upgrades, strict BlockEntity skipping, a Void Output toggle, and 3D chunk-grid wireframe preview; aligned reach attribute tooltip lines with a leading space; removed the discharge slot lightning glyph and replaced close/help button text characters with pixel-art texture sprites.
 - `0.1.0b_A_261224_c`: Added Draconic Evolution (`draconicevolution`) compatibility marking `wyvern_chestpiece`, `draconic_chestpiece`, and `chaotic_chestpiece` as accepting all four armor-slot augment types, with dynamic armor slot-group resolution so slot-specific modules like Knockback Resistance work properly in the chest slot.
 - `0.1.0a_A_261224_b`: Migrated NeoForge environment to `21.1.268`; added the Uniform Mining module (`#BA76F9`, max 8/slot, overriding Mining Speed when enabled and exponentially unifying break times of all mineable-tagged blocks to `1.2s–0.3s`); fixed Anti-Adaptation floor backfill against entities overriding `hurt()` or inside invulnerability frames; added custom item name colors (solid, whole cycling rainbow, wave rainbow) to the Upgrade Suite Configuration screen, simplified module rows to display module names only, and changed the default keybinding to `N`.
 - `0.0.21a_A_261224_a`: Added Steel Casing (X-cross frame), Geological Scanner Array, Resonance Drill Head, and multiblock/machine recipes; added an Auto-Balance toggle button (default off) to multi-threaded machines for vertical column distribution; upgraded transfer beams to additive glowing thin laser cylinders with shorter pulse sleeves and fixed terminal/emitter trim symmetry; added the Anti-Adaptation module (post-damage floor backfill with `DATA_HEALTH_ID` fallback and player-attributed bypass kill), labeled single-slot modules `Single`, and added unified cycling rainbow colors for maxed `Lv.%d` and `Single` tooltips.

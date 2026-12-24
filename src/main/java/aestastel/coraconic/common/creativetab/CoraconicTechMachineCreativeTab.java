@@ -96,8 +96,9 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.CRUSHING_MACHINE_ASCENDANT.get());
           output.accept(ModBlocks.CRUSHING_MACHINE_SUPERIOR.get());
 
-          // 主动采矿机 / Active Miner
+          // 主动采矿机与区块破坏器 / Active Miner & Chunk Destroyer
           output.accept(ModBlocks.ACTIVE_MINER.get());
+          output.accept(ModBlocks.CHUNK_DESTROYER.get());
 
           // 虚空提矿机系统 / Void Ore Extractor
           output.accept(ModBlocks.VOID_EXTRACTOR_CORE_PRIMITIVE.get());
