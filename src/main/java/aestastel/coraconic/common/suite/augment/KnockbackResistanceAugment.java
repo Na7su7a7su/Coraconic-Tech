@@ -12,6 +12,7 @@ package aestastel.coraconic.common.suite.augment;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.suite.InstalledAugmentEntry;
 import aestastel.coraconic.common.suite.SuiteAugment;
+import aestastel.coraconic.common.suite.SuiteCompatibility;
 import aestastel.coraconic.common.suite.SuiteMaterialTier;
 import aestastel.coraconic.common.suite.SuiteTargetCategory;
 import java.util.Set;
@@ -169,6 +170,10 @@ public final class KnockbackResistanceAugment implements SuiteAugment {
     if (ratio <= 0.0D) {
       return;
     }
+    EquipmentSlotGroup slotGroup = SuiteCompatibility.resolveArmorSlotGroup(
+      stack,
+      EquipmentSlotGroup.LEGS
+    );
     event.replaceModifier(
       Attributes.KNOCKBACK_RESISTANCE,
       new AttributeModifier(
@@ -176,7 +181,7 @@ public final class KnockbackResistanceAugment implements SuiteAugment {
         ratio,
         AttributeModifier.Operation.ADD_VALUE
       ),
-      EquipmentSlotGroup.LEGS
+      slotGroup
     );
   }
 }

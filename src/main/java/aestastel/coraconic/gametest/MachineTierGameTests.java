@@ -8922,6 +8922,91 @@ public final class MachineTierGameTests {
     helper.succeed();
   }
 
+  /**
+   * 龙之进化适配：验证三阶一体化胸甲 ID 识别、全部四种护甲部位标记与护甲槽位组解析。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void suiteSystemDraconicEvolutionChestpieceCompat(
+    GameTestHelper helper
+  ) {
+    for (String path : new String[] {
+      "wyvern_chestpiece",
+      "draconic_chestpiece",
+      "chaotic_chestpiece",
+    }) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        aestastel.coraconic.common.compat.DraconicEvolutionCompat.MOD_ID,
+        path
+      );
+      helper.assertTrue(
+        aestastel.coraconic.common.compat.DraconicEvolutionCompat.isAllArmorChestpieceId(
+          id
+        ),
+        "Expected DE chestpiece ID to match: " + id
+      );
+      var cats = java.util.EnumSet.noneOf(
+        aestastel.coraconic.common.suite.SuiteTargetCategory.class
+      );
+      aestastel.coraconic.common.compat.DraconicEvolutionCompat.appendSuiteCategoriesForId(
+        id,
+        cats
+      );
+      helper.assertTrue(
+        cats.contains(
+          aestastel.coraconic.common.suite.SuiteTargetCategory.ARMOR
+        ) &&
+          cats.contains(
+            aestastel.coraconic.common.suite.SuiteTargetCategory.HELMET
+          ) &&
+          cats.contains(
+            aestastel.coraconic.common.suite.SuiteTargetCategory.CHESTPLATE
+          ) &&
+          cats.contains(
+            aestastel.coraconic.common.suite.SuiteTargetCategory.LEGGINGS
+          ) &&
+          cats.contains(
+            aestastel.coraconic.common.suite.SuiteTargetCategory.BOOTS
+          ) &&
+          !cats.contains(
+            aestastel.coraconic.common.suite.SuiteTargetCategory.WEAPON
+          ) &&
+          !cats.contains(
+            aestastel.coraconic.common.suite.SuiteTargetCategory.TOOL
+          ),
+        "DE chestpiece must expose all 4 armor slots + ARMOR only, got " + cats
+      );
+    }
+
+    helper.assertTrue(
+      !aestastel.coraconic.common.compat.DraconicEvolutionCompat.isAllArmorChestpieceId(
+        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+          "draconicevolution",
+          "wyvern_sword"
+        )
+      ),
+      "Non-chestpiece DE item must not match all-armor chestpiece list"
+    );
+
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.resolveArmorSlotGroup(
+        new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE),
+        net.minecraft.world.entity.EquipmentSlotGroup.LEGS
+      ) ==
+        net.minecraft.world.entity.EquipmentSlotGroup.CHEST,
+      "Chestplate must resolve to CHEST slot group"
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.SuiteCompatibility.resolveArmorSlotGroup(
+        new ItemStack(net.minecraft.world.item.Items.DIAMOND_LEGGINGS),
+        net.minecraft.world.entity.EquipmentSlotGroup.CHEST
+      ) ==
+        net.minecraft.world.entity.EquipmentSlotGroup.LEGS,
+      "Leggings must resolve to LEGS slot group"
+    );
+
+    helper.succeed();
+  }
+
   @GameTest(template = TEMPLATE)
   public static void suiteRecipesLoadedAndValid(GameTestHelper helper) {
     var recipeManager = helper.getLevel().getRecipeManager();

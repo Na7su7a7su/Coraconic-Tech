@@ -12,18 +12,15 @@ package aestastel.coraconic.common.suite.augment;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.suite.InstalledAugmentEntry;
 import aestastel.coraconic.common.suite.SuiteAugment;
+import aestastel.coraconic.common.suite.SuiteCompatibility;
 import aestastel.coraconic.common.suite.SuiteMaterialTier;
 import aestastel.coraconic.common.suite.SuiteTargetCategory;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.Equipable;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
@@ -117,17 +114,10 @@ public final class HealthBoostAugment implements SuiteAugment {
   }
 
   private static EquipmentSlotGroup resolveArmorSlotGroup(ItemStack stack) {
-    Item item = stack.getItem();
-    if (item instanceof ArmorItem armorItem) {
-      return EquipmentSlotGroup.bySlot(armorItem.getEquipmentSlot());
-    }
-    if (item instanceof Equipable equipable) {
-      EquipmentSlot slot = equipable.getEquipmentSlot();
-      if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
-        return EquipmentSlotGroup.bySlot(slot);
-      }
-    }
-    return EquipmentSlotGroup.ARMOR;
+    return SuiteCompatibility.resolveArmorSlotGroup(
+      stack,
+      EquipmentSlotGroup.ARMOR
+    );
   }
 
   @Override

@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.common.suite;
 
+import aestastel.coraconic.common.compat.DraconicEvolutionCompat;
 import aestastel.coraconic.common.item.ModDataComponents;
 import aestastel.coraconic.common.tag.ModItemTags;
 import java.util.Collections;
@@ -17,6 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -124,9 +126,46 @@ public final class SuiteCompatibility {
       }
     }
 
+    DraconicEvolutionCompat.appendSuiteCategories(stack, categories);
+
     return categories.isEmpty()
       ? Set.of()
       : Collections.unmodifiableSet(categories);
+  }
+
+  /**
+   * 解析护甲物品实际生效的 {@link EquipmentSlotGroup}（兼容龙之进化一体化胸甲等非常规护甲）。
+   */
+  public static EquipmentSlotGroup resolveArmorSlotGroup(
+    ItemStack stack,
+    EquipmentSlotGroup fallback
+  ) {
+    if (DraconicEvolutionCompat.isAllArmorChestpiece(stack)) {
+      return EquipmentSlotGroup.CHEST;
+    }
+    Item item = stack.getItem();
+    if (item instanceof ArmorItem armorItem) {
+      return EquipmentSlotGroup.bySlot(armorItem.getEquipmentSlot());
+    }
+    if (item instanceof Equipable equipable) {
+      EquipmentSlot slot = equipable.getEquipmentSlot();
+      if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
+        return EquipmentSlotGroup.bySlot(slot);
+      }
+    }
+    if (stack.is(ItemTags.HEAD_ARMOR)) {
+      return EquipmentSlotGroup.HEAD;
+    }
+    if (stack.is(ItemTags.CHEST_ARMOR)) {
+      return EquipmentSlotGroup.CHEST;
+    }
+    if (stack.is(ItemTags.LEG_ARMOR)) {
+      return EquipmentSlotGroup.LEGS;
+    }
+    if (stack.is(ItemTags.FOOT_ARMOR)) {
+      return EquipmentSlotGroup.FEET;
+    }
+    return fallback;
   }
 
   /**

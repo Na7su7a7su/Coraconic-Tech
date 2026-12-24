@@ -12,7 +12,7 @@
 
 一个还在开发中的 Minecraft 1.21.1 / NeoForge 科技模组，包含基础材料、机器、发电、存储、无线转运和多方块采矿。
 
-- **当前版本**：`0.1.0a`（最近提交：`0.1.0a_A_261224_b`，2026-12-24）
+- **当前版本**：`0.1.0b`（最近提交：`0.1.0b_A_261224_c`，2026-12-24）
 - **环境**：Minecraft 1.21.1 / NeoForge 21.1.268+ / Java 21
 - **注意**：早期开发中，部分注册名、配方和数值还会调整，**不兼容旧存档**。
 
@@ -28,6 +28,7 @@
 
 ### 近期记录
 
+- `0.1.0b_A_261224_c`：新增龙之进化（`draconicevolution`）适配类，检测到龙之进化加载时将双足飞龙/神龙/混沌胸甲标记为支持全部四种护甲部位专用模块，并统一护甲槽位属性解析以保证击退抗性等部位模块在胸甲槽位正常生效。
 - `0.1.0a_A_261224_b`：升级 NeoForge 开发环境至 `21.1.268`；新增统速挖掘模块（`#BA76F9`，单槽上限 8 个，开启时覆盖挖掘加速并将所有带可挖掘标签方块的破坏耗时按指数统一为 `1.2~0.3s`）；修复反适应模块对重写 `hurt()` 或处于无敌帧目标未触发保底补扣的问题；为已安装套件物品新增自定义名称色彩功能（纯色、整体循环彩色、逐字滚动彩色），精简套件配置界面模块列表仅显示模块名称，并将默认配置快捷键改为 `N`。
 - `0.0.21a_A_261224_a`：新增钢制机壳（X 形交叉框架）及地质扫描阵列、共振钻探头等组件与多方块/机器配方；为多线程机器新增「自动均分」开关按钮（默认关闭，按垂直同列均分材料）；无线转运光效升级为发光细圆柱激光并缩短方向脉冲套筒，修复端子与无线发信子顶面纹理对称性；新增反适应模块（后置差值补扣 + 强制保底真伤，支持 `DATA_HEALTH_ID` 回退与归属玩家终结击杀），为单槽模块标注 `Single`，并为满级 `Lv.%d` 与 `Single` 加入整体循环彩色效果。
 - `0.0.20c_A_261221_b`：新增触及距离（一/二/三型，武器/工具，同时加成方块与实体交互距离）、击退抗性（一/二/三型，仅护腿，指数成长最高 -60%/-80%/-100%）与精准采集模块（与时运抢夺共存且同时开启时优先）；新增升级套件配置界面（默认 L 键），支持单模块及全开/全关切换，关闭模块不生效并在提示中标记。
@@ -61,7 +62,7 @@
 
 A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, machines, generators, storage units, wireless transfer, and multiblock mining.
 
-- **Version**: `0.1.0a` (latest commit: `0.1.0a_A_261224_b`, 2026-12-24)
+- **Version**: `0.1.0b` (latest commit: `0.1.0b_A_261224_c`, 2026-12-24)
 - **Environment**: Minecraft 1.21.1 / NeoForge 21.1.268+ / Java 21
 - **Note**: Early development—IDs, recipes, and stats may change, and **older saves are not compatible**.
 
@@ -77,6 +78,7 @@ A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, m
 
 ### Recent Changes
 
+- `0.1.0b_A_261224_c`: Added Draconic Evolution (`draconicevolution`) compatibility marking `wyvern_chestpiece`, `draconic_chestpiece`, and `chaotic_chestpiece` as accepting all four armor-slot augment types, with dynamic armor slot-group resolution so slot-specific modules like Knockback Resistance work properly in the chest slot.
 - `0.1.0a_A_261224_b`: Migrated NeoForge environment to `21.1.268`; added the Uniform Mining module (`#BA76F9`, max 8/slot, overriding Mining Speed when enabled and exponentially unifying break times of all mineable-tagged blocks to `1.2s–0.3s`); fixed Anti-Adaptation floor backfill against entities overriding `hurt()` or inside invulnerability frames; added custom item name colors (solid, whole cycling rainbow, wave rainbow) to the Upgrade Suite Configuration screen, simplified module rows to display module names only, and changed the default keybinding to `N`.
 - `0.0.21a_A_261224_a`: Added Steel Casing (X-cross frame), Geological Scanner Array, Resonance Drill Head, and multiblock/machine recipes; added an Auto-Balance toggle button (default off) to multi-threaded machines for vertical column distribution; upgraded transfer beams to additive glowing thin laser cylinders with shorter pulse sleeves and fixed terminal/emitter trim symmetry; added the Anti-Adaptation module (post-damage floor backfill with `DATA_HEALTH_ID` fallback and player-attributed bypass kill), labeled single-slot modules `Single`, and added unified cycling rainbow colors for maxed `Lv.%d` and `Single` tooltips.
 - `0.0.20c_A_261221_b`: Added Reach Extension (Mk.I–III, +0.5/+0.75/+1.5 block and entity interaction range, weapons/tools), Knockback Resistance (Mk.I–III, exponential up to -60%/-80%/-100%, leggings only), and Silk Touch (coexists with and takes priority over Fortune & Looting) modules; added the Upgrade Suite Configuration screen (default L key) with per-module and all on/off toggles, with disabled modules inactive and marked in tooltips.
