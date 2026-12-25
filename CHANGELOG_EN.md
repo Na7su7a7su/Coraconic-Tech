@@ -1,0 +1,114 @@
+# Changelog
+
+This document records the release history of **Coraconic Tech** from its earliest prototypes. Versions follow `a.b.cd` (development version) paired with `a.b.cd_E_yymmdd_f` (Git release tags).
+
+[English Documentation (README_EN.md)](README_EN.md) · [简体中文更新日志 (CHANGELOG.md)](CHANGELOG.md) · [简体中文文档 (README.md)](README.md)
+
+---
+
+## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
+
+### `0.1.3a` — `0.1.3a_C_261226_c` (2026-12-26)
+- **English Changelog & Bilingual Value List Update**: Added `CHANGELOG_EN.md` and `VALUE_LIST_EN.md`, and updated `VALUE_LIST.md` from `0.0.20c` to live `0.1.3a` constants (1/3/5/7 lines, all 8 processing machines, 3 utility devices, all 4 Heat Generator tiers, 48 transfer nodes, multiblock miners, all 14 suite augment curves, Curse of Decay, and `ModToolTiers`); linked all CN/EN docs bidirectionally.
+
+### `0.1.3a` — `0.1.3a_B_261226_b` (2026-12-26)
+- **Documentation Overhaul**: Split the single bilingual README into dedicated Chinese (`README.md`) and English (`README_EN.md`) docs with cross-links, extracted release history into standalone changelogs (`CHANGELOG.md` / `CHANGELOG_EN.md`), and added a Mermaid progression chart, structured system tables, mod compatibility matrices, and a developer Gradle/GameTest guide.
+
+### `0.1.3a` — `0.1.3a_A_261225-26_a` (2026-12-26)
+- **New Utility Machines**:
+  - **Fluid Extraction Pump**: `12×12×16` symmetrical industrial model with automatic horizontal neighbor struts; pumps fluids from the `16×16×16` volume below (non-destructive on water), `96B` internal buffer with steady interval collection, blue-pipe GUI, top fluid output, and 4-side energy input.
+  - **Mekanism Compatibility**: Fluid Extraction Pump accepts `mekanism:upgrade_filter` directly and outputs `mekanism:heavy_water` when pumping water sources.
+  - **Time Converter**: `1,000,000 FE` base buffer, forward `0–24000` time shift, 5 presets (Day/Noon/Evening/Night/Midnight), Skip Day button, sky-gradient timeline slider, edge-triggered redstone control, and Energy Storage/Consumption upgrades.
+  - **Weather Converter**: `1,000,000 FE` base buffer, Clear/Rain/Thunder switching with vanilla natural durations, edge-triggered redstone control, and Energy Storage/Consumption upgrades.
+- **Wireless Transfer Overhaul**:
+  - Enabled up to **6 independent Transfer Terminals** of mixed types and tiers inside a single block (dynamic baked model composition, per-face capability isolation, exact hit-tested interaction, and independent wireless links).
+  - Replaced item terminal pulsing with smooth 1-tick token-bucket scheduling, fixed deep-slot / 16-stack / unstackable transfer truncation, and doubled item terminal throughput across all tiers to `16 / 64 / 144 / 512 items/s`.
+- **GUI Standardization & Bug Fixes**:
+  - Standardized 6 functional slot border colors and the Alloying Furnace `18×58` rounded energy capsule across all GUIs, redrew non-conforming GUI textures, and enabled **Shift+left-click** direct upgrade plugin installation when the plugin panel is open.
+  - Fixed Superior Item Storage Unit and Transfer Terminal page-2 top rows failing to render due to client packet arrival ordering.
+- **Recipes & Testing**:
+  - Added 12 recipes covering 11 newly added items/blocks (Anti-Adaptation and Uniform Mining modules, Chunk Destroyer, upgrade plugins, Installation Rod, and quartz-to-silicon smelting/blasting).
+  - Expanded automated GameTest coverage to **90 passing tests**.
+
+### `0.1.2a` — `0.1.2a_A_261225_b` (2026-12-25)
+- Added the **Curse of Decay (`Decayed`)** enchantment: max level 3, `20% / 30% / 50%` chance for `+1× / +1× / +2×` extra durability loss, `#minecraft:curse` tag, mutually exclusive with Unbreaking and Mending, obtainable via loot chests, villager trades, and fishing; max-level enchanted book added to vanilla Tools/Combat and Coraconic Tech creative tabs.
+- Added **Boundary Upgrade** (pale-green striped fence-model Range Boundary block with instant break, no drops, and obsidian blast resistance; seals fluids 1m outside bounds while draining waterlogged blocks with data preserved; breakable by Chunk Destroyer inside its range) and **Dewatering Upgrade** (silently clears water while suppressing infinite-water refill via `CreateFluidSourceEvent`, harvests kelp/seagrass, preserves waterlogged block data, and overrides Solidification on water) for Active Miner and Chunk Destroyer.
+- Added active chunk force-loading, empty-section fast scanning, and 1-tick / on-demand auto-ejection; raised Chunk Destroyer base speed to `32 blocks/t` with a `768 blocks/t` single-tick cap.
+
+### `0.1.1a` — `0.1.1a_A_261225_a` (2026-12-25)
+- Added **Chunk Destroyer** (`3×2×3` single-entity multiblock in dark-steel & hazard-orange industrial styling): adjusts `-X / +X / -Z / +Z` full-height chunk bounds centered on the machine, supports all Active Miner upgrades, strictly skips BlockEntities, and includes a Void Output toggle and 3D chunk-grid wireframe preview.
+- Aligned reach attribute tooltip lines with a leading space; removed discharge-slot lightning characters and replaced close/help button text glyphs with pixel-art texture sprites.
+
+### `0.1.0b` — `0.1.0b_A_261224_c` (2026-12-24)
+- Added **Draconic Evolution** compatibility: when `draconicevolution` is loaded, Wyvern, Draconic, and Chaotic Chestpieces accept all four armor-slot module categories with unified armor slot-group resolution.
+
+### `0.1.0a` — `0.1.0a_A_261224_b` (2026-12-24)
+- Migrated NeoForge development environment to `21.1.268`.
+- Added **Uniform Mining Module** (`#BA76F9`, max 8/slot; overrides Mining Speed when enabled and exponentially unifies break time of all mineable-tagged blocks to `1.2s–0.3s`).
+- Fixed Anti-Adaptation floor backfill against entities overriding `hurt()` or inside invulnerability frames.
+- Added **custom item name colors** (solid, unified cycling rainbow, wave rainbow) to equipped suite gear, simplified module list rows to display module names only, and changed the default configuration keybinding to `N`.
+
+---
+
+## `0.0.20` – `0.0.21` — Equipment Suite, Advanced Processing & Laser Beams
+
+### `0.0.21a` — `0.0.21a_A_261224_a` (2026-12-24)
+- Added **Steel Casing** (X-cross frame), **Geological Scanner Array**, **Resonance Drill Head**, and multiblock/machine recipes.
+- Added an **Auto-Balance** toggle button (default off) to multi-line processing machines to distribute input materials evenly down vertical columns.
+- Upgraded wireless transfer visuals to glowing thin laser cylinders with shorter pulse sleeves, and fixed terminal/emitter top-face symmetry.
+- Added **Anti-Adaptation Module** (`#BA76F9`, post-damage floor backfill with `DATA_HEALTH_ID` fallback and player-attributed bypass kill), labeled single-slot modules `Single`, and added unified cycling rainbow styling to maxed `Lv.%d` and `Single` tooltips.
+
+### `0.0.20d` — `0.0.20d_A_261222_a` (2026-12-22)
+- Added **Element Transmutation Machine**, **Fluid Crystallizing Machine**, **Dragon's Breath Fluid**, and **Dragon's Breath Crystal** (translucent single-crystal texture), plus JEI categories and Mekanism lithium/brine fluid crystallizing recipes.
+
+### `0.0.20c` — `0.0.20c_A_261221_b` (2026-12-21)
+- Added **Reach Extension** (Mk.I–III), **Knockback Resistance** (Mk.I–III, leggings only, exponential up to `-60% / -80% / -100%`), and **Silk Touch** (`#00AE29`, coexists with Fortune & Looting and takes priority when both are enabled) modules.
+- Introduced the **Upgrade Suite Configuration** screen (initially bound to `L`) with per-module and global on/off toggles.
+
+### `0.0.20b` — `0.0.20b_A_261221_A` (2026-12-21)
+- Added Mining Speed, Attack Speed, Fortune & Looting, Damage Reflection (compatible with hit-canceling armor like MekaSuit), Effect Filter, Energy Efficiency (including electric item savings), and Health Boost modules; expanded suite core slots to `4 / 8 / 12`, split armor-slot tags and the Upgrade Suite creative tab, and added speed/storage/consumption plugin support to System Installer.
+
+### `0.0.20a` — `0.0.20a_A_261220_c` / `0.0.20a_B_261220_d` (2026-12-20)
+- Launched the **Equipment Suite System**, **System Installer** (followed by GUI texture refresh), and Damage Boost / Damage Multiplier modules (Mk.I–III) with dynamic-attribute weapon compatibility.
+
+---
+
+## `0.0.17` – `0.0.19` — Multiblock Mining, Wireless Transfer & 1/3/5/7 Lines
+
+### `0.0.19b` — `0.0.19b_A_261220_b` (2026-12-20)
+- Refined the Void Ore Extractor upper arch and core/frame textures, fixed modded ore scanning (e.g. Mekanism), extracted shared multiblock ports, and added blank port fillers.
+
+### `0.0.19a` — `0.0.19a_A_261220_a` (2026-12-20)
+- Implemented **Void Ore Extractor** and **Installation Rod**, and completed Active Miner GUI, Backfill/Solidification upgrades, and multiblock item rendering.
+
+### `0.0.18a` — `0.0.18a_A_261219_a` (2026-12-19)
+- Implemented the **Active Miner** multiblock structure and core filtered mining engine.
+
+### `0.0.17e` — `0.0.17e_A_261217_a` (2026-12-17)
+- Migrated all four-tier processing machines to `1 / 3 / 5 / 7` parallel lines with complete Superior GUIs.
+
+### `0.0.17d` — `0.0.17d_A_261216_a` (2026-12-16)
+- Rebalanced Coraconic and Aviraconic basic tool tier stats.
+
+### `0.0.17a` – `0.0.17c` — `0.0.17a_A_261215_a` to `0.0.17c_A_261215_c` (2026-12-15)
+- Launched the **Wireless Transfer Network** (48 energy/fluid/item nodes), adding terminal GUIs, in-world link rendering, floating node mounting struts, and storage limit fixes.
+
+---
+
+## `0.0.12` – `0.0.16` — Tier Expansion, Storage Units & Upgrade Framework
+
+- **`0.0.16a` – `0.0.16b` (2026-12-14)**: Standardized furnace naming, added Batch Upgrade plugins, tier-specific textures, and relative-face fluid I/O.
+- **`0.0.15a` – `0.0.15b` (2026-12-08 – 12-13)**: Introduced the generic machine upgrade plugin framework, relative-face item I/O, and Superior-tier processing machines.
+- **`0.0.14a` – `0.0.14e` (2026-12-07 – 12-08)**: Completed 4-tier energy/fluid/item storage units and creative energy/fluid variants, added bronze and raw ore blocks, refactored face config popups, and added generator/storage recipes.
+- **`0.0.13a` (`0.0.13a_A_261205-261206_a-a`, 2026-12-06)**: Added full metal dust variants and the authenticated `runClientAuth` launch target.
+- **`0.0.12a` (2026-12-05)**: Added full Heat Generator tiers and Dusk Flower.
+
+---
+
+## `0.0.1` – `0.0.11` — Foundations & Early Prototypes
+
+- **`0.0.11a` (2026-12-02)**: Added overworld tin ore generation and glowing Dusk Ores across Overworld, Nether, and End.
+- **`0.0.10a` – `0.0.10b` (2026-12-01 – 12-02)**: Added Crushing Machine, horizontal facing, relative-face I/O, and primitive machine crafting recipes.
+- **`0.0.9a` – `0.0.9e` (2026-11-30 – 12-01)**: Added Circuit Etching Machine, primitive variants, steel series, and dependency-free AE2 / Mekanism compatibility recipe datagen; organized client packages.
+- **`0.0.8a` – `0.0.8c` (2026-11-19 – 11-30)**: Completed 4-tier naming migration (`Primitive / Enhanced / Ascendant / Superior`) and added wafers and computation circuits.
+- **`0.0.1` – `0.0.7` (2026-10-14 – 11-19)**: Project initialization and early prototypes covering Alloying Furnace, Resonance Crystallizer, Smelting Metallurgy Furnace, Instrument Assembling Machine, Heat/Solar/Geomagnetic generators, Energy Center Chips, JEI integration, Coraconic/Aviraconic/Emberaconic base materials, and the datagen pipeline.

@@ -2,11 +2,14 @@
 
 本文记录 **核龙科技（Coraconic Tech）** 自早期原型以来的版本演进。版本号遵循 `a.b.cd`（正式开发版本）与 `a.b.cd_E_yymmdd_f`（Git 提交标签）规范。
 
-[返回中文文档 (README.md)](README.md) · [English Documentation (README_EN.md)](README_EN.md)
+[返回中文文档 (README.md)](README.md) · [English Changelog (CHANGELOG_EN.md)](CHANGELOG_EN.md) · [English Documentation (README_EN.md)](README_EN.md)
 
 ---
 
 ## `0.1.x` 系列 — 功能机械、多方块采矿强化与系统定型
+
+### `0.1.3a` — `0.1.3a_C_261226_c` (2026-12-26)
+- **英文更新日志与双语数值表升级**：新增 `CHANGELOG_EN.md` 与 `VALUE_LIST_EN.md`，并将 `VALUE_LIST.md` 从 `0.0.20c` 全面同步至 `0.1.3a` 实际代码常量（补齐 1/3/5/7 产线、8 类加工机、3 类功能机械、热力全四阶、无线转运 48 节点、多方块采矿、14 类装备套件模块、衰朽诅咒与 `ModToolTiers`）；同步更新全套中英文档双向导航链接。
 
 ### `0.1.3a` — `0.1.3a_B_261226_b` (2026-12-26)
 - **文档大规模重写**：拆分中文主文档（`README.md`）与完整英文镜像文档（`README_EN.md`）并建立顶部互链，抽离独立更新日志（`CHANGELOG.md`）；新增 Mermaid 科技路线图、全系统结构化速查表（8 类加工机器、3 类功能机械、3 类发电机、9 类升级插件、48 节点无线转运规格、14 类装备套件模块、模组联动与快捷键）及开发者构建/Datagen/GameTest 指南。

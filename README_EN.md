@@ -16,14 +16,14 @@
 <p align="center">
   <a href="README.md">简体中文</a> ·
   <strong>English</strong> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="VALUE_LIST.md">Stats Reference (ZH)</a>
+  <a href="CHANGELOG_EN.md">Changelog</a> ·
+  <a href="VALUE_LIST_EN.md">Stats Reference</a>
 </p>
 
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.3a`, latest tag `0.1.3a_B_261226_b`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.3a`, latest tag `0.1.3a_C_261226_c`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -47,14 +47,14 @@
 
 ## Latest Highlights
 
-**`0.1.3a`** (latest commit `0.1.3a_B_261226_b` / feature release `0.1.3a_A_261225-26_a`, 2026-12-26):
+**`0.1.3a`** (latest commit `0.1.3a_C_261226_c` / feature release `0.1.3a_A_261225-26_a`, 2026-12-26):
 
 - **Three New Utility Machines**: Added the **Fluid Extraction Pump** (`12×12×16` symmetrical model with horizontal neighbor struts, 96B buffer, and Mekanism Filter Upgrade compat for Heavy Water), **Time Converter** (0–24000 forward time shift, 5 presets, Skip Day, and sky-gradient slider), and **Weather Converter** (Clear/Rain/Thunder natural-duration switching), all with edge-triggered redstone control and upgrade support.
 - **Multi-Face Transfer Terminals & 2× Item Throughput**: Up to **6 independent Transfer Terminals** of mixed types and tiers can now share a single block space; item terminals switched to smooth 1-tick token-bucket scheduling with deep-slot transfer fixes and doubled throughput (`16 / 64 / 144 / 512 items/s`).
 - **Unified GUI Standards & UX Polish**: Standardized 6 functional slot border colors and the Alloying Furnace `18×58` energy capsule across GUIs, added **Shift+left-click** direct upgrade plugin installation when the plugin panel is open, and fixed paginated Superior Item Storage Unit / Transfer Terminal page-2 rendering.
 - **Recipe Completion**: Added 12 recipes covering 11 newly introduced items/blocks (Anti-Adaptation & Uniform Mining modules, Chunk Destroyer, upgrade plugins, Installation Rod, and quartz-to-silicon smelting/blasting), backed by **90 passing GameTests**.
 
-See [CHANGELOG.md](CHANGELOG.md) for the complete release history.
+See [CHANGELOG_EN.md](CHANGELOG_EN.md) for the complete release history.
 
 ---
 
@@ -150,7 +150,7 @@ Most processing machines, generators, storage units, and transfer nodes scale ac
 | **Solar Generator** | Primitive – Superior | Generates FE from sunlight and sky visibility, with radiation-boosted output at higher tiers |
 | **Geomagnetic Generator** | Primitive – Superior | Steady geomagnetic power generation |
 
-> For detailed per-tier buffers, transfer caps, and curve tables, refer to [VALUE_LIST.md](VALUE_LIST.md).
+> For detailed per-tier buffers, transfer caps, and curve tables, refer to [VALUE_LIST_EN.md](VALUE_LIST_EN.md).
 
 ---
 
@@ -283,8 +283,10 @@ coraconic-mc1.21.1-nf/
 ├── src/main/resources/  # Hand-authored textures, models, 4 language files, metadata
 ├── src/generated/       # Datagen outputs (recipes, tags, loot tables, blockstates, models)
 ├── plan/                # Subsystem design documents
-├── CHANGELOG.md         # Full release history
+├── CHANGELOG.md         # Full release history (ZH)
+├── CHANGELOG_EN.md      # Full release history (EN)
 ├── VALUE_LIST.md        # Detailed numerical reference (ZH)
+├── VALUE_LIST_EN.md     # Detailed numerical reference (EN)
 ├── README.md            # Chinese Documentation
 └── README_EN.md         # English Documentation (this file)
 ```
