@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/weather_converter_bottom",
+    "east": "coraconic:block/weather_converter_side",
+    "north": "coraconic:block/weather_converter_front",
+    "particle": "coraconic:block/weather_converter_front",
+    "south": "coraconic:block/weather_converter_side",
+    "up": "coraconic:block/weather_converter_top",
+    "west": "coraconic:block/weather_converter_side"
+  }
+}

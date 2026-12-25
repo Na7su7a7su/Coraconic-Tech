@@ -9,9 +9,13 @@
 
 package aestastel.coraconic.common.machine.upgrade;
 
+import aestastel.coraconic.common.compat.MekanismCompat;
+import aestastel.coraconic.common.item.MachineUpgradeItem;
 import aestastel.coraconic.common.item.ModItems;
 import java.util.EnumSet;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 机器插件升级项目枚举。
@@ -35,7 +39,9 @@ public enum MachineUpgradeType {
   /** 边界升级（主动采矿机/区块破坏器专用，上限 1 个）：在挖掘范围外 1 格的任意流体处生成范围边界方块。 */
   BOUNDARY("boundary", 1),
   /** 除水升级（主动采矿机/区块破坏器专用，上限 1 个）：清除范围内所有水体，含水方块仅排干保留数据，海带海草先采集后除水。 */
-  DEWATERING("dewatering", 1);
+  DEWATERING("dewatering", 1),
+  /** 过滤升级（通用机械联动，流体提取泵专用，上限 1 个）：使用 {@code mekanism:upgrade_filter}，抽水时输出重水 {@code mekanism:heavy_water}。 */
+  FILTER("filter", 1);
 
   /** 普通加工机器默认支持的 4 类通用升级插件。 */
   public static final EnumSet<MachineUpgradeType> STANDARD_MACHINE_UPGRADES =
@@ -66,8 +72,8 @@ public enum MachineUpgradeType {
     return "gui.coraconic.upgrade." + this.id;
   }
 
-  /** {@return 对应的插件物品} */
-  public Item pluginItem() {
+  /** {@return 对应的插件物品；外部联动插件在对应模组未加载时可能返回 {@code null}} */
+  public @Nullable Item pluginItem() {
     return switch (this) {
       case SPEED -> ModItems.SPEED_UPGRADE_PLUGIN.get();
       case ENERGY_STORAGE -> ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get();
@@ -77,7 +83,24 @@ public enum MachineUpgradeType {
       case SOLIDIFICATION -> ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get();
       case BOUNDARY -> ModItems.BOUNDARY_UPGRADE_PLUGIN.get();
       case DEWATERING -> ModItems.DEWATERING_UPGRADE_PLUGIN.get();
+      case FILTER -> MekanismCompat.getFilterUpgradeItem();
     };
+  }
+
+  /**
+   * 从物品堆解析对应的机器升级类型（支持本模组插件与外部模组联动升级物品）。
+   */
+  public static @Nullable MachineUpgradeType fromStack(ItemStack stack) {
+    if (stack.isEmpty()) {
+      return null;
+    }
+    if (stack.getItem() instanceof MachineUpgradeItem upgradeItem) {
+      return upgradeItem.getUpgradeType();
+    }
+    if (MekanismCompat.isFilterUpgradeItem(stack)) {
+      return FILTER;
+    }
+    return null;
   }
 
   public static MachineUpgradeType byOrdinal(int ordinal) {

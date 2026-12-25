@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 163840,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:active_miner"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:resonance_drill_head"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:chunk_destroyer"
+  },
+  "time": 160
+}

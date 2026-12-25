@@ -44,6 +44,10 @@ public final class TransferLinkService {
     return Math.min(a.getProfile().range(), b.getProfile().range());
   }
 
+  public static int effectiveRange(TransferNodeRef a, TransferNodeRef b) {
+    return Math.min(a.profile().range(), b.profile().range());
+  }
+
   /**
    * 在两个已加载节点之间切换连接状态（未连则建立，已连则断开）。
    *
@@ -53,55 +57,68 @@ public final class TransferLinkService {
     AbstractTransferNodeBlockEntity source,
     AbstractTransferNodeBlockEntity target
   ) {
-    Level sourceLevel = source.getLevel();
-    Level targetLevel = target.getLevel();
+    TransferNodeRef srcRef = TransferNodeRef.of(source);
+    TransferNodeRef dstRef = TransferNodeRef.of(target);
+    if (srcRef == null || dstRef == null) {
+      return TransferLinkResult.SOURCE_MISSING;
+    }
+    return toggleNodeLink(srcRef, dstRef);
+  }
+
+  /**
+   * 在两个已加载节点句柄（支持同格不同朝向的独立端子部件）之间切换连接状态。
+   */
+  public static TransferLinkResult toggleNodeLink(
+    TransferNodeRef source,
+    TransferNodeRef target
+  ) {
+    Level sourceLevel = source.level();
+    Level targetLevel = target.level();
     if (sourceLevel == null || targetLevel == null) {
       return TransferLinkResult.SOURCE_MISSING;
     }
 
-    BlockPos sourcePos = source.getBlockPos();
-    BlockPos targetPos = target.getBlockPos();
+    TransferLinkEndpoint sourceEp = source.endpoint();
+    TransferLinkEndpoint targetEp = target.endpoint();
     if (sourceLevel.dimension() != targetLevel.dimension()) {
       return TransferLinkResult.DIMENSION_MISMATCH;
     }
-    if (sourcePos.equals(targetPos)) {
+    if (sourceEp.equals(targetEp)) {
       return TransferLinkResult.SELF_NODE;
     }
-    if (source.getTransferType() != target.getTransferType()) {
+    if (source.transferType() != target.transferType()) {
       return TransferLinkResult.TYPE_MISMATCH;
     }
 
     // 已经相连时优先执行解绑，不受距离或数量上限变动阻塞
     source.pruneStaleLoadedLinks();
     target.pruneStaleLoadedLinks();
-    if (source.isLinkedTo(targetPos) || target.isLinkedTo(sourcePos)) {
-      source.removeLinkInternal(targetPos);
-      target.removeLinkInternal(sourcePos);
+    if (source.isLinkedTo(targetEp) || target.isLinkedTo(sourceEp)) {
+      source.removeLinkEndpointInternal(targetEp);
+      target.removeLinkEndpointInternal(sourceEp);
       TransferNetworkManager.bumpTopologyVersion();
       return TransferLinkResult.UNLINKED;
     }
 
     // 无线发信子的输入侧仅允许连接中继子
-    if (
-      !isTopologyPairAllowed(source.getRole(), target.getRole())
-    ) {
+    if (!isTopologyPairAllowed(source.role(), target.role())) {
       return TransferLinkResult.EMITTER_REQUIRES_RELAY;
     }
 
     int range = effectiveRange(source, target);
-    if (sourcePos.distSqr(targetPos) > (double) range * range) {
+    if (sourceEp.pos().distSqr(targetEp.pos()) > (double) range * range) {
       return TransferLinkResult.OUT_OF_RANGE;
     }
 
-    if (source.getLinkedNodeCount() >= source.getProfile().maxLinks()) {
+    if (source.getLinkedNodeCount() >= source.profile().maxLinks()) {
       return TransferLinkResult.SOURCE_LINK_LIMIT;
     }
-    if (target.getLinkedNodeCount() >= target.getProfile().maxLinks()) {
+    if (target.getLinkedNodeCount() >= target.profile().maxLinks()) {
       return TransferLinkResult.TARGET_LINK_LIMIT;
     }
 
-    source.addLinkInternal(targetPos);
-    target.addLinkInternal(sourcePos);
+    source.addLinkEndpointInternal(targetEp);
+    target.addLinkEndpointInternal(sourceEp);
     TransferNetworkManager.bumpTopologyVersion();
     return TransferLinkResult.LINKED;
   }

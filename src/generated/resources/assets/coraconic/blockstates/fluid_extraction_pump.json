@@ -1,0 +1,44 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "coraconic:block/fluid_extraction_pump"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/fluid_extraction_pump_strut"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/fluid_extraction_pump_strut",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/fluid_extraction_pump_strut",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "coraconic:block/fluid_extraction_pump_strut",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    }
+  ]
+}

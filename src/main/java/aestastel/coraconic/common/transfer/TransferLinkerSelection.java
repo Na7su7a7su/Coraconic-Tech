@@ -11,21 +11,48 @@ package aestastel.coraconic.common.transfer;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * 转运连接器物品上记录的已选起点节点信息。
- *
- * <p>Selected source-node data stored in a data component on {@code TransferLinkerItem}.
+ * 转运连接器物品上记录的已选起点节点信息（支持可选的多面端子朝向）。
  */
 public record TransferLinkerSelection(
   GlobalPos pos,
   TransferType type,
-  TransferNodeRole role
+  TransferNodeRole role,
+  Optional<Direction> face
 ) {
+  public TransferLinkerSelection(
+    GlobalPos pos,
+    TransferType type,
+    TransferNodeRole role
+  ) {
+    this(pos, type, role, Optional.empty());
+  }
+
+  public TransferLinkerSelection(
+    GlobalPos pos,
+    TransferType type,
+    TransferNodeRole role,
+    @Nullable Direction face
+  ) {
+    this(pos, type, role, Optional.ofNullable(face));
+  }
+
+  public @Nullable Direction faceOrNull() {
+    return this.face.orElse(null);
+  }
+
+  public TransferLinkEndpoint endpoint() {
+    return TransferLinkEndpoint.of(this.pos.pos(), faceOrNull());
+  }
+
   public static final Codec<TransferLinkerSelection> CODEC =
     RecordCodecBuilder.create(instance ->
       instance
@@ -38,7 +65,10 @@ public record TransferLinkerSelection(
             .forGetter(TransferLinkerSelection::type),
           Codec.STRING.xmap(TransferNodeRole::byId, TransferNodeRole::id)
             .fieldOf("role")
-            .forGetter(TransferLinkerSelection::role)
+            .forGetter(TransferLinkerSelection::role),
+          Direction.CODEC.optionalFieldOf("face").forGetter(
+            TransferLinkerSelection::face
+          )
         )
         .apply(instance, TransferLinkerSelection::new)
     );
@@ -53,6 +83,8 @@ public record TransferLinkerSelection(
     TransferLinkerSelection::type,
     ByteBufCodecs.STRING_UTF8.map(TransferNodeRole::byId, TransferNodeRole::id),
     TransferLinkerSelection::role,
+    ByteBufCodecs.optional(Direction.STREAM_CODEC),
+    TransferLinkerSelection::face,
     TransferLinkerSelection::new
   );
 }

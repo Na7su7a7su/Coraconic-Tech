@@ -724,6 +724,114 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
       null
     );
 
+    // 流体提取泵（钢制机壳 + 初始流体存储单元 + 常规金属核心 + 钢锭 + 玻璃）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/fluid_extraction_pump"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModBlocks.STEEL_CASING.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.COMMONMETAL_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Tags.Items.GLASS_BLOCKS),
+            2
+          )
+        ),
+        new ItemStack(ModBlocks.FLUID_EXTRACTION_PUMP.get(), 1),
+        1_280,
+        60
+      ),
+      null
+    );
+
+    // 时间转换器（钢制机壳 + 时钟 + 常规金属核心 + 钢锭 + 红石块）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/time_converter"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModBlocks.STEEL_CASING.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Items.CLOCK),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.COMMONMETAL_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Blocks.REDSTONE_BLOCK),
+            2
+          )
+        ),
+        new ItemStack(ModBlocks.TIME_CONVERTER.get(), 1),
+        12_800,
+        120
+      ),
+      null
+    );
+
+    // 气象转换器（钢制机壳 + 避雷针 + 常规金属核心 + 钢锭 + 红石块）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/weather_converter"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModBlocks.STEEL_CASING.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Blocks.LIGHTNING_ROD),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.COMMONMETAL_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Blocks.REDSTONE_BLOCK),
+            2
+          )
+        ),
+        new ItemStack(ModBlocks.WEATHER_CONVERTER.get(), 1),
+        12_800,
+        120
+      ),
+      null
+    );
+
     // 固化升级插件（主动采矿机流体固化增强）
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(
@@ -749,6 +857,264 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
         ),
         new ItemStack(ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get(), 1),
         5_120,
+        60
+      ),
+      null
+    );
+
+    // 区块破坏器（基于主动采矿机升阶：主动采矿机 + 烬龙核心 + 共振钻探头×2 + 终极电路×2 + 烬龙金属锭×4）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/chunk_destroyer"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModBlocks.ACTIVE_MINER.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.RESONANCE_DRILL_HEAD.get()),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+            4
+          )
+        ),
+        new ItemStack(ModBlocks.CHUNK_DESTROYER.get(), 1),
+        163_840,
+        160
+      ),
+      null
+    );
+
+    // 边界升级插件（主动采矿机/区块破坏器范围边界流体隔离）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/boundary_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.GEMS_CORACONIC_DS),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+            4
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.OBSIDIAN), 4),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Tags.Items.GLASS_PANES),
+            4
+          )
+        ),
+        new ItemStack(ModItems.BOUNDARY_UPGRADE_PLUGIN.get(), 1),
+        5_120,
+        60
+      ),
+      null
+    );
+
+    // 除水升级插件（主动采矿机/区块破坏器大范围除水增强）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/dewatering_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.GEMS_CORACONIC_DS),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+            4
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.SPONGE), 2),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.BUCKET), 2)
+        ),
+        new ItemStack(ModItems.DEWATERING_UPGRADE_PLUGIN.get(), 1),
+        5_120,
+        60
+      ),
+      null
+    );
+
+    // 运行速度插件（通用机器加速升级）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/speed_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_PRIMITIVE),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_ROSE_GOLD),
+            2
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 4),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.QUARTZ), 2)
+        ),
+        new ItemStack(ModItems.SPEED_UPGRADE_PLUGIN.get(), 1),
+        2_560,
+        40
+      ),
+      null
+    );
+
+    // 能量存储插件（通用机器储能扩容升级）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/energy_storage_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_PRIMITIVE),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_AMBER_GOLD),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 4)
+        ),
+        new ItemStack(ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get(), 1),
+        2_560,
+        40
+      ),
+      null
+    );
+
+    // 能量消耗插件（通用机器降耗节能升级）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/energy_consumption_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_PRIMITIVE),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_BRONZE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.GOLD_INGOT), 2),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Items.LAPIS_LAZULI),
+            2
+          )
+        ),
+        new ItemStack(ModItems.ENERGY_CONSUMPTION_UPGRADE_PLUGIN.get(), 1),
+        2_560,
+        40
+      ),
+      null
+    );
+
+    // 批处理插件（通用加工机器并发批处理升级）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/batch_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            2
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.HOPPER), 2),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.PISTON), 2)
+        ),
+        new ItemStack(ModItems.BATCH_UPGRADE_PLUGIN.get(), 1),
+        5_120,
+        60
+      ),
+      null
+    );
+
+    // 安装杆（多方块一键组装工具）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/installation_rod"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.COMMONMETAL_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_PRIMITIVE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            4
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_AMBER_GOLD),
+            2
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 2)
+        ),
+        new ItemStack(ModItems.INSTALLATION_ROD.get(), 1),
+        4_000,
         60
       ),
       null

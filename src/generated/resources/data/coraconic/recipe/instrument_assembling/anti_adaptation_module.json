@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 256000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:blank_suite_module"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:resonance_module_coupler"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:nether_star"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:anti_adaptation_module"
+  },
+  "time": 160
+}

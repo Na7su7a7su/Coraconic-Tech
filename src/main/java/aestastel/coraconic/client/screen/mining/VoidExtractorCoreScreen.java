@@ -302,36 +302,34 @@ public class VoidExtractorCoreScreen
     GuiGraphics graphics,
     S2CVoidExtractorPoolSyncPayload s
   ) {
-    // 27 格输出槽框
+    // 27 格输出槽框（物品输出黄框）
     for (int row = 0; row < 3; row++) {
       for (int col = 0; col < 9; col++) {
-        drawSlotFrame(
+        VanillaGuiWidgets.drawStyledSlot(
           graphics,
           this.leftPos + VoidExtractorCoreMenu.OUTPUT_X - 1 + col * 18,
-          this.topPos + VoidExtractorCoreMenu.OUTPUT_Y - 1 + row * 18
+          this.topPos + VoidExtractorCoreMenu.OUTPUT_Y - 1 + row * 18,
+          VanillaGuiWidgets.SlotStyle.ITEM_OUTPUT
         );
       }
     }
 
-    // 能量条（x=8..168, y=20..28）
+    // 能量条（合金炉标准水平胶囊，x=8..168, y=19..29）
     int barX = this.leftPos + 8;
-    int barY = this.topPos + 20;
+    int barY = this.topPos + 19;
     int barW = 160;
-    int barH = 8;
-    graphics.fill(barX, barY, barX + barW, barY + barH, 0xFF2B2B2B);
+    int barH = 10;
     double energyRatio = s.energyCapacity() > 0
       ? Math.min(1.0D, (double) s.energyStored() / s.energyCapacity())
       : 0.0D;
-    int fillW = (int) Math.round((barW - 2) * energyRatio);
-    if (fillW > 0) {
-      graphics.fill(
-        barX + 1,
-        barY + 1,
-        barX + 1 + fillW,
-        barY + barH - 1,
-        0xFF54FB0D
-      );
-    }
+    VanillaGuiWidgets.drawHorizontalEnergyBar(
+      graphics,
+      barX,
+      barY,
+      barW,
+      barH,
+      energyRatio
+    );
 
     // 提矿进度条（x=8..168, y=31..37）
     int progY = this.topPos + 31;

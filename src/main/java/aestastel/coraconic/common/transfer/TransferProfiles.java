@@ -49,9 +49,9 @@ public final class TransferProfiles {
     256_000L,
   };
 
-  /** 物品泵速 8/32/72/256 个/s 折算为每 5 tick 搬运 2/8/18/64 个。 */
+  /** 物品泵速 16/64/144/512 个/s 折算为每 5 tick 搬运 4/16/36/128 个（运行时按每 tick 平滑令牌桶调度）。 */
   private static final int ITEM_TICK_INTERVAL = 5;
-  private static final long[] ITEM_PER_CYCLE_BY_TIER = { 2L, 8L, 18L, 64L };
+  private static final long[] ITEM_PER_CYCLE_BY_TIER = { 4L, 16L, 36L, 128L };
   private static final int[] ITEM_SLOTS_BY_TIER = { 8, 48, 96, 128 };
 
   private static final Map<

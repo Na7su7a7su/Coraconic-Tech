@@ -18,12 +18,15 @@ import aestastel.coraconic.common.blockentity.transfer.TransferTerminalBlockEnti
 import aestastel.coraconic.common.item.ModDataComponents;
 import aestastel.coraconic.common.item.TransferLinkerItem;
 import aestastel.coraconic.common.transfer.TransferChannelKey;
+import aestastel.coraconic.common.transfer.TransferLinkEndpoint;
 import aestastel.coraconic.common.transfer.TransferLinkService;
+import aestastel.coraconic.common.transfer.TransferLinkerSelection;
 import aestastel.coraconic.common.transfer.TransferNodeProfile;
+import aestastel.coraconic.common.transfer.TransferNodeRef;
 import aestastel.coraconic.common.transfer.TransferNodeRole;
 import aestastel.coraconic.common.transfer.TransferTargetFace;
 import aestastel.coraconic.common.transfer.TransferTerminalMode;
-import aestastel.coraconic.common.transfer.TransferLinkerSelection;
+import aestastel.coraconic.common.transfer.TransferTerminalPart;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -174,44 +177,41 @@ public final class TransferLinkWorldRenderer {
       LaserRenderTypes.LASER_ADDITIVE
     );
 
-    Set<LongPair> drawnPairs = new HashSet<>();
+    Set<EndpointPair> drawnPairs = new HashSet<>();
     for (AbstractTransferNodeBlockEntity node : nodes.values()) {
-      BlockPos posA = node.getBlockPos();
-      Vec3 anchorA = nodeAnchor(node);
-      int rgb = node.getTransferType().accentColor();
-      float r = ((rgb >> 16) & 0xFF) / 255.0F;
-      float g = ((rgb >> 8) & 0xFF) / 255.0F;
-      float b = (rgb & 0xFF) / 255.0F;
-
-      for (BlockPos posB : node.getLinkedNodes()) {
-        LongPair key = LongPair.ordered(posA.asLong(), posB.asLong());
-        if (!drawnPairs.add(key)) {
-          continue;
+      if (node instanceof TransferTerminalBlockEntity terminal) {
+        for (TransferTerminalPart part : terminal.getTerminals()) {
+          renderLinksForRef(
+            level,
+            nodes,
+            TransferNodeRef.of(part),
+            pose,
+            quadConsumer,
+            drawnPairs,
+            animTime
+          );
         }
-        AbstractTransferNodeBlockEntity other = nodes.get(posB);
-        if (other == null && level.getBlockEntity(posB) instanceof AbstractTransferNodeBlockEntity loaded) {
-          other = loaded;
+      } else {
+        TransferNodeRef ref = TransferNodeRef.of(node);
+        if (ref != null) {
+          renderLinksForRef(
+            level,
+            nodes,
+            ref,
+            pose,
+            quadConsumer,
+            drawnPairs,
+            animTime
+          );
         }
-        if (other == null) {
-          continue;
-        }
-        Vec3 anchorB = nodeAnchor(other);
-        int flowDir = resolveFlowDirection(node, other);
-        drawBeamWithPulses(
-          pose,
-          quadConsumer,
-          anchorA,
-          anchorB,
-          r,
-          g,
-          b,
-          0.42F,
-          flowDir,
-          animTime
-        );
       }
 
       if (node instanceof TransferEmitterBlockEntity emitter) {
+        Vec3 anchorA = Vec3.atCenterOf(node.getBlockPos());
+        int rgb = node.getTransferType().accentColor();
+        float r = ((rgb >> 16) & 0xFF) / 255.0F;
+        float g = ((rgb >> 8) & 0xFF) / 255.0F;
+        float b = (rgb & 0xFF) / 255.0F;
         for (TransferTargetFace targetFace : emitter.getTargetFaces()) {
           Vec3 targetVec = faceCenter(targetFace.pos(), targetFace.face());
           drawBeamWithPulses(
@@ -244,30 +244,22 @@ public final class TransferLinkWorldRenderer {
       selection != null &&
       selection.pos().dimension().equals(level.dimension())
     ) {
-      BlockPos srcPos = selection.pos().pos();
-      AbstractTransferNodeBlockEntity srcNode = nodes.get(srcPos);
-      if (
-        srcNode == null &&
-        level.isLoaded(srcPos) &&
-        level.getBlockEntity(srcPos) instanceof
-          AbstractTransferNodeBlockEntity loadedSrc
-      ) {
-        srcNode = loadedSrc;
-      }
+      TransferNodeRef srcRef = resolveRef(level, nodes, selection.endpoint());
 
-      if (srcNode != null && mc.hitResult instanceof BlockHitResult hit) {
+      if (srcRef != null && mc.hitResult instanceof BlockHitResult hit) {
         if (hit.getType() == HitResult.Type.BLOCK) {
           PreviewTarget preview = evaluatePreviewTarget(
             level,
-            srcNode,
+            srcRef,
             hit.getBlockPos(),
-            hit.getDirection()
+            hit.getDirection(),
+            hit.getLocation()
           );
           if (preview != null) {
             drawDashedPreviewBeam(
               pose,
               quadConsumer,
-              nodeAnchor(srcNode),
+              nodeAnchor(srcRef),
               preview.endPos,
               preview.r,
               preview.g,
@@ -292,7 +284,13 @@ public final class TransferLinkWorldRenderer {
       float sr = ((selRgb >> 16) & 0xFF) / 255.0F;
       float sg = ((selRgb >> 8) & 0xFF) / 255.0F;
       float sb = (selRgb & 0xFF) / 255.0F;
-      AABB box = new AABB(srcPos).inflate(0.015D);
+      Direction selFace = selection.faceOrNull();
+      AABB box = selFace != null
+        ? TransferTerminalBlock.shapeForFace(selFace)
+            .bounds()
+            .move(srcPos)
+            .inflate(0.015D)
+        : new AABB(srcPos).inflate(0.015D);
       LevelRenderer.renderLineBox(
         poseStack,
         lineConsumer,
@@ -343,20 +341,18 @@ public final class TransferLinkWorldRenderer {
       selection != null &&
       selection.pos().dimension().equals(level.dimension())
     ) {
-      BlockPos srcPos = selection.pos().pos();
-      AbstractTransferNodeBlockEntity srcNode =
-        level.isLoaded(srcPos) &&
-          level.getBlockEntity(srcPos) instanceof
-            AbstractTransferNodeBlockEntity loaded
-          ? loaded
-          : null;
+      TransferNodeRef srcRef = TransferNodeRef.resolve(
+        level,
+        selection.endpoint()
+      );
 
-      if (srcNode != null && hit != null && !hit.getBlockPos().equals(srcPos)) {
+      if (srcRef != null && hit != null) {
         PreviewTarget preview = evaluatePreviewTarget(
           level,
-          srcNode,
+          srcRef,
           hit.getBlockPos(),
-          hit.getDirection()
+          hit.getDirection(),
+          hit.getLocation()
         );
         if (preview != null) {
           String distText = String.format(
@@ -375,11 +371,11 @@ public final class TransferLinkWorldRenderer {
         }
       }
 
-      if (srcNode != null) {
+      if (srcRef != null) {
         Component selectedText = Component.translatable(
           "hud.coraconic.transfer_linker.selected",
-          Component.translatable(srcNode.getRole().translationKey()),
-          srcNode.getProfile().range()
+          Component.translatable(srcRef.role().translationKey()),
+          srcRef.profile().range()
         );
         graphics.drawCenteredString(font, selectedText, cx, cy, 0xFF7BE8FF);
         return;
@@ -391,18 +387,26 @@ public final class TransferLinkWorldRenderer {
       level.getBlockEntity(hit.getBlockPos()) instanceof
         AbstractTransferNodeBlockEntity aimed
     ) {
-      Component roleName = Component.translatable(aimed.getRole().translationKey());
+      TransferNodeRef aimedRef = aimed instanceof TransferTerminalBlockEntity terminal
+        ? resolveTerminalRefFromHit(terminal, hit.getBlockPos(), hit.getLocation())
+        : TransferNodeRef.of(aimed);
+      if (aimedRef == null) {
+        return;
+      }
+      Component roleName = Component.translatable(aimedRef.role().translationKey());
       Component typeName = Component.translatable(
-        aimed.getTransferType().translationKey()
+        aimedRef.transferType().translationKey()
       );
-      String links = aimed.getLinkedNodes().size() + "/" + aimed.getProfile().maxLinks();
+      String links =
+        aimedRef.getLinkedNodeCount() + "/" + aimedRef.profile().maxLinks();
       Component hint;
-      if (aimed instanceof TransferTerminalBlockEntity terminal) {
+      TransferTerminalPart aimedPart = aimedRef.terminalPart();
+      if (aimedPart != null) {
         hint = Component.translatable(
           "hud.coraconic.transfer_linker.inspect_terminal",
           typeName,
           roleName,
-          Component.translatable(terminal.getMode().translationKey()),
+          Component.translatable(aimedPart.getMode().translationKey()),
           links
         );
       } else if (aimed instanceof TransferEmitterBlockEntity emitter) {
@@ -442,7 +446,7 @@ public final class TransferLinkWorldRenderer {
         hint,
         cx,
         cy,
-        0xFF000000 | aimed.getTransferType().accentColor()
+        0xFF000000 | aimedRef.transferType().accentColor()
       );
     }
   }
@@ -500,18 +504,100 @@ public final class TransferLinkWorldRenderer {
     return result;
   }
 
-  private static Vec3 nodeAnchor(AbstractTransferNodeBlockEntity node) {
-    BlockPos pos = node.getBlockPos();
-    if (node instanceof TransferTerminalBlockEntity) {
-      BlockState state = node.getBlockState();
-      if (state.hasProperty(TransferTerminalBlock.FACING)) {
-        Direction facing = state.getValue(TransferTerminalBlock.FACING);
-        return new Vec3(
-          pos.getX() + 0.5D - facing.getStepX() * 0.30D,
-          pos.getY() + 0.5D - facing.getStepY() * 0.30D,
-          pos.getZ() + 0.5D - facing.getStepZ() * 0.30D
-        );
+  private static void renderLinksForRef(
+    Level level,
+    Map<BlockPos, AbstractTransferNodeBlockEntity> nodes,
+    TransferNodeRef refA,
+    Matrix4f pose,
+    VertexConsumer quadConsumer,
+    Set<EndpointPair> drawnPairs,
+    float animTime
+  ) {
+    TransferLinkEndpoint epA = refA.endpoint();
+    Vec3 anchorA = nodeAnchor(refA);
+    int rgb = refA.transferType().accentColor();
+    float r = ((rgb >> 16) & 0xFF) / 255.0F;
+    float g = ((rgb >> 8) & 0xFF) / 255.0F;
+    float b = (rgb & 0xFF) / 255.0F;
+
+    for (TransferLinkEndpoint epB : refA.getLinkedEndpoints()) {
+      TransferNodeRef refB = resolveRef(level, nodes, epB);
+      if (refB == null) {
+        continue;
       }
+      EndpointPair key = EndpointPair.ordered(epA, refB.endpoint());
+      if (!drawnPairs.add(key)) {
+        continue;
+      }
+      Vec3 anchorB = nodeAnchor(refB);
+      int flowDir = resolveFlowDirection(refA, refB);
+      drawBeamWithPulses(
+        pose,
+        quadConsumer,
+        anchorA,
+        anchorB,
+        r,
+        g,
+        b,
+        0.42F,
+        flowDir,
+        animTime
+      );
+    }
+  }
+
+  private static @Nullable TransferNodeRef resolveRef(
+    Level level,
+    Map<BlockPos, AbstractTransferNodeBlockEntity> nodes,
+    TransferLinkEndpoint endpoint
+  ) {
+    AbstractTransferNodeBlockEntity be = nodes.get(endpoint.pos());
+    if (
+      be == null &&
+      level.isLoaded(endpoint.pos()) &&
+      level.getBlockEntity(endpoint.pos()) instanceof
+        AbstractTransferNodeBlockEntity loaded
+    ) {
+      be = loaded;
+    }
+    if (be == null) {
+      return null;
+    }
+    if (be instanceof TransferTerminalBlockEntity terminal) {
+      TransferTerminalPart part = endpoint.face() != null
+        ? terminal.getTerminal(endpoint.face())
+        : terminal.getPrimaryTerminal();
+      return part != null ? TransferNodeRef.of(part) : null;
+    }
+    return TransferNodeRef.of(be);
+  }
+
+  private static @Nullable TransferNodeRef resolveTerminalRefFromHit(
+    TransferTerminalBlockEntity terminal,
+    BlockPos pos,
+    Vec3 hitLocation
+  ) {
+    Direction face = TransferTerminalBlock.resolveHitFace(
+      terminal,
+      pos,
+      hitLocation
+    );
+    TransferTerminalPart part = terminal.getTerminal(face);
+    if (part == null) {
+      part = terminal.getPrimaryTerminal();
+    }
+    return part != null ? TransferNodeRef.of(part) : null;
+  }
+
+  private static Vec3 nodeAnchor(TransferNodeRef ref) {
+    BlockPos pos = ref.pos();
+    Direction facing = ref.face();
+    if (facing != null) {
+      return new Vec3(
+        pos.getX() + 0.5D - facing.getStepX() * 0.30D,
+        pos.getY() + 0.5D - facing.getStepY() * 0.30D,
+        pos.getZ() + 0.5D - facing.getStepZ() * 0.30D
+      );
     }
     return Vec3.atCenterOf(pos);
   }
@@ -525,13 +611,14 @@ public final class TransferLinkWorldRenderer {
   }
 
   /**
-   * 返回脉冲沿 {@code node -> other} 的流动方向：{@code 1} 正向，{@code -1} 反向，{@code 0} 双向/中继。
+   * 返回脉冲沿 {@code refA -> refB} 的流动方向：{@code 1} 正向，{@code -1} 反向，{@code 0} 双向/中继。
    */
   private static int resolveFlowDirection(
-    AbstractTransferNodeBlockEntity node,
-    AbstractTransferNodeBlockEntity other
+    TransferNodeRef refA,
+    TransferNodeRef refB
   ) {
-    if (node instanceof TransferTerminalBlockEntity termA) {
+    TransferTerminalPart termA = refA.terminalPart();
+    if (termA != null) {
       if (termA.getMode() == TransferTerminalMode.INPUT) {
         return 1;
       }
@@ -540,7 +627,8 @@ public final class TransferLinkWorldRenderer {
       }
       return 0;
     }
-    if (other instanceof TransferTerminalBlockEntity termB) {
+    TransferTerminalPart termB = refB.terminalPart();
+    if (termB != null) {
       if (termB.getMode() == TransferTerminalMode.OUTPUT) {
         return 1;
       }
@@ -549,10 +637,10 @@ public final class TransferLinkWorldRenderer {
       }
       return 0;
     }
-    if (other instanceof TransferEmitterBlockEntity) {
+    if (refB.blockEntity() instanceof TransferEmitterBlockEntity) {
       return 1;
     }
-    if (node instanceof TransferEmitterBlockEntity) {
+    if (refA.blockEntity() instanceof TransferEmitterBlockEntity) {
       return -1;
     }
     return 0;
@@ -560,24 +648,25 @@ public final class TransferLinkWorldRenderer {
 
   private static @Nullable PreviewTarget evaluatePreviewTarget(
     Level level,
-    AbstractTransferNodeBlockEntity source,
+    TransferNodeRef source,
     BlockPos targetPos,
-    Direction targetFace
+    Direction targetFace,
+    Vec3 hitLocation
   ) {
-    if (targetPos.equals(source.getBlockPos())) {
-      return null;
-    }
     BlockEntity targetBe = level.getBlockEntity(targetPos);
     if (targetBe instanceof AbstractTransferNodeBlockEntity targetNode) {
-      double dist = Math.sqrt(source.getBlockPos().distSqr(targetPos));
-      int maxRange = TransferLinkService.effectiveRange(
-        source,
-        targetNode
-      );
-      boolean alreadyLinked = source.isLinkedTo(targetPos);
+      TransferNodeRef targetRef = targetNode instanceof TransferTerminalBlockEntity terminal
+        ? resolveTerminalRefFromHit(terminal, targetPos, hitLocation)
+        : TransferNodeRef.of(targetNode);
+      if (targetRef == null || targetRef.endpoint().equals(source.endpoint())) {
+        return null;
+      }
+      double dist = Math.sqrt(source.pos().distSqr(targetPos));
+      int maxRange = TransferLinkService.effectiveRange(source, targetRef);
+      boolean alreadyLinked = source.isLinkedTo(targetRef.endpoint());
       if (alreadyLinked) {
         return new PreviewTarget(
-          nodeAnchor(targetNode),
+          nodeAnchor(targetRef),
           0.22F,
           0.82F,
           1.00F,
@@ -587,17 +676,17 @@ public final class TransferLinkWorldRenderer {
         );
       }
       boolean valid =
-        source.getTransferType() == targetNode.getTransferType() &&
+        source.transferType() == targetRef.transferType() &&
         TransferLinkService.isTopologyPairAllowed(
-          source.getRole(),
-          targetNode.getRole()
+          source.role(),
+          targetRef.role()
         ) &&
         dist <= maxRange + 1.0E-6D &&
-        source.getLinkedNodes().size() < source.getProfile().maxLinks() &&
-        targetNode.getLinkedNodes().size() < targetNode.getProfile().maxLinks();
+        source.getLinkedNodeCount() < source.profile().maxLinks() &&
+        targetRef.getLinkedNodeCount() < targetRef.profile().maxLinks();
       return valid
         ? new PreviewTarget(
-          nodeAnchor(targetNode),
+          nodeAnchor(targetRef),
           0.24F,
           0.92F,
           0.44F,
@@ -606,7 +695,7 @@ public final class TransferLinkWorldRenderer {
           "hud.coraconic.transfer_linker.preview_link"
         )
         : new PreviewTarget(
-          nodeAnchor(targetNode),
+          nodeAnchor(targetRef),
           1.00F,
           0.28F,
           0.28F,
@@ -617,15 +706,16 @@ public final class TransferLinkWorldRenderer {
     }
 
     if (
-      source instanceof TransferEmitterBlockEntity emitter &&
+      !targetPos.equals(source.pos()) &&
+      source.blockEntity() instanceof TransferEmitterBlockEntity emitter &&
       TransferLinkService.supportsReceivingCapability(
         level,
         targetPos,
         targetFace,
-        source.getTransferType()
+        source.transferType()
       )
     ) {
-      double dist = Math.sqrt(source.getBlockPos().distSqr(targetPos));
+      double dist = Math.sqrt(source.pos().distSqr(targetPos));
       TransferNodeProfile profile = emitter.getProfile();
       int maxRange = profile.range();
       TransferTargetFace candidate = new TransferTargetFace(targetPos, targetFace);
@@ -947,9 +1037,22 @@ public final class TransferLinkWorldRenderer {
     return 0xFF000000 | (ri << 16) | (gi << 8) | bi;
   }
 
-  private record LongPair(long first, long second) {
-    private static LongPair ordered(long a, long b) {
-      return a <= b ? new LongPair(a, b) : new LongPair(b, a);
+  private record EndpointPair(
+    TransferLinkEndpoint first,
+    TransferLinkEndpoint second
+  ) {
+    private static EndpointPair ordered(
+      TransferLinkEndpoint a,
+      TransferLinkEndpoint b
+    ) {
+      long pa = a.pos().asLong();
+      long pb = b.pos().asLong();
+      if (pa != pb) {
+        return pa < pb ? new EndpointPair(a, b) : new EndpointPair(b, a);
+      }
+      int fa = a.face() != null ? a.face().get3DDataValue() : -1;
+      int fb = b.face() != null ? b.face().get3DDataValue() : -1;
+      return fa <= fb ? new EndpointPair(a, b) : new EndpointPair(b, a);
     }
   }
 

@@ -303,20 +303,35 @@ public final class EnergyFaceConfigPanel {
         mouseY
       );
 
+      boolean configurable = this.menu.isFaceConfigurable(
+        activeCategory,
+        cell.face()
+      );
       EnergyFaceMode mode = this.menu.getFaceMode(activeCategory, cell.face());
-      int modeColor = colorFor(activeCategory, mode);
+      int modeColor = configurable
+        ? colorFor(activeCategory, mode)
+        : 0xFF6E6E6E;
 
       graphics.blitSprite(
-        hovered ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE,
+        (configurable && hovered) ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE,
         cellX,
         cellY,
         CELL_SIZE,
         CELL_SIZE
       );
+      if (!configurable) {
+        graphics.fill(
+          cellX + 1,
+          cellY + 1,
+          cellX + CELL_SIZE - 1,
+          cellY + CELL_SIZE - 1,
+          0x661E1E1E
+        );
+      }
 
       int barTop = cellY + CELL_SIZE - 4;
       int barBottom = cellY + CELL_SIZE - 2;
-      if (mode == EnergyFaceMode.INPUT_OUTPUT) {
+      if (configurable && mode == EnergyFaceMode.INPUT_OUTPUT) {
         int barMid = cellX + CELL_SIZE / 2;
         graphics.fill(
           cellX + 2,
@@ -352,7 +367,9 @@ public final class EnergyFaceConfigPanel {
         faceLabel,
         cellX + CELL_SIZE / 2,
         cellY + 3,
-        hovered ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
+        !configurable
+          ? 0xFF8C8C8C
+          : (hovered ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR)
       );
       graphics.drawCenteredString(
         font,
@@ -431,6 +448,10 @@ public final class EnergyFaceConfigPanel {
       int cellX = gridX + cell.col() * CELL_STEP;
       int cellY = gridY + cell.row() * CELL_STEP;
       if (isHovering(cellX, cellY, CELL_SIZE, CELL_SIZE, mouseX, mouseY)) {
+        boolean configurable = this.menu.isFaceConfigurable(
+          activeCategory,
+          cell.face()
+        );
         EnergyFaceMode mode = this.menu.getFaceMode(activeCategory, cell.face());
         List<Component> lines = List.of(
           Component.translatable(
@@ -438,8 +459,11 @@ public final class EnergyFaceConfigPanel {
             Component.translatable(cell.face().translationKey()),
             Component.translatable(mode.translationKey())
           ),
-          Component.translatable("gui.coraconic.face_config.click_hint")
-            .withStyle(ChatFormatting.GRAY)
+          Component.translatable(
+            configurable
+              ? "gui.coraconic.face_config.click_hint"
+              : "gui.coraconic.face_config.locked_hint"
+          ).withStyle(ChatFormatting.GRAY)
         );
         graphics.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
         return true;
@@ -564,7 +588,10 @@ public final class EnergyFaceConfigPanel {
       int cellX = gridX + cell.col() * CELL_STEP;
       int cellY = gridY + cell.row() * CELL_STEP;
       if (isHovering(cellX, cellY, CELL_SIZE, CELL_SIZE, mouseX, mouseY)) {
-        if (button == 0 || button == 1) {
+        if (
+          (button == 0 || button == 1) &&
+          this.menu.isFaceConfigurable(activeCategory, cell.face())
+        ) {
           Minecraft minecraft = Minecraft.getInstance();
           if (minecraft.gameMode != null) {
             minecraft.gameMode.handleInventoryButtonClick(

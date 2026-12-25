@@ -12,11 +12,14 @@ package aestastel.coraconic.common.datagen.model;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
+import aestastel.coraconic.common.block.FluidExtractionPumpBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.block.SystemInstallerBlock;
+import aestastel.coraconic.common.block.TimeConverterBlock;
+import aestastel.coraconic.common.block.WeatherConverterBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.block.mining.ChunkDestroyerBlock;
@@ -100,6 +103,37 @@ public class ModBlockStatesProvider extends BlockStateProvider {
           blockObject,
           models().getExistingFile(modLoc("block/" + path))
         );
+        continue;
+      }
+
+      if (blockObject instanceof FluidExtractionPumpBlock) {
+        ModelFile baseModel = models().getExistingFile(
+          modLoc("block/fluid_extraction_pump")
+        );
+        ModelFile strutModel = models().getExistingFile(
+          modLoc("block/fluid_extraction_pump_strut")
+        );
+        var multipart = getMultipartBuilder(blockObject)
+          .part()
+          .modelFile(baseModel)
+          .addModel()
+          .end();
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+          int yRot = switch (dir) {
+            case NORTH -> 0;
+            case EAST -> 90;
+            case SOUTH -> 180;
+            case WEST -> 270;
+            default -> 0;
+          };
+          multipart
+            .part()
+            .modelFile(strutModel)
+            .rotationY(yRot)
+            .addModel()
+            .condition(FluidExtractionPumpBlock.HORIZONTAL_STRUTS.get(dir), true)
+            .end();
+        }
         continue;
       }
 
@@ -476,6 +510,42 @@ public class ModBlockStatesProvider extends BlockStateProvider {
           .texture("particle", front);
         getVariantBuilder(blockObject).forAllStates(state -> {
           Direction facing = state.getValue(SystemInstallerBlock.FACING);
+          return ConfiguredModel.builder()
+            .modelFile(model)
+            .rotationY(((int) facing.toYRot() + 180) % 360)
+            .build();
+        });
+        continue;
+      }
+
+      if (blockObject instanceof TimeConverterBlock) {
+        ResourceLocation front = modLoc("block/time_converter_front");
+        ResourceLocation side = modLoc("block/time_converter_side");
+        ResourceLocation top = modLoc("block/time_converter_top");
+        ResourceLocation bottom = modLoc("block/time_converter_bottom");
+        ModelFile model = models()
+          .cube(path, bottom, top, front, side, side, side)
+          .texture("particle", front);
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(TimeConverterBlock.FACING);
+          return ConfiguredModel.builder()
+            .modelFile(model)
+            .rotationY(((int) facing.toYRot() + 180) % 360)
+            .build();
+        });
+        continue;
+      }
+
+      if (blockObject instanceof WeatherConverterBlock) {
+        ResourceLocation front = modLoc("block/weather_converter_front");
+        ResourceLocation side = modLoc("block/weather_converter_side");
+        ResourceLocation top = modLoc("block/weather_converter_top");
+        ResourceLocation bottom = modLoc("block/weather_converter_bottom");
+        ModelFile model = models()
+          .cube(path, bottom, top, front, side, side, side)
+          .texture("particle", front);
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(WeatherConverterBlock.FACING);
           return ConfiguredModel.builder()
             .modelFile(model)
             .rotationY(((int) facing.toYRot() + 180) % 360)

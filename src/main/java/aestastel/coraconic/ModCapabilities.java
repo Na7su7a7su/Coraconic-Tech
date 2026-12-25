@@ -415,6 +415,32 @@ public final class ModCapabilities {
       (installer, side) -> installer.getEnergyStorageForSide(side)
     );
 
+    // 流体提取泵：四侧水平面能量输入 + 顶面流体输出能力
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.FLUID_EXTRACTION_PUMP_ENTITY.get(),
+      (pump, side) -> pump.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.FLUID_EXTRACTION_PUMP_ENTITY.get(),
+      (pump, side) -> pump.getFluidHandlerForSide(side)
+    );
+
+    // 时间转换器：全部 6 面相对面能量输入能力
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.TIME_CONVERTER_ENTITY.get(),
+      (converter, side) -> converter.getEnergyStorageForSide(side)
+    );
+
+    // 气象转换器：全部 6 面相对面能量输入能力
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.WEATHER_CONVERTER_ENTITY.get(),
+      (converter, side) -> converter.getEnergyStorageForSide(side)
+    );
+
     // 能量存储单元物品：让物品本身也能作为 FE 容器被充放电。
     // Energy storage unit items: expose their own FE storage for charging.
     registerEnergyItem(event, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
@@ -486,17 +512,17 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.TRANSFER_TERMINAL_ENTITY.get(),
-      (blockEntity, side) -> blockEntity.getEnergyCapability()
+      (blockEntity, side) -> blockEntity.getEnergyCapabilityForSide(side)
     );
     event.registerBlockEntity(
       Capabilities.FluidHandler.BLOCK,
       ModBlockEntityType.TRANSFER_TERMINAL_ENTITY.get(),
-      (blockEntity, side) -> blockEntity.getFluidCapability()
+      (blockEntity, side) -> blockEntity.getFluidCapabilityForSide(side)
     );
     event.registerBlockEntity(
       Capabilities.ItemHandler.BLOCK,
       ModBlockEntityType.TRANSFER_TERMINAL_ENTITY.get(),
-      (blockEntity, side) -> blockEntity.getItemCapability()
+      (blockEntity, side) -> blockEntity.getItemCapabilityForSide(side)
     );
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
     registerFluidItem(event, ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());

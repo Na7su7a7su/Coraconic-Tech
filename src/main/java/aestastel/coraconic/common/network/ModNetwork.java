@@ -92,5 +92,15 @@ public final class ModNetwork {
       C2SSetSuiteNameColorPayload.STREAM_CODEC,
       C2SSetSuiteNameColorPayload::handle
     );
+    registrar.playToServer(
+      C2STimeConverterActionPayload.TYPE,
+      C2STimeConverterActionPayload.STREAM_CODEC,
+      C2STimeConverterActionPayload::handle
+    );
+    registrar.playToServer(
+      C2SWeatherConverterActionPayload.TYPE,
+      C2SWeatherConverterActionPayload.STREAM_CODEC,
+      C2SWeatherConverterActionPayload::handle
+    );
   }
 }

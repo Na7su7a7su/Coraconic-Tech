@@ -828,6 +828,57 @@ public class ModBlockEntityType {
       ).build(null)
   );
 
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<FluidExtractionPumpBlockEntity>
+  > FLUID_EXTRACTION_PUMP_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "fluid_extraction_pump_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new FluidExtractionPumpBlockEntity(
+            ModBlockEntityType.FLUID_EXTRACTION_PUMP_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.FLUID_EXTRACTION_PUMP.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<TimeConverterBlockEntity>
+  > TIME_CONVERTER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "time_converter_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new TimeConverterBlockEntity(
+            ModBlockEntityType.TIME_CONVERTER_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.TIME_CONVERTER.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<WeatherConverterBlockEntity>
+  > WEATHER_CONVERTER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "weather_converter_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new WeatherConverterBlockEntity(
+            ModBlockEntityType.WEATHER_CONVERTER_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.WEATHER_CONVERTER.get()
+      ).build(null)
+  );
+
   /**
    * 方块实体工厂：根据方块状态取得对应等级的类型与容量。
    *

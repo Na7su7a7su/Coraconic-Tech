@@ -446,19 +446,19 @@ public class SystemInstallerMenu
   @Override
   public boolean clickMenuButton(Player player, int id) {
     if (
-      this.faceMenuHelper.handleButtonClick(
+      this.upgradeMenuHelper.handleExtractButtonClick(
         player,
         id,
         this.blockEntity,
         this.blockPos,
-        player.level().isClientSide,
+        stillValid(player),
         this::broadcastChanges
       )
     ) {
       return true;
     }
     if (
-      this.upgradeMenuHelper.handleExtractButtonClick(
+      this.faceMenuHelper.handleButtonClick(
         player,
         id,
         this.blockEntity,
@@ -540,15 +540,14 @@ public class SystemInstallerMenu
     }
 
     // 从玩家背包 Shift 点击：按物品类型精准路由
-    if (
-      stack.getItem() instanceof MachineUpgradeItem &&
-      getUpgradeInstallSlot().isActive() &&
-      getUpgradeInstallSlot().mayPlace(stack)
-    ) {
-      int installIdx = this.slots.indexOf(getUpgradeInstallSlot());
+    if (this.upgradeMenuHelper.isQuickInstallCandidate(stack)) {
       if (
-        installIdx < 0 ||
-        !moveItemStackTo(stack, installIdx, installIdx + 1, false)
+        !this.upgradeMenuHelper.tryQuickInstallFromPlayer(
+          player,
+          stack,
+          this.blockEntity,
+          this::broadcastChanges
+        )
       ) {
         return ItemStack.EMPTY;
       }

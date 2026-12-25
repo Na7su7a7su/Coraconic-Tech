@@ -43,6 +43,14 @@ public interface FluidIOConfigurable {
     return true;
   }
 
+  /** {@return 指定相对面的流体传输是否允许切换到指定模式} */
+  default boolean allowsFluidMode(
+    EnergyRelativeFace face,
+    EnergyFaceMode mode
+  ) {
+    return allowsFluidMode(mode);
+  }
+
   /** {@return 指定世界坐标方向的流体传输模式；{@code null} 表示不区分面} */
   default EnergyFaceMode getFluidFaceMode(@Nullable Direction side) {
     if (side == null) {
@@ -69,7 +77,7 @@ public interface FluidIOConfigurable {
     EnergyFaceMode candidate = getRelativeFluidFaceMode(face);
     for (int step = 0; step < EnergyFaceMode.values().length; step++) {
       candidate = reverse ? candidate.previous() : candidate.next();
-      if (allowsFluidMode(candidate)) {
+      if (allowsFluidMode(face, candidate)) {
         setRelativeFluidFaceMode(face, candidate);
         return candidate;
       }

@@ -30,18 +30,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 转运传递系统的拓扑图路由解析器。
- *
- * <p>基于广度优先最大瓶颈路径搜索，从 {@code INPUT} 模式普通端子出发遍历无线邻接边：
- * <ul>
- *   <li>严格防环：仅当路径能以更大的瓶颈吞吐率到达节点且未超过 {@link #MAX_HOPS} 时继续扩展；</li>
- *   <li>严守拓扑规则：禁止跨介质类型、禁止非中继子流入无线发信子、不在普通端子/发信子后继续转发；</li>
- *   <li>区块安全：跨节点或跨区块前校验 {@code isLoaded}，绝不触发强制加载；</li>
- *   <li>支持聚合同一终点的多条路径并保留更大瓶颈速率。</li>
- * </ul>
- *
- * <p>Graph route solver for wireless transfer networks using cycle-safe
- * widest-bottleneck BFS over loaded chunks.
+ * 转运传递系统的拓扑图路由解析器（支持多面普通端子按具体朝向独立路由）。
  */
 public final class TransferRouter {
 
@@ -49,9 +38,14 @@ public final class TransferRouter {
 
   private TransferRouter() {}
 
+  private record NodeVisitKey(
+    ResourceKey<Level> dimension,
+    TransferLinkEndpoint endpoint
+  ) {}
+
   private record SearchState(
     ResourceKey<Level> dimension,
-    BlockPos pos,
+    TransferLinkEndpoint endpoint,
     long pathRate,
     int hops
   ) {}
@@ -63,15 +57,20 @@ public final class TransferRouter {
     @Nullable Direction face
   ) {}
 
-  /**
-   * 从指定输入端子出发解析当前所有可达且处于已加载区块的传输终点。
-   *
-   * <p>Resolves all reachable endpoints from {@code source} along loaded links.
-   */
   public static List<TransferRouteEndpoint> resolveEndpoints(
     TransferTerminalBlockEntity source
   ) {
-    Level rawLevel = source.getLevel();
+    TransferTerminalPart primary = source.getPrimaryTerminal();
+    return primary != null ? resolveEndpoints(primary) : List.of();
+  }
+
+  /**
+   * 从指定输入端子部件出发解析当前所有可达且处于已加载区块的传输终点。
+   */
+  public static List<TransferRouteEndpoint> resolveEndpoints(
+    TransferTerminalPart source
+  ) {
+    Level rawLevel = source.getOwner().getLevel();
     if (!(rawLevel instanceof ServerLevel sourceLevel)) {
       return List.of();
     }
@@ -83,27 +82,23 @@ public final class TransferRouter {
     long initialRate = source.getProfile().transferRate();
     MinecraftServer server = sourceLevel.getServer();
 
-    Map<GlobalPos, Long> bestNodeRates = new HashMap<>();
+    Map<NodeVisitKey, Long> bestNodeRates = new HashMap<>();
     Queue<SearchState> queue = new ArrayDeque<>();
     Map<EndpointKey, TransferRouteEndpoint> endpoints = new LinkedHashMap<>();
 
-    GlobalPos startGlobal = GlobalPos.of(
-      sourceLevel.dimension(),
-      source.getBlockPos()
-    );
-    bestNodeRates.put(startGlobal, initialRate);
+    TransferLinkEndpoint startEp = source.getEndpoint();
+    NodeVisitKey startKey = new NodeVisitKey(sourceLevel.dimension(), startEp);
+    bestNodeRates.put(startKey, initialRate);
     queue.add(
-      new SearchState(
-        sourceLevel.dimension(),
-        source.getBlockPos(),
-        initialRate,
-        0
-      )
+      new SearchState(sourceLevel.dimension(), startEp, initialRate, 0)
     );
 
     while (!queue.isEmpty()) {
       SearchState current = queue.poll();
-      GlobalPos currentKey = GlobalPos.of(current.dimension(), current.pos());
+      NodeVisitKey currentKey = new NodeVisitKey(
+        current.dimension(),
+        current.endpoint()
+      );
       Long recordedBest = bestNodeRates.get(currentKey);
       if (recordedBest == null || current.pathRate() < recordedBest) {
         continue;
@@ -113,33 +108,33 @@ public final class TransferRouter {
       }
 
       ServerLevel currentLevel = server.getLevel(current.dimension());
-      if (currentLevel == null || !currentLevel.isLoaded(current.pos())) {
-        continue;
-      }
       if (
-        !(currentLevel.getBlockEntity(current.pos()) instanceof
-          AbstractTransferNodeBlockEntity currentNode) ||
-        currentNode.getTransferType() != type
+        currentLevel == null ||
+        !currentLevel.isLoaded(current.endpoint().pos())
       ) {
         continue;
       }
+      TransferNodeRef currentRef = TransferNodeRef.resolve(
+        currentLevel,
+        current.endpoint()
+      );
+      if (currentRef == null || currentRef.transferType() != type) {
+        continue;
+      }
 
-      // 1. 扩展同一维度内的直连无线邻接节点
-      for (BlockPos peerPos : currentNode.getLinkedNodes()) {
-        if (!currentLevel.isLoaded(peerPos)) {
+      // 1. 扩展同一维度内的直连无线邻接节点（支持同格不同面端子）
+      for (TransferLinkEndpoint peerEp : currentRef.getLinkedEndpoints()) {
+        if (!currentLevel.isLoaded(peerEp.pos())) {
           continue;
         }
-        if (
-          !(currentLevel.getBlockEntity(peerPos) instanceof
-            AbstractTransferNodeBlockEntity peerNode) ||
-          peerNode.getTransferType() != type
-        ) {
+        TransferNodeRef peerRef = TransferNodeRef.resolve(currentLevel, peerEp);
+        if (peerRef == null || peerRef.transferType() != type) {
           continue;
         }
         if (
           !TransferLinkService.isTopologyPairAllowed(
-            currentNode.getRole(),
-            peerNode.getRole()
+            currentRef.role(),
+            peerRef.role()
           )
         ) {
           continue;
@@ -147,21 +142,25 @@ public final class TransferRouter {
 
         long edgeRate = Math.min(
           current.pathRate(),
-          peerNode.getProfile().transferRate()
+          peerRef.profile().transferRate()
         );
         if (edgeRate <= 0L) {
           continue;
         }
 
-        if (peerNode instanceof TransferTerminalBlockEntity peerTerminal) {
-          if (peerTerminal.getMode() == TransferTerminalMode.OUTPUT) {
+        TransferTerminalPart peerPart = peerRef.terminalPart();
+        if (peerPart != null) {
+          if (
+            peerPart.getMode() == TransferTerminalMode.OUTPUT &&
+            !peerRef.endpoint().equals(startEp)
+          ) {
             recordEndpoint(
               endpoints,
               new TransferRouteEndpoint(
                 TransferRouteEndpoint.EndpointKind.TERMINAL_OUTPUT,
                 currentLevel.dimension(),
-                peerPos.immutable(),
-                null,
+                peerRef.pos().immutable(),
+                peerPart.getFacing(),
                 edgeRate
               )
             );
@@ -170,8 +169,8 @@ public final class TransferRouter {
           continue;
         }
 
-        if (peerNode instanceof TransferEmitterBlockEntity emitter) {
-          if (currentNode.getRole() == TransferNodeRole.RELAY) {
+        if (peerRef.blockEntity() instanceof TransferEmitterBlockEntity emitter) {
+          if (currentRef.role() == TransferNodeRole.RELAY) {
             for (TransferTargetFace targetFace : emitter.getTargetFaces()) {
               if (!currentLevel.isLoaded(targetFace.pos())) {
                 continue;
@@ -188,22 +187,22 @@ public final class TransferRouter {
               );
             }
           }
-          // 无线发信子仅向绑定的外部方块面发射，不向网络节点回传
           continue;
         }
 
-        GlobalPos peerGlobal = GlobalPos.of(currentLevel.dimension(), peerPos);
         enqueueIfImproved(
           queue,
           bestNodeRates,
-          peerGlobal,
+          new NodeVisitKey(currentLevel.dimension(), peerRef.endpoint()),
           edgeRate,
           current.hops() + 1
         );
       }
 
-      // 2. 远程转发子跨区块/跨维度频道扩展（将在 Phase 4 接入频道网络表）
-      for (GlobalPos channelPeer : getLoadedChannelPeers(currentNode)) {
+      // 2. 远程转发子跨区块/跨维度频道扩展
+      for (GlobalPos channelPeer : getLoadedChannelPeers(
+        currentRef.blockEntity()
+      )) {
         ServerLevel peerLevel = server.getLevel(channelPeer.dimension());
         if (
           peerLevel == null ||
@@ -224,7 +223,10 @@ public final class TransferRouter {
         enqueueIfImproved(
           queue,
           bestNodeRates,
-          channelPeer,
+          new NodeVisitKey(
+            channelPeer.dimension(),
+            TransferLinkEndpoint.of(channelPeer.pos())
+          ),
           edgeRate,
           current.hops() + 1
         );
@@ -236,18 +238,23 @@ public final class TransferRouter {
 
   private static void enqueueIfImproved(
     Queue<SearchState> queue,
-    Map<GlobalPos, Long> bestNodeRates,
-    GlobalPos nextPos,
+    Map<NodeVisitKey, Long> bestNodeRates,
+    NodeVisitKey nextKey,
     long nextRate,
     int nextHops
   ) {
-    Long prevBest = bestNodeRates.get(nextPos);
+    Long prevBest = bestNodeRates.get(nextKey);
     if (prevBest != null && prevBest >= nextRate) {
       return;
     }
-    bestNodeRates.put(nextPos, nextRate);
+    bestNodeRates.put(nextKey, nextRate);
     queue.add(
-      new SearchState(nextPos.dimension(), nextPos.pos(), nextRate, nextHops)
+      new SearchState(
+        nextKey.dimension(),
+        nextKey.endpoint(),
+        nextRate,
+        nextHops
+      )
     );
   }
 

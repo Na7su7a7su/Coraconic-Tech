@@ -14,7 +14,10 @@ import aestastel.coraconic.common.item.TransferLinkerItem;
 import aestastel.coraconic.common.menu.TransferTerminalMenu;
 import aestastel.coraconic.common.transfer.TransferNodeProfile;
 import aestastel.coraconic.common.transfer.TransferTerminalMode;
+import aestastel.coraconic.common.transfer.TransferTerminalPart;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -27,7 +30,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,16 +43,20 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 普通端子方块：六向贴面非完整节点，连接范围 16 格，支持输入/输出/阻断三态模式。
- *
- * <p>Transfer Terminal block: six-way surface-mounted compact node with a
- * 16-block connection range and INPUT/OUTPUT/BLOCKED modes.
+ * 普通端子方块：支持在同一方块空间内安装 1~6 个任意类型与等级的独立贴面端子，
+ * 提供精确子部件碰撞箱合并、单面点击打开对应 GUI、单面中键拾取与精准单面拆除。
  */
 public class TransferTerminalBlock extends AbstractTransferNodeBlock {
 
@@ -118,6 +127,86 @@ public class TransferTerminalBlock extends AbstractTransferNodeBlock {
     );
   }
 
+  public static VoxelShape shapeForFace(Direction facing) {
+    return SHAPES.getOrDefault(facing, SHAPES.get(Direction.UP));
+  }
+
+  /**
+   * 根据命中点世界坐标解析该点最接近的已安装端子朝向。
+   */
+  public static Direction resolveHitFace(
+    TransferTerminalBlockEntity terminal,
+    BlockPos pos,
+    Vec3 hitLocation
+  ) {
+    if (terminal.getTerminalCount() <= 1 || hitLocation == null) {
+      return terminal.getPrimaryFacing();
+    }
+    double lx = hitLocation.x - pos.getX();
+    double ly = hitLocation.y - pos.getY();
+    double lz = hitLocation.z - pos.getZ();
+
+    Direction best = terminal.getPrimaryFacing();
+    double bestDistSq = Double.MAX_VALUE;
+    for (Direction facing : terminal.getInstalledFaces()) {
+      double distSq = distanceSqToShape(shapeForFace(facing), lx, ly, lz);
+      if (distSq < bestDistSq) {
+        bestDistSq = distSq;
+        best = facing;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * 从玩家视线出发对同格内各已安装端子的 VoxelShape 做精确射线检测，返回最近命中的朝向。
+   */
+  public static Direction raycastHitFace(
+    TransferTerminalBlockEntity terminal,
+    BlockPos pos,
+    Player player
+  ) {
+    if (terminal.getTerminalCount() <= 1 || player == null) {
+      return terminal.getPrimaryFacing();
+    }
+    Vec3 start = player.getEyePosition();
+    double reach = player.blockInteractionRange() + 1.5D;
+    Vec3 end = start.add(player.getLookAngle().scale(reach));
+
+    Direction best = null;
+    double bestDistSq = Double.MAX_VALUE;
+    for (Direction facing : terminal.getInstalledFaces()) {
+      BlockHitResult clip = shapeForFace(facing).clip(start, end, pos);
+      if (clip != null) {
+        double distSq = clip.getLocation().distanceToSqr(start);
+        if (distSq < bestDistSq) {
+          bestDistSq = distSq;
+          best = facing;
+        }
+      }
+    }
+    return best != null ? best : terminal.getPrimaryFacing();
+  }
+
+  private static double distanceSqToShape(
+    VoxelShape shape,
+    double x,
+    double y,
+    double z
+  ) {
+    double minDistSq = Double.MAX_VALUE;
+    for (AABB box : shape.toAabbs()) {
+      double dx = x < box.minX ? box.minX - x : (x > box.maxX ? x - box.maxX : 0.0D);
+      double dy = y < box.minY ? box.minY - y : (y > box.maxY ? y - box.maxY : 0.0D);
+      double dz = z < box.minZ ? box.minZ - z : (z > box.maxZ ? z - box.maxZ : 0.0D);
+      double d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 < minDistSq) {
+        minDistSq = d2;
+      }
+    }
+    return minDistSq;
+  }
+
   @Override
   protected void createBlockStateDefinition(
     StateDefinition.Builder<Block, BlockState> builder
@@ -147,10 +236,12 @@ public class TransferTerminalBlock extends AbstractTransferNodeBlock {
     BlockPos pos,
     CollisionContext context
   ) {
-    return SHAPES.getOrDefault(
-      state.getValue(FACING),
-      SHAPES.get(Direction.UP)
-    );
+    if (
+      level.getBlockEntity(pos) instanceof TransferTerminalBlockEntity terminal
+    ) {
+      return terminal.getCombinedShape();
+    }
+    return shapeForFace(state.getValue(FACING));
   }
 
   @Override
@@ -203,11 +294,148 @@ public class TransferTerminalBlock extends AbstractTransferNodeBlock {
       level.getBlockEntity(pos) instanceof
         TransferTerminalBlockEntity terminal
     ) {
-      player.openMenu(terminal, buffer ->
-        TransferTerminalMenu.writeOpenData(buffer, terminal)
-      );
+      Direction hitFace = resolveHitFace(terminal, pos, hitResult.getLocation());
+      TransferTerminalPart part = terminal.getTerminal(hitFace);
+      if (part == null) {
+        part = terminal.getPrimaryTerminal();
+      }
+      if (part != null) {
+        Direction openFace = part.getFacing();
+        player.openMenu(
+          terminal.createMenuProviderForFace(openFace),
+          buffer -> TransferTerminalMenu.writeOpenData(buffer, terminal, openFace)
+        );
+      }
     }
     return InteractionResult.CONSUME;
+  }
+
+  @Override
+  public boolean onDestroyedByPlayer(
+    BlockState state,
+    Level level,
+    BlockPos pos,
+    Player player,
+    boolean willHarvest,
+    FluidState fluid
+  ) {
+    if (
+      !(level.getBlockEntity(pos) instanceof TransferTerminalBlockEntity terminal) ||
+      terminal.getTerminalCount() <= 0
+    ) {
+      return super.onDestroyedByPlayer(
+        state,
+        level,
+        pos,
+        player,
+        willHarvest,
+        fluid
+      );
+    }
+
+    Direction targetFace = raycastHitFace(terminal, pos, player);
+    if (terminal.getTerminalCount() > 1) {
+      if (level.isClientSide) {
+        return false;
+      }
+      TransferTerminalPart removed = terminal.removeTerminal(targetFace);
+      if (removed != null) {
+        level.levelEvent(
+          null,
+          LevelEvent.PARTICLES_DESTROY_BLOCK,
+          pos,
+          Block.getId(removed.getBlock().defaultBlockState())
+        );
+        boolean shouldDrop =
+          (!player.isCreative() && willHarvest) ||
+          (player.isCreative() && removed.hasNonDefaultDropData());
+        if (shouldDrop) {
+          Block.popResource(
+            level,
+            pos,
+            removed.createDropStack(level.registryAccess())
+          );
+        }
+      }
+      return false;
+    }
+
+    // 最后一个端子：精准按其真实类型与等级掉落后移除方块
+    if (level.isClientSide) {
+      return true;
+    }
+    TransferTerminalPart removed = terminal.removeTerminal(targetFace);
+    if (removed != null) {
+      boolean shouldDrop =
+        (!player.isCreative() && willHarvest) ||
+        (player.isCreative() && removed.hasNonDefaultDropData());
+      if (shouldDrop) {
+        Block.popResource(
+          level,
+          pos,
+          removed.createDropStack(level.registryAccess())
+        );
+      }
+    }
+    level.setBlock(pos, fluid.createLegacyBlock(), Block.UPDATE_ALL);
+    return false;
+  }
+
+  @Override
+  public BlockState playerWillDestroy(
+    Level level,
+    BlockPos pos,
+    BlockState state,
+    Player player
+  ) {
+    // 创造模式与单面拆除掉落均由 onDestroyedByPlayer 统一按具体端子部件处理
+    return state;
+  }
+
+  @Override
+  protected List<ItemStack> getDrops(
+    BlockState state,
+    LootParams.Builder params
+  ) {
+    BlockEntity be = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+    if (
+      be instanceof TransferTerminalBlockEntity terminal &&
+      terminal.getTerminalCount() > 0
+    ) {
+      List<ItemStack> drops = new ArrayList<>(terminal.getTerminalCount());
+      var registries = params.getLevel().registryAccess();
+      for (TransferTerminalPart part : terminal.getTerminals()) {
+        drops.add(part.createDropStack(registries));
+      }
+      return drops;
+    }
+    return super.getDrops(state, params);
+  }
+
+  @Override
+  public ItemStack getCloneItemStack(
+    BlockState state,
+    HitResult target,
+    LevelReader level,
+    BlockPos pos,
+    Player player
+  ) {
+    if (
+      level.getBlockEntity(pos) instanceof TransferTerminalBlockEntity terminal
+    ) {
+      Direction hitFace = resolveHitFace(terminal, pos, target.getLocation());
+      TransferTerminalPart part = terminal.getTerminal(hitFace);
+      if (part == null) {
+        part = terminal.getPrimaryTerminal();
+      }
+      if (part != null && level instanceof Level realLevel) {
+        return part.createDropStack(realLevel.registryAccess());
+      }
+      if (part != null) {
+        return new ItemStack(part.getBlock());
+      }
+    }
+    return new ItemStack(this);
   }
 
   @Override

@@ -255,6 +255,38 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       80
     );
 
+    // ⑦-b 反适应模块（单槽上限 1，终极破限武器模块）
+    acceptAssembling(
+      recipeOutput,
+      "anti_adaptation_module",
+      List.of(
+        ingredient(Ingredient.of(ModItems.BLANK_SUITE_MODULE.get()), 1),
+        ingredient(Ingredient.of(ModItems.RESONANCE_MODULE_COUPLER.get()), 2),
+        ingredient(Ingredient.of(ModItems.EMBERACONIC_CORE.get()), 1),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE), 2),
+        ingredient(Ingredient.of(Items.NETHER_STAR), 1)
+      ),
+      new ItemStack(ModItems.ANTI_ADAPTATION_MODULE.get(), 1),
+      256_000,
+      160
+    );
+
+    // ⑦-c 统速挖掘模块（单类别上限 8，高阶工具模块）
+    acceptAssembling(
+      recipeOutput,
+      "uniform_mining_module",
+      List.of(
+        ingredient(Ingredient.of(ModItems.BLANK_SUITE_MODULE.get()), 1),
+        ingredient(Ingredient.of(ModItems.RESONANCE_MODULE_COUPLER.get()), 1),
+        ingredient(Ingredient.of(ModItemTags.INGOTS_AVIRACONIC), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_ELITE), 2),
+        ingredient(Ingredient.of(Items.ECHO_SHARD), 2)
+      ),
+      new ItemStack(ModItems.UNIFORM_MINING_MODULE.get(), 1),
+      64_000,
+      100
+    );
+
     // 4. 护甲专属模块（4 类 / 12 个）
 
     // ⑧ 伤害反射模块 一/二/三型

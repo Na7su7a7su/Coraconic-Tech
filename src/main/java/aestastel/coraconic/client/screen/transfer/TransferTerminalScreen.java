@@ -425,19 +425,18 @@ public class TransferTerminalScreen
   private void drawEnergyBar(GuiGraphics graphics, int x0, int y0) {
     int bx = x0 + BAR_X;
     int by = y0 + BAR_Y;
-    graphics.fill(bx, by, bx + BAR_W, by + BAR_H, 0xFF373737);
-    graphics.fill(bx + 1, by + 1, bx + BAR_W - 1, by + BAR_H - 1, 0xFF1F1F1F);
-
     long cap = this.menu.getCapacity();
     double ratio = cap <= 0L
       ? 0.0D
       : Mth.clamp((double) this.menu.getEnergy() / (double) cap, 0.0D, 1.0D);
-    int innerW = BAR_W - 2;
-    int filled = (int) Math.round(innerW * ratio);
-    if (filled > 0) {
-      graphics.fill(bx + 1, by + 1, bx + 1 + filled, by + BAR_H - 1, ENERGY_BAR_FILL);
-      graphics.fill(bx + 1, by + 1, bx + 1 + filled, by + 4, ENERGY_BAR_HIGHLIGHT);
-    }
+    VanillaGuiWidgets.drawHorizontalEnergyBar(
+      graphics,
+      bx,
+      by,
+      BAR_W,
+      BAR_H,
+      ratio
+    );
   }
 
   private void drawFluidBar(GuiGraphics graphics, int x0, int y0) {

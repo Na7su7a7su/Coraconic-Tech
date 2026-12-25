@@ -18,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
@@ -59,11 +60,11 @@ public final class MachineUpgradeHolder {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-      return (
-        slot == INSTALL_SLOT &&
-        stack.getItem() instanceof MachineUpgradeItem upgradeItem &&
-        supports(upgradeItem.getUpgradeType())
-      );
+      if (slot != INSTALL_SLOT) {
+        return false;
+      }
+      MachineUpgradeType type = MachineUpgradeType.fromStack(stack);
+      return type != null && supports(type);
     }
   };
 
@@ -156,14 +157,8 @@ public final class MachineUpgradeHolder {
       return false;
     }
     ItemStack stack = this.slots.getStackInSlot(INSTALL_SLOT);
-    if (
-      stack.isEmpty() ||
-      !(stack.getItem() instanceof MachineUpgradeItem upgradeItem)
-    ) {
-      return false;
-    }
-    MachineUpgradeType type = upgradeItem.getUpgradeType();
-    if (!supports(type)) {
+    MachineUpgradeType type = MachineUpgradeType.fromStack(stack);
+    if (type == null || !supports(type)) {
       return false;
     }
     int max = MachineUpgradeTable.maxCount(type);
@@ -202,6 +197,9 @@ public final class MachineUpgradeHolder {
     }
 
     Item pluginItem = type.pluginItem();
+    if (pluginItem == null || pluginItem == Items.AIR) {
+      return false;
+    }
     ItemStack existing = this.slots.getStackInSlot(EXTRACT_SLOT);
     if (!existing.isEmpty()) {
       if (

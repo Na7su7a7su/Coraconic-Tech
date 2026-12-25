@@ -12,6 +12,7 @@ package aestastel.coraconic.common.menu;
 import aestastel.coraconic.common.item.MachineUpgradeItem;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
+import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -101,6 +102,74 @@ public final class MachineUpgradeMenuHelper {
   public void setPopupVisible(boolean visible) {
     this.installSlot.setActive(visible);
     this.extractSlot.setActive(visible);
+  }
+
+  /** {@return 插件悬浮窗当前是否处于打开状态（两端同步）} */
+  public boolean isPopupVisible() {
+    return this.installSlot.isActive();
+  }
+
+  /**
+   * {@return 当前悬浮窗已打开且物品为本机支持的升级插件}
+   */
+  public boolean isQuickInstallCandidate(ItemStack stack) {
+    if (!isPopupVisible()) {
+      return false;
+    }
+    MachineUpgradeType type = MachineUpgradeType.fromStack(stack);
+    return type != null && supportsMaskBit(this.supportedMask, type);
+  }
+
+  /**
+   * 在插件悬浮窗打开时，将玩家背包中 Shift+左键的受支持插件直接安装进机器；
+   * 超出单类上限的余量保留在玩家原背包槽位，不残留在加装槽内。
+   *
+   * @return 实际安装了至少 1 个插件返回 {@code true}；已满或不满足条件返回 {@code false}
+   */
+  public boolean tryQuickInstallFromPlayer(
+    Player player,
+    ItemStack stack,
+    @Nullable MachineUpgradeConfigurable blockEntity,
+    Runnable broadcastChanges
+  ) {
+    if (!isQuickInstallCandidate(stack)) {
+      return false;
+    }
+    MachineUpgradeType type = MachineUpgradeType.fromStack(stack);
+    if (type == null) {
+      return false;
+    }
+    if (!player.level().isClientSide && blockEntity != null) {
+      int installed = blockEntity
+        .getUpgradeHolder()
+        .tryInstall(type, stack.getCount());
+      if (installed <= 0) {
+        return false;
+      }
+      stack.shrink(installed);
+      this.syncedCounts[type.ordinal()] = blockEntity.getUpgradeCount(type);
+      player
+        .level()
+        .playSound(
+          null,
+          player.blockPosition(),
+          SoundEvents.ITEM_PICKUP,
+          SoundSource.BLOCKS,
+          0.4F,
+          1.15F
+        );
+      broadcastChanges.run();
+      return true;
+    }
+    int max = MachineUpgradeTable.maxCount(type);
+    int space = Math.max(0, max - this.syncedCounts[type.ordinal()]);
+    int installed = Math.min(space, stack.getCount());
+    if (installed <= 0) {
+      return false;
+    }
+    stack.shrink(installed);
+    this.syncedCounts[type.ordinal()] += installed;
+    return true;
   }
 
   /** 根据悬浮窗相对主 GUI 原点的位置动态重定位加装槽与取出槽。 */
@@ -209,6 +278,16 @@ public final class MachineUpgradeMenuHelper {
     Runnable broadcastChanges
   ) {
     if (
+      id == MachineUpgradeMenu.POPUP_OPEN_BUTTON_ID ||
+      id == MachineUpgradeMenu.POPUP_CLOSE_BUTTON_ID
+    ) {
+      if (!stillValid) {
+        return false;
+      }
+      setPopupVisible(id == MachineUpgradeMenu.POPUP_OPEN_BUTTON_ID);
+      return true;
+    }
+    if (
       id < MachineUpgradeMenu.EXTRACT_BUTTON_OFFSET ||
       id >=
         MachineUpgradeMenu.EXTRACT_BUTTON_OFFSET + MachineUpgradeType.COUNT ||
@@ -276,11 +355,11 @@ public final class MachineUpgradeMenuHelper {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-      return (
-        this.allowPlace &&
-        stack.getItem() instanceof MachineUpgradeItem upgradeItem &&
-        this.supportPredicate.test(upgradeItem.getUpgradeType())
-      );
+      if (!this.allowPlace) {
+        return false;
+      }
+      MachineUpgradeType type = MachineUpgradeType.fromStack(stack);
+      return type != null && this.supportPredicate.test(type);
     }
   }
 }

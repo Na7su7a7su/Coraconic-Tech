@@ -41,6 +41,11 @@ public interface EnergyFaceConfigurable {
     return true;
   }
 
+  /** {@return 指定相对面是否允许切换到指定模式} */
+  default boolean allowsMode(EnergyRelativeFace face, EnergyFaceMode mode) {
+    return allowsMode(mode);
+  }
+
   /**
    * {@return 该方块实体是否会在 tick 中主动执行六面能量推拉}
    *
@@ -78,7 +83,7 @@ public interface EnergyFaceConfigurable {
     EnergyFaceMode candidate = getRelativeFaceMode(face);
     for (int step = 0; step < EnergyFaceMode.values().length; step++) {
       candidate = reverse ? candidate.previous() : candidate.next();
-      if (allowsMode(candidate)) {
+      if (allowsMode(face, candidate)) {
         setRelativeFaceMode(face, candidate);
         return candidate;
       }

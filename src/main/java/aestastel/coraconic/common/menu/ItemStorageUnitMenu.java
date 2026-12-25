@@ -89,7 +89,8 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
   );
 
   private final Container backingContainer;
-  private final PagedContainerView pagedView;
+  private final Container slotContainer;
+  private final boolean clientSide;
   private final int totalSlots;
   private final int pageSlots;
   private final int columns;
@@ -121,20 +122,46 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
     Container container,
     int totalSlots
   ) {
+    this(
+      containerId,
+      playerInventory,
+      container,
+      totalSlots,
+      playerInventory.player.level().isClientSide
+    );
+  }
+
+  /**
+   * 允许显式指定客户端/服务端视图模式的构造器。
+   *
+   * <p>客户端侧使用固定长度为 {@code pageSlots}、无页偏移的扁平缓冲容器接收服务端发来的当前页窗口数据，
+   * 避免原版 {@code ClientboundContainerSetContentPacket} 先于 {@code ClientboundContainerSetDataPacket}
+   * 到达时把第二页物品误写入客户端第一页槽位导致翻页后前几行/整页不渲染。
+   */
+  public ItemStorageUnitMenu(
+    int containerId,
+    Inventory playerInventory,
+    Container container,
+    int totalSlots,
+    boolean clientSide
+  ) {
     super(ModMenuType.ITEM_STORAGE_UNIT.get(), containerId);
     checkContainerSize(container, totalSlots);
     this.backingContainer = container;
+    this.clientSide = clientSide;
     this.totalSlots = totalSlots;
     this.pageSlots = Math.min(totalSlots, PAGE_SLOTS);
     this.columns = this.pageSlots / ROWS;
     this.pageCount = Math.max(1, (totalSlots + PAGE_SLOTS - 1) / PAGE_SLOTS);
     this.currentPage = 0;
-    this.pagedView = new PagedContainerView(
-      container,
-      this.pageSlots,
-      () -> this.currentPage
-    );
-    this.pagedView.startOpen(playerInventory.player);
+    this.slotContainer = clientSide
+      ? new SimpleContainer(this.pageSlots)
+      : new PagedContainerView(
+          container,
+          this.pageSlots,
+          () -> this.currentPage
+        );
+    this.backingContainer.startOpen(playerInventory.player);
 
     this.addDataSlot(
       new DataSlot() {
@@ -154,14 +181,13 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
       }
     );
 
-    // 容器槽位：每页最多 9 行 × 27 列，索引按行优先并随当前页偏移。
-    // Container slots: up to 9 rows × 27 columns per page, offset by page.
+    // 容器槽位：每页最多 9 行 × 27 列，服务端按当前页偏移映射底层容器，客户端直接承载当前页同步窗口。
     for (int index = 0; index < this.pageSlots; index++) {
       int row = index / columns;
       int column = index % columns;
       addSlot(
         new Slot(
-          this.pagedView,
+          this.slotContainer,
           index,
           CONTAINER_X + column * COLUMN_WIDTH,
           CONTAINER_Y + row * COLUMN_WIDTH
@@ -284,7 +310,7 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
 
   @Override
   public boolean stillValid(Player player) {
-    return pagedView.stillValid(player);
+    return this.backingContainer.stillValid(player);
   }
 
   @Override
@@ -410,7 +436,7 @@ public class ItemStorageUnitMenu extends AbstractContainerMenu {
   @Override
   public void removed(Player player) {
     super.removed(player);
-    pagedView.stopOpen(player);
+    this.backingContainer.stopOpen(player);
   }
 
   /**

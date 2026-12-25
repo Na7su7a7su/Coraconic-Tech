@@ -15,6 +15,7 @@ import aestastel.coraconic.common.transfer.TransferNodeProfile;
 import aestastel.coraconic.common.transfer.TransferNodeRole;
 import aestastel.coraconic.common.transfer.TransferProfiles;
 import aestastel.coraconic.common.transfer.TransferTerminalMode;
+import aestastel.coraconic.common.transfer.TransferTerminalPart;
 import aestastel.coraconic.common.transfer.TransferType;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -80,6 +81,7 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
 
   @Nullable
   private final TransferTerminalBlockEntity blockEntity;
+  private final Direction terminalFacing;
   private final TransferNodeProfile profile;
   private final BlockPos blockPos;
   private final Direction attachedSide;
@@ -110,26 +112,60 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
       containerId,
       playerInventory,
       blockEntity,
-      blockEntity.getProfile(),
-      blockEntity.getBlockPos(),
-      blockEntity.getAttachedBlockFace().getOpposite()
+      blockEntity.getPrimaryFacing()
     );
   }
 
   public TransferTerminalMenu(
     int containerId,
     Inventory playerInventory,
+    TransferTerminalBlockEntity blockEntity,
+    Direction terminalFacing
+  ) {
+    this(
+      containerId,
+      playerInventory,
+      blockEntity,
+      terminalFacing,
+      resolvePartProfile(blockEntity, terminalFacing),
+      blockEntity.getBlockPos(),
+      terminalFacing.getOpposite()
+    );
+  }
+
+  private static TransferNodeProfile resolvePartProfile(
+    TransferTerminalBlockEntity blockEntity,
+    Direction terminalFacing
+  ) {
+    TransferTerminalPart part = blockEntity.getTerminal(terminalFacing);
+    return part != null ? part.getProfile() : blockEntity.getProfile();
+  }
+
+  private @Nullable TransferTerminalPart resolvePart() {
+    if (this.blockEntity == null) {
+      return null;
+    }
+    return this.blockEntity.getTerminal(this.terminalFacing);
+  }
+
+  public TransferTerminalMenu(
+    int containerId,
+    Inventory playerInventory,
     @Nullable TransferTerminalBlockEntity blockEntity,
+    Direction terminalFacing,
     TransferNodeProfile profile,
     BlockPos blockPos,
     Direction attachedSide
   ) {
     super(ModMenuType.TRANSFER_TERMINAL.get(), containerId);
     this.blockEntity = blockEntity;
+    this.terminalFacing = terminalFacing;
     this.profile = profile;
     this.blockPos = blockPos;
     this.attachedSide = attachedSide;
     this.clientSide = playerInventory.player.level().isClientSide;
+
+    TransferTerminalPart initialPart = resolvePart();
 
     if (profile.type() == TransferType.ITEM) {
       this.totalSlots = profile.itemSlots();
@@ -143,14 +179,17 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
       this.imageHeight = this.itemRows == 1
         ? ITEM_1ROW_IMAGE_HEIGHT
         : ITEM_6ROW_IMAGE_HEIGHT;
-      ItemStackHandler handler = blockEntity != null && blockEntity.getItemBuffer() != null
-        ? blockEntity.getItemBuffer()
-        : new ItemStackHandler(this.totalSlots);
+      ItemStackHandler handler = this.clientSide
+        ? new ItemStackHandler(this.pageSlots)
+        : (initialPart != null && initialPart.getItemBuffer() != null
+            ? initialPart.getItemBuffer()
+            : new ItemStackHandler(this.totalSlots));
       this.itemView = new PagedItemHandlerContainer(
-        blockEntity,
+        this.clientSide ? null : blockEntity,
         handler,
-        this.totalSlots,
-        this.pageSlots
+        this.clientSide ? this.pageSlots : this.totalSlots,
+        this.pageSlots,
+        !this.clientSide
       );
     } else {
       this.totalSlots = 0;
@@ -163,28 +202,30 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
     }
 
     if (blockEntity != null) {
-      this.modeOrdinal = blockEntity.getMode().ordinal();
-      long stored = blockEntity.getEnergyStoredLong();
+      TransferTerminalPart part = initialPart;
+      this.modeOrdinal = part != null ? part.getMode().ordinal() : 0;
+      long stored = part != null ? part.getEnergyStoredLong() : 0L;
       this.energyLow = (int) stored;
       this.energyHigh = (int) (stored >>> 32);
-      this.fluidAmount = blockEntity.getFluidAmount();
+      this.fluidAmount = part != null ? part.getFluidAmount() : 0;
       this.currentPage = 0;
       this.data = new ContainerData() {
         @Override
         public int get(int index) {
+          TransferTerminalPart live = resolvePart();
           return switch (index) {
             case DATA_MODE -> clientSide
               ? modeOrdinal
-              : blockEntity.getMode().ordinal();
+              : (live != null ? live.getMode().ordinal() : 0);
             case DATA_ENERGY_LOW -> clientSide
               ? energyLow
-              : (int) blockEntity.getEnergyStoredLong();
+              : (int) (live != null ? live.getEnergyStoredLong() : 0L);
             case DATA_ENERGY_HIGH -> clientSide
               ? energyHigh
-              : (int) (blockEntity.getEnergyStoredLong() >>> 32);
+              : (int) ((live != null ? live.getEnergyStoredLong() : 0L) >>> 32);
             case DATA_FLUID_AMOUNT -> clientSide
               ? fluidAmount
-              : blockEntity.getFluidAmount();
+              : (live != null ? live.getFluidAmount() : 0);
             case DATA_CURRENT_PAGE -> currentPage;
             default -> 0;
           };
@@ -202,7 +243,10 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
             case DATA_ENERGY_HIGH -> energyHigh = value;
             case DATA_FLUID_AMOUNT -> {
               fluidAmount = Math.max(0, value);
-              blockEntity.setFluidAmountClient(fluidAmount);
+              TransferTerminalPart live = resolvePart();
+              if (live != null) {
+                live.setFluidAmountClient(fluidAmount);
+              }
             }
             case DATA_CURRENT_PAGE -> currentPage = Mth.clamp(
               value,
@@ -268,10 +312,22 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
     RegistryFriendlyByteBuf buffer,
     TransferTerminalBlockEntity terminal
   ) {
+    writeOpenData(buffer, terminal, terminal.getPrimaryFacing());
+  }
+
+  public static void writeOpenData(
+    RegistryFriendlyByteBuf buffer,
+    TransferTerminalBlockEntity terminal,
+    Direction terminalFacing
+  ) {
+    TransferTerminalPart part = terminal.getTerminal(terminalFacing);
+    TransferNodeProfile partProfile = part != null
+      ? part.getProfile()
+      : terminal.getProfile();
     buffer.writeBlockPos(terminal.getBlockPos());
-    buffer.writeVarInt(terminal.getProfile().type().ordinal());
-    buffer.writeVarInt(terminal.getProfile().tier().ordinal());
-    buffer.writeByte(terminal.getAttachedBlockFace().getOpposite().get3DDataValue());
+    buffer.writeVarInt(partProfile.type().ordinal());
+    buffer.writeVarInt(partProfile.tier().ordinal());
+    buffer.writeByte(terminalFacing.get3DDataValue());
   }
 
   public static TransferTerminalMenu fromNetwork(
@@ -282,25 +338,34 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
     BlockPos pos = buffer.readBlockPos();
     int typeIdx = buffer.readVarInt();
     int tierIdx = buffer.readVarInt();
-    int attachedOrdinal = buffer.readUnsignedByte();
+    int facingOrdinal = buffer.readUnsignedByte();
 
     TransferType[] types = TransferType.values();
     MachineTier[] tiers = MachineTier.values();
     TransferType fallbackType = types[Mth.clamp(typeIdx, 0, types.length - 1)];
     MachineTier fallbackTier = tiers[Mth.clamp(tierIdx, 0, tiers.length - 1)];
-    Direction fallbackAttached = Direction.from3DDataValue(attachedOrdinal);
+    Direction terminalFacing = Direction.from3DDataValue(facingOrdinal);
 
     if (
       playerInventory.player.level().getBlockEntity(pos) instanceof
         TransferTerminalBlockEntity terminal
     ) {
+      TransferTerminalPart part = terminal.getTerminal(terminalFacing);
+      TransferNodeProfile resolvedProfile = part != null
+        ? part.getProfile()
+        : TransferProfiles.get(
+            fallbackType,
+            TransferNodeRole.TERMINAL,
+            fallbackTier
+          );
       return new TransferTerminalMenu(
         containerId,
         playerInventory,
         terminal,
-        terminal.getProfile(),
+        terminalFacing,
+        resolvedProfile,
         pos,
-        terminal.getAttachedBlockFace().getOpposite()
+        terminalFacing.getOpposite()
       );
     }
 
@@ -313,9 +378,10 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
       containerId,
       playerInventory,
       null,
+      terminalFacing,
       fallbackProfile,
       pos,
-      fallbackAttached
+      terminalFacing.getOpposite()
     );
   }
 
@@ -327,21 +393,31 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
     return this.profile.type();
   }
 
+  public Direction getTerminalFacing() {
+    return this.terminalFacing;
+  }
+
   public Direction getAttachedSide() {
     return this.attachedSide;
   }
 
   public TransferTerminalMode getMode() {
-    if (!this.clientSide && this.blockEntity != null) {
-      return this.blockEntity.getMode();
+    if (!this.clientSide) {
+      TransferTerminalPart part = resolvePart();
+      if (part != null) {
+        return part.getMode();
+      }
     }
     TransferTerminalMode[] modes = TransferTerminalMode.values();
     return modes[Mth.clamp(this.modeOrdinal, 0, modes.length - 1)];
   }
 
   public long getEnergy() {
-    if (!this.clientSide && this.blockEntity != null) {
-      return this.blockEntity.getEnergyStoredLong();
+    if (!this.clientSide) {
+      TransferTerminalPart part = resolvePart();
+      if (part != null) {
+        return part.getEnergyStoredLong();
+      }
     }
     return ((long) this.energyHigh << 32) | (this.energyLow & 0xFFFF_FFFFL);
   }
@@ -355,16 +431,18 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
   }
 
   public int getFluidAmount() {
-    if (!this.clientSide && this.blockEntity != null) {
-      return this.blockEntity.getFluidAmount();
+    if (!this.clientSide) {
+      TransferTerminalPart part = resolvePart();
+      if (part != null) {
+        return part.getFluidAmount();
+      }
     }
     return this.fluidAmount;
   }
 
   public FluidStack getFluid() {
-    return this.blockEntity != null
-      ? this.blockEntity.getFluid()
-      : FluidStack.EMPTY;
+    TransferTerminalPart part = resolvePart();
+    return part != null ? part.getFluid() : FluidStack.EMPTY;
   }
 
   public int getTotalSlots() {
@@ -418,9 +496,10 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
   public boolean clickMenuButton(Player player, int id) {
     switch (id) {
       case BUTTON_MODE_INPUT, BUTTON_MODE_OUTPUT, BUTTON_MODE_BLOCKED -> {
-        if (this.blockEntity != null && !player.level().isClientSide) {
+        TransferTerminalPart part = resolvePart();
+        if (part != null && !player.level().isClientSide) {
           TransferTerminalMode next = TransferTerminalMode.values()[id];
-          this.blockEntity.setMode(next);
+          part.setMode(next);
           this.modeOrdinal = next.ordinal();
           this.broadcastChanges();
         }
@@ -526,7 +605,10 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
     if (this.blockEntity == null) {
       return true;
     }
-    if (this.blockEntity.isRemoved()) {
+    if (
+      this.blockEntity.isRemoved() ||
+      !this.blockEntity.hasTerminal(this.terminalFacing)
+    ) {
       return false;
     }
     return (
@@ -576,22 +658,27 @@ public class TransferTerminalMenu extends AbstractContainerMenu {
     private final ItemStackHandler handler;
     private final int total;
     private final int pageSize;
+    private final boolean applyPageOffset;
 
     private PagedItemHandlerContainer(
       @Nullable TransferTerminalBlockEntity owner,
       ItemStackHandler handler,
       int total,
-      int pageSize
+      int pageSize,
+      boolean applyPageOffset
     ) {
       super(pageSize);
       this.owner = owner;
       this.handler = handler;
       this.total = total;
       this.pageSize = pageSize;
+      this.applyPageOffset = applyPageOffset;
     }
 
     private int mapIndex(int localIndex) {
-      return currentPage * PAGE_CAPACITY + localIndex;
+      return this.applyPageOffset
+        ? currentPage * PAGE_CAPACITY + localIndex
+        : localIndex;
     }
 
     @Override

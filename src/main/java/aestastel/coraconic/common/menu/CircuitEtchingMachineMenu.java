@@ -381,6 +381,17 @@ public class CircuitEtchingMachineMenu
       if (!moveItemStackTo(stack, MACHINE_SLOTS, MACHINE_SLOTS + 36, true)) {
         return ItemStack.EMPTY;
       }
+    } else if (this.upgradeMenuHelper.isQuickInstallCandidate(stack)) {
+      if (
+        !this.upgradeMenuHelper.tryQuickInstallFromPlayer(
+          player,
+          stack,
+          this.blockEntity,
+          this::broadcastChanges
+        )
+      ) {
+        return ItemStack.EMPTY;
+      }
     } else {
       boolean movedToCharge =
         canDischarge(stack) &&

@@ -400,6 +400,24 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.SYSTEM_INSTALLER.get())
     );
 
+    // 流体提取泵：破坏保留能量、流体缓存、升级插件、槽位物品与面配置
+    add(
+      ModBlocks.FLUID_EXTRACTION_PUMP.get(),
+      createBlockEntityDataDrop(ModBlocks.FLUID_EXTRACTION_PUMP.get())
+    );
+
+    // 时间转换器：破坏保留能量、目标时间、红石配置、槽位物品与 6 面能量配置
+    add(
+      ModBlocks.TIME_CONVERTER.get(),
+      createBlockEntityDataDrop(ModBlocks.TIME_CONVERTER.get())
+    );
+
+    // 气象转换器：破坏保留能量、目标天气、红石配置、升级插件、槽位物品与 6 面能量配置
+    add(
+      ModBlocks.WEATHER_CONVERTER.get(),
+      createBlockEntityDataDrop(ModBlocks.WEATHER_CONVERTER.get())
+    );
+
     // 锡矿石：精准采集掉落矿石本身，否则掉落 2-5 个粗锡；深层变种规则相同。
     // Tin ores: silk touch drops the ore itself; otherwise 2-5 raw tin. The deepslate variant
     // shares the same rule.

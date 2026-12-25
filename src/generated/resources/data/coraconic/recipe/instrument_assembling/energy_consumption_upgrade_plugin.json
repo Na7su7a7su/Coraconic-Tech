@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 2560,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:circuits/primitive"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/steel"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/bronze"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:lapis_lazuli"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:energy_consumption_upgrade_plugin"
+  },
+  "time": 40
+}

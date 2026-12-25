@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 1280,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:steel_casing"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:fluid_storage_unit_primitive"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:commonmetal_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/steel"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:glass_blocks"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:fluid_extraction_pump"
+  },
+  "time": 60
+}

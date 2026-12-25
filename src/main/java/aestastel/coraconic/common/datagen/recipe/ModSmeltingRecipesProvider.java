@@ -23,6 +23,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * 熔炼配方生成器：只负责熔炉与高炉配方。
@@ -262,6 +263,32 @@ public class ModSmeltingRecipesProvider extends RecipeProvider {
     registerDustToIngot(recipeOutput, "coraconic", ModItemTags.DUSTS_CORACONIC, ModItems.CORACONIC_METAL_INGOT.get());
     registerDustToIngot(recipeOutput, "aviraconic", ModItemTags.DUSTS_AVIRACONIC, ModItems.AVIRACONIC_METAL_INGOT.get());
     registerDustToIngot(recipeOutput, "emberaconic", ModItemTags.DUSTS_EMBERACONIC, ModItems.EMBERACONIC_METAL_INGOT.get());
+
+    // 硅：下界石英（c:gems/quartz）经熔炉（含熔炼冶金仪）或高炉冶炼产出 1× 硅
+    SimpleCookingRecipeBuilder.smelting(
+      Ingredient.of(Tags.Items.GEMS_QUARTZ),
+      RecipeCategory.MISC,
+      ModItems.SILICON.get(),
+      0.35F,
+      200
+    )
+      .unlockedBy("has_quartz", has(Tags.Items.GEMS_QUARTZ))
+      .save(
+        recipeOutput,
+        CoraconicTech.MODID + ":silicon_from_smelting_quartz"
+      );
+    SimpleCookingRecipeBuilder.blasting(
+      Ingredient.of(Tags.Items.GEMS_QUARTZ),
+      RecipeCategory.MISC,
+      ModItems.SILICON.get(),
+      0.35F,
+      100
+    )
+      .unlockedBy("has_quartz", has(Tags.Items.GEMS_QUARTZ))
+      .save(
+        recipeOutput,
+        CoraconicTech.MODID + ":silicon_from_blasting_quartz"
+      );
   }
 
   /**

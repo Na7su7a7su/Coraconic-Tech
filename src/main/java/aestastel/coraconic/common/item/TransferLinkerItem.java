@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.common.item;
 
+import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
 import aestastel.coraconic.common.blockentity.transfer.AbstractTransferNodeBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferForwarderBlockEntity;
@@ -17,11 +18,14 @@ import aestastel.coraconic.common.transfer.TransferChannelKey;
 import aestastel.coraconic.common.transfer.TransferLinkResult;
 import aestastel.coraconic.common.transfer.TransferLinkService;
 import aestastel.coraconic.common.transfer.TransferLinkerSelection;
+import aestastel.coraconic.common.transfer.TransferNodeRef;
 import aestastel.coraconic.common.transfer.TransferNodeRole;
 import aestastel.coraconic.common.transfer.TransferTerminalMode;
+import aestastel.coraconic.common.transfer.TransferTerminalPart;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -85,10 +89,18 @@ public class TransferLinkerItem extends Item {
       if (level.isClientSide) {
         return InteractionResult.SUCCESS;
       }
-      if (player.isShiftKeyDown()) {
-        return handleShiftInspectNode(player, level, pos, clickedNode);
+      TransferNodeRef clickedRef = resolveClickedRef(
+        clickedNode,
+        pos,
+        context.getClickLocation()
+      );
+      if (clickedRef == null) {
+        return InteractionResult.PASS;
       }
-      return handleNodeSelectionOrLink(player, level, pos, stack, clickedNode);
+      if (player.isShiftKeyDown()) {
+        return handleShiftInspectNode(player, level, pos, clickedRef);
+      }
+      return handleNodeSelectionOrLink(player, level, pos, stack, clickedRef);
     }
 
     TransferLinkerSelection selection = stack.get(
@@ -179,16 +191,38 @@ public class TransferLinkerItem extends Item {
     return InteractionResult.CONSUME;
   }
 
+  private static TransferNodeRef resolveClickedRef(
+    AbstractTransferNodeBlockEntity node,
+    BlockPos pos,
+    net.minecraft.world.phys.Vec3 clickLocation
+  ) {
+    if (node instanceof TransferTerminalBlockEntity terminal) {
+      Direction hitFace = TransferTerminalBlock.resolveHitFace(
+        terminal,
+        pos,
+        clickLocation
+      );
+      TransferTerminalPart part = terminal.getTerminal(hitFace);
+      if (part == null) {
+        part = terminal.getPrimaryTerminal();
+      }
+      return part != null ? TransferNodeRef.of(part) : null;
+    }
+    return TransferNodeRef.of(node);
+  }
+
   private InteractionResult handleShiftInspectNode(
     Player player,
     Level level,
     BlockPos pos,
-    AbstractTransferNodeBlockEntity node
+    TransferNodeRef ref
   ) {
-    node.pruneStaleLoadedLinks();
-    if (node instanceof TransferTerminalBlockEntity terminal) {
-      TransferTerminalMode next = terminal.getMode().next();
-      terminal.setMode(next);
+    ref.pruneStaleLoadedLinks();
+    TransferTerminalPart part = ref.terminalPart();
+    AbstractTransferNodeBlockEntity node = ref.blockEntity();
+    if (part != null) {
+      TransferTerminalMode next = part.getMode().next();
+      part.setMode(next);
       player.displayClientMessage(
         Component.translatable(
           "message.coraconic.transfer_linker.terminal_mode",
@@ -258,13 +292,13 @@ public class TransferLinkerItem extends Item {
     Level level,
     BlockPos pos,
     ItemStack stack,
-    AbstractTransferNodeBlockEntity clickedNode
+    TransferNodeRef clickedRef
   ) {
     TransferLinkerSelection selection = stack.get(
       ModDataComponents.TRANSFER_LINKER_SELECTION.get()
     );
     if (selection == null) {
-      selectNode(player, level, pos, stack, clickedNode);
+      selectNode(player, level, pos, stack, clickedRef);
       return InteractionResult.CONSUME;
     }
 
@@ -282,13 +316,10 @@ public class TransferLinkerItem extends Item {
     }
 
     ServerLevel serverLevel = level instanceof ServerLevel sl ? sl : null;
-    BlockPos sourcePos = selection.pos().pos();
-    if (
-      serverLevel == null ||
-      !serverLevel.isLoaded(sourcePos) ||
-      !(serverLevel.getBlockEntity(sourcePos) instanceof
-        AbstractTransferNodeBlockEntity sourceNode)
-    ) {
+    TransferNodeRef sourceRef = serverLevel != null
+      ? TransferNodeRef.resolve(serverLevel, selection.endpoint())
+      : null;
+    if (sourceRef == null) {
       stack.remove(ModDataComponents.TRANSFER_LINKER_SELECTION.get());
       sendActionFeedback(
         player,
@@ -303,8 +334,8 @@ public class TransferLinkerItem extends Item {
     }
 
     TransferLinkResult result = TransferLinkService.toggleNodeLink(
-      sourceNode,
-      clickedNode
+      sourceRef,
+      clickedRef
     );
     if (result.isSuccess()) {
       sendActionFeedback(
@@ -337,21 +368,22 @@ public class TransferLinkerItem extends Item {
     Level level,
     BlockPos pos,
     ItemStack stack,
-    AbstractTransferNodeBlockEntity node
+    TransferNodeRef ref
   ) {
     stack.set(
       ModDataComponents.TRANSFER_LINKER_SELECTION.get(),
       new TransferLinkerSelection(
         GlobalPos.of(level.dimension(), pos.immutable()),
-        node.getTransferType(),
-        node.getRole()
+        ref.transferType(),
+        ref.role(),
+        ref.face()
       )
     );
     player.displayClientMessage(
       Component.translatable(
         "message.coraconic.transfer_linker.selected",
-        Component.translatable(node.getTransferType().translationKey()),
-        Component.translatable(node.getRole().translationKey()),
+        Component.translatable(ref.transferType().translationKey()),
+        Component.translatable(ref.role().translationKey()),
         pos.getX(),
         pos.getY(),
         pos.getZ()

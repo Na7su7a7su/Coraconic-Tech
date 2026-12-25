@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/time_converter_bottom",
+    "east": "coraconic:block/time_converter_side",
+    "north": "coraconic:block/time_converter_front",
+    "particle": "coraconic:block/time_converter_front",
+    "south": "coraconic:block/time_converter_side",
+    "up": "coraconic:block/time_converter_top",
+    "west": "coraconic:block/time_converter_side"
+  }
+}

@@ -500,6 +500,17 @@ public class MultiLineProcessingMachineMenu
       ) {
         return ItemStack.EMPTY;
       }
+    } else if (this.upgradeMenuHelper.isQuickInstallCandidate(stack)) {
+      if (
+        !this.upgradeMenuHelper.tryQuickInstallFromPlayer(
+          player,
+          stack,
+          this.blockEntity,
+          this::broadcastChanges
+        )
+      ) {
+        return ItemStack.EMPTY;
+      }
     } else {
       boolean movedToDischarge =
         canDischarge(stack) &&

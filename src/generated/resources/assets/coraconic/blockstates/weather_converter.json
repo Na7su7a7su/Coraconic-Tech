@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "coraconic:block/weather_converter",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coraconic:block/weather_converter"
+    },
+    "facing=south": {
+      "model": "coraconic:block/weather_converter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/weather_converter",
+      "y": 270
+    }
+  }
+}

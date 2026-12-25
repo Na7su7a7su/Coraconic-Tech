@@ -9,8 +9,10 @@
 
 package aestastel.coraconic.common.blockentity.transfer;
 
+import aestastel.coraconic.common.transfer.TransferLinkEndpoint;
 import aestastel.coraconic.common.transfer.TransferNetworkManager;
 import aestastel.coraconic.common.transfer.TransferNodeProfile;
+import aestastel.coraconic.common.transfer.TransferNodeRef;
 import aestastel.coraconic.common.transfer.TransferNodeRole;
 import aestastel.coraconic.common.transfer.TransferType;
 import java.util.Collection;
@@ -23,6 +25,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -45,9 +48,11 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class AbstractTransferNodeBlockEntity extends BlockEntity {
 
   private static final String LINKED_NODES_TAG = "linked_nodes";
+  private static final String LINKED_ENDPOINTS_TAG = "linked_endpoints";
 
   private final TransferNodeProfile profile;
-  private final Set<BlockPos> linkedNodes = new LinkedHashSet<>();
+  private final Set<TransferLinkEndpoint> linkedEndpoints =
+    new LinkedHashSet<>();
 
   protected AbstractTransferNodeBlockEntity(
     BlockEntityType<?> type,
@@ -71,28 +76,72 @@ public abstract class AbstractTransferNodeBlockEntity extends BlockEntity {
     return this.profile.role();
   }
 
+  public Collection<TransferLinkEndpoint> getLinkedEndpoints() {
+    return Collections.unmodifiableSet(this.linkedEndpoints);
+  }
+
   public Collection<BlockPos> getLinkedNodes() {
-    return Collections.unmodifiableSet(this.linkedNodes);
+    Set<BlockPos> positions = new LinkedHashSet<>();
+    for (TransferLinkEndpoint ep : this.linkedEndpoints) {
+      positions.add(ep.pos());
+    }
+    return Collections.unmodifiableSet(positions);
   }
 
   public int getLinkedNodeCount() {
-    return this.linkedNodes.size();
+    return this.linkedEndpoints.size();
+  }
+
+  public boolean isLinkedTo(TransferLinkEndpoint endpoint) {
+    if (this.linkedEndpoints.contains(endpoint)) {
+      return true;
+    }
+    if (endpoint.face() != null) {
+      return this.linkedEndpoints.contains(
+        TransferLinkEndpoint.of(endpoint.pos())
+      );
+    }
+    return false;
   }
 
   public boolean isLinkedTo(BlockPos pos) {
-    return this.linkedNodes.contains(pos);
+    for (TransferLinkEndpoint ep : this.linkedEndpoints) {
+      if (ep.pos().equals(pos)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public void addLinkEndpointInternal(TransferLinkEndpoint endpoint) {
+    if (this.linkedEndpoints.add(endpoint)) {
+      markSynced();
+    }
+  }
+
+  public void removeLinkEndpointInternal(TransferLinkEndpoint endpoint) {
+    boolean removed = this.linkedEndpoints.remove(endpoint);
+    if (!removed && endpoint.face() != null) {
+      removed = this.linkedEndpoints.remove(
+        TransferLinkEndpoint.of(endpoint.pos())
+      );
+    }
+    if (!removed && endpoint.face() == null) {
+      removed = this.linkedEndpoints.removeIf(ep ->
+        ep.pos().equals(endpoint.pos())
+      );
+    }
+    if (removed) {
+      markSynced();
+    }
   }
 
   public void addLinkInternal(BlockPos pos) {
-    if (this.linkedNodes.add(pos.immutable())) {
-      markSynced();
-    }
+    addLinkEndpointInternal(TransferLinkEndpoint.of(pos));
   }
 
   public void removeLinkInternal(BlockPos pos) {
-    if (this.linkedNodes.remove(pos)) {
-      markSynced();
-    }
+    removeLinkEndpointInternal(TransferLinkEndpoint.of(pos));
   }
 
   /**
@@ -102,20 +151,17 @@ public abstract class AbstractTransferNodeBlockEntity extends BlockEntity {
    * a matching transfer node. Never forces chunk loads.
    */
   public void pruneStaleLoadedLinks() {
-    if (this.level == null || this.linkedNodes.isEmpty()) {
+    if (this.level == null || this.linkedEndpoints.isEmpty()) {
       return;
     }
     boolean changed = false;
-    for (BlockPos peerPos : List.copyOf(this.linkedNodes)) {
-      if (!this.level.isLoaded(peerPos)) {
+    for (TransferLinkEndpoint peerEp : List.copyOf(this.linkedEndpoints)) {
+      if (!this.level.isLoaded(peerEp.pos())) {
         continue;
       }
-      if (
-        !(this.level.getBlockEntity(peerPos) instanceof
-          AbstractTransferNodeBlockEntity peer) ||
-        peer.getTransferType() != getTransferType()
-      ) {
-        this.linkedNodes.remove(peerPos);
+      TransferNodeRef peer = TransferNodeRef.resolve(this.level, peerEp);
+      if (peer == null || peer.transferType() != getTransferType()) {
+        this.linkedEndpoints.remove(peerEp);
         changed = true;
       }
     }
@@ -131,20 +177,26 @@ public abstract class AbstractTransferNodeBlockEntity extends BlockEntity {
    * this node is removed.
    */
   public void unlinkAllNodes() {
-    if (this.level == null || this.linkedNodes.isEmpty()) {
-      this.linkedNodes.clear();
+    if (this.level == null || this.linkedEndpoints.isEmpty()) {
+      this.linkedEndpoints.clear();
       return;
     }
-    for (BlockPos peerPos : List.copyOf(this.linkedNodes)) {
-      if (
-        this.level.isLoaded(peerPos) &&
-        this.level.getBlockEntity(peerPos) instanceof
-          AbstractTransferNodeBlockEntity peer
+    TransferLinkEndpoint selfEp = TransferLinkEndpoint.of(this.worldPosition);
+    for (TransferLinkEndpoint peerEp : List.copyOf(this.linkedEndpoints)) {
+      if (!this.level.isLoaded(peerEp.pos())) {
+        continue;
+      }
+      TransferNodeRef peer = TransferNodeRef.resolve(this.level, peerEp);
+      if (peer != null) {
+        peer.removeLinkEndpointInternal(selfEp);
+      } else if (
+        this.level.getBlockEntity(peerEp.pos()) instanceof
+          AbstractTransferNodeBlockEntity rawPeer
       ) {
-        peer.removeLinkInternal(this.worldPosition);
+        rawPeer.removeLinkEndpointInternal(selfEp);
       }
     }
-    this.linkedNodes.clear();
+    this.linkedEndpoints.clear();
   }
 
   @Override
@@ -204,6 +256,7 @@ public abstract class AbstractTransferNodeBlockEntity extends BlockEntity {
     saveAdditional(tag, this.level.registryAccess());
     // 无线节点连接与外部目标面绑定属于世界坐标拓扑，不随掉落物品迁移
     tag.remove(LINKED_NODES_TAG);
+    tag.remove(LINKED_ENDPOINTS_TAG);
     tag.remove("target_faces");
     if (!tag.isEmpty()) {
       BlockEntity.addEntityType(tag, this.getType());
@@ -217,13 +270,12 @@ public abstract class AbstractTransferNodeBlockEntity extends BlockEntity {
     HolderLookup.Provider registries
   ) {
     super.saveAdditional(tag, registries);
-    if (!this.linkedNodes.isEmpty()) {
-      long[] encoded = new long[this.linkedNodes.size()];
-      int i = 0;
-      for (BlockPos pos : this.linkedNodes) {
-        encoded[i++] = pos.asLong();
+    if (!this.linkedEndpoints.isEmpty()) {
+      ListTag list = new ListTag();
+      for (TransferLinkEndpoint ep : this.linkedEndpoints) {
+        list.add(ep.saveToTag());
       }
-      tag.putLongArray(LINKED_NODES_TAG, encoded);
+      tag.put(LINKED_ENDPOINTS_TAG, list);
     }
   }
 
@@ -233,10 +285,19 @@ public abstract class AbstractTransferNodeBlockEntity extends BlockEntity {
     HolderLookup.Provider registries
   ) {
     super.loadAdditional(tag, registries);
-    this.linkedNodes.clear();
-    if (tag.contains(LINKED_NODES_TAG, Tag.TAG_LONG_ARRAY)) {
+    this.linkedEndpoints.clear();
+    if (tag.contains(LINKED_ENDPOINTS_TAG, Tag.TAG_LIST)) {
+      ListTag list = tag.getList(LINKED_ENDPOINTS_TAG, Tag.TAG_COMPOUND);
+      for (int i = 0; i < list.size(); i++) {
+        this.linkedEndpoints.add(
+          TransferLinkEndpoint.loadFromTag(list.getCompound(i))
+        );
+      }
+    } else if (tag.contains(LINKED_NODES_TAG, Tag.TAG_LONG_ARRAY)) {
       for (long encoded : tag.getLongArray(LINKED_NODES_TAG)) {
-        this.linkedNodes.add(BlockPos.of(encoded));
+        this.linkedEndpoints.add(
+          TransferLinkEndpoint.of(BlockPos.of(encoded))
+        );
       }
     }
   }

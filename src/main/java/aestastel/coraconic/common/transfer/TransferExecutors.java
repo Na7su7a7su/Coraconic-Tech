@@ -197,7 +197,7 @@ public final class TransferExecutors {
     }
   }
 
-  public static void pullItemsFromAttached(
+  public static int pullItemsFromAttached(
     Level level,
     BlockPos targetPos,
     Direction targetFace,
@@ -205,7 +205,7 @@ public final class TransferExecutors {
     int maxCount
   ) {
     if (!level.isLoaded(targetPos) || maxCount <= 0) {
-      return;
+      return 0;
     }
     IItemHandler source = level.getCapability(
       Capabilities.ItemHandler.BLOCK,
@@ -213,12 +213,12 @@ public final class TransferExecutors {
       targetFace
     );
     if (source == null || source.getSlots() <= 0) {
-      return;
+      return 0;
     }
-    moveItemsBetweenHandlers(source, buffer, maxCount);
+    return moveItemsBetweenHandlers(source, buffer, maxCount);
   }
 
-  public static void pushItemsToAttached(
+  public static int pushItemsToAttached(
     Level level,
     BlockPos targetPos,
     Direction targetFace,
@@ -226,7 +226,7 @@ public final class TransferExecutors {
     int maxCount
   ) {
     if (!level.isLoaded(targetPos) || maxCount <= 0) {
-      return;
+      return 0;
     }
     IItemHandler target = level.getCapability(
       Capabilities.ItemHandler.BLOCK,
@@ -234,9 +234,9 @@ public final class TransferExecutors {
       targetFace
     );
     if (target == null || target.getSlots() <= 0) {
-      return;
+      return 0;
     }
-    moveItemsBetweenHandlers(buffer, target, maxCount);
+    return moveItemsBetweenHandlers(buffer, target, maxCount);
   }
 
   // ==================== 无线网络轮询分发 ====================
@@ -274,13 +274,13 @@ public final class TransferExecutors {
       if (
         endpoint.kind() == TransferRouteEndpoint.EndpointKind.TERMINAL_OUTPUT
       ) {
-        if (
-          targetLevel.getBlockEntity(endpoint.targetPos()) instanceof
-            TransferTerminalBlockEntity targetTerminal &&
-          targetTerminal.getTransferType() == TransferType.ENERGY &&
-          targetTerminal.getMode() == TransferTerminalMode.OUTPUT
-        ) {
-          transferred = targetTerminal.receiveNetworkEnergy(
+        TransferTerminalPart targetPart = resolveOutputTerminalPart(
+          targetLevel,
+          endpoint,
+          TransferType.ENERGY
+        );
+        if (targetPart != null) {
+          transferred = targetPart.receiveNetworkEnergy(
             sourceBuffer,
             pathBudget
           );
@@ -399,6 +399,8 @@ public final class TransferExecutors {
     return nextCursor;
   }
 
+  public record ItemDistributionResult(int nextCursor, int totalMoved) {}
+
   public static int distributeItems(
     ServerLevel sourceLevel,
     ItemStackHandler sourceBuffer,
@@ -406,19 +408,48 @@ public final class TransferExecutors {
     List<TransferRouteEndpoint> endpoints,
     int startCursor
   ) {
+    return distributeItemsWithBudgets(
+      sourceLevel,
+      sourceBuffer,
+      totalMaxCount,
+      endpoints,
+      null,
+      startCursor
+    ).nextCursor();
+  }
+
+  /**
+   * 按每 tick 平滑令牌桶预算向已解析的终点轮询分发物品。
+   *
+   * <p>若提供 {@code endpointCreditTwentieths}（单位 1/20 物品），则按每个终点对应路径的瓶颈速率
+   * 精确限速并仅扣减实际搬运的物品数量，避免 5 tick 周期休眠掉速。
+   */
+  public static ItemDistributionResult distributeItemsWithBudgets(
+    ServerLevel sourceLevel,
+    ItemStackHandler sourceBuffer,
+    long totalMaxCount,
+    List<TransferRouteEndpoint> endpoints,
+    @Nullable int[] endpointCreditTwentieths,
+    int startCursor
+  ) {
     int count = endpoints.size();
     if (count == 0 || totalMaxCount <= 0L) {
-      return startCursor;
+      return new ItemDistributionResult(startCursor, 0);
     }
     MinecraftServer server = sourceLevel.getServer();
     long remainingBudget = totalMaxCount;
-    int nextCursor = startCursor % count;
+    int nextCursor = Math.floorMod(startCursor, count);
+    int totalMoved = 0;
 
     for (int step = 0; step < count && remainingBudget > 0L; step++) {
-      int idx = (startCursor + step) % count;
+      int idx = Math.floorMod(startCursor + step, count);
       TransferRouteEndpoint endpoint = endpoints.get(idx);
+      long endpointLimit =
+        endpointCreditTwentieths != null && idx < endpointCreditTwentieths.length
+          ? Math.max(0, endpointCreditTwentieths[idx] / 20)
+          : endpoint.bottleneckRate();
       int pathBudget = (int) Math.min(
-        Math.min(remainingBudget, endpoint.bottleneckRate()),
+        Math.min(remainingBudget, endpointLimit),
         Integer.MAX_VALUE
       );
       if (pathBudget <= 0) {
@@ -448,10 +479,45 @@ public final class TransferExecutors {
       );
       if (moved > 0) {
         remainingBudget -= moved;
+        totalMoved += moved;
+        if (
+          endpointCreditTwentieths != null &&
+          idx < endpointCreditTwentieths.length
+        ) {
+          endpointCreditTwentieths[idx] = Math.max(
+            0,
+            endpointCreditTwentieths[idx] - moved * 20
+          );
+        }
         nextCursor = (idx + 1) % count;
       }
     }
-    return nextCursor;
+    return new ItemDistributionResult(nextCursor, totalMoved);
+  }
+
+  @Nullable
+  private static TransferTerminalPart resolveOutputTerminalPart(
+    ServerLevel level,
+    TransferRouteEndpoint endpoint,
+    TransferType expectedType
+  ) {
+    if (
+      !(level.getBlockEntity(endpoint.targetPos()) instanceof
+        TransferTerminalBlockEntity targetTerminal)
+    ) {
+      return null;
+    }
+    TransferTerminalPart part = endpoint.targetFace() != null
+      ? targetTerminal.getTerminal(endpoint.targetFace())
+      : targetTerminal.getPrimaryTerminal();
+    if (
+      part != null &&
+      part.getTransferType() == expectedType &&
+      part.getMode() == TransferTerminalMode.OUTPUT
+    ) {
+      return part;
+    }
+    return null;
   }
 
   @Nullable
@@ -460,15 +526,12 @@ public final class TransferExecutors {
     TransferRouteEndpoint endpoint
   ) {
     if (endpoint.kind() == TransferRouteEndpoint.EndpointKind.TERMINAL_OUTPUT) {
-      if (
-        level.getBlockEntity(endpoint.targetPos()) instanceof
-          TransferTerminalBlockEntity targetTerminal &&
-        targetTerminal.getTransferType() == TransferType.FLUID &&
-        targetTerminal.getMode() == TransferTerminalMode.OUTPUT
-      ) {
-        return targetTerminal.getNetworkFluidReceiver();
-      }
-      return null;
+      TransferTerminalPart part = resolveOutputTerminalPart(
+        level,
+        endpoint,
+        TransferType.FLUID
+      );
+      return part != null ? part.getNetworkFluidReceiver() : null;
     }
     if (endpoint.targetFace() == null) {
       return null;
@@ -486,15 +549,12 @@ public final class TransferExecutors {
     TransferRouteEndpoint endpoint
   ) {
     if (endpoint.kind() == TransferRouteEndpoint.EndpointKind.TERMINAL_OUTPUT) {
-      if (
-        level.getBlockEntity(endpoint.targetPos()) instanceof
-          TransferTerminalBlockEntity targetTerminal &&
-        targetTerminal.getTransferType() == TransferType.ITEM &&
-        targetTerminal.getMode() == TransferTerminalMode.OUTPUT
-      ) {
-        return targetTerminal.getNetworkItemReceiver();
-      }
-      return null;
+      TransferTerminalPart part = resolveOutputTerminalPart(
+        level,
+        endpoint,
+        TransferType.ITEM
+      );
+      return part != null ? part.getNetworkItemReceiver() : null;
     }
     if (endpoint.targetFace() == null) {
       return null;
@@ -506,7 +566,7 @@ public final class TransferExecutors {
     );
   }
 
-  private static int moveItemsBetweenHandlers(
+  public static int moveItemsBetweenHandlers(
     IItemHandler source,
     IItemHandler target,
     int maxItems
@@ -514,43 +574,47 @@ public final class TransferExecutors {
     int remaining = maxItems;
     int movedTotal = 0;
     for (int slot = 0; slot < source.getSlots() && remaining > 0; slot++) {
-      ItemStack inSlot = source.getStackInSlot(slot);
-      if (inSlot.isEmpty()) {
-        continue;
-      }
-      int attempt = Math.min(remaining, inSlot.getCount());
-      ItemStack simulatedExtract = source.extractItem(slot, attempt, true);
-      if (simulatedExtract.isEmpty()) {
-        continue;
-      }
-      ItemStack remainderAfterSim = ItemHandlerHelper.insertItem(
-        target,
-        simulatedExtract,
-        true
-      );
-      int fitCount =
-        simulatedExtract.getCount() - remainderAfterSim.getCount();
-      if (fitCount <= 0) {
-        continue;
-      }
-      ItemStack extracted = source.extractItem(slot, fitCount, false);
-      if (extracted.isEmpty()) {
-        continue;
-      }
-      ItemStack leftover = ItemHandlerHelper.insertItem(
-        target,
-        extracted,
-        false
-      );
-      int moved = extracted.getCount() - leftover.getCount();
-      if (!leftover.isEmpty()) {
-        ItemStack unreturned = source.insertItem(slot, leftover, false);
-        // Should never happen because we simulated; fallback-safe guard
-        if (!unreturned.isEmpty()) {
-          ItemHandlerHelper.insertItem(source, unreturned, false);
+      // 同一槽位允许在预算内连续提取，避免抽屉/大容量单格或 16/1 堆叠物品被单次 extractItem 上限截断
+      while (remaining > 0) {
+        ItemStack inSlot = source.getStackInSlot(slot);
+        if (inSlot.isEmpty()) {
+          break;
         }
-      }
-      if (moved > 0) {
+        int attempt = Math.min(remaining, inSlot.getCount());
+        ItemStack simulatedExtract = source.extractItem(slot, attempt, true);
+        if (simulatedExtract.isEmpty()) {
+          break;
+        }
+        ItemStack remainderAfterSim = ItemHandlerHelper.insertItemStacked(
+          target,
+          simulatedExtract,
+          true
+        );
+        int fitCount =
+          simulatedExtract.getCount() - remainderAfterSim.getCount();
+        if (fitCount <= 0) {
+          break;
+        }
+        ItemStack extracted = source.extractItem(slot, fitCount, false);
+        if (extracted.isEmpty()) {
+          break;
+        }
+        ItemStack leftover = ItemHandlerHelper.insertItemStacked(
+          target,
+          extracted,
+          false
+        );
+        int moved = extracted.getCount() - leftover.getCount();
+        if (!leftover.isEmpty()) {
+          ItemStack unreturned = source.insertItem(slot, leftover, false);
+          // Should never happen because we simulated; fallback-safe guard
+          if (!unreturned.isEmpty()) {
+            ItemHandlerHelper.insertItemStacked(source, unreturned, false);
+          }
+        }
+        if (moved <= 0) {
+          break;
+        }
         remaining -= moved;
         movedTotal += moved;
       }

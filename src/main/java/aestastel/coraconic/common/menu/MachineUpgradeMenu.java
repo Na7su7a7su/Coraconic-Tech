@@ -27,6 +27,9 @@ public interface MachineUpgradeMenu {
   int SUPPORTED_MASK_INDEX = MachineUpgradeType.COUNT;
   /** 菜单按钮 ID 偏移：避开能量面（0..11）与物品面（12..23）。 */
   int EXTRACT_BUTTON_OFFSET = 24;
+  /** 同步插件悬浮窗口打开/关闭状态的菜单按钮 ID（避开 0..48 已有按钮区间）。 */
+  int POPUP_OPEN_BUTTON_ID = 50;
+  int POPUP_CLOSE_BUTTON_ID = 51;
 
   /** {@return 当前客户端同步到的指定升级项已安装数量} */
   int getUpgradeCount(MachineUpgradeType type);

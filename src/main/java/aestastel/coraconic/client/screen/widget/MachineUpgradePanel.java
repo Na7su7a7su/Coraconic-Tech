@@ -131,7 +131,20 @@ public final class MachineUpgradePanel {
       this.open = false;
       this.supportSubOpen = false;
       this.dragging = false;
-      this.menu.setUpgradePopupVisible(false);
+      syncPopupVisibility(false);
+    }
+  }
+
+  private void syncPopupVisibility(boolean visible) {
+    this.menu.setUpgradePopupVisible(visible);
+    Minecraft minecraft = Minecraft.getInstance();
+    if (minecraft.gameMode != null) {
+      minecraft.gameMode.handleInventoryButtonClick(
+        this.containerId,
+        visible
+          ? MachineUpgradeMenu.POPUP_OPEN_BUTTON_ID
+          : MachineUpgradeMenu.POPUP_CLOSE_BUTTON_ID
+      );
     }
   }
 
@@ -760,6 +773,12 @@ public final class MachineUpgradePanel {
           ? "gui.coraconic.upgrade.supported_dewatering_hint"
           : "gui.coraconic.upgrade.dewatering_active_hint"
       ).withStyle(ChatFormatting.GRAY);
+    } else if (type == MachineUpgradeType.FILTER) {
+      detailLine = Component.translatable(
+        showMaxPreview
+          ? "gui.coraconic.upgrade.supported_filter_hint"
+          : "gui.coraconic.upgrade.filter_active_hint"
+      ).withStyle(ChatFormatting.GRAY);
     } else if (type == MachineUpgradeType.BATCH) {
       detailLine = Component.translatable(
         showMaxPreview
@@ -808,7 +827,7 @@ public final class MachineUpgradePanel {
       } else {
         syncPopupPosition(leftPos, topPos, screenW, screenH);
       }
-      this.menu.setUpgradePopupVisible(this.open);
+      syncPopupVisibility(this.open);
       playClickSound();
     } else if (button == 1) {
       GuiSubWindowLayout.resetOffset(

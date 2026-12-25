@@ -14,6 +14,7 @@ import aestastel.coraconic.client.renderer.FluidStorageUnitRenderer;
 import aestastel.coraconic.client.renderer.mining.ActiveMinerItemRenderer;
 import aestastel.coraconic.client.renderer.mining.ChunkDestroyerItemRenderer;
 import aestastel.coraconic.client.renderer.mining.VoidExtractorBeamRenderer;
+import aestastel.coraconic.client.renderer.transfer.TransferTerminalBakedModel;
 import aestastel.coraconic.client.screen.generator.GeomagneticGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.HeatGeneratorScreen;
 import aestastel.coraconic.client.screen.generator.SolarGeneratorScreen;
@@ -26,21 +27,26 @@ import aestastel.coraconic.client.screen.machine.CircuitEtchingMachineScreen;
 import aestastel.coraconic.client.screen.machine.CrushingMachineScreen;
 import aestastel.coraconic.client.screen.machine.ElementTransmutationMachineScreen;
 import aestastel.coraconic.client.screen.machine.FluidCrystallizingMachineScreen;
+import aestastel.coraconic.client.screen.machine.FluidExtractionPumpScreen;
 import aestastel.coraconic.client.screen.machine.InstrumentAssemblingMachineScreen;
 import aestastel.coraconic.client.screen.machine.MultiLineProcessingMachineScreen;
 import aestastel.coraconic.client.screen.machine.ResonanceCrystallizingMachineScreen;
 import aestastel.coraconic.client.screen.machine.SmeltingMetallurgyMachineScreen;
 import aestastel.coraconic.client.screen.machine.SystemInstallerScreen;
+import aestastel.coraconic.client.screen.machine.TimeConverterScreen;
+import aestastel.coraconic.client.screen.machine.WeatherConverterScreen;
 import aestastel.coraconic.client.screen.storage.EnergyStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.FluidStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.ItemStorageUnitScreen;
 import aestastel.coraconic.client.screen.transfer.TransferForwarderScreen;
 import aestastel.coraconic.client.screen.transfer.TransferTerminalScreen;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.fluid.ModFluids;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.menu.ModMenuType;
+import aestastel.coraconic.common.transfer.TransferNodeRole;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Map;
@@ -248,6 +254,32 @@ public class CoraconicTechClient {
         wrapCustomRendererModel(chunkDestroyerOriginal)
       );
     }
+
+    // 多面普通端子：缓存 12 种端子 × 6 朝向原始烘焙模型并包装为动态合批模型
+    TransferTerminalBakedModel.clearPartModels();
+    for (net.minecraft.world.level.block.Block terminalBlock : ModBlocks.getTransferNodeBlocksByRole(
+      TransferNodeRole.TERMINAL
+    )) {
+      for (net.minecraft.world.level.block.state.BlockState state : terminalBlock
+        .getStateDefinition()
+        .getPossibleStates()) {
+        ModelResourceLocation mrl =
+          net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(
+            state
+          );
+        BakedModel original = models.get(mrl);
+        if (original != null) {
+          if (state.hasProperty(TransferTerminalBlock.FACING)) {
+            TransferTerminalBakedModel.registerPartModel(
+              terminalBlock,
+              state.getValue(TransferTerminalBlock.FACING),
+              original
+            );
+          }
+          models.put(mrl, new TransferTerminalBakedModel(original));
+        }
+      }
+    }
   }
 
   private static BakedModel wrapCustomRendererModel(BakedModel original) {
@@ -366,6 +398,18 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.SYSTEM_INSTALLER.get(),
       SystemInstallerScreen::new
+    );
+    event.register(
+      ModMenuType.FLUID_EXTRACTION_PUMP.get(),
+      FluidExtractionPumpScreen::new
+    );
+    event.register(
+      ModMenuType.TIME_CONVERTER.get(),
+      TimeConverterScreen::new
+    );
+    event.register(
+      ModMenuType.WEATHER_CONVERTER.get(),
+      WeatherConverterScreen::new
     );
   }
 }

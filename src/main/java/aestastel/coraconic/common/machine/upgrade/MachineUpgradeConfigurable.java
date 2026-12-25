@@ -23,9 +23,9 @@ public interface MachineUpgradeConfigurable {
   /** {@return 插件状态持有器} */
   MachineUpgradeHolder getUpgradeHolder();
 
-  /** {@return 当前机器允许安装的全部升级插件类型（默认仅 4 类通用插件）} */
+  /** {@return 当前机器允许安装的全部升级插件类型（以 {@link #getUpgradeHolder()} 为唯一真源）} */
   default Set<MachineUpgradeType> getSupportedUpgrades() {
-    return EnumSet.copyOf(MachineUpgradeType.STANDARD_MACHINE_UPGRADES);
+    return getUpgradeHolder().getSupportedTypes();
   }
 
   /** {@return 指定升级项是否受该机器支持} */

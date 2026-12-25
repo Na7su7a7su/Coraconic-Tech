@@ -55,11 +55,10 @@ public class ChunkDestroyerScreen
   private static final int GUI_WIDTH = 256;
   private static final int GUI_HEIGHT = 270;
 
-  private static final int ENERGY_BAR_X = 8;
-  private static final int ENERGY_BAR_Y = 22;
+  private static final int ENERGY_BAR_X = 9;
+  private static final int ENERGY_BAR_Y = 24;
   private static final int ENERGY_BAR_W = 14;
   private static final int ENERGY_BAR_H = 54;
-  private static final int ENERGY_FILL_COLOR = 0x9A4FD784;
 
   private static final int WORK_X = 28;
   private static final int WORK_W = 220;
@@ -331,36 +330,41 @@ public class ChunkDestroyerScreen
     );
 
     renderEnergyBar(graphics);
-    drawSlotWell(
+    VanillaGuiWidgets.drawStyledSlot(
       graphics,
       this.leftPos + ChunkDestroyerMenu.DISCHARGE_SLOT_X - 1,
-      this.topPos + ChunkDestroyerMenu.DISCHARGE_SLOT_Y - 1
+      this.topPos + ChunkDestroyerMenu.DISCHARGE_SLOT_Y - 1,
+      VanillaGuiWidgets.SlotStyle.ENERGY_INPUT
     );
 
     for (int row = 0; row < 3; row++) {
       for (int col = 0; col < 9; col++) {
-        drawSlotWell(
+        VanillaGuiWidgets.drawStyledSlot(
           graphics,
           this.leftPos + ChunkDestroyerMenu.OUTPUT_SLOT_X - 1 + col * 18,
-          this.topPos + ChunkDestroyerMenu.OUTPUT_SLOT_Y - 1 + row * 18
+          this.topPos + ChunkDestroyerMenu.OUTPUT_SLOT_Y - 1 + row * 18,
+          VanillaGuiWidgets.SlotStyle.ITEM_OUTPUT
         );
-        drawSlotWell(
+        VanillaGuiWidgets.drawStyledSlot(
           graphics,
           this.leftPos + ChunkDestroyerMenu.PLAYER_INV_X - 1 + col * 18,
-          this.topPos + ChunkDestroyerMenu.PLAYER_INV_Y - 1 + row * 18
+          this.topPos + ChunkDestroyerMenu.PLAYER_INV_Y - 1 + row * 18,
+          VanillaGuiWidgets.SlotStyle.PLAIN
         );
       }
-      drawSlotWell(
+      VanillaGuiWidgets.drawStyledSlot(
         graphics,
         this.leftPos + ChunkDestroyerMenu.REPLACE_SLOT_X - 1,
-        this.topPos + ChunkDestroyerMenu.REPLACE_SLOT_Y - 1 + row * 18
+        this.topPos + ChunkDestroyerMenu.REPLACE_SLOT_Y - 1 + row * 18,
+        VanillaGuiWidgets.SlotStyle.ITEM_INPUT
       );
     }
     for (int col = 0; col < 9; col++) {
-      drawSlotWell(
+      VanillaGuiWidgets.drawStyledSlot(
         graphics,
         this.leftPos + ChunkDestroyerMenu.PLAYER_INV_X - 1 + col * 18,
-        this.topPos + ChunkDestroyerMenu.HOTBAR_Y - 1
+        this.topPos + ChunkDestroyerMenu.HOTBAR_Y - 1,
+        VanillaGuiWidgets.SlotStyle.PLAIN
       );
     }
 
@@ -368,16 +372,6 @@ public class ChunkDestroyerScreen
   }
 
   private void renderEnergyBar(GuiGraphics graphics) {
-    int bx = this.leftPos + ENERGY_BAR_X;
-    int by = this.topPos + ENERGY_BAR_Y;
-    drawSunkenWell(
-      graphics,
-      bx - 1,
-      by - 1,
-      ENERGY_BAR_W + 2,
-      ENERGY_BAR_H + 2,
-      0xFF2B2B2B
-    );
     long capacity = this.menu.getCapacity();
     double ratio = capacity <= 0L
       ? 0.0D
@@ -386,16 +380,15 @@ public class ChunkDestroyerScreen
           0.0D,
           1.0D
         );
-    int filled = (int) Math.round(ENERGY_BAR_H * ratio);
-    if (filled > 0) {
-      graphics.fill(
-        bx,
-        by + ENERGY_BAR_H - filled,
-        bx + ENERGY_BAR_W,
-        by + ENERGY_BAR_H,
-        ENERGY_FILL_COLOR
-      );
-    }
+    VanillaGuiWidgets.drawVerticalEnergyBar(
+      graphics,
+      this.leftPos + ENERGY_BAR_X - 2,
+      this.topPos + ENERGY_BAR_Y - 2,
+      ENERGY_BAR_W + 4,
+      ENERGY_BAR_H + 4,
+      ratio,
+      true
+    );
   }
 
   private void renderControls(

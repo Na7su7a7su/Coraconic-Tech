@@ -36,6 +36,7 @@ import aestastel.coraconic.common.item.EnergyStorageUnitItem;
 import aestastel.coraconic.common.item.FluidStorageUnitItem;
 import aestastel.coraconic.common.item.ItemStorageUnitItem;
 import aestastel.coraconic.common.item.ModItems;
+import aestastel.coraconic.common.item.TransferTerminalBlockItem;
 import aestastel.coraconic.common.machine.MachineProfiles;
 import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.MultiLineMachineKind;
@@ -933,10 +934,21 @@ public class ModBlocks {
           new EnumMap<>(MachineTier.class);
         for (MachineTier tier : MachineTier.values()) {
           TransferNodeProfile profile = TransferProfiles.get(type, role, tier);
-          DeferredBlock<AbstractTransferNodeBlock> block = registerBlocks(
-            profile.registryPath(),
-            () -> createTransferNodeBlock(profile)
-          );
+          DeferredBlock<AbstractTransferNodeBlock> block =
+            role == TransferNodeRole.TERMINAL
+              ? registerBlocks(
+                  profile.registryPath(),
+                  () -> createTransferNodeBlock(profile),
+                  (blk, props) ->
+                    new TransferTerminalBlockItem(
+                      (TransferTerminalBlock) blk,
+                      props
+                    )
+                )
+              : registerBlocks(
+                  profile.registryPath(),
+                  () -> createTransferNodeBlock(profile)
+                );
           tierMap.put(tier, block);
           ALL_TRANSFER_NODES.add(block);
         }
@@ -1028,6 +1040,37 @@ public class ModBlocks {
           .noLootTable()
       )
   );
+
+  // 流体提取泵（12×12×16 立柱式抽液机：抽取正下方 16×16×16 连通流体，水不消耗源方块）
+  public static final DeferredBlock<Block> FLUID_EXTRACTION_PUMP =
+    registerBlocks("fluid_extraction_pump", () ->
+      new FluidExtractionPumpBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL)
+          .noOcclusion()
+      )
+    );
+
+  // 时间转换器（消耗 FE 向前推进世界时间至任意 0~24000 时刻或跳过一天，支持 6 面能量输入与红石脉冲控制）
+  public static final DeferredBlock<Block> TIME_CONVERTER =
+    registerBlocks("time_converter", () ->
+      new TimeConverterBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL)
+      )
+    );
+
+  // 气象转换器（消耗 FE 切换世界天气为晴天/降雨/雷暴，支持储能/能耗升级、6 面能量输入与红石脉冲控制）
+  public static final DeferredBlock<Block> WEATHER_CONVERTER =
+    registerBlocks("weather_converter", () ->
+      new WeatherConverterBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL)
+      )
+    );
 
   // 范围边界方块（由边界升级自动生成：栅栏模型、不含水、玩家秒破、无掉落、黑曜石级防爆）
   public static final DeferredBlock<Block> RANGE_BOUNDARY = BLOCK.register(

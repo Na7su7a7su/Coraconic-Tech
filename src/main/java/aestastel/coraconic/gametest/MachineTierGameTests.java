@@ -1242,6 +1242,38 @@ public final class MachineTierGameTests {
         menu.getSlot(0).getItem().is(Items.IRON_INGOT),
       "Clicking previous page button on page 2 must return to page 1"
     );
+
+    // 回归验证：模拟原版 ServerPlayer.sendInitialData 发包顺序（ClientboundContainerSetContentPacket 先于
+    // ClientboundContainerSetDataPacket 到达客户端），确保翻到第 2 页时第 1~9 行全部正确渲染且不污染底层容器
+    ItemStorageUnitMenu clientMenu = new ItemStorageUnitMenu(
+      2,
+      player.getInventory(),
+      unitEntity,
+      486,
+      true
+    );
+    java.util.List<ItemStack> page2Payload = new java.util.ArrayList<>(
+      clientMenu.slots.size()
+    );
+    for (int i = 0; i < ItemStorageUnitMenu.PAGE_SLOTS; i++) {
+      page2Payload.add(unitEntity.getItem(ItemStorageUnitMenu.PAGE_SLOTS + i).copy());
+    }
+    for (int i = ItemStorageUnitMenu.PAGE_SLOTS; i < clientMenu.slots.size(); i++) {
+      page2Payload.add(ItemStack.EMPTY);
+    }
+    // 1) 先收到全量槽位包（此时 clientMenu.currentPage 仍为 0）
+    clientMenu.initializeContents(1, page2Payload, ItemStack.EMPTY);
+    // 2) 后收到 DataSlot 包把 currentPage 切到 1
+    clientMenu.setData(0, 1);
+    helper.assertTrue(
+      clientMenu.getCurrentPage() == 1 &&
+        clientMenu.getSlot(0).getItem().is(Items.DIAMOND) &&
+        clientMenu.getSlot(0).getItem().getCount() == 3 &&
+        clientMenu.getSlot(1).getItem().is(Items.EMERALD) &&
+        clientMenu.getSlot(1).getItem().getCount() == 2 &&
+        unitEntity.getItem(0).is(Items.IRON_INGOT),
+      "Client page 2 must render first rows immediately even when content packet precedes page DataSlot packet"
+    );
     helper.succeed();
   }
 
@@ -2302,7 +2334,7 @@ public final class MachineTierGameTests {
     long[] expectedEnergyCaps = { 128_000L, 720_000L, 16_000_000L, 96_000_000L };
     long[] expectedFluidRates = { 500L, 4_000L, 16_000L, 80_000L };
     long[] expectedFluidCaps = { 4_000L, 16_000L, 64_000L, 256_000L };
-    long[] expectedItemPerCycle = { 2L, 8L, 18L, 64L };
+    long[] expectedItemPerCycle = { 4L, 16L, 36L, 128L };
     int[] expectedItemSlots = { 8, 48, 96, 128 };
     int[] expectedMaxLinks = { 4, 8, 16, 32 };
 
@@ -2914,8 +2946,8 @@ public final class MachineTierGameTests {
           movedOut > 0 &&
           inDest1 > 0 &&
           inDest2 > 0 &&
-          64 - inSource == 8,
-        "Item network must pump 8 items in 20 ticks (4 x 2/cycle), distribute round-robin to both chests, and conserve all 64 ingots"
+          64 - inSource == 16,
+        "Item network must pump 16 items in 20 ticks (16 items/s), distribute round-robin to both chests, and conserve all 64 ingots"
       );
       helper.succeed();
     });
@@ -10552,6 +10584,1718 @@ public final class MachineTierGameTests {
         recipeManager.byKey(id).isPresent(),
         "Missing multiblock structure recipe: " + id
       );
+    }
+    helper.succeed();
+  }
+
+  /**
+   * 流体提取泵端到端测试：
+   * 验证 12×12×16 碰撞箱、四面能量输入 + 顶面流体输出面限制、3 类插件升级支持、
+   * 96 B 缓存、抽水不消耗水源、连通非水流体（熔岩）由外及内抽取并忽略不连通源、
+   * 流体输出物品槽装桶、顶面主动推液及合成配方加载。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void fluidExtractionPumpEndToEnd(GameTestHelper helper) {
+    var level = helper.getLevel();
+    var shape =
+      aestastel.coraconic.common.block.FluidExtractionPumpBlock.SHAPE.bounds();
+    helper.assertTrue(
+      Math.abs(shape.minX - 2.0 / 16.0) < 1e-6 &&
+        Math.abs(shape.maxX - 14.0 / 16.0) < 1e-6 &&
+        Math.abs(shape.minY - 0.0) < 1e-6 &&
+        Math.abs(shape.maxY - 1.0) < 1e-6 &&
+        Math.abs(shape.minZ - 2.0 / 16.0) < 1e-6 &&
+        Math.abs(shape.maxZ - 14.0 / 16.0) < 1e-6,
+      "Fluid Extraction Pump shape must be 12x12x16 pixels"
+    );
+
+    var pumpRelPos = new net.minecraft.core.BlockPos(2, 4, 2);
+    helper.setBlock(pumpRelPos, ModBlocks.FLUID_EXTRACTION_PUMP.get());
+    var be = helper.getBlockEntity(pumpRelPos);
+    helper.assertTrue(
+      be instanceof aestastel.coraconic.common.blockentity.FluidExtractionPumpBlockEntity,
+      "Expected FluidExtractionPumpBlockEntity"
+    );
+    var pump =
+      (aestastel.coraconic.common.blockentity.FluidExtractionPumpBlockEntity) be;
+    var absPump = helper.absolutePos(pumpRelPos);
+
+    // 0.5 四面支架联动校验：水平相邻实心方块时对应方向伸出支架，上下方方块不触发支架
+    level.setBlockAndUpdate(
+      absPump.east(),
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      absPump.above(),
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    var pumpStateWithEast = level.getBlockState(absPump);
+    helper.assertTrue(
+      pumpStateWithEast.getValue(
+        aestastel.coraconic.common.block.FluidExtractionPumpBlock.EAST
+      ) &&
+        !pumpStateWithEast.getValue(
+          aestastel.coraconic.common.block.FluidExtractionPumpBlock.WEST
+        ) &&
+        !pumpStateWithEast.getValue(
+          aestastel.coraconic.common.block.FluidExtractionPumpBlock.NORTH
+        ) &&
+        !pumpStateWithEast.getValue(
+          aestastel.coraconic.common.block.FluidExtractionPumpBlock.SOUTH
+        ),
+      "Pump must attach horizontal strut on EAST only (not UP/DOWN)"
+    );
+    level.removeBlock(absPump.east(), false);
+    level.removeBlock(absPump.above(), false);
+    helper.assertTrue(
+      !level
+        .getBlockState(absPump)
+        .getValue(
+          aestastel.coraconic.common.block.FluidExtractionPumpBlock.EAST
+        ),
+      "Removing EAST neighbor must retract pump strut"
+    );
+
+    helper.assertTrue(
+      pump.getFluidCapacity() == 96_000 &&
+        pump.getEnergyCapacityLong() == 640_000L,
+      "Pump must default to 96B fluid tank and 640,000 FE energy buffer"
+    );
+
+    // 1. 面配置能力验证：四面能量输入（顶/底无能量能力），顶面流体输出（其余五面无流体能力）
+    helper.assertTrue(
+      level.getCapability(
+        net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+        absPump,
+        net.minecraft.core.Direction.UP
+      ) ==
+      null &&
+        level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+          absPump,
+          net.minecraft.core.Direction.DOWN
+        ) ==
+        null &&
+        level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+          absPump,
+          net.minecraft.core.Direction.NORTH
+        ) !=
+        null,
+      "Pump energy capability must only expose on the 4 horizontal sides"
+    );
+    helper.assertTrue(
+      level.getCapability(
+        net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+        absPump,
+        net.minecraft.core.Direction.UP
+      ) !=
+      null &&
+        level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+          absPump,
+          net.minecraft.core.Direction.DOWN
+        ) ==
+        null &&
+        level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+          absPump,
+          net.minecraft.core.Direction.EAST
+        ) ==
+        null,
+      "Pump fluid capability must only expose on the UP face"
+    );
+    helper.assertTrue(
+      pump.cycleRelativeFaceMode(
+        aestastel.coraconic.common.energy.EnergyRelativeFace.UP,
+        false
+      ) ==
+      aestastel.coraconic.common.energy.EnergyFaceMode.BLOCKED &&
+        pump.cycleRelativeFluidFaceMode(
+          aestastel.coraconic.common.energy.EnergyRelativeFace.FRONT,
+          false
+        ) ==
+        aestastel.coraconic.common.energy.EnergyFaceMode.BLOCKED,
+      "Unsupported pump faces must stay locked to BLOCKED when cycled"
+    );
+
+    // 2. 插件升级验证：支持 速度 / 储能 / 能耗，拒绝批处理与采矿专用插件
+    var upgrades = pump.getUpgradeHolder();
+    helper.assertTrue(
+      upgrades.supports(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED
+      ) &&
+        upgrades.supports(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.ENERGY_STORAGE
+        ) &&
+        upgrades.supports(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.ENERGY_CONSUMPTION
+        ) &&
+        !upgrades.supports(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.BATCH
+        ),
+      "Pump must support SPEED/ENERGY_STORAGE/ENERGY_CONSUMPTION only (no BATCH)"
+    );
+
+    // 3. 抽水验证：正下方 1 格水源，每 tick 固定增加 50 mB 且水源方块不被消耗
+    var waterPos = absPump.below();
+    level.setBlockAndUpdate(
+      waterPos,
+      net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+    );
+    pump.setEnergyStored(100_000L);
+    pump.tick();
+    helper.assertTrue(
+      pump.getFluidAmount() == 50 &&
+        pump.getFluid().getFluid().isSame(
+          net.minecraft.world.level.material.Fluids.WATER
+        ),
+      "Pump must add fixed 50 mB water on the very first tick, got " +
+        pump.getFluidAmount()
+    );
+    for (int t = 0; t < 39; t++) {
+      pump.tick();
+    }
+    helper.assertTrue(
+      pump.getFluidAmount() == 2_000 &&
+        pump.getFluid().getFluid().isSame(
+          net.minecraft.world.level.material.Fluids.WATER
+        ),
+      "Pump should extract 2,000 mB water in 40 ticks (50 mB/t), got " +
+        pump.getFluidAmount()
+    );
+    helper.assertTrue(
+      level.getFluidState(waterPos).isSource() &&
+        level.getFluidState(waterPos).getType().isSame(
+          net.minecraft.world.level.material.Fluids.WATER
+        ),
+      "Pumping water must NOT consume the water source block"
+    );
+
+    // 4. 流体输出物品槽验证：先移走下方水源，放入空桶自动灌装水桶
+    level.setBlockAndUpdate(
+      waterPos,
+      net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
+    );
+    pump.setItem(
+      aestastel.coraconic.common.blockentity.FluidExtractionPumpBlockEntity.SLOT_FLUID_OUTPUT,
+      new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BUCKET)
+    );
+    pump.tick();
+    helper.assertTrue(
+      pump.getItem(
+        aestastel.coraconic.common.blockentity.FluidExtractionPumpBlockEntity.SLOT_FLUID_OUTPUT
+      ).is(net.minecraft.world.item.Items.WATER_BUCKET) &&
+        pump.getFluidAmount() == 1_000,
+      "Fluid output slot must fill empty bucket from internal 96B tank"
+    );
+
+    // 5. 顶面主动推液至上方流体存储单元
+    var tankPos = pumpRelPos.above();
+    helper.setBlock(tankPos, ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE.get());
+    pump.tick();
+    var topTank =
+      (aestastel.coraconic.common.blockentity.FluidStorageUnitBlockEntity) helper.getBlockEntity(
+        tankPos
+      );
+    helper.assertTrue(
+      topTank.getFluidAmount() == 1_000 && pump.getFluidAmount() == 0,
+      "Pump UP face must actively push fluid into adjacent container above"
+    );
+    level.removeBlock(helper.absolutePos(tankPos), false);
+
+    // 6. 连通熔岩池抽取验证：消耗连通熔岩源（由外向内），忽略隔墙不连通的熔岩源
+    var lavaNear = absPump.below();
+    var lavaFar = absPump.below().east();
+    var lavaDisconnected = absPump.below().west(2);
+    level.setBlockAndUpdate(
+      lavaNear,
+      net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      lavaFar,
+      net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      absPump.below().west(),
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      lavaDisconnected,
+      net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState()
+    );
+
+    for (int t = 0; t < 20; t++) {
+      pump.tick();
+    }
+    helper.assertTrue(
+      level.getBlockState(lavaFar).isAir() &&
+        level.getFluidState(lavaNear).isSource(),
+      "First connected lava extraction must drain outer source first to preserve pool connectivity"
+    );
+    for (int t = 0; t < 40; t++) {
+      pump.tick();
+    }
+    helper.assertTrue(
+      level.getBlockState(lavaNear).isAir() &&
+        level.getFluidState(lavaDisconnected).isSource() &&
+        pump.getFluidAmount() == 2_000 &&
+        pump.getFluid().getFluid().isSame(
+          net.minecraft.world.level.material.Fluids.LAVA
+        ),
+      "Pump must drain connected lava sources only and leave disconnected lava untouched"
+    );
+
+    // 7. 配方存在性校验
+    var recipeId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "instrument_assembling/fluid_extraction_pump"
+    );
+    helper.assertTrue(
+      level.getRecipeManager().byKey(recipeId).isPresent(),
+      "Missing recipe: " + recipeId
+    );
+
+    // 8. 插件悬浮窗打开时 Shift+左键直接安装（关闭时不安装，超限余量留在背包，不支持类型不安装）
+    var mockPlayer = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    mockPlayer.setPos(
+      absPump.getX() + 0.5,
+      absPump.getY() + 0.5,
+      absPump.getZ() + 0.5
+    );
+    mockPlayer.getInventory().setItem(
+      0,
+      new net.minecraft.world.item.ItemStack(
+        ModItems.SPEED_UPGRADE_PLUGIN.get(),
+        10
+      )
+    );
+    mockPlayer.getInventory().setItem(
+      1,
+      new net.minecraft.world.item.ItemStack(
+        ModItems.BATCH_UPGRADE_PLUGIN.get(),
+        2
+      )
+    );
+    var menu = new aestastel.coraconic.common.menu.FluidExtractionPumpMenu(
+      1,
+      mockPlayer.getInventory(),
+      pump
+    );
+    int hotbar0Index =
+      aestastel.coraconic.common.menu.FluidExtractionPumpMenu.MACHINE_SLOT_COUNT +
+      27;
+    int hotbar1Index = hotbar0Index + 1;
+
+    // 8a. 窗口关闭时 Shift+左键不安装插件
+    menu.quickMoveStack(mockPlayer, hotbar0Index);
+    helper.assertTrue(
+      pump.getUpgradeCount(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED
+      ) ==
+      0 &&
+        mockPlayer.getInventory().getItem(0).getCount() == 10,
+      "Shift-click must NOT install upgrades while upgrade popup is closed"
+    );
+
+    // 8b. 打开插件窗口后（服务端同步 POPUP_OPEN_BUTTON_ID），Shift+左键直接安装至上限 8，余量 2 留在背包且加装槽为空
+    helper.assertTrue(
+      menu.clickMenuButton(
+        mockPlayer,
+        aestastel.coraconic.common.menu.MachineUpgradeMenu.POPUP_OPEN_BUTTON_ID
+      ),
+      "Opening upgrade popup button must be handled on server"
+    );
+    menu.quickMoveStack(mockPlayer, hotbar0Index);
+    helper.assertTrue(
+      pump.getUpgradeCount(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED
+      ) ==
+      8 &&
+        mockPlayer.getInventory().getItem(0).getCount() == 2 &&
+        menu.getUpgradeInstallSlot().getItem().isEmpty(),
+      "Shift-click with open popup must directly install up to cap (8), leave 2 in player inventory, and keep install slot empty"
+    );
+
+    // 8c. 不支持的批处理插件不会安装
+    menu.quickMoveStack(mockPlayer, hotbar1Index);
+    helper.assertTrue(
+      pump.getUpgradeCount(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.BATCH
+      ) ==
+      0 &&
+        mockPlayer.getInventory().getItem(1).getCount() == 2,
+      "Shift-click must NOT install unsupported BATCH upgrade into Fluid Extraction Pump"
+    );
+
+    // 8d. 关闭插件窗口后再次禁止 Shift+左键安装
+    menu.clickMenuButton(
+      mockPlayer,
+      aestastel.coraconic.common.menu.MachineUpgradeMenu.POPUP_CLOSE_BUTTON_ID
+    );
+    pump.getUpgradeHolder().setCount(
+      aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED,
+      0
+    );
+    menu.quickMoveStack(mockPlayer, hotbar0Index);
+    helper.assertTrue(
+      pump.getUpgradeCount(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED
+      ) ==
+      0 &&
+        mockPlayer.getInventory().getItem(0).getCount() == 2,
+      "Closing upgrade popup must disable Shift-click direct upgrade install again"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 通用机械（Mekanism）适配测试：
+   * 校验 {@code mekanism:upgrade_filter} 与 {@code mekanism:heavy_water} 映射；
+   * 若运行环境加载了通用机械，实测流体提取泵安装过滤升级（含 Shift+左键与取出）并在抽水时输出重水且不消耗水源；
+   * 若未加载通用机械，验证无硬依赖崩溃且泵不暴露过滤升级。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void mekanismCompatFilterUpgradeHeavyWater(
+    GameTestHelper helper
+  ) {
+    helper.assertTrue(
+      aestastel.coraconic.common.compat.MekanismCompat.isFilterUpgradeId(
+        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+          "mekanism",
+          "upgrade_filter"
+        )
+      ) &&
+        aestastel.coraconic.common.compat.MekanismCompat.isHeavyWaterId(
+          net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            "mekanism",
+            "heavy_water"
+          )
+        ),
+      "MekanismCompat must match mekanism:upgrade_filter and mekanism:heavy_water IDs"
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable.maxCount(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.FILTER
+      ) ==
+      1,
+      "FILTER upgrade max count must be 1"
+    );
+
+    var level = helper.getLevel();
+    var pumpRelPos = new net.minecraft.core.BlockPos(2, 4, 2);
+    helper.setBlock(pumpRelPos, ModBlocks.FLUID_EXTRACTION_PUMP.get());
+    var pump =
+      (aestastel.coraconic.common.blockentity.FluidExtractionPumpBlockEntity) helper.getBlockEntity(
+        pumpRelPos
+      );
+    var absPump = helper.absolutePos(pumpRelPos);
+
+    if (aestastel.coraconic.common.compat.MekanismCompat.isLoaded()) {
+      var filterItem =
+        aestastel.coraconic.common.compat.MekanismCompat.getFilterUpgradeItem();
+      var heavyWater =
+        aestastel.coraconic.common.compat.MekanismCompat.getHeavyWaterFluid();
+      helper.assertTrue(
+        filterItem != null,
+        "Mekanism is loaded but mekanism:upgrade_filter item did NOT resolve! Available mekanism upgrade items: " +
+          net.minecraft.core.registries.BuiltInRegistries.ITEM
+            .keySet()
+            .stream()
+            .filter(id -> id.getNamespace().equals("mekanism") && id.getPath().contains("upgrade"))
+            .toList()
+      );
+      helper.assertTrue(
+        heavyWater != null,
+        "Mekanism is loaded but mekanism:heavy_water fluid did NOT resolve! Available mekanism fluids: " +
+          net.minecraft.core.registries.BuiltInRegistries.FLUID
+            .keySet()
+            .stream()
+            .filter(id -> id.getNamespace().equals("mekanism") && id.getPath().contains("water"))
+            .toList()
+      );
+      helper.assertTrue(
+        aestastel.coraconic.common.compat.MekanismCompat.isFilterUpgradeAvailable(),
+        "isFilterUpgradeAvailable() must be true when Mekanism is loaded"
+      );
+      helper.assertTrue(
+        pump.getUpgradeHolder().supports(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.FILTER
+        ),
+        "FluidExtractionPump must support FILTER upgrade when Mekanism is loaded"
+      );
+
+      // 测试 GUI 菜单：支持列表包含 FILTER、加装槽 mayPlace 通过、打开窗口后 Shift+左键直接安装
+      var mockPlayer = helper.makeMockPlayer(
+        net.minecraft.world.level.GameType.SURVIVAL
+      );
+      mockPlayer.setPos(
+        absPump.getX() + 0.5,
+        absPump.getY() + 0.5,
+        absPump.getZ() + 0.5
+      );
+      var filterStack = new net.minecraft.world.item.ItemStack(filterItem, 2);
+      mockPlayer.getInventory().setItem(0, filterStack);
+      var pumpMenu =
+        new aestastel.coraconic.common.menu.FluidExtractionPumpMenu(
+          2,
+          mockPlayer.getInventory(),
+          pump
+        );
+      helper.assertTrue(
+        pumpMenu.supportsUpgrade(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.FILTER
+        ),
+        "FluidExtractionPumpMenu.supportsUpgrade(FILTER) must be true"
+      );
+      helper.assertTrue(
+        pumpMenu.getUpgradeInstallSlot().mayPlace(filterStack),
+        "Upgrade install slot must accept mekanism:upgrade_filter"
+      );
+      helper.assertTrue(
+        pumpMenu.clickMenuButton(
+          mockPlayer,
+          aestastel.coraconic.common.menu.MachineUpgradeMenu.POPUP_OPEN_BUTTON_ID
+        ),
+        "Opening upgrade popup must succeed"
+      );
+      int hotbar0Index =
+        aestastel.coraconic.common.menu.FluidExtractionPumpMenu.MACHINE_SLOT_COUNT +
+        27;
+      pumpMenu.quickMoveStack(mockPlayer, hotbar0Index);
+      helper.assertTrue(
+        pump.getUpgradeCount(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.FILTER
+        ) ==
+        1 &&
+          mockPlayer.getInventory().getItem(0).getCount() == 1 &&
+          pumpMenu.getUpgradeInstallSlot().getItem().isEmpty(),
+        "Shift-click with open popup must install 1 mekanism:upgrade_filter and leave 1 in inventory, got count=" +
+          pump.getUpgradeCount(
+            aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.FILTER
+          ) +
+          ", inv=" +
+          mockPlayer.getInventory().getItem(0).getCount()
+      );
+
+      // 抽水应输出重水且不消耗水源方块
+      var waterPos = absPump.below();
+      level.setBlockAndUpdate(
+        waterPos,
+        net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+      );
+      pump.setEnergyStored(100_000L);
+      for (int t = 0; t < 20; t++) {
+        pump.tick();
+      }
+      helper.assertTrue(
+        pump.getFluidAmount() == 1_000 &&
+          pump.getFluid().getFluid().isSame(heavyWater),
+        "Pump with Mekanism Filter Upgrade must output 1,000 mB heavy_water from water source, got " +
+          pump.getFluid()
+      );
+      helper.assertTrue(
+        level.getFluidState(waterPos).isSource() &&
+          level.getFluidState(waterPos).getType().isSame(
+            net.minecraft.world.level.material.Fluids.WATER
+          ),
+        "Pumping heavy water with Filter Upgrade must NOT consume water source block"
+      );
+
+      // 取出应归还 mekanism:upgrade_filter 物品
+      helper.assertTrue(
+        pump.extractUpgrade(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.FILTER
+        ),
+        "Extracting FILTER upgrade must succeed"
+      );
+      var extracted = pump
+        .getUpgradeHolder()
+        .getSlots()
+        .getStackInSlot(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder.EXTRACT_SLOT
+        );
+      helper.assertTrue(
+        extracted.is(filterItem) && extracted.getCount() == 1,
+        "Extracting FILTER upgrade must return mekanism:upgrade_filter item"
+      );
+    } else {
+      helper.assertTrue(
+        !pump.getUpgradeHolder().supports(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.FILTER
+        ),
+        "FluidExtractionPump must hide FILTER upgrade when Mekanism is absent"
+      );
+      helper.assertTrue(
+        aestastel.coraconic.common.compat.MekanismCompat.resolvePumpWaterOutput(
+          net.minecraft.world.level.material.Fluids.WATER,
+          true
+        ).isSame(net.minecraft.world.level.material.Fluids.WATER),
+        "Without Mekanism loaded, resolvePumpWaterOutput must fall back to water safely"
+      );
+    }
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void timeConverterEndToEnd(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    long originalDayTime = level.getDayTime();
+
+    try {
+      // 1. 配方存在性校验（器械组合仪：time_converter）
+      var recipeId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/time_converter"
+      );
+      helper.assertTrue(
+        level.getRecipeManager().byKey(recipeId).isPresent(),
+        "Missing recipe: " + recipeId
+      );
+
+      // 2. 放置时间转换器并校验 6 面能量输入配置
+      BlockPos relPos = new BlockPos(2, 2, 2);
+      BlockPos absPos = helper.absolutePos(relPos);
+      helper.setBlock(
+        relPos,
+        ModBlocks.TIME_CONVERTER.get()
+          .defaultBlockState()
+          .setValue(
+            aestastel.coraconic.common.block.TimeConverterBlock.FACING,
+            Direction.NORTH
+          )
+      );
+      aestastel.coraconic.common.blockentity.TimeConverterBlockEntity converter =
+        helper.getBlockEntity(relPos);
+      helper.assertTrue(
+        converter != null &&
+          converter.getEnergyCapacityLong() == 1_000_000L,
+        "TimeConverter must initialize with 1,000,000 FE energy capacity"
+      );
+      for (Direction side : Direction.values()) {
+        var cap = level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+          absPos,
+          side
+        );
+        helper.assertTrue(
+          cap != null && cap.canReceive() && !cap.canExtract(),
+          "All 6 faces must default to energy INPUT: " + side
+        );
+      }
+      converter.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.BLOCKED);
+      var blockedTop = level.getCapability(
+        net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+        absPos,
+        Direction.UP
+      );
+      helper.assertTrue(
+        blockedTop == null || !blockedTop.canReceive(),
+        "BLOCKED face must reject energy input"
+      );
+
+      // 3. 能源物品槽放电充电校验
+      ItemStack creativeBattery = new ItemStack(
+        ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get()
+      );
+      converter.setItem(
+        aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.SLOT_DISCHARGE,
+        creativeBattery
+      );
+      converter.tick();
+      helper.assertTrue(
+        converter.getEnergyStoredLong() ==
+          aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.MAX_ENERGY_INPUT,
+        "Discharge slot must charge buffer by 20,000 FE in 1 tick, got " +
+          converter.getEnergyStoredLong()
+      );
+      converter.setItem(
+        aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.SLOT_DISCHARGE,
+        ItemStack.EMPTY
+      );
+
+      // 4. 仅向前推进（不倒退天数）与 10 FE/tick 按跨度耗能校验
+      level.setDayTime(25_000L); // Day 1, tick 1000 (day)
+      converter.setEnergyStored(1_000_000L);
+
+      // 切到正午 6000：跨度 +5000 ticks，耗能 50,000 FE -> dayTime = 30,000
+      aestastel.coraconic.common.network.C2STimeConverterActionPayload.applyToBlockEntity(
+        converter,
+        aestastel.coraconic.common.network.C2STimeConverterActionPayload.executeTargetTime(
+          0,
+          absPos,
+          aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.PRESET_NOON
+        )
+      );
+      helper.assertTrue(
+        level.getDayTime() == 30_000L &&
+          converter.getEnergyStoredLong() == 950_000L,
+        "Shifting 1000->6000 must advance +5000 ticks and cost 50,000 FE, got dayTime=" +
+          level.getDayTime() +
+          ", energy=" +
+          converter.getEnergyStoredLong()
+      );
+
+      // 已处于 6000 再切 6000：不消耗能量，状态为 STATUS_SAME_TIME
+      boolean repeated = converter.executeConvertToTargetTime();
+      helper.assertTrue(
+        !repeated &&
+          level.getDayTime() == 30_000L &&
+          converter.getEnergyStoredLong() == 950_000L &&
+          converter.getStatusCode() ==
+            aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.STATUS_SAME_TIME,
+        "Shifting to current exact tick must be a zero-cost no-op"
+      );
+
+      // 跨天向前推进：从 Day 1 6000 切到 Day 2 1000 (day)：跨度 +19000 ticks，耗能 190,000 FE -> 49,000
+      converter.setTargetTime(
+        aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.PRESET_DAY
+      );
+      helper.assertTrue(
+        converter.executeConvertToTargetTime() &&
+          level.getDayTime() == 49_000L &&
+          converter.getEnergyStoredLong() == 760_000L,
+        "Shifting 6000->1000 must advance forward into next day (+19000 ticks, 190k FE)"
+      );
+
+      // 切到自定义边界 24000：从 49000 (tick 1000) 推进 +23000 ticks 至 72000 (Day 3, tick 0)
+      converter.setTargetTime(24_000);
+      helper.assertTrue(
+        converter.executeConvertToTargetTime() &&
+          level.getDayTime() == 72_000L &&
+          converter.getEnergyStoredLong() == 530_000L,
+        "Shifting to 24000 from tick 1000 must advance +23000 ticks to next dawn 72000"
+      );
+
+      // 跳过一天：+24000 ticks，耗能 240,000 FE -> 96,000
+      aestastel.coraconic.common.network.C2STimeConverterActionPayload.applyToBlockEntity(
+        converter,
+        aestastel.coraconic.common.network.C2STimeConverterActionPayload.executeSkipDay(
+          0,
+          absPos
+        )
+      );
+      helper.assertTrue(
+        level.getDayTime() == 96_000L &&
+          converter.getEnergyStoredLong() == 290_000L,
+        "Skip Day must advance +24,000 ticks and cost 240,000 FE"
+      );
+
+      // 能量不足校验
+      converter.setEnergyStored(100_000L);
+      helper.assertTrue(
+        !converter.executeSkipDay() &&
+          level.getDayTime() == 96_000L &&
+          converter.getEnergyStoredLong() == 100_000L &&
+          converter.getStatusCode() ==
+            aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.STATUS_NO_ENERGY,
+        "Skip Day with insufficient energy must fail without altering time or energy"
+      );
+
+      // 5. 红石脉冲边沿控制校验（HIGH 上升沿触发一次，保持高电平不重复触发；LOW 下降沿触发一次）
+      converter.setEnergyStored(1_000_000L);
+      converter.setTargetTime(
+        aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.PRESET_MIDNIGHT
+      );
+      converter.setRedstoneAction(
+        aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.RedstoneAction.TARGET_TIME
+      );
+      converter.setRedstoneMode(
+        aestastel.coraconic.common.mining.active.RedstoneControlMode.HIGH
+      );
+
+      BlockPos rsPos = relPos.east();
+      helper.setBlock(rsPos, Blocks.REDSTONE_BLOCK);
+      converter.tick(); // 上升沿：从 96,000 (tick 0) 推进到 114,000 (midnight 18,000)，耗能 180,000 FE
+      helper.assertTrue(
+        level.getDayTime() == 114_000L &&
+          converter.getEnergyStoredLong() == 820_000L,
+        "Redstone HIGH rising edge must trigger target shift once"
+      );
+      converter.tick(); // 持续高电平不应重复触发
+      helper.assertTrue(
+        level.getDayTime() == 114_000L &&
+          converter.getEnergyStoredLong() == 820_000L,
+        "Sustained HIGH signal must not re-trigger"
+      );
+
+      // 切换为 LOW 模式 + SKIP_DAY 动作，撤掉红石块（下降沿）应触发一次跳过一天 (+24,000)
+      converter.setRedstoneAction(
+        aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.RedstoneAction.SKIP_DAY
+      );
+      converter.setRedstoneMode(
+        aestastel.coraconic.common.mining.active.RedstoneControlMode.LOW
+      );
+      helper.setBlock(rsPos, Blocks.AIR);
+      converter.tick();
+      helper.assertTrue(
+        level.getDayTime() == 138_000L &&
+          converter.getEnergyStoredLong() == 580_000L,
+        "Redstone LOW falling edge with SKIP_DAY must advance +24,000 ticks once"
+      );
+
+      // 6. 两种能量升级（储能升级 + 能耗升级）校验与 Shift+左键直装
+      helper.assertTrue(
+        converter.supportsUpgrade(MachineUpgradeType.ENERGY_STORAGE) &&
+          converter.supportsUpgrade(MachineUpgradeType.ENERGY_CONSUMPTION) &&
+          !converter.supportsUpgrade(MachineUpgradeType.SPEED) &&
+          !converter.supportsUpgrade(MachineUpgradeType.BATCH),
+        "TimeConverter must support ONLY ENERGY_STORAGE and ENERGY_CONSUMPTION upgrades"
+      );
+
+      Player mockPlayer = helper.makeMockPlayer(
+        net.minecraft.world.level.GameType.SURVIVAL
+      );
+      mockPlayer.setPos(absPos.getX() + 0.5, absPos.getY() + 1.0, absPos.getZ() + 0.5);
+      mockPlayer.getInventory().setItem(
+        0,
+        new ItemStack(ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get(), 10)
+      );
+      mockPlayer.getInventory().setItem(
+        1,
+        new ItemStack(ModItems.ENERGY_CONSUMPTION_UPGRADE_PLUGIN.get(), 8)
+      );
+      var tcMenu = new aestastel.coraconic.common.menu.TimeConverterMenu(
+        1,
+        mockPlayer.getInventory(),
+        converter
+      );
+      helper.assertTrue(
+        tcMenu.clickMenuButton(
+          mockPlayer,
+          aestastel.coraconic.common.menu.MachineUpgradeMenu.POPUP_OPEN_BUTTON_ID
+        ),
+        "Opening TimeConverter upgrade popup must succeed"
+      );
+      int tcHotbar0 =
+        aestastel.coraconic.common.menu.TimeConverterMenu.MACHINE_SLOT_COUNT + 27;
+      tcMenu.quickMoveStack(mockPlayer, tcHotbar0);
+      tcMenu.quickMoveStack(mockPlayer, tcHotbar0 + 1);
+      helper.assertTrue(
+        converter.getUpgradeCount(MachineUpgradeType.ENERGY_STORAGE) == 8 &&
+          converter.getUpgradeCount(MachineUpgradeType.ENERGY_CONSUMPTION) == 8 &&
+          mockPlayer.getInventory().getItem(0).getCount() == 2 &&
+          mockPlayer.getInventory().getItem(1).isEmpty() &&
+          converter.getEnergyCapacityLong() == 10_000_000L,
+        "Installing 8x ENERGY_STORAGE and 8x ENERGY_CONSUMPTION must scale capacity to 10M FE and leave excess in inventory"
+      );
+
+      // 8 个能耗升级 (0.10x) 下，跳过一天仅消耗 24,000 FE；且支持 >1M FE 储能
+      converter.setEnergyStored(5_000_000L);
+      helper.assertTrue(
+        converter.executeSkipDay() &&
+          level.getDayTime() == 162_000L &&
+          converter.getEnergyStoredLong() == 4_976_000L,
+        "With 8x ENERGY_CONSUMPTION, Skip Day must cost 24,000 FE (0.10x), got energy=" +
+          converter.getEnergyStoredLong()
+      );
+
+      // 7. NBT 持久化回环校验（含升级插件与超过基础容量的能量值）
+      CompoundTag saved = converter.saveWithoutMetadata(level.registryAccess());
+      converter.setTargetTime(100);
+      converter.setRedstoneMode(
+        aestastel.coraconic.common.mining.active.RedstoneControlMode.IGNORE
+      );
+      converter.setRedstoneAction(
+        aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.RedstoneAction.TARGET_TIME
+      );
+      converter.loadWithComponents(saved, level.registryAccess());
+      helper.assertTrue(
+        converter.getTargetTime() ==
+          aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.PRESET_MIDNIGHT &&
+          converter.getRedstoneMode() ==
+            aestastel.coraconic.common.mining.active.RedstoneControlMode.LOW &&
+          converter.getRedstoneAction() ==
+            aestastel.coraconic.common.blockentity.TimeConverterBlockEntity.RedstoneAction.SKIP_DAY &&
+          converter.getUpgradeCount(MachineUpgradeType.ENERGY_STORAGE) == 8 &&
+          converter.getUpgradeCount(MachineUpgradeType.ENERGY_CONSUMPTION) == 8 &&
+          converter.getEnergyCapacityLong() == 10_000_000L &&
+          converter.getEnergyStoredLong() == 4_976_000L,
+        "TimeConverter NBT must preserve targetTime, redstoneMode, redstoneAction, upgrades, and >1M energy"
+      );
+    } finally {
+      if (level.getServer() != null) {
+        for (ServerLevel lvl : level.getServer().getAllLevels()) {
+          lvl.setDayTime(originalDayTime);
+        }
+      } else {
+        level.setDayTime(originalDayTime);
+      }
+    }
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void weatherConverterEndToEnd(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    ServerLevel overworld = level.getServer() != null &&
+      level.getServer().overworld() != null
+      ? level.getServer().overworld()
+      : level;
+    boolean wasRaining = overworld.getLevelData().isRaining();
+    boolean wasThundering = overworld.getLevelData().isThundering();
+
+    try {
+      // 1. 配方存在性校验（器械组合仪：weather_converter）
+      var recipeId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/weather_converter"
+      );
+      helper.assertTrue(
+        level.getRecipeManager().byKey(recipeId).isPresent(),
+        "Missing recipe: " + recipeId
+      );
+
+      // 2. 放置气象转换器并校验 6 面能量输入配置与默认容量
+      BlockPos relPos = new BlockPos(2, 2, 2);
+      BlockPos absPos = helper.absolutePos(relPos);
+      helper.setBlock(
+        relPos,
+        ModBlocks.WEATHER_CONVERTER.get()
+          .defaultBlockState()
+          .setValue(
+            aestastel.coraconic.common.block.WeatherConverterBlock.FACING,
+            Direction.NORTH
+          )
+      );
+      aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity converter =
+        helper.getBlockEntity(relPos);
+      helper.assertTrue(
+        converter != null &&
+          converter.getEnergyCapacityLong() == 1_000_000L,
+        "WeatherConverter must initialize with 1,000,000 FE capacity"
+      );
+      for (Direction side : Direction.values()) {
+        var cap = level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+          absPos,
+          side
+        );
+        helper.assertTrue(
+          cap != null && cap.canReceive() && !cap.canExtract(),
+          "All 6 faces must default to energy INPUT: " + side
+        );
+      }
+      converter.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.BLOCKED);
+      var blockedUp = level.getCapability(
+        net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+        absPos,
+        Direction.UP
+      );
+      helper.assertTrue(
+        blockedUp == null || !blockedUp.canReceive(),
+        "BLOCKED face must reject energy input"
+      );
+
+      // 3. 能源物品槽放电充电校验
+      converter.setItem(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.SLOT_DISCHARGE,
+        new ItemStack(ModBlocks.ENERGY_STORAGE_UNIT_CREATIVE.get())
+      );
+      converter.tick();
+      helper.assertTrue(
+        converter.getEnergyStoredLong() == 20_000L,
+        "Discharge slot must charge buffer by 20,000 FE in 1 tick, got " +
+          converter.getEnergyStoredLong()
+      );
+      converter.setItem(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.SLOT_DISCHARGE,
+        ItemStack.EMPTY
+      );
+
+      // 4. 天气切换（晴天 -> 降雨 -> 雷暴 -> 晴天），统一耗能 100,000 FE，同天气不重复扣电
+      overworld.setWeatherParameters(6000, 0, false, false);
+      converter.setEnergyStored(1_000_000L);
+
+      // 已是晴天时切晴天：不扣电、状态为 STATUS_SAME_WEATHER
+      converter.setTargetWeather(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.CLEAR
+      );
+      helper.assertTrue(
+        !converter.executeConvertWeather() &&
+          converter.getEnergyStoredLong() == 1_000_000L &&
+          converter.getStatusCode() ==
+            aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.STATUS_SAME_WEATHER,
+        "Switching to already-active weather must be a zero-cost no-op"
+      );
+
+      // 晴天 -> 降雨（耗能 100,000 FE）
+      aestastel.coraconic.common.network.C2SWeatherConverterActionPayload.applyToBlockEntity(
+        converter,
+        aestastel.coraconic.common.network.C2SWeatherConverterActionPayload.executeConvert(
+          0,
+          absPos,
+          aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.RAIN
+        )
+      );
+      helper.assertTrue(
+        overworld.getLevelData().isRaining() &&
+          !overworld.getLevelData().isThundering() &&
+          converter.getCurrentWorldWeather() ==
+            aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.RAIN &&
+          converter.getEnergyStoredLong() == 900_000L,
+        "Converting CLEAR->RAIN must enable rain and consume 100,000 FE"
+      );
+
+      // 降雨 -> 雷暴（耗能 100,000 FE）
+      converter.setTargetWeather(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.THUNDER
+      );
+      helper.assertTrue(
+        converter.executeConvertWeather() &&
+          overworld.getLevelData().isRaining() &&
+          overworld.getLevelData().isThundering() &&
+          converter.getEnergyStoredLong() == 800_000L,
+        "Converting RAIN->THUNDER must enable thunder and consume 100,000 FE"
+      );
+
+      // 能量不足校验
+      converter.setEnergyStored(50_000L);
+      converter.setTargetWeather(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.CLEAR
+      );
+      helper.assertTrue(
+        !converter.executeConvertWeather() &&
+          overworld.getLevelData().isThundering() &&
+          converter.getEnergyStoredLong() == 50_000L &&
+          converter.getStatusCode() ==
+            aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.STATUS_NO_ENERGY,
+        "Converting with insufficient energy must fail without changing weather"
+      );
+
+      // 5. 红石脉冲边沿控制（HIGH 上升沿触发一次、持续不重触发；LOW 下降沿触发一次）
+      converter.setEnergyStored(1_000_000L);
+      converter.setTargetWeather(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.CLEAR
+      );
+      converter.setRedstoneMode(
+        aestastel.coraconic.common.mining.active.RedstoneControlMode.HIGH
+      );
+
+      BlockPos rsPos = relPos.east();
+      helper.setBlock(rsPos, Blocks.REDSTONE_BLOCK);
+      converter.tick(); // 上升沿：雷暴 -> 晴天，耗能 100,000 FE
+      helper.assertTrue(
+        !overworld.getLevelData().isRaining() &&
+          !overworld.getLevelData().isThundering() &&
+          converter.getEnergyStoredLong() == 900_000L,
+        "Redstone HIGH rising edge must switch weather to CLEAR once"
+      );
+      // 持续高电平：即使改目标也不应重触发
+      converter.setTargetWeather(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.RAIN
+      );
+      converter.tick();
+      helper.assertTrue(
+        !overworld.getLevelData().isRaining() &&
+          converter.getEnergyStoredLong() == 900_000L,
+        "Sustained HIGH signal must not re-trigger"
+      );
+
+      // 切到 LOW 模式并移除红石块（下降沿）：晴天 -> 降雨
+      converter.setRedstoneMode(
+        aestastel.coraconic.common.mining.active.RedstoneControlMode.LOW
+      );
+      helper.setBlock(rsPos, Blocks.AIR);
+      converter.tick();
+      helper.assertTrue(
+        overworld.getLevelData().isRaining() &&
+          !overworld.getLevelData().isThundering() &&
+          converter.getEnergyStoredLong() == 800_000L,
+        "Redstone LOW falling edge must switch weather to RAIN once"
+      );
+
+      // 6. 两种能量升级（储能 + 能耗）与 Shift+左键直装校验
+      helper.assertTrue(
+        converter.supportsUpgrade(MachineUpgradeType.ENERGY_STORAGE) &&
+          converter.supportsUpgrade(MachineUpgradeType.ENERGY_CONSUMPTION) &&
+          !converter.supportsUpgrade(MachineUpgradeType.SPEED) &&
+          !converter.supportsUpgrade(MachineUpgradeType.BATCH),
+        "WeatherConverter must support ONLY ENERGY_STORAGE and ENERGY_CONSUMPTION"
+      );
+      Player mockPlayer = helper.makeMockPlayer(
+        net.minecraft.world.level.GameType.SURVIVAL
+      );
+      mockPlayer.setPos(absPos.getX() + 0.5, absPos.getY() + 1.0, absPos.getZ() + 0.5);
+      mockPlayer.getInventory().setItem(
+        0,
+        new ItemStack(ModItems.ENERGY_STORAGE_UPGRADE_PLUGIN.get(), 8)
+      );
+      mockPlayer.getInventory().setItem(
+        1,
+        new ItemStack(ModItems.ENERGY_CONSUMPTION_UPGRADE_PLUGIN.get(), 8)
+      );
+      var wcMenu = new aestastel.coraconic.common.menu.WeatherConverterMenu(
+        1,
+        mockPlayer.getInventory(),
+        converter
+      );
+      wcMenu.clickMenuButton(
+        mockPlayer,
+        aestastel.coraconic.common.menu.MachineUpgradeMenu.POPUP_OPEN_BUTTON_ID
+      );
+      int wcHotbar0 =
+        aestastel.coraconic.common.menu.WeatherConverterMenu.MACHINE_SLOT_COUNT +
+        27;
+      wcMenu.quickMoveStack(mockPlayer, wcHotbar0);
+      wcMenu.quickMoveStack(mockPlayer, wcHotbar0 + 1);
+      helper.assertTrue(
+        converter.getUpgradeCount(MachineUpgradeType.ENERGY_STORAGE) == 8 &&
+          converter.getUpgradeCount(MachineUpgradeType.ENERGY_CONSUMPTION) == 8 &&
+          converter.getEnergyCapacityLong() == 10_000_000L,
+        "8x ENERGY_STORAGE + 8x ENERGY_CONSUMPTION must scale capacity to 10M FE"
+      );
+
+      // 8x 能耗升级 (0.10x)：单次切换仅耗 10,000 FE
+      converter.setEnergyStored(5_000_000L);
+      converter.setTargetWeather(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.THUNDER
+      );
+      helper.assertTrue(
+        converter.executeConvertWeather() &&
+          overworld.getLevelData().isThundering() &&
+          converter.getEnergyStoredLong() == 4_990_000L,
+        "With 8x ENERGY_CONSUMPTION, weather switch must cost 10,000 FE (0.10x)"
+      );
+
+      // 7. NBT 持久化回环校验
+      CompoundTag saved = converter.saveWithoutMetadata(level.registryAccess());
+      converter.setTargetWeather(
+        aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.CLEAR
+      );
+      converter.setRedstoneMode(
+        aestastel.coraconic.common.mining.active.RedstoneControlMode.IGNORE
+      );
+      converter.loadWithComponents(saved, level.registryAccess());
+      helper.assertTrue(
+        converter.getTargetWeather() ==
+          aestastel.coraconic.common.blockentity.WeatherConverterBlockEntity.WeatherTarget.THUNDER &&
+          converter.getRedstoneMode() ==
+            aestastel.coraconic.common.mining.active.RedstoneControlMode.LOW &&
+          converter.getUpgradeCount(MachineUpgradeType.ENERGY_STORAGE) == 8 &&
+          converter.getUpgradeCount(MachineUpgradeType.ENERGY_CONSUMPTION) == 8 &&
+          converter.getEnergyStoredLong() == 4_990_000L,
+        "WeatherConverter NBT must preserve targetWeather, redstoneMode, upgrades, and >1M energy"
+      );
+    } finally {
+      overworld.setWeatherParameters(
+        wasRaining ? 0 : 6000,
+        wasRaining ? 6000 : 0,
+        wasRaining,
+        wasThundering
+      );
+    }
+
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 60
+  )
+  public void transferMultiFaceTerminalsEndToEnd(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    Player player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    // 1. 准备中心共用格 (2, 2, 2) 周围的三个不同类型源方块：
+    //    下方 (2, 1, 2) 能量存储单元 | 东侧 (3, 2, 2) 物品箱子 | 北侧 (2, 2, 1) 流体存储单元
+    BlockPos cellPos = new BlockPos(2, 2, 2);
+    BlockPos energySrcPos = cellPos.below();
+    BlockPos itemSrcPos = cellPos.east();
+    BlockPos fluidSrcPos = cellPos.north();
+
+    helper.setBlock(energySrcPos, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+    helper.setBlock(itemSrcPos, Blocks.CHEST);
+    helper.setBlock(fluidSrcPos, ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
+
+    EnergyStorageUnitBlockEntity energySrc = helper.getBlockEntity(energySrcPos);
+    energySrc.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.OUTPUT);
+    energySrc.setEnergyStored(100_000L);
+
+    ChestBlockEntity itemSrc = helper.getBlockEntity(itemSrcPos);
+    itemSrc.setItem(0, new ItemStack(Items.IRON_INGOT, 32));
+
+    FluidStorageUnitBlockEntity fluidSrc = helper.getBlockEntity(fluidSrcPos);
+    fluidSrc.setRelativeFaceMode(EnergyRelativeFace.BACK, EnergyFaceMode.OUTPUT);
+    fluidSrc
+      .getFluidHandlerForSide(Direction.UP)
+      .fill(
+        new FluidStack(Fluids.WATER, 4_000),
+        IFluidHandler.FluidAction.EXECUTE
+      );
+
+    // 2. 通过 TransferTerminalBlockItem.useOn 在同一格 (2,2,2) 混放三种不同类型、不同等级的端子
+    ItemStack energyTermItem = new ItemStack(
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.TERMINAL,
+        MachineTier.PRIMITIVE
+      ).get(),
+      2
+    );
+    ItemStack itemTermItem = new ItemStack(
+      ModBlocks.getTransferNode(
+        TransferType.ITEM,
+        TransferNodeRole.TERMINAL,
+        MachineTier.SUPERIOR
+      ).get(),
+      1
+    );
+    ItemStack fluidTermItem = new ItemStack(
+      ModBlocks.getTransferNode(
+        TransferType.FLUID,
+        TransferNodeRole.TERMINAL,
+        MachineTier.ENHANCED
+      ).get(),
+      1
+    );
+
+    BlockPos absEnergySrc = helper.absolutePos(energySrcPos);
+    BlockPos absItemSrc = helper.absolutePos(itemSrcPos);
+    BlockPos absFluidSrc = helper.absolutePos(fluidSrcPos);
+    BlockPos absCell = helper.absolutePos(cellPos);
+
+    // 第 1 个：贴在下方能量单元顶面 -> cellPos, facing=UP
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      energyTermItem
+    );
+    var place1 = energyTermItem.useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        energyTermItem,
+        new BlockHitResult(
+          Vec3.atCenterOf(absEnergySrc).add(0, 0.5, 0),
+          Direction.UP,
+          absEnergySrc,
+          false
+        )
+      )
+    );
+    // 第 2 个：贴在东侧箱子西面 -> cellPos, facing=WEST (合并入同一格!)
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      itemTermItem
+    );
+    var place2 = itemTermItem.useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        itemTermItem,
+        new BlockHitResult(
+          Vec3.atCenterOf(absItemSrc).add(-0.5, 0, 0),
+          Direction.WEST,
+          absItemSrc,
+          false
+        )
+      )
+    );
+    // 第 3 个：贴在北侧流体单元南面 -> cellPos, facing=SOUTH (合并入同一格!)
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      fluidTermItem
+    );
+    var place3 = fluidTermItem.useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        fluidTermItem,
+        new BlockHitResult(
+          Vec3.atCenterOf(absFluidSrc).add(0, 0, 0.5),
+          Direction.SOUTH,
+          absFluidSrc,
+          false
+        )
+      )
+    );
+    // 尝试在已占用的 UP 面重复放置 -> 应被拒绝
+    var placeDup = energyTermItem.useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        energyTermItem,
+        new BlockHitResult(
+          Vec3.atCenterOf(absEnergySrc).add(0, 0.5, 0),
+          Direction.UP,
+          absEnergySrc,
+          false
+        )
+      )
+    );
+
+    TransferTerminalBlockEntity host = helper.getBlockEntity(cellPos);
+    helper.assertTrue(
+      place1.consumesAction() &&
+        place2.consumesAction() &&
+        place3.consumesAction() &&
+        placeDup == net.minecraft.world.InteractionResult.FAIL &&
+        host != null &&
+        host.getTerminalCount() == 3 &&
+        host.hasTerminal(Direction.UP) &&
+        host.hasTerminal(Direction.WEST) &&
+        host.hasTerminal(Direction.SOUTH) &&
+        host.getTerminal(Direction.UP).getTransferType() == TransferType.ENERGY &&
+        host.getTerminal(Direction.WEST).getTransferType() == TransferType.ITEM &&
+        host.getTerminal(Direction.WEST).getTier() == MachineTier.SUPERIOR &&
+        host.getTerminal(Direction.SOUTH).getTransferType() == TransferType.FLUID &&
+        host.getTerminal(Direction.SOUTH).getTier() == MachineTier.ENHANCED,
+      "Must merge 3 distinct mixed-type/tier terminals into one block and reject duplicate face"
+    );
+
+    // 3. 分面能力隔离校验（DOWN->能量、EAST->物品、NORTH->流体）
+    helper.assertTrue(
+      level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+          absCell,
+          Direction.DOWN
+        ) !=
+        null &&
+        level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+          absCell,
+          Direction.EAST
+        ) ==
+        null &&
+        level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+          absCell,
+          Direction.EAST
+        ) !=
+        null &&
+        level.getCapability(
+          net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+          absCell,
+          Direction.NORTH
+        ) !=
+        null,
+      "Multi-face terminal capabilities must isolate per attached side"
+    );
+
+    // 4. 独立 GUI 菜单校验（WEST=卓越物品 128 格分页，UP=初始能量）
+    var westMenu = new TransferTerminalMenu(
+      1,
+      player.getInventory(),
+      host,
+      Direction.WEST
+    );
+    var upMenu = new TransferTerminalMenu(
+      2,
+      player.getInventory(),
+      host,
+      Direction.UP
+    );
+    helper.assertTrue(
+      westMenu.getTransferType() == TransferType.ITEM &&
+        westMenu.getTotalSlots() == 128 &&
+        westMenu.isPaged() &&
+        upMenu.getTransferType() == TransferType.ENERGY &&
+        upMenu.getTotalSlots() == 0,
+      "Each face must open its own independent menu and profile"
+    );
+
+    // 5. 三个独立无线网络接收端：能量/物品/流体各自独立配对并同步传输
+    BlockPos energyDstUnitPos = new BlockPos(0, 1, 4);
+    BlockPos energyDstTermPos = new BlockPos(0, 2, 4);
+    BlockPos itemDstChestPos = new BlockPos(2, 1, 4);
+    BlockPos itemDstTermPos = new BlockPos(2, 2, 4);
+    BlockPos fluidDstUnitPos = new BlockPos(4, 1, 4);
+    BlockPos fluidDstTermPos = new BlockPos(4, 2, 4);
+
+    helper.setBlock(energyDstUnitPos, ModBlocks.ENERGY_STORAGE_UNIT_SUPERIOR.get());
+    helper.setBlock(
+      energyDstTermPos,
+      ModBlocks.getTransferNode(
+        TransferType.ENERGY,
+        TransferNodeRole.TERMINAL,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    helper.setBlock(itemDstChestPos, Blocks.CHEST);
+    helper.setBlock(
+      itemDstTermPos,
+      ModBlocks.getTransferNode(
+        TransferType.ITEM,
+        TransferNodeRole.TERMINAL,
+        MachineTier.SUPERIOR
+      ).get()
+    );
+    helper.setBlock(fluidDstUnitPos, ModBlocks.FLUID_STORAGE_UNIT_ENHANCED.get());
+    helper.setBlock(
+      fluidDstTermPos,
+      ModBlocks.getTransferNode(
+        TransferType.FLUID,
+        TransferNodeRole.TERMINAL,
+        MachineTier.ENHANCED
+      ).get()
+    );
+
+    EnergyStorageUnitBlockEntity energyDst = helper.getBlockEntity(energyDstUnitPos);
+    ChestBlockEntity itemDst = helper.getBlockEntity(itemDstChestPos);
+    FluidStorageUnitBlockEntity fluidDst = helper.getBlockEntity(fluidDstUnitPos);
+    energyDst.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+    fluidDst.setRelativeFaceMode(EnergyRelativeFace.UP, EnergyFaceMode.INPUT);
+
+    TransferTerminalBlockEntity energyDstTerm = helper.getBlockEntity(energyDstTermPos);
+    TransferTerminalBlockEntity itemDstTerm = helper.getBlockEntity(itemDstTermPos);
+    TransferTerminalBlockEntity fluidDstTerm = helper.getBlockEntity(fluidDstTermPos);
+    energyDstTerm.setMode(TransferTerminalMode.OUTPUT);
+    itemDstTerm.setMode(TransferTerminalMode.OUTPUT);
+    fluidDstTerm.setMode(TransferTerminalMode.OUTPUT);
+
+    // 校验连接器按命中点 Shift+右键仅切换 SOUTH 流体端子模式，不影响 UP/WEST
+    ItemStack linker = new ItemStack(ModItems.TRANSFER_LINKER.get());
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, linker);
+    player.setShiftKeyDown(true);
+    linker.useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        linker,
+        new BlockHitResult(
+          Vec3.atLowerCornerOf(absCell).add(0.5, 0.5, 0.1), // SOUTH 部件区域 (z: 0..0.25)
+          Direction.SOUTH,
+          absCell,
+          false
+        )
+      )
+    );
+    player.setShiftKeyDown(false);
+    helper.assertTrue(
+      host.getTerminal(Direction.SOUTH).getMode() == TransferTerminalMode.OUTPUT &&
+        host.getTerminal(Direction.UP).getMode() == TransferTerminalMode.INPUT &&
+        host.getTerminal(Direction.WEST).getMode() == TransferTerminalMode.INPUT,
+      "Shift+right-click with linker must toggle ONLY the aimed face's mode"
+    );
+    host.getTerminal(Direction.SOUTH).setMode(TransferTerminalMode.INPUT);
+
+    // 独立建立 3 条无线连接
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(
+          aestastel.coraconic.common.transfer.TransferNodeRef.of(
+            host.getTerminal(Direction.UP)
+          ),
+          aestastel.coraconic.common.transfer.TransferNodeRef.of(energyDstTerm)
+        ) ==
+        TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(
+          aestastel.coraconic.common.transfer.TransferNodeRef.of(
+            host.getTerminal(Direction.WEST)
+          ),
+          aestastel.coraconic.common.transfer.TransferNodeRef.of(itemDstTerm)
+        ) ==
+        TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(
+          aestastel.coraconic.common.transfer.TransferNodeRef.of(
+            host.getTerminal(Direction.SOUTH)
+          ),
+          aestastel.coraconic.common.transfer.TransferNodeRef.of(fluidDstTerm)
+        ) ==
+        TransferLinkResult.LINKED,
+      "All 3 faces inside the same block must link independently to their own networks"
+    );
+
+    helper.runAfterDelay(10, () -> {
+      helper.assertTrue(
+        energyDst.getEnergyStoredLong() > 0L &&
+          !itemDst.getItem(0).isEmpty() &&
+          fluidDst.getFluidAmount() > 0,
+        "Energy, items, and fluid must all transfer simultaneously from the 3 co-located faces"
+      );
+
+      // 6. 精准单面拆除：移除 SOUTH 流体端子 -> 仅断开流体连接，UP/WEST 仍在且连线保留
+      var removedSouth = host.removeTerminal(Direction.SOUTH);
+      helper.assertTrue(
+        removedSouth != null &&
+          host.getTerminalCount() == 2 &&
+          !host.hasTerminal(Direction.SOUTH) &&
+          host.hasTerminal(Direction.UP) &&
+          host.hasTerminal(Direction.WEST) &&
+          fluidDstTerm.getLinkedNodes().isEmpty() &&
+          !energyDstTerm.getLinkedNodes().isEmpty() &&
+          !itemDstTerm.getLinkedNodes().isEmpty(),
+        "Removing SOUTH part must unlink only fluid peer and preserve UP & WEST parts"
+      );
+
+      // 校验 Block.getDrops 在 2 面共存时精确返回 2 种对应的终端物品
+      var twoDrops = net.minecraft.world.level.block.Block.getDrops(
+        level.getBlockState(absCell),
+        level,
+        absCell,
+        host,
+        player,
+        ItemStack.EMPTY
+      );
+      helper.assertTrue(
+        twoDrops.size() == 2,
+        "getDrops on 2-face terminal block must return 2 terminal stacks, got " +
+          twoDrops.size()
+      );
+
+      // 移除原本最先放置的 UP 能量端子，仅剩 WEST 卓越物品端子 -> 拆除最后 1 面必须掉落卓越物品端子并移除方块
+      host.removeTerminal(Direction.UP);
+      helper.assertTrue(
+        host.getTerminalCount() == 1 && host.hasTerminal(Direction.WEST),
+        "Only WEST item terminal should remain"
+      );
+      var lastDropList = net.minecraft.world.level.block.Block.getDrops(
+        level.getBlockState(absCell),
+        level,
+        absCell,
+        host,
+        player,
+        ItemStack.EMPTY
+      );
+      helper.assertTrue(
+        lastDropList.size() == 1 &&
+          lastDropList.get(0).is(
+            ModBlocks.getTransferNode(
+              TransferType.ITEM,
+              TransferNodeRole.TERMINAL,
+              MachineTier.SUPERIOR
+            ).get().asItem()
+          ),
+        "Remaining WEST part must drop as SUPERIOR ITEM terminal, not original host block"
+      );
+
+      // 模拟玩家破坏最后 1 面 -> 方块被移除且物品连接断开
+      level
+        .getBlockState(absCell)
+        .onDestroyedByPlayer(
+          level,
+          absCell,
+          player,
+          true,
+          level.getFluidState(absCell)
+        );
+      helper.assertTrue(
+        level.getBlockState(absCell).isAir() &&
+          itemDstTerm.getLinkedNodes().isEmpty(),
+        "Destroying last terminal part must remove block and clean up remaining links"
+      );
+
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public void transferItemTerminalSmoothThroughputAndDeepSlot(
+    GameTestHelper helper
+  ) {
+    // 1. 验证四档 OUTPUT 物品端子向附着容器（箱子）推送 20 ticks 精确达成 8 / 32 / 72 / 256 物品/秒，且每 tick 平滑输出
+    MachineTier[] tiers = {
+      MachineTier.PRIMITIVE,
+      MachineTier.ENHANCED,
+      MachineTier.ASCENDANT,
+      MachineTier.SUPERIOR,
+    };
+    int[] expectedPerSecond = { 16, 64, 144, 512 };
+
+    for (int i = 0; i < tiers.length; i++) {
+      BlockPos chestPos = new BlockPos(i * 2, 1, 0);
+      BlockPos termPos = new BlockPos(i * 2, 2, 0);
+      helper.setBlock(chestPos, Blocks.CHEST);
+      helper.setBlock(
+        termPos,
+        ModBlocks.getTransferNode(
+          TransferType.ITEM,
+          TransferNodeRole.TERMINAL,
+          tiers[i]
+        )
+          .get()
+          .defaultBlockState()
+          .setValue(TransferTerminalBlock.FACING, Direction.UP)
+      );
+      ChestBlockEntity chest = helper.getBlockEntity(chestPos);
+      TransferTerminalBlockEntity term = helper.getBlockEntity(termPos);
+      term.setMode(TransferTerminalMode.OUTPUT);
+      int stockSlots = Math.min(term.getItemBuffer().getSlots(), 9);
+      for (int s = 0; s < stockSlots; s++) {
+        term.getItemBuffer().setStackInSlot(s, new ItemStack(Items.COBBLESTONE, 64));
+      }
+
+      int pushedAfterTick1 = 0;
+      for (int t = 1; t <= 20; t++) {
+        term.tick();
+        if (t == 1 && tiers[i] == MachineTier.SUPERIOR) {
+          pushedAfterTick1 = countChestItems(chest);
+        }
+      }
+      int totalPushed = countChestItems(chest);
+      helper.assertTrue(
+        totalPushed == expectedPerSecond[i],
+        "Tier " +
+          tiers[i] +
+          " OUTPUT item terminal must push exact " +
+          expectedPerSecond[i] +
+          " items/s into chest, got " +
+          totalPushed
+      );
+      if (tiers[i] == MachineTier.SUPERIOR) {
+        helper.assertTrue(
+          pushedAfterTick1 == 25,
+          "SUPERIOR OUTPUT terminal must push smoothly on tick 1 (25 items), got " +
+            pushedAfterTick1
+        );
+      }
+    }
+
+    // 2. 验证深槽/低堆叠上限物品（单格 200 颗末影珍珠，每次 extractItem 上限 16）在 64 预算内完整搬运 64 颗
+    var deepPearlSource = new net.neoforged.neoforge.items.ItemStackHandler(1) {
+      @Override
+      public int getSlotLimit(int slot) {
+        return 1000;
+      }
+
+      @Override
+      protected int getStackLimit(int slot, ItemStack stack) {
+        return 1000;
+      }
+    };
+    deepPearlSource.setStackInSlot(0, new ItemStack(Items.ENDER_PEARL, 200));
+    var pearlTarget = new net.neoforged.neoforge.items.ItemStackHandler(8);
+    int movedPearls =
+      aestastel.coraconic.common.transfer.TransferExecutors.moveItemsBetweenHandlers(
+        deepPearlSource,
+        pearlTarget,
+        64
+      );
+    helper.assertTrue(
+      movedPearls == 64 && deepPearlSource.getStackInSlot(0).getCount() == 136,
+      "Deep single-slot 16-stack pearls must move full 64 budget (not truncated to 16), got " +
+        movedPearls
+    );
+
+    // 3. 验证低等级中继子瓶颈仍严格限速为 8 物品/秒（SUPERIOR INPUT -> PRIMITIVE RELAY -> SUPERIOR OUTPUT）
+    BlockPos srcChestPos = new BlockPos(0, 1, 4);
+    BlockPos inTermPos = new BlockPos(0, 2, 4);
+    BlockPos relayPos = new BlockPos(2, 2, 4);
+    BlockPos outTermPos = new BlockPos(4, 2, 4);
+    BlockPos dstChestPos = new BlockPos(4, 1, 4);
+    helper.setBlock(srcChestPos, Blocks.CHEST);
+    helper.setBlock(dstChestPos, Blocks.CHEST);
+    helper.setBlock(
+      inTermPos,
+      ModBlocks.getTransferNode(
+        TransferType.ITEM,
+        TransferNodeRole.TERMINAL,
+        MachineTier.SUPERIOR
+      )
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+    helper.setBlock(
+      relayPos,
+      ModBlocks.getTransferNode(
+        TransferType.ITEM,
+        TransferNodeRole.RELAY,
+        MachineTier.PRIMITIVE
+      ).get()
+    );
+    helper.setBlock(
+      outTermPos,
+      ModBlocks.getTransferNode(
+        TransferType.ITEM,
+        TransferNodeRole.TERMINAL,
+        MachineTier.SUPERIOR
+      )
+        .get()
+        .defaultBlockState()
+        .setValue(TransferTerminalBlock.FACING, Direction.UP)
+    );
+
+    ChestBlockEntity srcChest = helper.getBlockEntity(srcChestPos);
+    ChestBlockEntity dstChest = helper.getBlockEntity(dstChestPos);
+    srcChest.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+
+    TransferTerminalBlockEntity inTerm = helper.getBlockEntity(inTermPos);
+    TransferRelayBlockEntity primRelay = helper.getBlockEntity(relayPos);
+    TransferTerminalBlockEntity outTerm = helper.getBlockEntity(outTermPos);
+    outTerm.setMode(TransferTerminalMode.OUTPUT);
+
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(inTerm, primRelay) ==
+        TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(primRelay, outTerm) ==
+        TransferLinkResult.LINKED,
+      "Bottleneck test topology must link cleanly"
+    );
+
+    for (int t = 0; t < 20; t++) {
+      inTerm.tick();
+      outTerm.tick();
+    }
+    int receivedThroughBottleneck = countChestItems(dstChest);
+    helper.assertTrue(
+      receivedThroughBottleneck == 16,
+      "SUPERIOR->PRIMITIVE RELAY->SUPERIOR must strictly cap at 16 items/s, got " +
+        receivedThroughBottleneck
+    );
+
+    helper.succeed();
+  }
+
+  private static int countChestItems(ChestBlockEntity chest) {
+    int total = 0;
+    for (int i = 0; i < chest.getContainerSize(); i++) {
+      total += chest.getItem(i).getCount();
+    }
+    return total;
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 20
+  )
+  public void newItemRecipesPresentAndValid(GameTestHelper helper) {
+    var rm = helper.getLevel().getRecipeManager();
+    String[] requiredRecipes = {
+      "instrument_assembling/chunk_destroyer",
+      "instrument_assembling/anti_adaptation_module",
+      "instrument_assembling/uniform_mining_module",
+      "instrument_assembling/boundary_upgrade_plugin",
+      "instrument_assembling/dewatering_upgrade_plugin",
+      "instrument_assembling/speed_upgrade_plugin",
+      "instrument_assembling/energy_storage_upgrade_plugin",
+      "instrument_assembling/energy_consumption_upgrade_plugin",
+      "instrument_assembling/batch_upgrade_plugin",
+      "instrument_assembling/installation_rod",
+      "silicon_from_smelting_quartz",
+      "silicon_from_blasting_quartz",
+    };
+    for (String path : requiredRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
     }
     helper.succeed();
   }

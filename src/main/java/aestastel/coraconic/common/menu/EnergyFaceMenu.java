@@ -53,6 +53,14 @@ public interface EnergyFaceMenu {
     return getFaceMode(face);
   }
 
+  /** {@return 指定类型分栏下相对面是否允许在界面中切换配置} */
+  default boolean isFaceConfigurable(
+    FaceConfigCategory category,
+    EnergyRelativeFace face
+  ) {
+    return true;
+  }
+
   /**
    * 面模式按钮 ID：0..5 正向切换，6..11 反向切换。
    *
@@ -70,6 +78,9 @@ public interface EnergyFaceMenu {
   ) {
     if (category == FaceConfigCategory.ITEM) {
       return ITEM_BUTTON_OFFSET + face.ordinal() + (reverse ? FACE_MODE_COUNT : 0);
+    }
+    if (category == FaceConfigCategory.FLUID) {
+      return FLUID_BUTTON_OFFSET + face.ordinal() + (reverse ? FACE_MODE_COUNT : 0);
     }
     return faceModeButtonId(face, reverse);
   }

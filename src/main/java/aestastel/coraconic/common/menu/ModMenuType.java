@@ -244,6 +244,30 @@ public class ModMenuType {
     () -> IMenuTypeExtension.create(SystemInstallerMenu::fromNetwork)
   );
 
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<FluidExtractionPumpMenu>
+  > FLUID_EXTRACTION_PUMP = MENU_TYPES.register(
+    "fluid_extraction_pump",
+    () -> IMenuTypeExtension.create(FluidExtractionPumpMenu::fromNetwork)
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<TimeConverterMenu>
+  > TIME_CONVERTER = MENU_TYPES.register(
+    "time_converter",
+    () -> IMenuTypeExtension.create(TimeConverterMenu::fromNetwork)
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<WeatherConverterMenu>
+  > WEATHER_CONVERTER = MENU_TYPES.register(
+    "weather_converter",
+    () -> IMenuTypeExtension.create(WeatherConverterMenu::fromNetwork)
+  );
+
   /**
    * 将菜单类型注册器挂到模组事件总线。
    *

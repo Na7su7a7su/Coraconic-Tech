@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "coraconic:block/time_converter",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coraconic:block/time_converter"
+    },
+    "facing=south": {
+      "model": "coraconic:block/time_converter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/time_converter",
+      "y": 270
+    }
+  }
+}
