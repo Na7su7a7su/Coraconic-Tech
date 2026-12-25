@@ -12,7 +12,7 @@
 
 一个还在开发中的 Minecraft 1.21.1 / NeoForge 科技模组，包含基础材料、机器、发电、存储、无线转运和多方块采矿。
 
-- **当前版本**：`0.1.1a`（最近提交：`0.1.1a_A_261225_a`，2026-12-25）
+- **当前版本**：`0.1.2a`（最近提交：`0.1.2a_A_261225_b`，2026-12-25）
 - **环境**：Minecraft 1.21.1 / NeoForge 21.1.268+ / Java 21
 - **注意**：早期开发中，部分注册名、配方和数值还会调整，**不兼容旧存档**。
 
@@ -28,6 +28,7 @@
 
 ### 近期记录
 
+- `0.1.2a_A_261225_b`：新增诅咒附魔「衰朽（Decayed）」（最高 3 级，`20%/30%/50%` 概率额外消耗 `1/1/2` 倍耐久，采用 `#minecraft:curse` 标签，与耐久/经验修补互斥，可通过战利品箱、村民交易与钓鱼获取，并将满级附魔书加入原版工具/武器及核龙科技创造栏）；为主动采矿机与区块破坏器新增「边界升级」（含淡绿条纹栅栏模型「范围边界」方块，自动封堵范围外 1 格流体并保留含水方块数据，区块破坏器允许破坏自身范围内的边界方块）与「除水升级」（静默清扫范围水体并拦截 `CreateFluidSourceEvent` 防止大面积水回补，采集海带海草并保留含水方块数据，与凝固升级共存时优先除水）；实现采矿机工作期范围区块强制加载、基于空区块段跳过的高速扫描算法，以及每 tick 实时 + 批次中按需自动弹出；区块破坏器基础速度上调至 `32 格/t`，单 tick 上限调整为 `768 格/t`。
 - `0.1.1a_A_261225_a`：新增区块破坏器（`3×2×3` 单实体多方块，重型暗钢警示橙外观），以机器所在区块为中心调节 `-X / +X / -Z / +Z` 整区块全高度范围，基础 `1 tick/格` 极速高耗能并兼容全套采矿机升级，严格跳过带方块实体的方块，附带销毁产出开关与世界区块网格线框预览；为装备触及距离属性提示行补齐前置空格；移除主动采矿机与区块破坏器放电槽闪电字符，并将升级/面配置/套件配置界面的关闭与问号按钮改为纯贴图绘制。
 - `0.1.0b_A_261224_c`：新增龙之进化（`draconicevolution`）适配类，检测到龙之进化加载时将双足飞龙/神龙/混沌胸甲标记为支持全部四种护甲部位专用模块，并统一护甲槽位属性解析以保证击退抗性等部位模块在胸甲槽位正常生效。
 - `0.1.0a_A_261224_b`：升级 NeoForge 开发环境至 `21.1.268`；新增统速挖掘模块（`#BA76F9`，单槽上限 8 个，开启时覆盖挖掘加速并将所有带可挖掘标签方块的破坏耗时按指数统一为 `1.2~0.3s`）；修复反适应模块对重写 `hurt()` 或处于无敌帧目标未触发保底补扣的问题；为已安装套件物品新增自定义名称色彩功能（纯色、整体循环彩色、逐字滚动彩色），精简套件配置界面模块列表仅显示模块名称，并将默认配置快捷键改为 `N`。
@@ -63,7 +64,7 @@
 
 A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, machines, generators, storage units, wireless transfer, and multiblock mining.
 
-- **Version**: `0.1.1a` (latest commit: `0.1.1a_A_261225_a`, 2026-12-25)
+- **Version**: `0.1.2a` (latest commit: `0.1.2a_A_261225_b`, 2026-12-25)
 - **Environment**: Minecraft 1.21.1 / NeoForge 21.1.268+ / Java 21
 - **Note**: Early development—IDs, recipes, and stats may change, and **older saves are not compatible**.
 
@@ -79,6 +80,7 @@ A tech mod for Minecraft 1.21.1 / NeoForge, still in development. Adds metals, m
 
 ### Recent Changes
 
+- `0.1.2a_A_261225_b`: Added the Curse of Decay (`Decayed`) enchantment (max level 3, `20%/30%/50%` chance for `+1×/+1×/+2×` extra durability loss, `#minecraft:curse`, mutually exclusive with Unbreaking and Mending, obtainable via loot chests, villager trades, and fishing, with the max-level book added to Coraconic Tech and vanilla Tools/Combat creative tabs); added Boundary Upgrade (placing instabreak obsidian-blast-resistant pale-green striped fence-model Range Boundary blocks on fluids 1m outside bounds while draining waterlogged blocks with data preserved, and allowing Chunk Destroyer to break Range Boundary blocks inside its own bounds) and Dewatering Upgrade (silently clearing water with `CreateFluidSourceEvent` anti-refill protection, harvesting kelp/seagrass, preserving waterlogged block data, and overriding Solidification on water); added active mining chunk force-loading, fast empty-section scanning, and 1-tick/on-demand auto-ejection for Active Miner and Chunk Destroyer; raised Chunk Destroyer base speed to `32 blocks/t` and single-tick cap to `768 blocks/t`.
 - `0.1.1a_A_261225_a`: Added the Chunk Destroyer (`3×2×3` single-entity multiblock with heavy-industrial textures), supporting full-height chunk bounds centered on the machine (`-X / +X / -Z / +Z`), base `1 tick/block` high-power mining with all Active Miner upgrades, strict BlockEntity skipping, a Void Output toggle, and 3D chunk-grid wireframe preview; aligned reach attribute tooltip lines with a leading space; removed the discharge slot lightning glyph and replaced close/help button text characters with pixel-art texture sprites.
 - `0.1.0b_A_261224_c`: Added Draconic Evolution (`draconicevolution`) compatibility marking `wyvern_chestpiece`, `draconic_chestpiece`, and `chaotic_chestpiece` as accepting all four armor-slot augment types, with dynamic armor slot-group resolution so slot-specific modules like Knockback Resistance work properly in the chest slot.
 - `0.1.0a_A_261224_b`: Migrated NeoForge environment to `21.1.268`; added the Uniform Mining module (`#BA76F9`, max 8/slot, overriding Mining Speed when enabled and exponentially unifying break times of all mineable-tagged blocks to `1.2s–0.3s`); fixed Anti-Adaptation floor backfill against entities overriding `hurt()` or inside invulnerability frames; added custom item name colors (solid, whole cycling rainbow, wave rainbow) to the Upgrade Suite Configuration screen, simplified module rows to display module names only, and changed the default keybinding to `N`.

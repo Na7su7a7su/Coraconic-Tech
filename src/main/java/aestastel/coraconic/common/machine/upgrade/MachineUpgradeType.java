@@ -30,8 +30,12 @@ public enum MachineUpgradeType {
   BATCH("batch", 8),
   /** 回填升级（主动采矿机专用，上限 1 个）：按维度与矿石种类自动回填对应围岩。 */
   BACKFILL("backfill", 1),
-  /** 凝固升级（主动采矿机专用，上限 1 个）：将范围内的水源与熔岩源固化为浮冰与黑曜石，流动流体直接清除。 */
-  SOLIDIFICATION("solidification", 1);
+  /** 凝固升级（主动采矿机/区块破坏器专用，上限 1 个）：将范围内的水源与熔岩源固化为浮冰与黑曜石，流动流体直接清除。 */
+  SOLIDIFICATION("solidification", 1),
+  /** 边界升级（主动采矿机/区块破坏器专用，上限 1 个）：在挖掘范围外 1 格的任意流体处生成范围边界方块。 */
+  BOUNDARY("boundary", 1),
+  /** 除水升级（主动采矿机/区块破坏器专用，上限 1 个）：清除范围内所有水体，含水方块仅排干保留数据，海带海草先采集后除水。 */
+  DEWATERING("dewatering", 1);
 
   /** 普通加工机器默认支持的 4 类通用升级插件。 */
   public static final EnumSet<MachineUpgradeType> STANDARD_MACHINE_UPGRADES =
@@ -71,6 +75,8 @@ public enum MachineUpgradeType {
       case BATCH -> ModItems.BATCH_UPGRADE_PLUGIN.get();
       case BACKFILL -> ModItems.BACKFILL_UPGRADE_PLUGIN.get();
       case SOLIDIFICATION -> ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get();
+      case BOUNDARY -> ModItems.BOUNDARY_UPGRADE_PLUGIN.get();
+      case DEWATERING -> ModItems.DEWATERING_UPGRADE_PLUGIN.get();
     };
   }
 

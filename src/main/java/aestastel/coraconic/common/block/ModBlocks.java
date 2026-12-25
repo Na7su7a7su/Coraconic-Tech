@@ -17,6 +17,7 @@ import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.block.mining.ChunkDestroyerBlock;
 import aestastel.coraconic.common.block.mining.ChunkDestroyerPartBlock;
+import aestastel.coraconic.common.block.mining.RangeBoundaryBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorFrameBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorModuleBlock;
@@ -1024,6 +1025,19 @@ public class ModBlocks {
         BlockBehaviour.Properties.of()
           .strength(5.0F, 12.0F)
           .sound(SoundType.METAL)
+          .noLootTable()
+      )
+  );
+
+  // 范围边界方块（由边界升级自动生成：栅栏模型、不含水、玩家秒破、无掉落、黑曜石级防爆）
+  public static final DeferredBlock<Block> RANGE_BOUNDARY = BLOCK.register(
+    "range_boundary",
+    () ->
+      new RangeBoundaryBlock(
+        BlockBehaviour.Properties.of()
+          .strength(0.0F, 1200.0F)
+          .sound(SoundType.GLASS)
+          .noOcclusion()
           .noLootTable()
       )
   );

@@ -628,6 +628,20 @@ public class ModItems {
         new Item.Properties().stacksTo(8)
       )
     );
+  public static final DeferredItem<MachineUpgradeItem> BOUNDARY_UPGRADE_PLUGIN =
+    ITEMS.register("boundary_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.BOUNDARY,
+        new Item.Properties().stacksTo(8)
+      )
+    );
+  public static final DeferredItem<MachineUpgradeItem> DEWATERING_UPGRADE_PLUGIN =
+    ITEMS.register("dewatering_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.DEWATERING,
+        new Item.Properties().stacksTo(8)
+      )
+    );
   public static final DeferredItem<Item> DRAGON_BREATH_BUCKET = ITEMS.register(
     "dragon_breath_bucket",
     () ->

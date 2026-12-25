@@ -697,5 +697,17 @@
   "gui.coraconic.chunk_destroyer.tooltip.pos_x": "East (+X) Chunk Extension (0–8 chunks from center chunk)",
   "gui.coraconic.chunk_destroyer.tooltip.neg_z": "North (-Z) Chunk Extension (0–8 chunks from center chunk)",
   "gui.coraconic.chunk_destroyer.tooltip.pos_z": "South (+Z) Chunk Extension (0–8 chunks from center chunk)",
-  "gui.coraconic.chunk_destroyer.tooltip.void_output": "Void Output: destroys mined drops directly instead of storing them"
+  "gui.coraconic.chunk_destroyer.tooltip.void_output": "Void Output: destroys mined drops directly instead of storing them",
+  "enchantment.coraconic.decayed": "Decayed",
+  "block.coraconic.range_boundary": "Range Boundary",
+  "item.coraconic.boundary_upgrade_plugin": "Boundary Upgrade Plugin",
+  "gui.coraconic.upgrade.boundary": "Boundary",
+  "gui.coraconic.upgrade.supported_boundary_hint": "Seals any fluid 1 block outside mining range with Range Boundary",
+  "gui.coraconic.upgrade.boundary_active_hint": "Range boundary fluid sealing active",
+  "tooltip.coraconic.upgrade_plugin.boundary_hint": "Active Miner & Chunk Destroyer only (max 1): replaces any fluid 1 block outside range with an instabreak, blast-resistant Range Boundary",
+  "item.coraconic.dewatering_upgrade_plugin": "Dewatering Upgrade Plugin",
+  "gui.coraconic.upgrade.dewatering": "Dewatering",
+  "gui.coraconic.upgrade.supported_dewatering_hint": "Drains all water in range (overrides Solidification on water); preserves waterlogged blocks & harvests kelp/seagrass",
+  "gui.coraconic.upgrade.dewatering_active_hint": "Dewatering active (water drained; Solidification applies to lava only)",
+  "tooltip.coraconic.upgrade_plugin.dewatering_hint": "Active Miner & Chunk Destroyer only (max 1): removes all water in range, drains waterlogged blocks preserving all data, and harvests kelp/seagrass before dewatering"
 }

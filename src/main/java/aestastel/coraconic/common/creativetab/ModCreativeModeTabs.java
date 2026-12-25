@@ -10,10 +10,16 @@
 package aestastel.coraconic.common.creativetab;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.enchantment.ModEnchantments;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -57,5 +63,33 @@ public final class ModCreativeModeTabs {
    */
   public static void register(IEventBus eventBus) {
     CREATIVE_MODE_TABS.register(eventBus);
+    eventBus.addListener(ModCreativeModeTabs::onBuildCreativeModeTabContents);
+  }
+
+  /**
+   * 将衰朽（Decayed）附魔书加入原版「工具与实用物品」及「战斗用品」创造栏。
+   */
+  private static void onBuildCreativeModeTabContents(
+    BuildCreativeModeTabContentsEvent event
+  ) {
+    if (
+      event.getTabKey() != CreativeModeTabs.TOOLS_AND_UTILITIES &&
+      event.getTabKey() != CreativeModeTabs.COMBAT
+    ) {
+      return;
+    }
+    event
+      .getParameters()
+      .holders()
+      .lookup(Registries.ENCHANTMENT)
+      .flatMap(reg -> reg.get(ModEnchantments.DECAYED))
+      .ifPresent(decayed -> {
+        ItemStack book = EnchantedBookItem.createForEnchantment(
+          new EnchantmentInstance(decayed, decayed.value().getMaxLevel())
+        );
+        if (!event.getParentEntries().contains(book)) {
+          event.accept(book);
+        }
+      });
   }
 }

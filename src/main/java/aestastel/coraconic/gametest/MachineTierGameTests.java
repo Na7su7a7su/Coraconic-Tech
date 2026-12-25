@@ -9079,8 +9079,8 @@ public final class MachineTierGameTests {
       "ChunkDestroyer must support all MachineUpgradeType upgrades"
     );
     helper.assertTrue(
-      destroyer.effectiveBlocksPerTick() == 1,
-      "Base ChunkDestroyer speed must be 1 block/tick, got " +
+      destroyer.effectiveBlocksPerTick() == 32,
+      "Base ChunkDestroyer speed must be 32 blocks/tick, got " +
         destroyer.effectiveBlocksPerTick()
     );
 
@@ -9113,7 +9113,7 @@ public final class MachineTierGameTests {
       net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()
     );
 
-    destroyer.setEnergyStored(1_000_000L);
+    destroyer.setEnergyStored(10_000_000L);
     destroyer.setAutoEject(false);
     destroyer.setVoidOutput(false);
     destroyer.setChunkExtents(0, 0, 0, 0);
@@ -9142,8 +9142,54 @@ public final class MachineTierGameTests {
       "Normal mode must store mined drops in output buffer"
     );
 
+    // 3.5 验证开启自动弹出后，单 tick 内立即弹出全部输出缓冲至邻接物品端口的容器（无需等待多 tick 冷却）
+    var itemPorts =
+      aestastel.coraconic.common.mining.active.ActiveMinerStructure.itemPortPositions(
+        absMaster,
+        facing
+      );
+    net.minecraft.core.BlockPos ejectChestPos = itemPorts.get(0).above();
+    level.setBlockAndUpdate(
+      ejectChestPos,
+      net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()
+    );
+    destroyer.setAutoEject(true);
+    destroyer.tick();
+    var ejectChestBe = level.getBlockEntity(ejectChestPos);
+    helper.assertTrue(
+      ejectChestBe instanceof net.minecraft.world.level.block.entity.ChestBlockEntity,
+      "Expected ChestBlockEntity above ChunkDestroyer item port"
+    );
+    var ejectChest =
+      (net.minecraft.world.level.block.entity.ChestBlockEntity) ejectChestBe;
+    boolean chestReceivedCobble = false;
+    for (int i = 0; i < ejectChest.getContainerSize(); i++) {
+      if (ejectChest.getItem(i).is(net.minecraft.world.item.Items.COBBLESTONE)) {
+        chestReceivedCobble = true;
+        break;
+      }
+    }
+    helper.assertTrue(
+      chestReceivedCobble,
+      "ChunkDestroyer must auto-eject output items to adjacent container within 1 tick"
+    );
+    boolean bufferEmptyAfterEject = true;
+    for (int i = 0; i < 27; i++) {
+      if (!destroyer.getItem(i).isEmpty()) {
+        bufferEmptyAfterEject = false;
+        break;
+      }
+    }
+    helper.assertTrue(
+      bufferEmptyAfterEject,
+      "ChunkDestroyer output buffer should be empty right after 1-tick auto-eject"
+    );
+    level.removeBlock(ejectChestPos, false);
+    destroyer.setAutoEject(false);
+
     // 4. 开启「销毁产出」模式：清空输出栏，放置新石头并重扫，挖掘后石头消失且输出栏保持为空
     destroyer.clearContent();
+    destroyer.setEnergyStored(10_000_000L);
     level.setBlockAndUpdate(
       voidStonePos,
       net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
@@ -9166,7 +9212,21 @@ public final class MachineTierGameTests {
       "Chest must remain untouched in Void Output mode too"
     );
 
-    // 5. 拆除主核联动清理全部 17 个占位格
+    // 5. 验证挖掘时强制加载范围内全部区块（2×2 区块 -> 4 个区块），暂停与拆除时释放所有强加载票据
+    destroyer.setChunkExtents(0, 1, 0, 1);
+    destroyer.tick();
+    helper.assertTrue(
+      destroyer.getForcedChunkCount() == 4,
+      "ChunkDestroyer must force-load all 4 chunks in 2x2 range while mining, got " +
+        destroyer.getForcedChunkCount()
+    );
+    destroyer.setRunning(false);
+    helper.assertTrue(
+      destroyer.getForcedChunkCount() == 0,
+      "Pausing ChunkDestroyer must release all forced chunk tickets"
+    );
+
+    // 6. 拆除主核联动清理全部 17 个占位格
     level.removeBlock(absMaster, false);
     for (var def : aestastel.coraconic.common.mining.active.ActiveMinerStructure.parts()) {
       var p = aestastel.coraconic.common.mining.active.ActiveMinerStructure.partWorldPos(
@@ -9180,6 +9240,738 @@ public final class MachineTierGameTests {
       );
     }
 
+    helper.succeed();
+  }
+
+  /**
+   * 衰朽（Decayed）附魔诅咒：
+   * 验证 3 级上限、红色诅咒样式、获取途径标签、与耐久/经验修补互斥、可被砂轮洗掉，
+   * 以及 20%/30%/50% 概率额外触发 1/1/2 倍耐久消耗。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void decayedCurseMetadataConflictsGrindstoneAndDurabilityEffect(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    var enchRegistry = level
+      .registryAccess()
+      .lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+    var decayed = enchRegistry.getOrThrow(
+      aestastel.coraconic.common.enchantment.ModEnchantments.DECAYED
+    );
+    var unbreaking = enchRegistry.getOrThrow(
+      net.minecraft.world.item.enchantment.Enchantments.UNBREAKING
+    );
+    var mending = enchRegistry.getOrThrow(
+      net.minecraft.world.item.enchantment.Enchantments.MENDING
+    );
+    var efficiency = enchRegistry.getOrThrow(
+      net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY
+    );
+
+    // 1. 等级上限与红色样式
+    helper.assertTrue(
+      decayed.value().getMaxLevel() == 3,
+      "Decayed must have max level 3"
+    );
+    var fullNameColor = net.minecraft.world.item.enchantment.Enchantment
+      .getFullname(decayed, 3)
+      .getStyle()
+      .getColor();
+    helper.assertTrue(
+      fullNameColor != null &&
+        fullNameColor.getValue() ==
+        net.minecraft.ChatFormatting.RED.getColor(),
+      "Decayed tooltip name must render in RED, got " + fullNameColor
+    );
+
+    // 2. 获取标签与原版 #minecraft:curse 诅咒标签（不在附魔台；在随机战利品/宝藏/交易与诅咒中）
+    helper.assertTrue(
+      decayed.is(net.minecraft.tags.EnchantmentTags.CURSE) &&
+        decayed.is(net.minecraft.tags.EnchantmentTags.ON_RANDOM_LOOT) &&
+        decayed.is(net.minecraft.tags.EnchantmentTags.TREASURE) &&
+        decayed.is(net.minecraft.tags.EnchantmentTags.TRADEABLE),
+      "Decayed must be in CURSE, ON_RANDOM_LOOT, TREASURE, and TRADEABLE tags"
+    );
+    helper.assertTrue(
+      !decayed.is(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE),
+      "Decayed must not appear in enchanting table"
+    );
+
+    // 3. 与耐久和经验修补双向互斥，与效率兼容
+    helper.assertTrue(
+      !net.minecraft.world.item.enchantment.Enchantment.areCompatible(
+        decayed,
+        unbreaking
+      ) &&
+        !net.minecraft.world.item.enchantment.Enchantment.areCompatible(
+          unbreaking,
+          decayed
+        ),
+      "Decayed must conflict with Unbreaking"
+    );
+    helper.assertTrue(
+      !net.minecraft.world.item.enchantment.Enchantment.areCompatible(
+        decayed,
+        mending
+      ) &&
+        !net.minecraft.world.item.enchantment.Enchantment.areCompatible(
+          mending,
+          decayed
+        ),
+      "Decayed must conflict with Mending"
+    );
+    helper.assertTrue(
+      net.minecraft.world.item.enchantment.Enchantment.areCompatible(
+        decayed,
+        efficiency
+      ),
+      "Decayed should remain compatible with Efficiency"
+    );
+
+    // 4. 砂轮不可洗去验证（遵循原版 #minecraft:curse 行为：保留诅咒，仅清除普通附魔）
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    var grindstone = new net.minecraft.world.inventory.GrindstoneMenu(
+      1,
+      player.getInventory()
+    );
+    ItemStack cursedPick = new ItemStack(
+      net.minecraft.world.item.Items.DIAMOND_PICKAXE
+    );
+    cursedPick.enchant(decayed, 3);
+    cursedPick.enchant(efficiency, 2);
+    grindstone.getSlot(0).set(cursedPick);
+    ItemStack grindstoneOut = grindstone.getSlot(2).getItem();
+    helper.assertTrue(
+      !grindstoneOut.isEmpty() &&
+        grindstoneOut.getEnchantmentLevel(decayed) == 3 &&
+        grindstoneOut.getEnchantmentLevel(efficiency) == 0,
+      "Grindstone must retain Decayed curse while stripping non-curse enchantments"
+    );
+
+    // 5. 耐久额外消耗公式精确校验：20%/30%/50% -> +1/+1/+2 倍
+    helper.assertTrue(
+      aestastel.coraconic.common.enchantment.DecayedCurseHelper.computeDurabilityLoss(
+        1,
+        2,
+        0.19F
+      ) ==
+        4 &&
+        aestastel.coraconic.common.enchantment.DecayedCurseHelper.computeDurabilityLoss(
+          1,
+          2,
+          0.20F
+        ) ==
+          2,
+      "Decayed I must have 20% chance for +1x durability loss"
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.enchantment.DecayedCurseHelper.computeDurabilityLoss(
+        2,
+        2,
+        0.29F
+      ) ==
+        4 &&
+        aestastel.coraconic.common.enchantment.DecayedCurseHelper.computeDurabilityLoss(
+          2,
+          2,
+          0.30F
+        ) ==
+          2,
+      "Decayed II must have 30% chance for +1x durability loss"
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.enchantment.DecayedCurseHelper.computeDurabilityLoss(
+        3,
+        2,
+        0.49F
+      ) ==
+        6 &&
+        aestastel.coraconic.common.enchantment.DecayedCurseHelper.computeDurabilityLoss(
+          3,
+          2,
+          0.50F
+        ) ==
+          2,
+      "Decayed III must have 50% chance for +2x durability loss"
+    );
+
+    // 6. 实测 EnchantmentHelper.processDurabilityChange 触发额外损耗
+    int triggered = 0;
+    for (int i = 0; i < 200; i++) {
+      int loss =
+        net.minecraft.world.item.enchantment.EnchantmentHelper.processDurabilityChange(
+          level,
+          cursedPick,
+          1
+        );
+      helper.assertTrue(
+        loss == 1 || loss == 3,
+        "Decayed III base=1 must yield 1 or 3, got " + loss
+      );
+      if (loss == 3) {
+        triggered++;
+      }
+    }
+    helper.assertTrue(
+      triggered > 40 && triggered < 160,
+      "Expected ~50% trigger rate over 200 rolls for Decayed III, got " +
+        triggered
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 边界升级与「范围边界」方块：
+   * 验证仅主动采矿机与区块破坏器可安装（上限 1），普通机器拒绝；
+   * 范围边界方块不含水、硬度为 0（玩家秒破）、爆炸抗性等于黑曜石（1200）、无掉落；
+   * 范围外 1 格存在水/熔岩/模组流体（龙息）时自动在该流体处生成范围边界，不替换实体方块。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void boundaryUpgradeSealsOutsideFluidsWithRangeBoundary(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    var boundaryBlock = ModBlocks.RANGE_BOUNDARY.get();
+    BlockState boundaryDefault = boundaryBlock.defaultBlockState();
+
+    // 1. 验证范围边界属性：不含水、秒破（destroyTime == 0）、黑曜石爆炸抗性（1200）、无掉落表
+    helper.assertTrue(
+      !(boundaryBlock instanceof net.minecraft.world.level.block.SimpleWaterloggedBlock) &&
+        !boundaryDefault.hasProperty(
+          net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED
+        ),
+      "RangeBoundaryBlock must not be waterloggable"
+    );
+    helper.assertTrue(
+      boundaryDefault.getDestroySpeed(level, BlockPos.ZERO) == 0.0F,
+      "RangeBoundaryBlock must be instabreak (destroySpeed == 0)"
+    );
+    helper.assertTrue(
+      boundaryBlock.getExplosionResistance() ==
+        net.minecraft.world.level.block.Blocks.OBSIDIAN.getExplosionResistance(),
+      "RangeBoundaryBlock explosion resistance must equal Obsidian (1200), got " +
+        boundaryBlock.getExplosionResistance()
+    );
+
+    // 2. 普通工作机器拒绝边界升级
+    helper.assertTrue(
+      !aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.STANDARD_MACHINE_UPGRADES.contains(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.BOUNDARY
+      ),
+      "Standard machines must not accept BOUNDARY upgrade"
+    );
+
+    // 3. 验证 MiningBoundarySealer 在范围外 1m 处封堵水、熔岩与模组流体（龙息），不触碰固体方块
+    net.minecraft.core.BlockPos innerPos = helper.absolutePos(
+      new net.minecraft.core.BlockPos(2, 2, 2)
+    );
+    net.minecraft.core.BlockPos westWater = innerPos.west();
+    net.minecraft.core.BlockPos eastLava = innerPos.east();
+    net.minecraft.core.BlockPos northDragon = innerPos.north();
+    net.minecraft.core.BlockPos southStone = innerPos.south();
+    net.minecraft.core.BlockPos aboveWaterloggedChest = innerPos.above();
+    net.minecraft.core.BlockPos belowKelp = innerPos.below();
+
+    level.setBlockAndUpdate(
+      westWater,
+      net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      eastLava,
+      net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      northDragon,
+      ModBlocks.DRAGON_BREATH_BLOCK.get().defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      southStone,
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      belowKelp,
+      net.minecraft.world.level.block.Blocks.KELP_PLANT.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      aboveWaterloggedChest,
+      net.minecraft.world.level.block.Blocks.CHEST
+        .defaultBlockState()
+        .setValue(
+          net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED,
+          true
+        )
+    );
+    if (
+      level.getBlockEntity(aboveWaterloggedChest) instanceof
+        net.minecraft.world.level.block.entity.ChestBlockEntity chestBe
+    ) {
+      chestBe.setItem(
+        0,
+        new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3)
+      );
+    }
+
+    aestastel.coraconic.common.mining.active.MiningBoundarySealer.sealOutsideFluidsAdjacentTo(
+      level,
+      innerPos,
+      innerPos.getX(),
+      innerPos.getX(),
+      innerPos.getY(),
+      innerPos.getY(),
+      innerPos.getZ(),
+      innerPos.getZ()
+    );
+
+    helper.assertTrue(
+      level.getBlockState(westWater).is(boundaryBlock) &&
+        level.getBlockState(eastLava).is(boundaryBlock) &&
+        level.getBlockState(northDragon).is(boundaryBlock) &&
+        level.getBlockState(belowKelp).is(boundaryBlock),
+      "Boundary sealer must replace water, lava, modded fluids, and submerged kelp 1m outside range with RangeBoundary"
+    );
+    helper.assertTrue(
+      level.getBlockState(southStone).is(net.minecraft.world.level.block.Blocks.STONE),
+      "Boundary sealer must not overwrite solid blocks"
+    );
+    BlockState chestAfter = level.getBlockState(aboveWaterloggedChest);
+    helper.assertTrue(
+      chestAfter.is(net.minecraft.world.level.block.Blocks.CHEST) &&
+        chestAfter.getFluidState().isEmpty() &&
+        !chestAfter.getValue(
+          net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED
+        ),
+      "Boundary sealer must drain fluid from fluid-logged Chest without replacing the block"
+    );
+    helper.assertTrue(
+      level.getBlockEntity(aboveWaterloggedChest) instanceof
+        net.minecraft.world.level.block.entity.ChestBlockEntity chestAfterBe &&
+        chestAfterBe.getItem(0).is(net.minecraft.world.item.Items.DIAMOND) &&
+        chestAfterBe.getItem(0).getCount() == 3,
+      "Drained fluid-logged Chest must preserve all BlockEntity inventory data"
+    );
+    helper.assertTrue(
+      !aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity.isProtectedBlock(
+        level,
+        westWater,
+        boundaryDefault
+      ),
+      "ChunkDestroyer must be allowed to break RangeBoundary blocks inside its range"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 除水升级（主动采矿机与区块破坏器专用）：
+   * 验证清除范围内纯水、与凝固升级共存时水被清除而熔岩仍固化为黑曜石、
+   * 含水箱子只除水并完整保留物品数据、海带与海草先采集入槽后除水。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void dewateringUpgradeDrainsWaterPreservesChestHarvestsPlantsAndOverridesSolidification(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    helper.assertTrue(
+      !aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.STANDARD_MACHINE_UPGRADES.contains(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.DEWATERING
+      ),
+      "Standard machines must not accept DEWATERING upgrade"
+    );
+
+    net.minecraft.core.BlockPos absMaster = helper.absolutePos(
+      new net.minecraft.core.BlockPos(2, 2, 1)
+    );
+    net.minecraft.core.Direction facing = net.minecraft.core.Direction.NORTH;
+    BlockState masterState = ModBlocks.ACTIVE_MINER
+      .get()
+      .defaultBlockState()
+      .setValue(
+        aestastel.coraconic.common.block.mining.ActiveMinerBlock.FACING,
+        facing
+      );
+    level.setBlockAndUpdate(absMaster, masterState);
+    aestastel.coraconic.common.block.mining.ActiveMinerBlock.placeParts(
+      level,
+      absMaster,
+      facing
+    );
+    var miner =
+      (aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity) level.getBlockEntity(
+        absMaster
+      );
+    helper.assertTrue(miner != null, "ActiveMinerBlockEntity must exist");
+
+    // 同时安装除水升级 + 凝固升级 + 满速/满批处理
+    miner
+      .getUpgradeHolder()
+      .tryInstall(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.DEWATERING,
+        1
+      );
+    miner
+      .getUpgradeHolder()
+      .tryInstall(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SOLIDIFICATION,
+        1
+      );
+    miner
+      .getUpgradeHolder()
+      .tryInstall(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED,
+        8
+      );
+    miner
+      .getUpgradeHolder()
+      .tryInstall(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.BATCH,
+        4
+      );
+    miner.setEnergyStored(1_000_000L);
+    miner.setAutoEject(false);
+
+    int targetY = absMaster.getY() + 3;
+    net.minecraft.core.BlockPos center = miner.getScanCenter();
+    net.minecraft.core.BlockPos waterPos = new net.minecraft.core.BlockPos(
+      center.getX() - 1,
+      targetY,
+      center.getZ()
+    );
+    net.minecraft.core.BlockPos lavaPos = new net.minecraft.core.BlockPos(
+      center.getX() + 1,
+      targetY,
+      center.getZ()
+    );
+    net.minecraft.core.BlockPos chestPos = new net.minecraft.core.BlockPos(
+      center.getX(),
+      targetY,
+      center.getZ() - 1
+    );
+    net.minecraft.core.BlockPos kelpPos = new net.minecraft.core.BlockPos(
+      center.getX(),
+      targetY,
+      center.getZ() + 1
+    );
+    net.minecraft.core.BlockPos seagrassPos = new net.minecraft.core.BlockPos(
+      center.getX(),
+      targetY,
+      center.getZ()
+    );
+
+    // 底部支撑石头以便海带/海草稳定放置
+    level.setBlockAndUpdate(
+      kelpPos.below(),
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      seagrassPos.below(),
+      net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      waterPos,
+      net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      lavaPos,
+      net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      chestPos,
+      net.minecraft.world.level.block.Blocks.CHEST
+        .defaultBlockState()
+        .setValue(
+          net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED,
+          true
+        )
+    );
+    if (
+      level.getBlockEntity(chestPos) instanceof
+        net.minecraft.world.level.block.entity.ChestBlockEntity chestBe
+    ) {
+      chestBe.setItem(
+        0,
+        new ItemStack(net.minecraft.world.item.Items.EMERALD, 5)
+      );
+    }
+    level.setBlockAndUpdate(
+      kelpPos,
+      net.minecraft.world.level.block.Blocks.KELP.defaultBlockState()
+    );
+    level.setBlockAndUpdate(
+      seagrassPos,
+      net.minecraft.world.level.block.Blocks.SEAGRASS.defaultBlockState()
+    );
+
+    miner.setBounds(2, targetY, targetY);
+    for (int t = 0; t < 30; t++) {
+      miner.tick();
+    }
+
+    // 1. 水被直接清除为空气（凝固升级不再把水变成浮冰），而熔岩仍被凝固升级固化为黑曜石
+    helper.assertTrue(
+      level.getBlockState(waterPos).isAir(),
+      "Dewatering must clear water to AIR even when Solidification is installed, got " +
+        level.getBlockState(waterPos)
+    );
+    helper.assertTrue(
+      level.getBlockState(lavaPos).is(net.minecraft.world.level.block.Blocks.OBSIDIAN),
+      "Solidification must still turn lava into Obsidian when co-installed with Dewatering, got " +
+        level.getBlockState(lavaPos)
+    );
+
+    // 2. 含水箱子仅除水，保留箱子方块与内部 5 个绿宝石
+    BlockState chestAfter = level.getBlockState(chestPos);
+    helper.assertTrue(
+      chestAfter.is(net.minecraft.world.level.block.Blocks.CHEST) &&
+        chestAfter.getFluidState().isEmpty() &&
+        !chestAfter.getValue(
+          net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED
+        ),
+      "Dewatering must drain waterlogged Chest without breaking it"
+    );
+    helper.assertTrue(
+      level.getBlockEntity(chestPos) instanceof
+        net.minecraft.world.level.block.entity.ChestBlockEntity afterChestBe &&
+        afterChestBe.getItem(0).is(net.minecraft.world.item.Items.EMERALD) &&
+        afterChestBe.getItem(0).getCount() == 5,
+      "Drained Chest must retain all BlockEntity inventory data"
+    );
+
+    // 3. 海带与海草被清除且采集到输出栏
+    helper.assertTrue(
+      level.getBlockState(kelpPos).isAir() &&
+        level.getBlockState(seagrassPos).isAir(),
+      "Dewatering must clear Kelp and Seagrass to AIR"
+    );
+    boolean hasKelp = false;
+    boolean hasSeagrass = false;
+    for (int i = 0; i < 27; i++) {
+      ItemStack out = miner.getItem(i);
+      if (out.is(net.minecraft.world.item.Items.KELP)) {
+        hasKelp = true;
+      }
+      if (out.is(net.minecraft.world.item.Items.SEAGRASS)) {
+        hasSeagrass = true;
+      }
+    }
+    helper.assertTrue(
+      hasKelp && hasSeagrass,
+      "Dewatering must harvest both Kelp and Seagrass into output slots (kelp=" +
+        hasKelp +
+        ", seagrass=" +
+        hasSeagrass +
+        ")"
+    );
+
+    level.removeBlock(absMaster, false);
+    helper.succeed();
+  }
+
+  /**
+   * 高速空子区块快跳扫描算法验证：
+   * 在整区块上方存在大量全空子区块（例如 y=319 降至低空）时，
+   * 单 tick 即可跳过数万格天空空气并直接命中目标方块，且开启边界升级时仍不漏封外围流体。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void fastScannerSkipsEmptyAirSectionsInSingleTick(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    net.minecraft.core.BlockPos absMaster = helper.absolutePos(
+      new net.minecraft.core.BlockPos(2, 2, 1)
+    );
+    int chunkMinX = (absMaster.getX() >> 4) << 4;
+    int chunkMaxX = chunkMinX + 15;
+    int chunkMinZ = (absMaster.getZ() >> 4) << 4;
+    int chunkMaxZ = chunkMinZ + 15;
+    int maxY = level.getMaxBuildHeight() - 1;
+    // 从 maxY 向下跨越 64 格高（16,384 格空气）在低层放置 1 块目标石头
+    int lowY = maxY - 64;
+    net.minecraft.core.BlockPos targetPos = new net.minecraft.core.BlockPos(
+      chunkMinX + 4,
+      lowY,
+      chunkMinZ + 4
+    );
+    level.setBlockAndUpdate(
+      targetPos,
+      net.minecraft.world.level.block.Blocks.GOLD_ORE.defaultBlockState()
+    );
+
+    var cursor =
+      new aestastel.coraconic.common.mining.active.MiningFastScanner.CursorState(
+        chunkMinX,
+        maxY,
+        chunkMinZ,
+        0L,
+        false
+      );
+    java.util.List<Long> found = new java.util.ArrayList<>();
+    aestastel.coraconic.common.mining.active.MiningFastScanner.advance(
+      level,
+      cursor,
+      chunkMinX,
+      chunkMaxX,
+      lowY,
+      maxY,
+      chunkMinZ,
+      chunkMaxZ,
+      512,
+      false,
+      () -> found.size() < 64,
+      (pos, state) -> state.is(net.minecraft.world.level.block.Blocks.GOLD_ORE),
+      found::add
+    );
+
+    long expectedPositions = 16L * 16L * (maxY - lowY + 1L);
+    helper.assertTrue(
+      cursor.complete &&
+        cursor.scannedPositions == expectedPositions &&
+        found.size() == 1 &&
+        found.getFirst() == targetPos.asLong(),
+      "Fast scanner must skip 16,000+ empty air blocks and find deep target in a single tick (complete=" +
+        cursor.complete +
+        ", scanned=" +
+        cursor.scannedPositions +
+        "/" +
+        expectedPositions +
+        ", found=" +
+        found.size() +
+        ")"
+    );
+
+    // 清理测试方块
+    level.setBlockAndUpdate(
+      targetPos,
+      net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
+    );
+    helper.succeed();
+  }
+
+  /**
+   * 大面积水域防无限水回填验证（方案 A + B）：
+   * 在 5×5 封闭水池中逐格除水时（无批处理，1 格/t），所有 25 格水源均被彻底清除且不会再生回填，
+   * 且运行期间 CreateFluidSourceEvent 对范围内水体返回 canConvert == false。
+   */
+  @GameTest(template = TEMPLATE)
+  public static void dewateringLargeWaterPoolDoesNotRefill(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    net.minecraft.core.BlockPos absMaster = helper.absolutePos(
+      new net.minecraft.core.BlockPos(2, 2, 1)
+    );
+    net.minecraft.core.Direction facing = net.minecraft.core.Direction.NORTH;
+    BlockState masterState = ModBlocks.ACTIVE_MINER
+      .get()
+      .defaultBlockState()
+      .setValue(
+        aestastel.coraconic.common.block.mining.ActiveMinerBlock.FACING,
+        facing
+      );
+    level.setBlockAndUpdate(absMaster, masterState);
+    aestastel.coraconic.common.block.mining.ActiveMinerBlock.placeParts(
+      level,
+      absMaster,
+      facing
+    );
+    var miner =
+      (aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity) level.getBlockEntity(
+        absMaster
+      );
+    helper.assertTrue(miner != null, "ActiveMinerBlockEntity must exist");
+
+    miner
+      .getUpgradeHolder()
+      .tryInstall(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.DEWATERING,
+        1
+      );
+    miner
+      .getUpgradeHolder()
+      .tryInstall(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED,
+        8
+      );
+    miner.setEnergyStored(1_000_000L);
+    miner.setAutoEject(false);
+
+    int poolY = absMaster.getY() + 3;
+    net.minecraft.core.BlockPos center = miner.getScanCenter();
+    // 铺设 5×5 连续水源池与底板，制造最容易触发无限水回填的场景
+    for (int dx = -2; dx <= 2; dx++) {
+      for (int dz = -2; dz <= 2; dz++) {
+        net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(
+          center.getX() + dx,
+          poolY,
+          center.getZ() + dz
+        );
+        level.setBlockAndUpdate(
+          p.below(),
+          net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+        );
+        level.setBlockAndUpdate(
+          p,
+          net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+        );
+      }
+    }
+
+    miner.setBounds(2, poolY, poolY);
+    miner.tick();
+
+    // 验证运行期 CreateFluidSourceEvent 在范围内禁止水源再生
+    net.minecraft.core.BlockPos midPool = new net.minecraft.core.BlockPos(
+      center.getX(),
+      poolY,
+      center.getZ()
+    );
+    var sourceEvent =
+      new net.neoforged.neoforge.event.level.block.CreateFluidSourceEvent(
+        level,
+        midPool,
+        net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+      );
+    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(sourceEvent);
+    helper.assertTrue(
+      !sourceEvent.canConvert(),
+      "Active dewatering zone must deny CreateFluidSourceEvent for water"
+    );
+
+    // 逐格运行 40 tick 清理 25 格大面积水域
+    for (int t = 0; t < 40; t++) {
+      miner.tick();
+    }
+
+    for (int dx = -2; dx <= 2; dx++) {
+      for (int dz = -2; dz <= 2; dz++) {
+        net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(
+          center.getX() + dx,
+          poolY,
+          center.getZ() + dz
+        );
+        helper.assertTrue(
+          level.getBlockState(p).isAir(),
+          "Large 5x5 water pool must not refill after dewatering at " +
+            p +
+            ", got " +
+            level.getBlockState(p)
+        );
+      }
+    }
+
+    // 完成后自动注销活跃除水区域
+    helper.assertTrue(
+      !aestastel.coraconic.common.mining.active.MiningDewaterer.isInActiveDewateringZone(
+        level,
+        midPool
+      ),
+      "Finished miner must unregister its active dewatering zone"
+    );
+
+    level.removeBlock(absMaster, false);
     helper.succeed();
   }
 

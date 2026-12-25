@@ -10,11 +10,15 @@
 package aestastel.coraconic.common.creativetab;
 
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.enchantment.ModEnchantments;
 import aestastel.coraconic.common.item.ModItems;
 import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -135,6 +139,22 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.DEEPSLATE_DUSK_ORE.get());
           output.accept(ModBlocks.NETHER_DUSK_ORE.get());
           output.accept(ModBlocks.END_DUSK_ORE.get());
+
+          // 衰朽（Decayed）诅咒附魔书（最高级）
+          parameter
+            .holders()
+            .lookup(Registries.ENCHANTMENT)
+            .flatMap(reg -> reg.get(ModEnchantments.DECAYED))
+            .ifPresent(decayed ->
+              output.accept(
+                EnchantedBookItem.createForEnchantment(
+                  new EnchantmentInstance(
+                    decayed,
+                    decayed.value().getMaxLevel()
+                  )
+                )
+              )
+            );
         })
         .build()
     );

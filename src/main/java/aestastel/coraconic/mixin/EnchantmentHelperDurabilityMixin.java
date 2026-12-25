@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.mixin;
 
+import aestastel.coraconic.common.enchantment.DecayedCurseHelper;
 import aestastel.coraconic.common.suite.augment.DurabilityAugment;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -40,10 +41,15 @@ public abstract class EnchantmentHelperDurabilityMixin {
     if (remaining <= 0) {
       return;
     }
-    int adjusted = DurabilityAugment.processDurabilityLoss(
+    int afterCurse = DecayedCurseHelper.processDurabilityLoss(
       level,
       itemStack,
       remaining
+    );
+    int adjusted = DurabilityAugment.processDurabilityLoss(
+      level,
+      itemStack,
+      afterCurse
     );
     if (adjusted != remaining) {
       cir.setReturnValue(adjusted);

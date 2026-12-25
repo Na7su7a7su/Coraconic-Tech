@@ -11,6 +11,7 @@ package aestastel.coraconic.common.blockentity.mining;
 
 import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
+import aestastel.coraconic.common.block.mining.RangeBoundaryBlock;
 import aestastel.coraconic.common.energy.ModEnergyStorage;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeConfigurable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
@@ -21,11 +22,17 @@ import aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver;
 import aestastel.coraconic.common.mining.active.ActiveMinerSolidifier;
 import aestastel.coraconic.common.mining.active.ActiveMinerState;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
+import aestastel.coraconic.common.mining.active.MiningBoundarySealer;
+import aestastel.coraconic.common.mining.active.MiningChunkLoader;
+import aestastel.coraconic.common.mining.active.MiningDewaterer;
+import aestastel.coraconic.common.mining.active.MiningFastScanner;
 import aestastel.coraconic.common.mining.active.MinerFilterEntry;
 import aestastel.coraconic.common.mining.active.MinerFilterMatcher;
 import aestastel.coraconic.common.mining.active.MinerFilterMode;
 import aestastel.coraconic.common.mining.active.RedstoneControlMode;
 import aestastel.coraconic.common.mining.active.ReplaceDepletedPolicy;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -95,7 +102,7 @@ public class ActiveMinerBlockEntity
   public static final long SOLIDIFY_ENERGY_PER_BLOCK = 200L;
   public static final int SCAN_CHECKS_PER_TICK = 512;
   public static final int MAX_SCAN_QUEUE_SIZE = 4_096;
-  public static final int AUTO_EJECT_INTERVAL_TICKS = 10;
+  public static final int AUTO_EJECT_INTERVAL_TICKS = 1;
 
   public static final int OUTPUT_SLOT_START = 0;
   public static final int OUTPUT_SLOT_COUNT = 27;
@@ -148,6 +155,9 @@ public class ActiveMinerBlockEntity
   private int queueHead = 0;
   private int queueSize = 0;
   private int lastSolidificationCount = 0;
+  private int lastBoundaryCount = 0;
+  private int lastDewateringCount = 0;
+  private final LongSet forcedChunks = new LongOpenHashSet();
 
   private @Nullable MinerFilterMatcher compiledMatcher;
 
@@ -189,11 +199,29 @@ public class ActiveMinerBlockEntity
     int solidificationCount = this.upgrades.getCount(
       MachineUpgradeType.SOLIDIFICATION
     );
+    int boundaryCount = this.upgrades.getCount(MachineUpgradeType.BOUNDARY);
+    int dewateringCount = this.upgrades.getCount(MachineUpgradeType.DEWATERING);
+    boolean triggerRescan = false;
     if (solidificationCount != this.lastSolidificationCount) {
       this.lastSolidificationCount = solidificationCount;
       if (solidificationCount > 0 && this.scanInitialized) {
-        rescan();
+        triggerRescan = true;
       }
+    }
+    if (boundaryCount != this.lastBoundaryCount) {
+      this.lastBoundaryCount = boundaryCount;
+      if (boundaryCount > 0 && this.scanInitialized) {
+        triggerRescan = true;
+      }
+    }
+    if (dewateringCount != this.lastDewateringCount) {
+      this.lastDewateringCount = dewateringCount;
+      if (dewateringCount > 0 && this.scanInitialized) {
+        triggerRescan = true;
+      }
+    }
+    if (triggerRescan) {
+      rescan();
     }
     setChanged();
   }
@@ -215,6 +243,12 @@ public class ActiveMinerBlockEntity
     this.lastSolidificationCount = this.upgrades.getCount(
       MachineUpgradeType.SOLIDIFICATION
     );
+    this.lastBoundaryCount = this.upgrades.getCount(
+      MachineUpgradeType.BOUNDARY
+    );
+    this.lastDewateringCount = this.upgrades.getCount(
+      MachineUpgradeType.DEWATERING
+    );
     if (this.level != null) {
       clampHeightBounds();
     }
@@ -235,6 +269,7 @@ public class ActiveMinerBlockEntity
     }
 
     if (!this.running || isRedstoneBlocked(serverLevel)) {
+      releaseForcedChunks(serverLevel);
       if (this.state != ActiveMinerState.IDLE) {
         this.state = ActiveMinerState.IDLE;
         setChanged();
@@ -246,6 +281,12 @@ public class ActiveMinerBlockEntity
       resetScanStateInternal();
     }
 
+    if (this.scanComplete && this.queueSize == 0) {
+      releaseForcedChunks(serverLevel);
+    } else {
+      syncForcedChunks(serverLevel);
+    }
+
     if (!this.scanComplete && this.queueSize < MAX_SCAN_QUEUE_SIZE) {
       advanceScanCursor(serverLevel);
     }
@@ -254,6 +295,9 @@ public class ActiveMinerBlockEntity
       ActiveMinerState nextState = this.scanComplete
         ? ActiveMinerState.FINISHED
         : ActiveMinerState.SCANNING;
+      if (nextState == ActiveMinerState.FINISHED) {
+        releaseForcedChunks(serverLevel);
+      }
       if (this.state != nextState || this.miningProgress != 0) {
         this.state = nextState;
         this.miningProgress = 0;
@@ -268,6 +312,9 @@ public class ActiveMinerBlockEntity
       ActiveMinerState nextState = this.scanComplete
         ? ActiveMinerState.FINISHED
         : ActiveMinerState.SCANNING;
+      if (nextState == ActiveMinerState.FINISHED) {
+        releaseForcedChunks(serverLevel);
+      }
       if (this.state != nextState || this.miningProgress != 0) {
         this.state = nextState;
         this.miningProgress = 0;
@@ -276,19 +323,26 @@ public class ActiveMinerBlockEntity
       return;
     }
 
-    // 停滞前提前检查关键前置条件，保证面板状态直观准确（回填升级仅作用于 c:ores 矿石；凝固升级作用于纯水/熔岩）
+    // 停滞前提前检查关键前置条件，保证面板状态直观准确（回填升级仅作用于 c:ores 矿石；凝固/除水作用于对应流体与水生植物）
     boolean hasBackfill = this.upgrades.getCount(MachineUpgradeType.BACKFILL) > 0;
     boolean hasSolidification =
       this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
+    boolean hasDewatering =
+      this.upgrades.getCount(MachineUpgradeType.DEWATERING) > 0;
     BlockPos frontPos = BlockPos.of(peekQueue());
     boolean frontLoaded = serverLevel.isLoaded(frontPos);
     BlockState frontState = frontLoaded
       ? serverLevel.getBlockState(frontPos)
       : Blocks.AIR.defaultBlockState();
-    boolean frontIsFluid =
-      hasSolidification &&
+    boolean frontIsDewater =
+      hasDewatering &&
       frontLoaded &&
-      ActiveMinerSolidifier.isSolidifiableFluid(frontState);
+      MiningDewaterer.isDewaterTarget(frontState);
+    boolean frontIsFluid =
+      frontIsDewater ||
+      (hasSolidification &&
+        frontLoaded &&
+        ActiveMinerSolidifier.isSolidifiableFluid(frontState, hasDewatering));
     boolean frontBackfillApplies =
       !frontIsFluid &&
       hasBackfill &&
@@ -319,10 +373,28 @@ public class ActiveMinerBlockEntity
     }
 
     if (this.state == ActiveMinerState.STALLED_OUTPUT) {
-      if (!frontIsFluid && frontLoaded) {
-        List<ItemStack> testDrops = computeDrops(serverLevel, frontPos, frontState);
-        if (!canInsertAllOutputs(testDrops)) {
-          return;
+      if (frontLoaded) {
+        if (
+          frontIsDewater &&
+          MiningDewaterer.isHarvestableWaterPlant(frontState)
+        ) {
+          List<ItemStack> plantDrops = MiningDewaterer.computeWaterPlantDrops(
+            serverLevel,
+            frontPos,
+            frontState
+          );
+          if (!canInsertAllOutputs(plantDrops)) {
+            return;
+          }
+        } else if (!frontIsFluid) {
+          List<ItemStack> testDrops = computeDrops(
+            serverLevel,
+            frontPos,
+            frontState
+          );
+          if (!canInsertAllOutputs(testDrops)) {
+            return;
+          }
         }
       }
     }
@@ -344,6 +416,9 @@ public class ActiveMinerBlockEntity
     int batchCount = this.upgrades.getCount(MachineUpgradeType.BATCH);
     int batchLimit = MachineUpgradeTable.batchSize(batchCount);
     settleMiningBatch(serverLevel, matcher, batchLimit);
+    if (this.autoEject) {
+      ejectOutputItems(serverLevel);
+    }
   }
 
   private void settleMiningBatch(
@@ -356,6 +431,15 @@ public class ActiveMinerBlockEntity
     int maxAttempts = Math.min(this.queueSize, batchLimit + 32);
     boolean hasSolidification =
       this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
+    boolean hasDewatering =
+      this.upgrades.getCount(MachineUpgradeType.DEWATERING) > 0;
+    boolean hasBoundary =
+      this.upgrades.getCount(MachineUpgradeType.BOUNDARY) > 0;
+    BlockPos boundsCenter = hasBoundary ? getScanCenter() : BlockPos.ZERO;
+    int bMinX = boundsCenter.getX() - this.radius;
+    int bMaxX = boundsCenter.getX() + this.radius;
+    int bMinZ = boundsCenter.getZ() - this.radius;
+    int bMaxZ = boundsCenter.getZ() + this.radius;
 
     while (mined < batchLimit && this.queueSize > 0 && attempts < maxAttempts) {
       attempts++;
@@ -372,16 +456,62 @@ public class ActiveMinerBlockEntity
           targetPos,
           targetState,
           matcher,
-          hasSolidification
+          hasSolidification,
+          hasDewatering
         )
       ) {
         pollQueue();
         continue;
       }
 
+      if (hasDewatering && MiningDewaterer.isDewaterTarget(targetState)) {
+        long dewaterEnergy = effectiveSolidifyEnergy();
+        if (this.energyStorage.getEnergyStoredLong() < dewaterEnergy) {
+          if (mined == 0) {
+            setStateIfChanged(ActiveMinerState.STALLED_ENERGY);
+          }
+          return;
+        }
+
+        List<ItemStack> plantDrops = MiningDewaterer.isHarvestableWaterPlant(
+          targetState
+        )
+          ? MiningDewaterer.computeWaterPlantDrops(
+              serverLevel,
+              targetPos,
+              targetState
+            )
+          : List.of();
+        if (!ensureOutputSpace(serverLevel, plantDrops)) {
+          if (mined == 0) {
+            setStateIfChanged(ActiveMinerState.STALLED_OUTPUT);
+          }
+          return;
+        }
+
+        pollQueue();
+        this.energyStorage.consumeEnergy(dewaterEnergy);
+        if (hasBoundary) {
+          MiningBoundarySealer.sealOutsideFluidsAdjacentTo(
+            serverLevel,
+            targetPos,
+            bMinX,
+            bMaxX,
+            this.minY,
+            this.maxY,
+            bMinZ,
+            bMaxZ
+          );
+        }
+        MiningDewaterer.applyDewater(serverLevel, targetPos, targetState);
+        insertAllOutputs(plantDrops);
+        mined++;
+        continue;
+      }
+
       if (
         hasSolidification &&
-        ActiveMinerSolidifier.isSolidifiableFluid(targetState)
+        ActiveMinerSolidifier.isSolidifiableFluid(targetState, hasDewatering)
       ) {
         long solidifyEnergy = effectiveSolidifyEnergy();
         if (this.energyStorage.getEnergyStoredLong() < solidifyEnergy) {
@@ -435,7 +565,7 @@ public class ActiveMinerBlockEntity
       }
 
       List<ItemStack> drops = computeDrops(serverLevel, targetPos, targetState);
-      if (!canInsertAllOutputs(drops)) {
+      if (!ensureOutputSpace(serverLevel, drops)) {
         if (mined == 0) {
           setStateIfChanged(ActiveMinerState.STALLED_OUTPUT);
         }
@@ -469,12 +599,25 @@ public class ActiveMinerBlockEntity
           Block.getId(targetState)
         );
       }
+      if (hasBoundary) {
+        MiningBoundarySealer.sealOutsideFluidsAdjacentTo(
+          serverLevel,
+          targetPos,
+          bMinX,
+          bMaxX,
+          this.minY,
+          this.maxY,
+          bMinZ,
+          bMaxZ
+        );
+      }
       serverLevel.setBlock(targetPos, nextWorldState, Block.UPDATE_ALL);
       insertAllOutputs(drops);
       mined++;
     }
 
     if (this.queueSize == 0 && this.scanComplete) {
+      releaseForcedChunks(serverLevel);
       setStateIfChanged(ActiveMinerState.FINISHED);
     } else if (mined > 0) {
       setStateIfChanged(ActiveMinerState.MINING);
@@ -489,6 +632,8 @@ public class ActiveMinerBlockEntity
   ) {
     boolean hasSolidification =
       this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
+    boolean hasDewatering =
+      this.upgrades.getCount(MachineUpgradeType.DEWATERING) > 0;
     int skipped = 0;
     while (this.queueSize > 0 && skipped < maxSkips) {
       BlockPos pos = BlockPos.of(peekQueue());
@@ -498,7 +643,16 @@ public class ActiveMinerBlockEntity
         continue;
       }
       BlockState blockState = level.getBlockState(pos);
-      if (canProcessTarget(level, pos, blockState, matcher, hasSolidification)) {
+      if (
+        canProcessTarget(
+          level,
+          pos,
+          blockState,
+          matcher,
+          hasSolidification,
+          hasDewatering
+        )
+      ) {
         break;
       }
       pollQueue();
@@ -517,41 +671,46 @@ public class ActiveMinerBlockEntity
     MinerFilterMatcher matcher = getMatcher();
     boolean hasSolidification =
       this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
-    BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-    int checks = 0;
+    boolean hasDewatering =
+      this.upgrades.getCount(MachineUpgradeType.DEWATERING) > 0;
+    boolean hasBoundary =
+      this.upgrades.getCount(MachineUpgradeType.BOUNDARY) > 0;
 
-    while (
-      checks < SCAN_CHECKS_PER_TICK &&
-      this.queueSize < MAX_SCAN_QUEUE_SIZE &&
-      !this.scanComplete
-    ) {
-      cursor.set(this.scanX, this.scanY, this.scanZ);
-      this.scannedPositions++;
-      checks++;
-
-      if (level.isLoaded(cursor)) {
-        BlockState blockState = level.getBlockState(cursor);
-        if (
-          canProcessTarget(level, cursor, blockState, matcher, hasSolidification)
-        ) {
-          offerQueue(cursor.asLong());
-        }
-      }
-
-      // 从上至下扫描（Y 递减）：(X -> Z -> Y)
-      this.scanX++;
-      if (this.scanX > maxX) {
-        this.scanX = minX;
-        this.scanZ++;
-        if (this.scanZ > maxZ) {
-          this.scanZ = minZ;
-          this.scanY--;
-          if (this.scanY < this.minY) {
-            this.scanComplete = true;
-          }
-        }
-      }
-    }
+    MiningFastScanner.CursorState cursor = new MiningFastScanner.CursorState(
+      this.scanX,
+      this.scanY,
+      this.scanZ,
+      this.scannedPositions,
+      this.scanComplete
+    );
+    MiningFastScanner.advance(
+      level,
+      cursor,
+      minX,
+      maxX,
+      this.minY,
+      this.maxY,
+      minZ,
+      maxZ,
+      SCAN_CHECKS_PER_TICK,
+      hasBoundary,
+      () -> this.queueSize < MAX_SCAN_QUEUE_SIZE,
+      (pos, state) ->
+        canProcessTarget(
+          level,
+          pos,
+          state,
+          matcher,
+          hasSolidification,
+          hasDewatering
+        ),
+      this::offerQueue
+    );
+    this.scanX = cursor.x;
+    this.scanY = cursor.y;
+    this.scanZ = cursor.z;
+    this.scannedPositions = cursor.scannedPositions;
+    this.scanComplete = cursor.complete;
     setChanged();
   }
 
@@ -630,7 +789,34 @@ public class ActiveMinerBlockEntity
     }
   }
 
-  private void ejectOutputItems(ServerLevel level) {
+  private boolean hasAnyOutputItem() {
+    for (
+      int slot = OUTPUT_SLOT_START;
+      slot < OUTPUT_SLOT_START + OUTPUT_SLOT_COUNT;
+      slot++
+    ) {
+      if (!this.inventory.getStackInSlot(slot).isEmpty()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean ensureOutputSpace(ServerLevel level, List<ItemStack> drops) {
+    if (canInsertAllOutputs(drops)) {
+      return true;
+    }
+    if (!this.autoEject) {
+      return false;
+    }
+    return ejectOutputItems(level) && canInsertAllOutputs(drops);
+  }
+
+  private boolean ejectOutputItems(ServerLevel level) {
+    if (!hasAnyOutputItem()) {
+      return false;
+    }
+    boolean movedAny = false;
     Direction facing = getFacing();
     List<BlockPos> itemPorts = ActiveMinerStructure.itemPortPositions(
       this.worldPosition,
@@ -676,11 +862,16 @@ public class ActiveMinerBlockEntity
           );
           if (remainder.getCount() != stack.getCount()) {
             this.inventory.setStackInSlot(slot, remainder);
+            movedAny = true;
             setChanged();
           }
         }
+        if (!hasAnyOutputItem()) {
+          return true;
+        }
       }
     }
+    return movedAny;
   }
 
   private List<ItemStack> computeDrops(
@@ -775,9 +966,16 @@ public class ActiveMinerBlockEntity
     BlockPos pos,
     BlockState state,
     MinerFilterMatcher matcher,
-    boolean hasSolidification
+    boolean hasSolidification,
+    boolean hasDewatering
   ) {
-    if (hasSolidification && ActiveMinerSolidifier.isSolidifiableFluid(state)) {
+    if (hasDewatering && MiningDewaterer.isDewaterTarget(state)) {
+      return true;
+    }
+    if (
+      hasSolidification &&
+      ActiveMinerSolidifier.isSolidifiableFluid(state, hasDewatering)
+    ) {
       return true;
     }
     return !isProtectedBlock(level, pos, state) && matcher.matches(state);
@@ -798,7 +996,11 @@ public class ActiveMinerBlockEntity
       return true;
     }
     Block block = state.getBlock();
-    if (block instanceof ActiveMinerBlock || block instanceof ActiveMinerPartBlock) {
+    if (
+      block instanceof ActiveMinerBlock ||
+      block instanceof ActiveMinerPartBlock ||
+      block instanceof RangeBoundaryBlock
+    ) {
       return true;
     }
     return state.hasBlockEntity() || level.getBlockEntity(pos) != null;
@@ -1086,11 +1288,70 @@ public class ActiveMinerBlockEntity
     return this.running;
   }
 
+  public boolean shouldForceLoadChunks(ServerLevel level) {
+    return (
+      this.running &&
+      !isRedstoneBlocked(level) &&
+      !(this.scanComplete && this.queueSize == 0)
+    );
+  }
+
+  public int getForcedChunkCount() {
+    return this.forcedChunks.size();
+  }
+
+  private void syncForcedChunks(ServerLevel level) {
+    BlockPos center = getScanCenter();
+    int minX = center.getX() - this.radius;
+    int maxX = center.getX() + this.radius;
+    int minZ = center.getZ() - this.radius;
+    int maxZ = center.getZ() + this.radius;
+    MiningChunkLoader.syncForcedRange(
+      level,
+      this.worldPosition,
+      this.forcedChunks,
+      minX >> 4,
+      maxX >> 4,
+      minZ >> 4,
+      maxZ >> 4
+    );
+    if (this.upgrades.getCount(MachineUpgradeType.DEWATERING) > 0) {
+      MiningDewaterer.registerActiveZone(
+        level,
+        this.worldPosition,
+        minX,
+        maxX,
+        this.minY,
+        this.maxY,
+        minZ,
+        maxZ
+      );
+    } else {
+      MiningDewaterer.unregisterActiveZone(level, this.worldPosition);
+    }
+  }
+
+  private void releaseForcedChunks(ServerLevel level) {
+    MiningChunkLoader.releaseAll(level, this.worldPosition, this.forcedChunks);
+    MiningDewaterer.unregisterActiveZone(level, this.worldPosition);
+  }
+
+  @Override
+  public void setRemoved() {
+    if (this.level instanceof ServerLevel serverLevel) {
+      releaseForcedChunks(serverLevel);
+    }
+    super.setRemoved();
+  }
+
   public void setRunning(boolean running) {
     if (this.running != running) {
       this.running = running;
       if (!running) {
         this.state = ActiveMinerState.IDLE;
+        if (this.level instanceof ServerLevel serverLevel) {
+          releaseForcedChunks(serverLevel);
+        }
       }
       setChanged();
     }
@@ -1274,6 +1535,12 @@ public class ActiveMinerBlockEntity
     this.upgrades.load(tag, registries);
     this.lastSolidificationCount = this.upgrades.getCount(
       MachineUpgradeType.SOLIDIFICATION
+    );
+    this.lastBoundaryCount = this.upgrades.getCount(
+      MachineUpgradeType.BOUNDARY
+    );
+    this.lastDewateringCount = this.upgrades.getCount(
+      MachineUpgradeType.DEWATERING
     );
     syncEnergyUpgrades();
     this.energyStorage.setEnergyStored(tag.getLong("Energy"));

@@ -156,6 +156,12 @@ public class MachineUpgradeItem extends Item {
         case SOLIDIFICATION -> Component.translatable(
           "tooltip.coraconic.upgrade_plugin.solidification_hint"
         );
+        case BOUNDARY -> Component.translatable(
+          "tooltip.coraconic.upgrade_plugin.boundary_hint"
+        );
+        case DEWATERING -> Component.translatable(
+          "tooltip.coraconic.upgrade_plugin.dewatering_hint"
+        );
         default -> Component.translatable(
           "tooltip.coraconic.upgrade_plugin.install_hint",
           Component.translatable(this.upgradeType.translationKey())

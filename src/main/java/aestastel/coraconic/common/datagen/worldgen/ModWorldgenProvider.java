@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.datagen.worldgen;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.enchantment.ModEnchantments;
 import aestastel.coraconic.worldgen.ModBiomeModifiers;
 import aestastel.coraconic.worldgen.ModConfiguredFeatures;
 import aestastel.coraconic.worldgen.ModPlacementFeature;
@@ -38,7 +39,8 @@ public class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
   public static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
     .add(Registries.CONFIGURED_FEATURE, ModConfiguredFeatures::bootstrap)
     .add(Registries.PLACED_FEATURE, ModPlacementFeature::bootstrap)
-    .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, ModBiomeModifiers::bootstrap);
+    .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, ModBiomeModifiers::bootstrap)
+    .add(Registries.ENCHANTMENT, ModEnchantments::bootstrap);
 
   /**
    * 创建世界生成数据生成器实例。

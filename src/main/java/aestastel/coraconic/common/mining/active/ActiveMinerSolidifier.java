@@ -31,11 +31,24 @@ public final class ActiveMinerSolidifier {
   private ActiveMinerSolidifier() {}
 
   public static boolean isSolidifiableFluid(BlockState state) {
+    return isSolidifiableFluid(state, false);
+  }
+
+  /**
+   * 当同时安装「除水升级」时传入 {@code ignoreWater = true}，使凝固升级仅作用于熔岩而不固化水。
+   */
+  public static boolean isSolidifiableFluid(
+    BlockState state,
+    boolean ignoreWater
+  ) {
     if (!(state.getBlock() instanceof LiquidBlock)) {
       return false;
     }
     FluidState fluidState = state.getFluidState();
-    return fluidState.is(FluidTags.WATER) || fluidState.is(FluidTags.LAVA);
+    if (fluidState.is(FluidTags.LAVA)) {
+      return true;
+    }
+    return !ignoreWater && fluidState.is(FluidTags.WATER);
   }
 
   public static BlockState resolveResult(BlockState state) {

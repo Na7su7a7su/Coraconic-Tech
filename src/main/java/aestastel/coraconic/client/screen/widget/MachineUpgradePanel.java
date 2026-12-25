@@ -748,6 +748,18 @@ public final class MachineUpgradePanel {
           ? "gui.coraconic.upgrade.supported_solidification_hint"
           : "gui.coraconic.upgrade.solidification_active_hint"
       ).withStyle(ChatFormatting.GRAY);
+    } else if (type == MachineUpgradeType.BOUNDARY) {
+      detailLine = Component.translatable(
+        showMaxPreview
+          ? "gui.coraconic.upgrade.supported_boundary_hint"
+          : "gui.coraconic.upgrade.boundary_active_hint"
+      ).withStyle(ChatFormatting.GRAY);
+    } else if (type == MachineUpgradeType.DEWATERING) {
+      detailLine = Component.translatable(
+        showMaxPreview
+          ? "gui.coraconic.upgrade.supported_dewatering_hint"
+          : "gui.coraconic.upgrade.dewatering_active_hint"
+      ).withStyle(ChatFormatting.GRAY);
     } else if (type == MachineUpgradeType.BATCH) {
       detailLine = Component.translatable(
         showMaxPreview

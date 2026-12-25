@@ -697,5 +697,17 @@
   "gui.coraconic.chunk_destroyer.tooltip.pos_x": "向 +X（东）扩展区块数（0~8，以机器所在区块为中心）",
   "gui.coraconic.chunk_destroyer.tooltip.neg_z": "向 -Z（北）扩展区块数（0~8，以机器所在区块为中心）",
   "gui.coraconic.chunk_destroyer.tooltip.pos_z": "向 +Z（南）扩展区块数（0~8，以机器所在区块为中心）",
-  "gui.coraconic.chunk_destroyer.tooltip.void_output": "销毁产出：开启后直接销毁挖掘产物，避免输出栏爆满"
+  "gui.coraconic.chunk_destroyer.tooltip.void_output": "销毁产出：开启后直接销毁挖掘产物，避免输出栏爆满",
+  "enchantment.coraconic.decayed": "衰朽",
+  "block.coraconic.range_boundary": "范围边界",
+  "item.coraconic.boundary_upgrade_plugin": "边界升级插件",
+  "gui.coraconic.upgrade.boundary": "边界升级",
+  "gui.coraconic.upgrade.supported_boundary_hint": "范围外 1 格检测到任意流体时自动生成范围边界封堵",
+  "gui.coraconic.upgrade.boundary_active_hint": "已启用范围边界流体封堵",
+  "tooltip.coraconic.upgrade_plugin.boundary_hint": "仅主动采矿机与区块破坏器可用（最多 1 个）：在范围外 1 格任意流体处生成不含水、秒破且黑曜石防爆的范围边界",
+  "item.coraconic.dewatering_upgrade_plugin": "除水升级插件",
+  "gui.coraconic.upgrade.dewatering": "除水升级",
+  "gui.coraconic.upgrade.supported_dewatering_hint": "清除范围内所有水（优先于凝固升级）；含水方块只除水保留数据，海带海草采集后除水",
+  "gui.coraconic.upgrade.dewatering_active_hint": "已启用除水（凝固升级不再作用于水）",
+  "tooltip.coraconic.upgrade_plugin.dewatering_hint": "仅主动采矿机与区块破坏器可用（最多 1 个）：清除范围内全部水体，含水方块仅除水并保留所有数据，海带海草先采集后除水；与凝固升级共存时凝固仅作用于熔岩"
 }

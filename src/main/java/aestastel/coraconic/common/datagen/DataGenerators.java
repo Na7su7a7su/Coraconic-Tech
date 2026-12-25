@@ -16,6 +16,7 @@ import aestastel.coraconic.common.datagen.model.ModBlockStatesProvider;
 import aestastel.coraconic.common.datagen.model.ModItemsProvider;
 import aestastel.coraconic.common.datagen.recipe.ModRecipesProvider;
 import aestastel.coraconic.common.datagen.tag.ModBlockTagsProvider;
+import aestastel.coraconic.common.datagen.tag.ModEnchantmentTagsProvider;
 import aestastel.coraconic.common.datagen.tag.ModEntityTypeTagsProvider;
 import aestastel.coraconic.common.datagen.tag.ModFluidTagsProvider;
 import aestastel.coraconic.common.datagen.tag.ModItemTagsProvider;
@@ -130,11 +131,22 @@ public class DataGenerators {
       )
     );
 
-    // 服务端生成器：世界生成数据包条目（配置特征、放置特征与群系修饰器）。
-    // Server provider: worldgen datapack entries (configured/placed features and biome modifiers).
+    // 服务端生成器：世界生成与附魔数据包条目（配置特征、放置特征、群系修饰器与自定义附魔）。
+    // Server provider: worldgen and enchantment datapack entries.
+    ModWorldgenProvider datapackProvider = new ModWorldgenProvider(
+      output,
+      event.getLookupProvider()
+    );
+    generator.addProvider(event.includeServer(), datapackProvider);
+
+    // 服务端生成器：附魔标签（依赖 datapackProvider 提供的注册表查找以解析自定义附魔）。
     generator.addProvider(
       event.includeServer(),
-      new ModWorldgenProvider(output, event.getLookupProvider())
+      new ModEnchantmentTagsProvider(
+        output,
+        datapackProvider.getRegistryProvider(),
+        existingFileHelper
+      )
     );
   }
 }

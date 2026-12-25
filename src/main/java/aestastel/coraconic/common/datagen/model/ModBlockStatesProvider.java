@@ -21,6 +21,7 @@ import aestastel.coraconic.common.block.mining.ActiveMinerBlock;
 import aestastel.coraconic.common.block.mining.ActiveMinerPartBlock;
 import aestastel.coraconic.common.block.mining.ChunkDestroyerBlock;
 import aestastel.coraconic.common.block.mining.ChunkDestroyerPartBlock;
+import aestastel.coraconic.common.block.mining.RangeBoundaryBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure.PartDefinition;
@@ -379,6 +380,52 @@ public class ModBlockStatesProvider extends BlockStateProvider {
             .rotationY(((int) facing.toYRot() + 180) % 360)
             .build();
         });
+        continue;
+      }
+
+      // 范围边界：四向连接栅栏模型 + 淡绿色半透明条纹贴图
+      if (blockObject instanceof RangeBoundaryBlock) {
+        ResourceLocation tex = modLoc("block/range_boundary");
+        ModelFile post = models()
+          .withExistingParent("range_boundary_post", mcLoc("block/fence_post"))
+          .texture("texture", tex)
+          .renderType("translucent");
+        ModelFile side = models()
+          .withExistingParent("range_boundary_side", mcLoc("block/fence_side"))
+          .texture("texture", tex)
+          .renderType("translucent");
+        getMultipartBuilder(blockObject)
+          .part()
+          .modelFile(post)
+          .addModel()
+          .end()
+          .part()
+          .modelFile(side)
+          .uvLock(true)
+          .addModel()
+          .condition(RangeBoundaryBlock.NORTH, true)
+          .end()
+          .part()
+          .modelFile(side)
+          .rotationY(90)
+          .uvLock(true)
+          .addModel()
+          .condition(RangeBoundaryBlock.EAST, true)
+          .end()
+          .part()
+          .modelFile(side)
+          .rotationY(180)
+          .uvLock(true)
+          .addModel()
+          .condition(RangeBoundaryBlock.SOUTH, true)
+          .end()
+          .part()
+          .modelFile(side)
+          .rotationY(270)
+          .uvLock(true)
+          .addModel()
+          .condition(RangeBoundaryBlock.WEST, true)
+          .end();
         continue;
       }
 

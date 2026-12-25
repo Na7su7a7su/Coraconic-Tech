@@ -149,6 +149,8 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModItems.BATCH_UPGRADE_PLUGIN.get());
           output.accept(ModItems.BACKFILL_UPGRADE_PLUGIN.get());
           output.accept(ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get());
+          output.accept(ModItems.BOUNDARY_UPGRADE_PLUGIN.get());
+          output.accept(ModItems.DEWATERING_UPGRADE_PLUGIN.get());
 
           // 转运传递系统 / Transfer Relay System
           output.accept(ModItems.WIRELESS_TRANSCEIVER.get());

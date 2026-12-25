@@ -19,6 +19,7 @@ import aestastel.coraconic.common.item.TierNameColoring;
 import aestastel.coraconic.common.loot.ModLootConditions;
 import aestastel.coraconic.common.loot.ModLootModifiers;
 import aestastel.coraconic.common.menu.ModMenuType;
+import aestastel.coraconic.common.mining.active.MiningChunkLoader;
 import aestastel.coraconic.common.mining.voidextractor.VoidMiningPoolManager;
 import aestastel.coraconic.common.network.ModNetwork;
 import aestastel.coraconic.common.recipe.ModRecipes;
@@ -73,6 +74,7 @@ public class CoraconicTech {
     ModCreativeModeTabs.register(modEventBus);
 
     modEventBus.addListener(ModNetwork::register);
+    modEventBus.addListener(MiningChunkLoader::registerTicketControllers);
     modEventBus.addListener(TierNameColoring::onModifyDefaultComponents);
     modEventBus.addListener(this::commonSetup);
     NeoForge.EVENT_BUS.register(this);
