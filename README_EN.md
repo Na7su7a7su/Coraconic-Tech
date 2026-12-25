@@ -1,0 +1,296 @@
+# Coraconic Tech / 核龙科技
+
+<p align="center">
+  <strong>A modern multi-tier tech mod for Minecraft 1.21.1 (NeoForge)</strong><br />
+  Multi-Line Processing · Cross-Dimension Wireless Transfer · Multiblock Mining · Modular Equipment Suites · Zero-Dependency Mod Compat
+</p>
+
+<p align="center">
+  <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
+  <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
+  <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
+  <img src="https://img.shields.io/badge/Version-0.1.3a-2E7FA6?style=flat-square" alt="Version 0.1.3a" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> ·
+  <strong>English</strong> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="VALUE_LIST.md">Stats Reference (ZH)</a>
+</p>
+
+---
+
+> [!WARNING]
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.3a`, latest tag `0.1.3a_B_261226_b`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+
+## Table of Contents
+
+- [Latest Highlights](#latest-highlights)
+- [Progression & Architecture Overview](#progression--architecture-overview)
+- [Core Systems](#core-systems)
+  - [1. Materials & Utility Tools](#1-materials--utility-tools)
+  - [2. Four-Tier Scaling & Upgrade Plugins](#2-four-tier-scaling--upgrade-plugins)
+  - [3. Processing Machines, Utility Devices & Generators](#3-processing-machines-utility-devices--generators)
+  - [4. Storage Units](#4-storage-units)
+  - [5. Wireless Transfer Network](#5-wireless-transfer-network)
+  - [6. Multiblock Mining](#6-multiblock-mining)
+  - [7. Equipment Upgrade Suite & Enchantment](#7-equipment-upgrade-suite--enchantment)
+- [Mod Compatibility & Localizations](#mod-compatibility--localizations)
+- [Controls & Quick Reference](#controls--quick-reference)
+- [Development, Building & Testing](#development-building--testing)
+- [Repository Layout & Docs](#repository-layout--docs)
+- [License](#license)
+
+---
+
+## Latest Highlights
+
+**`0.1.3a`** (latest commit `0.1.3a_B_261226_b` / feature release `0.1.3a_A_261225-26_a`, 2026-12-26):
+
+- **Three New Utility Machines**: Added the **Fluid Extraction Pump** (`12×12×16` symmetrical model with horizontal neighbor struts, 96B buffer, and Mekanism Filter Upgrade compat for Heavy Water), **Time Converter** (0–24000 forward time shift, 5 presets, Skip Day, and sky-gradient slider), and **Weather Converter** (Clear/Rain/Thunder natural-duration switching), all with edge-triggered redstone control and upgrade support.
+- **Multi-Face Transfer Terminals & 2× Item Throughput**: Up to **6 independent Transfer Terminals** of mixed types and tiers can now share a single block space; item terminals switched to smooth 1-tick token-bucket scheduling with deep-slot transfer fixes and doubled throughput (`16 / 64 / 144 / 512 items/s`).
+- **Unified GUI Standards & UX Polish**: Standardized 6 functional slot border colors and the Alloying Furnace `18×58` energy capsule across GUIs, added **Shift+left-click** direct upgrade plugin installation when the plugin panel is open, and fixed paginated Superior Item Storage Unit / Transfer Terminal page-2 rendering.
+- **Recipe Completion**: Added 12 recipes covering 11 newly introduced items/blocks (Anti-Adaptation & Uniform Mining modules, Chunk Destroyer, upgrade plugins, Installation Rod, and quartz-to-silicon smelting/blasting), backed by **90 passing GameTests**.
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete release history.
+
+---
+
+## Progression & Architecture Overview
+
+```mermaid
+flowchart LR
+    A["World Exploration & Ores<br/>Tin / Lead / Silver / Dusk Ores / Dusk Flower"] --> B["Early Industrial Processing<br/>Steel / Bronze / Silicon / Alloying / Crushing / Metallurgy"]
+    B --> C["Power & World Utilities<br/>Heat · Solar · Geomagnetic Generators<br/>Fluid Pump · Time & Weather Converters"]
+    B --> D["Circuits & Parallel Lines<br/>Wafers · 4-Tier Circuits · Etching · Assembling<br/>1 / 3 / 5 / 7 Parallel Lines + Auto-Balance"]
+    D --> E["Dragon-Tier Materials<br/>Fluid Crystallizer · Dragon's Breath Crystal · Transmutation<br/>Coraconic → Aviraconic → Emberaconic"]
+    E --> F["Wireless Transfer Network<br/>48 Nodes · 6-Face Shared Terminals · Cross-Dimension"]
+    E --> G["Multiblock Mining<br/>Active Miner · Chunk Destroyer · Void Ore Extractor"]
+    E --> H["Equipment Upgrade Suite<br/>System Installer · 4/8/12-Slot Cores · 14 Module Families"]
+```
+
+---
+
+## Core Systems
+
+### 1. Materials & Utility Tools
+
+- **Base Metals & Alloys**: Tin, lead, silver, steel, bronze, rose gold, and amber gold across ores, raw metals/blocks, dusts, ingots, and storage blocks. Smelting or blasting quartz produces **Silicon**, feeding wafers and four tiers of Computation Circuits (Primitive / Advanced / Elite / Ultimate).
+- **Dragon-Tier Progression**:
+  - **Coraconic**: Mid-tier flagship alloy/crystal material produced through transmutation, alloying, and crystallization.
+  - **Aviraconic**: High-tier material refined using **Dragon's Breath Crystals** from the Fluid Crystallizer.
+  - **Emberaconic**: Endgame fire-resistant tier crafted with **Dusk Ores** and **Plumes of Dusk**.
+- **Utility Tools**: Coraconic/Aviraconic basic tools, **Configurance Handle**, **Installation Rod** (one-click multiblock assembly), and **Transfer Linker** (wireless network pairing).
+- **Creative Mode Tabs**: Five dedicated tabs — *Coraconic Tech*, *Machines*, *Storage Units*, *Tools*, and *Upgrade Suite*.
+
+---
+
+### 2. Four-Tier Scaling & Upgrade Plugins
+
+Most processing machines, generators, storage units, and transfer nodes scale across four tiers:
+
+| Tier | Parallel Lines | Role |
+| :--- | :---: | :--- |
+| **Primitive** | 1 | Entry-level industrial machinery |
+| **Enhanced** | 3 | Mid-early expansion with higher buffer and concurrency |
+| **Ascendant** | 5 | Dragon-tier high-speed industrial backbone |
+| **Superior** | 7 | Endgame high-throughput processing and storage |
+
+**Shared Machine Mechanics:**
+- **Relative-Face I/O Config**: Six-side independent Input / Output / Disabled settings relative to machine facing for items, energy, and fluids.
+- **Auto-Balance Toggle**: Multi-line machines include an optional Auto-Balance toggle (off by default) that distributes input items evenly down each vertical column.
+- **Unified GUI & Quick Install**: Consistent 6-type color-coded functional slots and rounded energy capsules across GUIs; **Shift+left-click** installs compatible plugins directly from your inventory while the upgrade panel is open.
+
+**Upgrade Plugins (9 Types):**
+
+| Plugin | Max / Machine | Supported Targets | Effect |
+| :--- | :---: | :--- | :--- |
+| **Speed Upgrade** | 8 | Processing machines, System Installer, miners, pump | Reduces recipe duration or boosts cycle rate |
+| **Energy Storage Upgrade** | 8 | Processing machines, System Installer, converters, miners | Expands internal FE buffer capacity |
+| **Energy Consumption Upgrade** | 8 | Processing machines, System Installer, converters, miners | Lowers FE consumed per operation |
+| **Batch Upgrade** | 8 | Multi-line processing machines | Processes multiple recipe batches per line simultaneously |
+| **Backfill Upgrade** | 1 | Active Miner | Replaces mined ores with dimension-appropriate host stone |
+| **Solidification Upgrade** | 1 | Active Miner, Chunk Destroyer | Turns source water/lava into packed ice/obsidian and clears flowing fluids |
+| **Boundary Upgrade** | 1 | Active Miner, Chunk Destroyer | Places instabreak, blast-resistant Range Boundary blocks on fluids 1m outside bounds; drains waterlogged blocks preserving data |
+| **Dewatering Upgrade** | 1 | Active Miner, Chunk Destroyer | Silently clears water with anti-refill suppression, harvests kelp/seagrass, preserves waterlogged block data (overrides Solidification on water) |
+| **Filter Upgrade (Mekanism Compat)** | 1 | Fluid Extraction Pump | Accepts `mekanism:upgrade_filter` directly to pump `mekanism:heavy_water` from water sources |
+
+---
+
+### 3. Processing Machines, Utility Devices & Generators
+
+#### Processing Machines (8 Families)
+
+| Machine | Tiers | Purpose |
+| :--- | :--- | :--- |
+| **Alloying Furnace** | Primitive – Superior | Multi-input alloy smelting (steel, bronze, rose/amber gold, dragon metals, Mekanism alloys) |
+| **Resonance Crystallizing Machine** | Primitive – Superior | Crystal synthesis and multiplication (dragon crystals, AE2 Certus Quartz) |
+| **Smelting Metallurgy Furnace** | Primitive – Superior | Electric parallel execution of all vanilla smelting recipes (no fuel required) |
+| **Instrument Assembling Machine** | Primitive – Superior | High-energy 5-slot precision assembler for machines, plugins, multiblocks, and suite modules |
+| **Circuit Etching Machine** | Primitive – Superior | Wafer and circuit etching (with AE2 processor and Mekanism circuit recipes) |
+| **Crushing Machine** | Primitive – Superior | Ore and metal pulverization |
+| **Fluid Crystallizing Machine** | Primitive – Superior | Solidifies fluids into items (water → ice, lava → obsidian, dragon's breath → crystal, lithium → dust, brine → salt) |
+| **Element Transmutation Machine** | Single High-Tier | Converts common matter and high FE into Coraconic/Aviraconic/Emberaconic elements, Plumes of Dusk, and rare vanilla items (Nether Star, Shulker Shell, Echo Shard, Heart of the Sea) |
+
+#### Utility Devices (3 Machines)
+
+| Machine | Specifications & Behavior |
+| :--- | :--- |
+| **Fluid Extraction Pump** | `12×12×16` symmetrical model with automatic horizontal neighbor struts; extracts fluids from the `16×16×16` volume below (non-destructive on water), `96B` internal buffer with steady interval collection, top fluid output, 4-side energy input, and Mekanism Filter Upgrade compat for Heavy Water |
+| **Time Converter** | `1,000,000 FE` base buffer (up to `10M FE` with storage upgrades); forward shifts time anywhere across `0–24000`, includes 5 presets (Day / Noon / Evening / Night / Midnight), Skip Day, sky-gradient timeline slider, edge-triggered redstone control, and Energy Storage/Consumption upgrades |
+| **Weather Converter** | `1,000,000 FE` base buffer; switches Clear / Rain / Thunder using vanilla natural durations, with edge-triggered redstone control and Energy Storage/Consumption upgrades |
+
+#### Generators (3 Families)
+
+| Generator | Tiers | Generation Mode |
+| :--- | :--- | :--- |
+| **Heat Generator** | Primitive – Superior | Burns solid fuels and flammable fluid containers while also harvesting heat from adjacent lava (`Mix > Active > Passive > Idle`) |
+| **Solar Generator** | Primitive – Superior | Generates FE from sunlight and sky visibility, with radiation-boosted output at higher tiers |
+| **Geomagnetic Generator** | Primitive – Superior | Steady geomagnetic power generation |
+
+> For detailed per-tier buffers, transfer caps, and curve tables, refer to [VALUE_LIST.md](VALUE_LIST.md).
+
+---
+
+### 4. Storage Units
+
+Three full storage families — **Item Storage Units**, **Energy Storage Units**, and **Fluid Storage Units** — across `Primitive → Enhanced → Ascendant → Superior` (with paginated high-capacity UI on Superior Item Storage Units), plus **Creative Energy (Empty/Full)** and **Creative Fluid** units for creative builds and testing.
+
+---
+
+### 5. Wireless Transfer Network
+
+A cable-free logistics and energy network spanning **3 types (Energy / Fluid / Item) × 4 roles (Terminal / Relay / Wireless Emitter / Remote Forwarder) × 4 tiers = 48 nodes**:
+
+- **Up to 6 Terminals in One Block**: Mix any types and tiers on up to 6 faces of a single block space — each face maintains isolated capabilities, buffer, mode, GUI, wireless links, and independent hit-tested interaction, pick-block, and breaking.
+- **Glowing Laser Beams & Cross-Dimension Forwarding**: Pair nodes with the **Transfer Linker**; directional additive laser cylinders visualize live links, and Remote Forwarders bridge dimensions seamlessly.
+
+| Tier | Max Links | Energy Rate / Terminal Buffer | Fluid Rate / Terminal Buffer | Item Rate / Terminal Slots |
+| :--- | :---: | :---: | :---: | :---: |
+| **Primitive** | 4 | `32,000 FE/t` / `128k FE` | `500 mB/t` / `4 B` | `16 items/s` / `8 slots` |
+| **Enhanced** | 8 | `128,000 FE/t` / `720k FE` | `4,000 mB/t` / `16 B` | `64 items/s` / `48 slots` |
+| **Ascendant** | 16 | `2,048,000 FE/t` / `16M FE` | `16,000 mB/t` / `64 B` | `144 items/s` / `96 slots` |
+| **Superior** | 32 | `16,384,000 FE/t` / `96M FE` | `80,000 mB/t` / `256 B` | `512 items/s` / `128 slots` |
+
+---
+
+### 6. Multiblock Mining
+
+Supported by shared multiblock input/output ports, blank port fillers, in-world **hologram blueprints**, and one-click **Installation Rod** assembly:
+
+| Multiblock | Focus | Highlights |
+| :--- | :--- | :--- |
+| **Active Miner** | Filtered Quarry | Configurable 3D bounds and block filters; supports Backfill, Solidification, Boundary, Dewatering, and generic plugins; force-loads active chunks and skips empty chunk sections |
+| **Chunk Destroyer** | Full-Chunk Clearing | `3×2×3` single-entity multiblock adjusting `-X / +X / -Z / +Z` full-height chunk bounds around itself; `32 blocks/t` base speed (`768 blocks/t` cap), strictly skips BlockEntities, includes Void Output toggle, 3D chunk-grid wireframe preview, and full miner upgrade compatibility |
+| **Void Ore Extractor** | Void Mining | Minimalist arch structure generating vanilla and modded ores (including Mekanism ores) by dimension-weighted pools viewable in JEI |
+
+---
+
+### 7. Equipment Upgrade Suite & Enchantment
+
+#### Suite Cores & Installer
+- **System Installer**: Installs suite cores and modules onto weapons, tools, and all four armor slots; supports Speed, Energy Storage, and Energy Consumption plugins.
+- **Three Core Tiers**: **Coraconic (4 slots)**, **Aviraconic (8 slots)**, and **Emberaconic (12 slots)** — upgrading preserves installed modules.
+- **Upgrade Suite Configuration Screen (default `N`)**: Toggle individual modules or all modules on equipped suite gear on the fly, and customize item display name colors (solid color, unified cycling rainbow, or per-character wave rainbow).
+
+#### 14 Equipment Module Families
+
+| Module Family | Variants | Max / Slot | Target Gear | Core Effect |
+| :--- | :---: | :---: | :--- | :--- |
+| **Damage Boost** | Mk.I–III | Multi-stack | Weapons / Tools | Flat attack damage increase (compatible with dynamic-attribute modded weapons) |
+| **Damage Multiplier** | Mk.I–III | Multi-stack | Weapons / Tools | Multiplicative attack damage scaling |
+| **Attack Speed Boost** | Mk.I–III | Multi-stack | Weapons / Tools | Increases attack speed and shortens swing cooldown |
+| **Mining Speed** | Mk.I–III | Multi-stack | Tools / Weapons | Boosts block breaking speed |
+| **Uniform Mining** | Single (`#BA76F9`) | 8 | Tools / Weapons | Overrides Mining Speed when enabled; exponentially unifies break time of all mineable-tagged blocks to `1.2s–0.3s` |
+| **Fortune & Looting** | Mk.I–III | Multi-stack | Weapons / Tools | Grants both Fortune and Looting bonuses |
+| **Silk Touch** | Single (`#00AE29`) | 1 (`Single`) | Weapons / Tools | Native Silk Touch without enchantment conflict; coexists with Fortune & Looting and takes priority when both are on |
+| **Anti-Adaptation** | Single (`#BA76F9`) | 1 (`Single`) | Weapons / Tools | Counters modded per-hit damage caps and mob adaptation via post-hit floor backfill while respecting true invulnerability and normal player kill drops |
+| **Reach Extension** | Mk.I–III | 4 | Weapons / Tools | Extends both block and entity interaction range |
+| **Knockback Resistance** | Mk.I–III | 8 | Leggings only | Exponential knockback resistance up to `-60% / -80% / -100%` |
+| **Damage Reflection** | Mk.I–III | Multi-stack | Armor | Reflects incoming damage (works even with hit-canceling armor like MekaSuit) |
+| **Effect Filter** | Mk.I–III | 1 (`Single`) | Armor | Automatically purges harmful status effects |
+| **Energy Efficiency (Durability)** | Mk.I–III | 8 | All gear | Reduces durability wear and electric item energy drain |
+| **Health Boost** | Mk.I–III | 10 | Armor | Increases wearer's maximum health |
+
+#### Enchantment
+- **Curse of Decay (`coraconic:decayed`)**: Max **Level 3**, tagged `#minecraft:curse`, mutually exclusive with Unbreaking and Mending. Each durability use has a `20% / 30% / 50%` chance to inflict `+1× / +1× / +2×` extra durability damage. Obtainable via loot chests, villager trades, and fishing; max-level enchanted books appear in vanilla Tools/Combat and Coraconic Tech creative tabs.
+
+---
+
+## Mod Compatibility & Localizations
+
+All optional integrations use runtime `mod_loaded` conditions and registry lookups — **no hard mod dependencies required**:
+
+| Mod | Integration |
+| :--- | :--- |
+| **JEI** | 9 custom categories: Alloying, Resonance Crystallizing, Instrument Assembling, Element Transmutation, Fluid Crystallizing, Circuit Etching, Crushing, Smelting Metallurgy, and Void Mining Pools |
+| **Mekanism** | Infused/Reinforced/Atomic alloys in Alloying Furnace; 4-tier Control Circuits in Circuit Etching Machine; `100mB Lithium → Lithium Dust` and `15mB Brine → Salt` in Fluid Crystallizer; `mekanism:upgrade_filter` inside Fluid Extraction Pump outputs `mekanism:heavy_water`; modded ore detection in Void Ore Extractor |
+| **Applied Energistics 2** | Direct Logic/Calculation/Engineering Processor etching in Circuit Etching Machine; Certus Quartz crystal & block multiplication in Resonance Crystallizer |
+| **Draconic Evolution** | Marks Wyvern, Draconic, and Chaotic Chestpieces as accepting all four armor-slot module categories when `draconicevolution` is loaded |
+
+**Included Languages (4):** `en_us` (English), `zh_cn` (Simplified Chinese), `zh_tw` (Traditional Chinese - TW), `zh_hk` (Traditional Chinese - HK).
+
+---
+
+## Controls & Quick Reference
+
+| Action / Key | Behavior |
+| :--- | :--- |
+| `N` (rebindable) | Open the **Upgrade Suite Configuration** screen for equipped gear |
+| `Shift + Left-Click` (upgrade panel open) | Directly install compatible upgrade plugins from inventory into the machine |
+| Right-click multiblock core with **Installation Rod** | Auto-assemble multiblock structure from inventory materials |
+| Right-click nodes with **Transfer Linker** | Pair or unpair wireless transfer links |
+| Aim at a multi-face Transfer Terminal face | Open GUI, link, middle-click pick, or break that specific face independently |
+
+---
+
+## Development, Building & Testing
+
+### Requirements
+
+- **JDK**: Java 21 (LTS recommended)
+- **Minecraft / NeoForge**: `1.21.1` / `21.1.268+` (ModDevGradle `2.0.148`)
+- **Build System**: Included Gradle Wrapper (`./gradlew` / `.\gradlew.bat`)
+
+### Common Gradle Tasks
+
+| Command | Purpose |
+| :--- | :--- |
+| `.\gradlew.bat compileJava` | Compile sources for fast syntax/type checks |
+| `.\gradlew.bat runClient` | Launch dev client (includes JEI via `localRuntime`) |
+| `.\gradlew.bat runClientAuth` | Launch authenticated dev client via Microsoft OAuth |
+| `.\gradlew.bat runClientDebug` | Launch dev client with JDWP open on port `5005` |
+| `.\gradlew.bat runServer` | Launch headless dev server |
+| `.\gradlew.bat runData --no-daemon` | Regenerate all data-driven assets under `src/generated/resources` |
+| `.\gradlew.bat runGameTestServer --no-daemon` | Run the full automated GameTest suite (**90** tests) |
+| `.\gradlew.bat build` | Assemble release JAR into `build/libs/` |
+
+> [!TIP]
+> After modifying data providers, run `runData` and `runGameTestServer` in **separate invocations** so `:processResources` always packages the freshly generated files.
+
+---
+
+## Repository Layout & Docs
+
+```text
+coraconic-mc1.21.1-nf/
+├── src/main/java/aestastel/coraconic/
+│   ├── client/          # Renderers, screens, GUI widgets, JEI plugin, keybindings
+│   ├── common/          # Blocks, items, BEs, menus, networking, recipes, machines, transfer, mining, suite, enchantments, compat, datagen
+│   └── gametest/        # Automated GameTest regression suite (90 tests)
+├── src/main/resources/  # Hand-authored textures, models, 4 language files, metadata
+├── src/generated/       # Datagen outputs (recipes, tags, loot tables, blockstates, models)
+├── plan/                # Subsystem design documents
+├── CHANGELOG.md         # Full release history
+├── VALUE_LIST.md        # Detailed numerical reference (ZH)
+├── README.md            # Chinese Documentation
+└── README_EN.md         # English Documentation (this file)
+```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE) · Copyright (c) 2026 Aestastel
