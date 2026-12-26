@@ -8,6 +8,9 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.4b` — `0.1.4b_B_261226_e` (2026-12-26)
+- **Traditional Chinese (Hong Kong) Parity**: Backfilled 125 missing wireless transfer network keys in `zh_hk.json`, bringing all 7 built-in language files (`en_us`, `en_gb`, `zh_cn`, `zh_tw`, `zh_hk`, `ja_jp`, `lzh`) to exact 805/805 key, order, and placeholder parity.
+
 ### `0.1.4b` — `0.1.4b_A_261226_d` (2026-12-26)
 - **Expanded Built-in Localizations (7 Languages Total)**:
   - Added **Japanese (`ja_jp`)**: Full 805-key localization using modern shinjitai kanji (`核竜テック`, `核竜金属 / 騰竜金属 / 燼竜金属`, `初期 / 強化 / 躍昇 / 卓越`) aligned with Minecraft 1.21.1 official `ja_jp` terminology and GUI button widths.

@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.4b`, latest tag `0.1.4b_A_261226_d`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.4b`, latest tag `0.1.4b_B_261226_e`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,9 +51,9 @@
 
 ## Latest Highlights
 
-**`0.1.4b`** (latest commit `0.1.4b_A_261226_d`, 2026-12-26):
+**`0.1.4b`** (latest commit `0.1.4b_B_261226_e`, 2026-12-26):
 
-- **Expanded Built-in Localizations (4 → 7 Languages)**: Added full 805-key localizations for **Japanese** (`ja_jp`, using modern shinjitai kanji `核竜テック` & vanilla MC `ja_jp` terminology), **British English** (`en_gb`, standard UK `-our` / `-re` / `-ise` spelling plus typo fix for `Common-Metal Core` in both `en_us` and `en_gb`), and **Classical Chinese** (`lzh`, Song-dynasty technical prose aligned with vanilla MC `lzh` conventions).
+- **Expanded Built-in Localizations (4 → 7 Languages, 100% Parity)**: Added full 805-key localizations for **Japanese** (`ja_jp`, using modern shinjitai kanji `核竜テック` & vanilla MC `ja_jp` terminology), **British English** (`en_gb`, standard UK `-our` / `-re` / `-ise` spelling plus typo fix for `Common-Metal Core` in both `en_us` and `en_gb`), and **Classical Chinese** (`lzh`, Song-dynasty technical prose aligned with vanilla MC `lzh` conventions), and backfilled 125 missing wireless transfer keys in `zh_hk` so all 7 languages share exact 805-key parity.
 - **Localized Max-Level Rainbow Tooltip Support**: Extended `SuiteTooltipEvents.applyMaxLevelRainbow` so max-level (`16級`, `8級`, etc.) and single-slot (`單槽`) augment labels in Classical Chinese tooltips render with the same animated rainbow color cycling as `Lv.16` and `Single`.
 
 **`0.1.4a`** (`0.1.4a_A_261226_c`, 2026-12-26):
