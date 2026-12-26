@@ -13,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.4a-2E7FA6?style=flat-square" alt="Version 0.1.4a" />
+  <img src="https://img.shields.io/badge/Version-0.1.4b-2E7FA6?style=flat-square" alt="Version 0.1.4b" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.4a`, latest tag `0.1.4a_A_261226_c`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.4b`, latest tag `0.1.4b_A_261226_d`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,12 @@
 
 ## Latest Highlights
 
-**`0.1.4a`** (latest commit `0.1.4a_A_261226_c`, 2026-12-26):
+**`0.1.4b`** (latest commit `0.1.4b_A_261226_d`, 2026-12-26):
+
+- **Expanded Built-in Localizations (4 → 7 Languages)**: Added full 805-key localizations for **Japanese** (`ja_jp`, using modern shinjitai kanji `核竜テック` & vanilla MC `ja_jp` terminology), **British English** (`en_gb`, standard UK `-our` / `-re` / `-ise` spelling plus typo fix for `Common-Metal Core` in both `en_us` and `en_gb`), and **Classical Chinese** (`lzh`, Song-dynasty technical prose aligned with vanilla MC `lzh` conventions).
+- **Localized Max-Level Rainbow Tooltip Support**: Extended `SuiteTooltipEvents.applyMaxLevelRainbow` so max-level (`16級`, `8級`, etc.) and single-slot (`單槽`) augment labels in Classical Chinese tooltips render with the same animated rainbow color cycling as `Lv.16` and `Single`.
+
+**`0.1.4a`** (`0.1.4a_A_261226_c`, 2026-12-26):
 
 - **Cabinet Item Storage Units (4 Tiers + Creative) & Capacity Upgrade Plugin**: Added single-item deep-storage cabinets (`4,096 / 16,384 / 65,536 / 262,144` base capacity + Creative `∞`) with 6-directional placement (front faces player, including UP/DOWN), full `10×10` front screen item/count rendering, drawer-style front interactions, 6-face item I/O config, and upgrade-preserving assembly chains; added the exclusive **Capacity Upgrade Plugin** (max 8, multipliers `×2 / ×3 / ×4 / ×5 / ×8 / ×10 / ×12 / ×16` with safe anti-loss removal guard). Creative cabinets void all external items when empty and infinitely dispense any item marked via the GUI input slot.
 - **5 Vanilla Armor Trim Materials**: Added **Coraconic Metal**, **Aviraconic Metal**, **Emberaconic Metal**, **Dragon's Breath Crystal**, and **Plume of Dusk** as smithing table armor trim materials with 8×1 palettes and zero-conflict item/held overlay rendering.
@@ -235,7 +240,7 @@ All optional integrations use runtime `mod_loaded` conditions and registry looku
 | **Applied Energistics 2** | Direct Logic/Calculation/Engineering Processor etching in Circuit Etching Machine; Certus Quartz crystal & block multiplication in Resonance Crystallizer |
 | **Draconic Evolution** | Marks Wyvern, Draconic, and Chaotic Chestpieces as accepting all four armor-slot module categories when `draconicevolution` is loaded |
 
-**Included Languages (4):** `en_us` (English), `zh_cn` (Simplified Chinese), `zh_tw` (Traditional Chinese - TW), `zh_hk` (Traditional Chinese - HK).
+**Included Languages (7):** `en_us` (English - US), `en_gb` (English - UK), `zh_cn` (Simplified Chinese), `zh_tw` (Traditional Chinese - TW), `zh_hk` (Traditional Chinese - HK), `lzh` (Classical Chinese - Song style), `ja_jp` (Japanese).
 
 ---
 

@@ -8,6 +8,13 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.4b` — `0.1.4b_A_261226_d` (2026-12-26)
+- **Expanded Built-in Localizations (7 Languages Total)**:
+  - Added **Japanese (`ja_jp`)**: Full 805-key localization using modern shinjitai kanji (`核竜テック`, `核竜金属 / 騰竜金属 / 燼竜金属`, `初期 / 強化 / 躍昇 / 卓越`) aligned with Minecraft 1.21.1 official `ja_jp` terminology and GUI button widths.
+  - Added **British English (`en_gb`)**: Adapted 25 entries to standard UK spelling (`Armour`, `colour`, `Centre`, `Crystallising`, `Crystalliser`, `Stabiliser`, `Synchronisation`, `randomised`) and fixed the `Common-Metal Core` typo in both `en_us.json` and `en_gb.json`.
+  - Added **Classical Chinese (`lzh`)**: Traditional Chinese Song-dynasty technical prose aligned with official Minecraft `lzh` vocabulary (`鍫`, `冑`, `鎧`, `行囊`, `烽火臺`, `湧靈核`, `創世`, `戲者`, `〇〇質`, etc.).
+- **Localized Max-Level Rainbow Tooltip Support**: Updated `SuiteTooltipEvents.applyMaxLevelRainbow` to recognize `%d級` (e.g., `16級` / `8級`) and single-slot `單槽` tokens alongside `Lv.%d` and `Single` so Classical Chinese suite tooltips display animated rainbow colors on maxed modules.
+
 ### `0.1.4a` — `0.1.4a_A_261226_c` (2026-12-26)
 - **Cabinet Item Storage Units (4 Tiers + Creative) & Exclusive Capacity Upgrade**:
   - Added single-item deep-storage cabinets (`4,096 / 16,384 / 65,536 / 262,144` base capacity) with full 6-directional placement (front faces player, including `UP`/`DOWN`), full-bleed `10×10` front screen rendering item/count/lock status, drawer-style front interactions, central `48×48` showcase GUI (blue input slot, gold output slot, Lock & Void Overflow toggles, 6-face relative item I/O with active push/pull), drop preservation, and data-preserving Instrument Assembling upgrades.

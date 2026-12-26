@@ -13,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.4a-2E7FA6?style=flat-square" alt="Version 0.1.4a" />
+  <img src="https://img.shields.io/badge/Version-0.1.4b-2E7FA6?style=flat-square" alt="Version 0.1.4b" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **早期开发声明**：当前处于积极开发阶段（版本 `0.1.4a`，最新标签 `0.1.4a_A_261226_c`），部分方块/物品注册名、配方与数值仍会持续调整，**不保证兼容旧版本存档**。
+> **早期开发声明**：当前处于积极开发阶段（版本 `0.1.4b`，最新标签 `0.1.4b_A_261226_d`），部分方块/物品注册名、配方与数值仍会持续调整，**不保证兼容旧版本存档**。
 
 ## 目录
 
@@ -51,7 +51,12 @@
 
 ## 最新版本亮点
 
-**`0.1.4a`**（最新提交 `0.1.4a_A_261226_c`，2026-12-26）主要更新：
+**`0.1.4b`**（最新提交 `0.1.4b_A_261226_d`，2026-12-26）主要更新：
+
+- **多语言本地化扩充至 7 套**：新增**日语**（`ja_jp`，采用现代新字体汉字 `核竜テック` / `初期·強化·躍昇·卓越` 并对齐原版日文术语）、**英语（英国）**（`en_gb`，遵循标准英式 `-our` / `-re` / `-ise` 拼写并修正 `Common-Metal Core` 拼写笔误）与**文言（華夏）**（`lzh`，遵循宋代格物雅言与 Minecraft 官方 `lzh` 术语规范），全部 805 条键 100% 完整覆盖。
+- **文言满级模块彩色字体适配**：扩展 `SuiteTooltipEvents.applyMaxLevelRainbow` 满级标记匹配规则，使文言版升级套件 Tooltip 中的满级标记（如 `16級`、`8級`）与单槽标记（`單槽`）与 `Lv.16` / `Single` 一样呈现平滑循环动态彩色字体。
+
+**`0.1.4a`**（`0.1.4a_A_261226_c`，2026-12-26）主要更新：
 
 - **物品箱柜式存储单元（四阶 + 创造）与独占扩容升级**：新增单物品种大容量箱柜存储单元（初始 `4,096` / 强化 `16,384` / 跃升 `65,536` / 卓越 `262,144` / 创造 `∞`），支持全 6 向朝向放置（正面面向玩家，含朝上/朝下）、铺满 `10×10` 正面物品/数量实时渲染、正面抽屉式快捷存取、6 面相对物品 I/O 配置与升阶数据继承；新增独占**扩容升级插件**（最多 8 个，倍率 `×2 / ×3 / ×4 / ×5 / ×8 / ×10 / ×12 / ×16`，拆插件超容防吞）；创造级空态不打开 GUI 直接销毁输入物品，打开 GUI 放入输入槽即可标记并无限提供该物品。
 - **原版盔甲纹饰新材料（5 种）**：接入**核龙金属**、**腾龙金属**、**烬龙金属**、**龙息结晶**与**黄昏羽毛**原版锻造台盔甲纹饰材料（含零冲突客户端物品栏/手持叠层渲染与 8×1 调色板）。
@@ -235,7 +240,7 @@ flowchart LR
 | **Applied Energistics 2** | 电路蚀刻仪支持逻辑/运算/工程处理器直接蚀刻；共振晶化仪支持赛特斯石英晶体与石英块高效增殖 |
 | **Draconic Evolution（龙之进化）** | 检测到 `draconicevolution` 加载时，自动允许双足飞龙/神龙/混沌胸甲安装全部四种护甲部位专用模块（含护腿专属击退抗性等） |
 
-**内置本地化（4 套）：** `zh_cn`（简体中文）、`zh_tw`（繁體中文·台灣）、`zh_hk`（繁體中文·香港，精准采集译为「絲綢之觸」）、`en_us`（English）。
+**内置本地化（7 套）：** `zh_cn`（简体中文）、`zh_tw`（繁體中文·台灣）、`zh_hk`（繁體中文·香港，精准采集译为「絲綢之觸」）、`lzh`（文言·華夏，宋代格物雅言风格）、`en_us`（English - US）、`en_gb`（English - UK）、`ja_jp`（日本語）。
 
 ---
 

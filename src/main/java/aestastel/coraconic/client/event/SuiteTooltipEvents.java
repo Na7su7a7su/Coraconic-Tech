@@ -149,8 +149,9 @@ public final class SuiteTooltipEvents {
 
   /**
    * 若增强模块已达单槽满级（{@code maxStackPerSlot() > 1 && count >= maxStackPerSlot()}），
-   * 或属于单槽上限为 1 的 {@code Single} 模块，则将条目中的 {@code Lv.%d} / {@code Single}
-   * 片段整体着色为随时间平滑循环的统一彩色，其余部分保留 {@code baseColorRgb}。
+   * 或属于单槽上限为 1 的 {@code Single} 模块，则将条目中的满级标记（如 {@code Lv.%d} / {@code %d級}
+   * 或 {@code Single} / {@code 單槽}）片段整体着色为随时间平滑循环的统一彩色，
+   * 其余部分保留 {@code baseColorRgb}。
    */
   public static Component applyMaxLevelRainbow(
     Component entryComponent,
@@ -158,18 +159,34 @@ public final class SuiteTooltipEvents {
     InstalledAugmentEntry entry,
     int baseColorRgb
   ) {
-    String target;
+    String[] candidates;
     if (augment.maxStackPerSlot() == 1) {
-      target = "Single";
+      candidates = new String[] { "Single", "單槽", "单槽" };
     } else if (entry.count() >= augment.maxStackPerSlot()) {
-      target = "Lv." + entry.count();
+      int level = entry.count();
+      candidates = new String[] {
+        "Lv." + level,
+        level + "級",
+        level + " 級",
+        level + "级",
+        level + " 级",
+      };
     } else {
       return entryComponent;
     }
 
     String text = entryComponent.getString();
-    int idx = text.indexOf(target);
-    if (idx < 0) {
+    String target = null;
+    int idx = -1;
+    for (String candidate : candidates) {
+      int found = text.indexOf(candidate);
+      if (found >= 0) {
+        target = candidate;
+        idx = found;
+        break;
+      }
+    }
+    if (idx < 0 || target == null) {
       return entryComponent;
     }
 
