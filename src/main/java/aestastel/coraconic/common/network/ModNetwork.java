@@ -102,5 +102,10 @@ public final class ModNetwork {
       C2SWeatherConverterActionPayload.STREAM_CODEC,
       C2SWeatherConverterActionPayload::handle
     );
+    registrar.playToServer(
+      C2SCabinetActionPayload.TYPE,
+      C2SCabinetActionPayload.STREAM_CODEC,
+      C2SCabinetActionPayload::handle
+    );
   }
 }

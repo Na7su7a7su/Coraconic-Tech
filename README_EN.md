@@ -1,4 +1,8 @@
-# Coraconic Tech / 核龙科技
+<p align="center">
+  <img src="src/main/resources/logo.png" width="160" alt="Coraconic Tech Logo" />
+</p>
+
+<h1 align="center">Coraconic Tech / 核龙科技</h1>
 
 <p align="center">
   <strong>A modern multi-tier tech mod for Minecraft 1.21.1 (NeoForge)</strong><br />
@@ -9,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.3a-2E7FA6?style=flat-square" alt="Version 0.1.3a" />
+  <img src="https://img.shields.io/badge/Version-0.1.4a-2E7FA6?style=flat-square" alt="Version 0.1.4a" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -23,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.3a`, latest tag `0.1.3a_C_261226_c`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.4a`, latest tag `0.1.4a_A_261226_c`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -47,12 +51,12 @@
 
 ## Latest Highlights
 
-**`0.1.3a`** (latest commit `0.1.3a_C_261226_c` / feature release `0.1.3a_A_261225-26_a`, 2026-12-26):
+**`0.1.4a`** (latest commit `0.1.4a_A_261226_c`, 2026-12-26):
 
-- **Three New Utility Machines**: Added the **Fluid Extraction Pump** (`12×12×16` symmetrical model with horizontal neighbor struts, 96B buffer, and Mekanism Filter Upgrade compat for Heavy Water), **Time Converter** (0–24000 forward time shift, 5 presets, Skip Day, and sky-gradient slider), and **Weather Converter** (Clear/Rain/Thunder natural-duration switching), all with edge-triggered redstone control and upgrade support.
-- **Multi-Face Transfer Terminals & 2× Item Throughput**: Up to **6 independent Transfer Terminals** of mixed types and tiers can now share a single block space; item terminals switched to smooth 1-tick token-bucket scheduling with deep-slot transfer fixes and doubled throughput (`16 / 64 / 144 / 512 items/s`).
-- **Unified GUI Standards & UX Polish**: Standardized 6 functional slot border colors and the Alloying Furnace `18×58` energy capsule across GUIs, added **Shift+left-click** direct upgrade plugin installation when the plugin panel is open, and fixed paginated Superior Item Storage Unit / Transfer Terminal page-2 rendering.
-- **Recipe Completion**: Added 12 recipes covering 11 newly introduced items/blocks (Anti-Adaptation & Uniform Mining modules, Chunk Destroyer, upgrade plugins, Installation Rod, and quartz-to-silicon smelting/blasting), backed by **90 passing GameTests**.
+- **Cabinet Item Storage Units (4 Tiers + Creative) & Capacity Upgrade Plugin**: Added single-item deep-storage cabinets (`4,096 / 16,384 / 65,536 / 262,144` base capacity + Creative `∞`) with 6-directional placement (front faces player, including UP/DOWN), full `10×10` front screen item/count rendering, drawer-style front interactions, 6-face item I/O config, and upgrade-preserving assembly chains; added the exclusive **Capacity Upgrade Plugin** (max 8, multipliers `×2 / ×3 / ×4 / ×5 / ×8 / ×10 / ×12 / ×16` with safe anti-loss removal guard). Creative cabinets void all external items when empty and infinitely dispense any item marked via the GUI input slot.
+- **5 Vanilla Armor Trim Materials**: Added **Coraconic Metal**, **Aviraconic Metal**, **Emberaconic Metal**, **Dragon's Breath Crystal**, and **Plume of Dusk** as smithing table armor trim materials with 8×1 palettes and zero-conflict item/held overlay rendering.
+- **Transfer Relay 48m Unconditional Linking**: All Transfer Relays can now connect to any matching transfer node within 48 blocks regardless of the peer node's range limit (e.g., linking to 16m Terminals or 32m Emitters up to 48m away).
+- **Official Mod Logo, Dragon's Breath Polish & QoL**: Installed the official square orange deconstructivist dragon logo; redrew the Dragon's Breath Bucket to match vanilla bucket geometry and dragon breath palette; players (non-creative/spectator) entering Dragon's Breath fluid take `6` magic damage every `10 ticks`; moved Installation Rod to the Tools creative tab; expanded automated GameTests to **94/94 passing**.
 
 See [CHANGELOG_EN.md](CHANGELOG_EN.md) for the complete release history.
 
@@ -103,7 +107,7 @@ Most processing machines, generators, storage units, and transfer nodes scale ac
 - **Auto-Balance Toggle**: Multi-line machines include an optional Auto-Balance toggle (off by default) that distributes input items evenly down each vertical column.
 - **Unified GUI & Quick Install**: Consistent 6-type color-coded functional slots and rounded energy capsules across GUIs; **Shift+left-click** installs compatible plugins directly from your inventory while the upgrade panel is open.
 
-**Upgrade Plugins (9 Types):**
+**Upgrade Plugins (10 Types):**
 
 | Plugin | Max / Machine | Supported Targets | Effect |
 | :--- | :---: | :--- | :--- |
@@ -116,6 +120,7 @@ Most processing machines, generators, storage units, and transfer nodes scale ac
 | **Boundary Upgrade** | 1 | Active Miner, Chunk Destroyer | Places instabreak, blast-resistant Range Boundary blocks on fluids 1m outside bounds; drains waterlogged blocks preserving data |
 | **Dewatering Upgrade** | 1 | Active Miner, Chunk Destroyer | Silently clears water with anti-refill suppression, harvests kelp/seagrass, preserves waterlogged block data (overrides Solidification on water) |
 | **Filter Upgrade (Mekanism Compat)** | 1 | Fluid Extraction Pump | Accepts `mekanism:upgrade_filter` directly to pump `mekanism:heavy_water` from water sources |
+| **Capacity Upgrade** | 8 | Cabinet Item Storage Units | Cabinet-exclusive upgrade multiplying capacity `×2/×3/×4/×5/×8/×10/×12/×16` (safe anti-loss removal guard) |
 
 ---
 
@@ -156,7 +161,7 @@ Most processing machines, generators, storage units, and transfer nodes scale ac
 
 ### 4. Storage Units
 
-Three full storage families — **Item Storage Units**, **Energy Storage Units**, and **Fluid Storage Units** — across `Primitive → Enhanced → Ascendant → Superior` (with paginated high-capacity UI on Superior Item Storage Units), plus **Creative Energy (Empty/Full)** and **Creative Fluid** units for creative builds and testing.
+Four full storage families — **Item Storage Units**, **Cabinet Item Storage Units** (single-item deep storage with 6-way placement, full `10×10` front screen, drawer interactions, 6-face item I/O, exclusive Capacity Upgrades, and a Creative void/infinite-supply variant), **Energy Storage Units**, and **Fluid Storage Units** — across `Primitive → Enhanced → Ascendant → Superior`, plus Creative Energy, Fluid, and Cabinet units for creative builds and testing.
 
 ---
 

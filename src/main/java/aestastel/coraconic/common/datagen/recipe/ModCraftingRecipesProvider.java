@@ -347,6 +347,23 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
 
+    // 物品箱柜式存储单元 初始：以木桶与玻璃板替代箱子，面向单品大容量抽屉式存储。
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE
+    )
+      .define('R', ModItemTags.INGOTS_ROSE_GOLD)
+      .define('B', Blocks.BARREL)
+      .define('G', Tags.Items.GLASS_PANES)
+      .define('I', Items.IRON_INGOT)
+      .define('K', ModBlocks.STEEL_CASING.get())
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .pattern("RGR")
+      .pattern("BKO")
+      .pattern("IBI")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
+      .save(recipeOutput);
+
     ShapedRecipeBuilder.shaped(
       RecipeCategory.MISC,
       ModBlocks.FLUID_STORAGE_UNIT_PRIMITIVE

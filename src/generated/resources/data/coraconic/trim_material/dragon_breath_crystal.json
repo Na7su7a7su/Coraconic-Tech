@@ -1,0 +1,9 @@
+{
+  "asset_name": "dragon_breath_crystal",
+  "description": {
+    "color": "#D44CF0",
+    "translate": "trim_material.coraconic.dragon_breath_crystal"
+  },
+  "ingredient": "coraconic:dragon_breath_crystal",
+  "item_model_index": 1.0
+}

@@ -32,6 +32,7 @@ import aestastel.coraconic.common.block.transfer.TransferForwarderBlock;
 import aestastel.coraconic.common.block.transfer.TransferRelayBlock;
 import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
+import aestastel.coraconic.common.item.CabinetItemStorageUnitItem;
 import aestastel.coraconic.common.item.EnergyStorageUnitItem;
 import aestastel.coraconic.common.item.FluidStorageUnitItem;
 import aestastel.coraconic.common.item.ItemStorageUnitItem;
@@ -354,6 +355,83 @@ public class ModBlocks {
           ItemStorageUnitBlock.SLOTS_SUPERIOR
         ),
       ItemStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> CABINET_ITEM_STORAGE_UNIT_PRIMITIVE =
+    registerBlocks(
+      "cabinet_item_storage_unit_primitive",
+      () ->
+        new CabinetItemStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(2.5F, 6.0F)
+            .sound(SoundType.STONE),
+          () ->
+            ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
+          MachineTier.PRIMITIVE,
+          CabinetItemStorageUnitBlock.CAPACITY_PRIMITIVE
+        ),
+      CabinetItemStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> CABINET_ITEM_STORAGE_UNIT_ENHANCED =
+    registerBlocks(
+      "cabinet_item_storage_unit_enhanced",
+      () ->
+        new CabinetItemStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(3.0F, 6.0F)
+            .sound(SoundType.STONE),
+          () ->
+            ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_ENHANCED_ENTITY.get(),
+          MachineTier.ENHANCED,
+          CabinetItemStorageUnitBlock.CAPACITY_ENHANCED
+        ),
+      CabinetItemStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> CABINET_ITEM_STORAGE_UNIT_ASCENDANT =
+    registerBlocks(
+      "cabinet_item_storage_unit_ascendant",
+      () ->
+        new CabinetItemStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(3.5F, 6.0F)
+            .sound(SoundType.STONE),
+          () ->
+            ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+          MachineTier.ASCENDANT,
+          CabinetItemStorageUnitBlock.CAPACITY_ASCENDANT
+        ),
+      CabinetItemStorageUnitItem::new
+    );
+  public static final DeferredBlock<Block> CABINET_ITEM_STORAGE_UNIT_SUPERIOR =
+    registerBlocks(
+      "cabinet_item_storage_unit_superior",
+      () ->
+        new CabinetItemStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(4.0F, 6.0F)
+            .sound(SoundType.STONE),
+          () ->
+            ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+          MachineTier.SUPERIOR,
+          CabinetItemStorageUnitBlock.CAPACITY_SUPERIOR
+        ),
+      CabinetItemStorageUnitItem::new
+    );
+  /** 物品箱柜式存储单元 创造：无限容量，空态不打开 GUI 直接销毁输入物品，GUI 输入槽可标记无限供给物品。 */
+  public static final DeferredBlock<Block> CABINET_ITEM_STORAGE_UNIT_CREATIVE =
+    registerBlocks(
+      "cabinet_item_storage_unit_creative",
+      () ->
+        new CabinetItemStorageUnitBlock(
+          BlockBehaviour.Properties.of()
+            .strength(5.0F, 6.0F)
+            .sound(SoundType.METAL),
+          () ->
+            ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_CREATIVE_ENTITY.get(),
+          MachineTier.SUPERIOR,
+          CabinetItemStorageUnitBlock.CAPACITY_CREATIVE,
+          true
+        ),
+      CabinetItemStorageUnitItem::new
     );
   public static final DeferredBlock<Block> ENERGY_STORAGE_UNIT_PRIMITIVE =
     registerBlocks(
@@ -1001,7 +1079,7 @@ public class ModBlocks {
 
   public static final DeferredBlock<LiquidBlock> DRAGON_BREATH_BLOCK =
     BLOCK.register("dragon_breath", () ->
-      new LiquidBlock(
+      new DragonBreathLiquidBlock(
         ModFluids.DRAGON_BREATH.get(),
         BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
           .noLootTable()

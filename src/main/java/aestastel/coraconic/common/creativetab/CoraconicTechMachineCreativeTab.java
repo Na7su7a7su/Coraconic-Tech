@@ -122,7 +122,6 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_PRECISION_MODULE.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get());
-          output.accept(ModItems.INSTALLATION_ROD.get());
 
           // 套件系统安装器 / System Installer (also listed in Upgrade System tab)
           output.accept(ModBlocks.SYSTEM_INSTALLER.get());
@@ -154,6 +153,7 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModItems.SOLIDIFICATION_UPGRADE_PLUGIN.get());
           output.accept(ModItems.BOUNDARY_UPGRADE_PLUGIN.get());
           output.accept(ModItems.DEWATERING_UPGRADE_PLUGIN.get());
+          output.accept(ModItems.CAPACITY_UPGRADE_PLUGIN.get());
 
           // 转运传递系统 / Transfer Relay System
           output.accept(ModItems.WIRELESS_TRANSCEIVER.get());

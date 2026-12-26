@@ -1,0 +1,21 @@
+{
+  "sources": [
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "trims/items/leggings_trim",
+        "trims/items/chestplate_trim",
+        "trims/items/helmet_trim",
+        "trims/items/boots_trim"
+      ],
+      "palette_key": "trims/color_palettes/trim_palette",
+      "permutations": {
+        "coraconic": "coraconic:trims/color_palettes/coraconic",
+        "aviraconic": "coraconic:trims/color_palettes/aviraconic",
+        "emberaconic": "coraconic:trims/color_palettes/emberaconic",
+        "dragon_breath_crystal": "coraconic:trims/color_palettes/dragon_breath_crystal",
+        "plume_of_dusk": "coraconic:trims/color_palettes/plume_of_dusk"
+      }
+    }
+  ]
+}

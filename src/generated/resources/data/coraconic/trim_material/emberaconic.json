@@ -1,0 +1,9 @@
+{
+  "asset_name": "emberaconic",
+  "description": {
+    "color": "#E05C4F",
+    "translate": "trim_material.coraconic.emberaconic"
+  },
+  "ingredient": "coraconic:emberaconic_metal_ingot",
+  "item_model_index": 0.4
+}

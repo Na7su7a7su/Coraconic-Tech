@@ -642,6 +642,13 @@ public class ModItems {
         new Item.Properties().stacksTo(8)
       )
     );
+  public static final DeferredItem<MachineUpgradeItem> CAPACITY_UPGRADE_PLUGIN =
+    ITEMS.register("capacity_upgrade_plugin", () ->
+      new MachineUpgradeItem(
+        MachineUpgradeType.CAPACITY,
+        new Item.Properties().stacksTo(8)
+      )
+    );
   public static final DeferredItem<Item> DRAGON_BREATH_BUCKET = ITEMS.register(
     "dragon_breath_bucket",
     () ->

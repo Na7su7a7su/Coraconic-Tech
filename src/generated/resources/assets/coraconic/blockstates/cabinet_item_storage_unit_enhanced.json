@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "coraconic:block/cabinet_item_storage_unit_enhanced",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "coraconic:block/cabinet_item_storage_unit_enhanced",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coraconic:block/cabinet_item_storage_unit_enhanced"
+    },
+    "facing=south": {
+      "model": "coraconic:block/cabinet_item_storage_unit_enhanced",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "coraconic:block/cabinet_item_storage_unit_enhanced",
+      "x": 270,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/cabinet_item_storage_unit_enhanced",
+      "y": 270
+    }
+  }
+}

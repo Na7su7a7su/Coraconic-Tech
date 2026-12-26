@@ -1,0 +1,42 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 5120,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:cabinet_item_storage_unit_enhanced"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:aviraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:shulker_shell"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    }
+  ],
+  "inherit_data": true,
+  "result": {
+    "count": 1,
+    "id": "coraconic:cabinet_item_storage_unit_ascendant"
+  },
+  "time": 70
+}

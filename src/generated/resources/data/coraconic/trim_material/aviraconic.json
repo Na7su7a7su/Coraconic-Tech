@@ -1,0 +1,9 @@
+{
+  "asset_name": "aviraconic",
+  "description": {
+    "color": "#54D2CA",
+    "translate": "trim_material.coraconic.aviraconic"
+  },
+  "ingredient": "coraconic:aviraconic_metal_ingot",
+  "item_model_index": 0.8
+}

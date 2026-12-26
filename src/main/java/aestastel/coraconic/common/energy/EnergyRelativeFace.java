@@ -64,12 +64,32 @@ public enum EnergyRelativeFace {
   }
 
   /**
-   * 将相对面按方块朝向转换为世界坐标方向。
+   * 将相对面按方块朝向转换为世界坐标方向（支持全部 6 个朝向，含朝上与朝下）。
    *
    * <p>Converts this relative face to a world {@link Direction} for a block
-   * facing {@code blockFacing}.
+   * facing {@code blockFacing} (supports all 6 directions including UP/DOWN).
    */
   public Direction toWorldDirection(Direction blockFacing) {
+    if (blockFacing == Direction.UP) {
+      return switch (this) {
+        case FRONT -> Direction.UP;
+        case BACK -> Direction.DOWN;
+        case UP -> Direction.NORTH;
+        case DOWN -> Direction.SOUTH;
+        case LEFT -> Direction.WEST;
+        case RIGHT -> Direction.EAST;
+      };
+    }
+    if (blockFacing == Direction.DOWN) {
+      return switch (this) {
+        case FRONT -> Direction.DOWN;
+        case BACK -> Direction.UP;
+        case UP -> Direction.SOUTH;
+        case DOWN -> Direction.NORTH;
+        case LEFT -> Direction.WEST;
+        case RIGHT -> Direction.EAST;
+      };
+    }
     Direction facing = normalizeHorizontal(blockFacing);
     return switch (this) {
       case UP -> Direction.UP;
@@ -82,15 +102,35 @@ public enum EnergyRelativeFace {
   }
 
   /**
-   * 将世界坐标方向按方块朝向反算为相对面。
+   * 将世界坐标方向按方块朝向反算为相对面（支持全部 6 个朝向，含朝上与朝下）。
    *
    * <p>Converts a world {@link Direction} to the matching relative face for a
-   * block facing {@code blockFacing}.
+   * block facing {@code blockFacing} (supports all 6 directions including UP/DOWN).
    */
   public static EnergyRelativeFace fromWorldDirection(
     Direction worldSide,
     Direction blockFacing
   ) {
+    if (blockFacing == Direction.UP) {
+      return switch (worldSide) {
+        case UP -> FRONT;
+        case DOWN -> BACK;
+        case NORTH -> UP;
+        case SOUTH -> DOWN;
+        case WEST -> LEFT;
+        case EAST -> RIGHT;
+      };
+    }
+    if (blockFacing == Direction.DOWN) {
+      return switch (worldSide) {
+        case DOWN -> FRONT;
+        case UP -> BACK;
+        case SOUTH -> UP;
+        case NORTH -> DOWN;
+        case WEST -> LEFT;
+        case EAST -> RIGHT;
+      };
+    }
     if (worldSide == Direction.UP) {
       return UP;
     }

@@ -8,6 +8,15 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.4a` — `0.1.4a_A_261226_c` (2026-12-26)
+- **Cabinet Item Storage Units (4 Tiers + Creative) & Exclusive Capacity Upgrade**:
+  - Added single-item deep-storage cabinets (`4,096 / 16,384 / 65,536 / 262,144` base capacity) with full 6-directional placement (front faces player, including `UP`/`DOWN`), full-bleed `10×10` front screen rendering item/count/lock status, drawer-style front interactions, central `48×48` showcase GUI (blue input slot, gold output slot, Lock & Void Overflow toggles, 6-face relative item I/O with active push/pull), drop preservation, and data-preserving Instrument Assembling upgrades.
+  - Added the cabinet-exclusive **Capacity Upgrade Plugin** (`coraconic:capacity_upgrade_plugin`, max 8, multipliers `×2 / ×3 / ×4 / ×5 / ×8 / ×10 / ×12 / ×16`, up to `4,194,304` on Superior) with safe anti-loss removal checks.
+  - Added the **Creative Cabinet Item Storage Unit** (infinite capacity; voids all incoming items when empty without opening GUI; placing an item in the GUI input slot marks it for infinite supply, with instant client-synced Clear Mark).
+- **5 Vanilla Armor Trim Materials**: Added **Coraconic Metal** (`#ECAA4D`), **Aviraconic Metal** (`#54D2CA`), **Emberaconic Metal** (`#E05C4F`), **Dragon's Breath Crystal** (`#D44CF0`), and **Plume of Dusk** (`#0094FF`) smithing trim materials with zero-conflict held/inventory overlay rendering.
+- **Transfer Relay 48m Unconditional Linking**: All Transfer Relays can now link to any same-type transfer node within `48` blocks regardless of the peer node's range cap (e.g., 16m Terminals or 32m Emitters).
+- **Official Mod Logo, Dragon's Breath & QoL**: Installed the official square orange deconstructivist dragon logo (`logo.png`); redrew Dragon's Breath Bucket to match vanilla bucket style and dragon breath palette; players (non-creative/spectator) entering Dragon's Breath fluid take `6` magic damage every `10 ticks`; moved Installation Rod to the Tools creative tab; expanded GameTests to **94/94 passing**.
+
 ### `0.1.3a` — `0.1.3a_C_261226_c` (2026-12-26)
 - **English Changelog & Bilingual Value List Update**: Added `CHANGELOG_EN.md` and `VALUE_LIST_EN.md`, and updated `VALUE_LIST.md` from `0.0.20c` to live `0.1.3a` constants (1/3/5/7 lines, all 8 processing machines, 3 utility devices, all 4 Heat Generator tiers, 48 transfer nodes, multiblock miners, all 14 suite augment curves, Curse of Decay, and `ModToolTiers`); linked all CN/EN docs bidirectionally.
 

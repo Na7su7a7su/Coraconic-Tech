@@ -1,11 +1,11 @@
 # Coraconic Tech Numerical Reference
 
-- **Version**: `0.1.3a`
+- **Version**: `0.1.4a`
 - **Last Updated**: 2026-12-26
 
 [English Documentation (README_EN.md)](README_EN.md) · [简体中文数值表 (VALUE_LIST.md)](VALUE_LIST.md) · [Changelog (CHANGELOG_EN.md)](CHANGELOG_EN.md)
 
-> Compiled directly from live `0.1.3a` source constants and lookup tables.  
+> Compiled directly from live `0.1.4a` source constants and lookup tables.  
 > `FE/t` denotes Forge Energy per tick; energy buffers use `FE`; fluids use `mB` (`1 B = 1,000 mB`).
 
 ---
@@ -31,6 +31,7 @@
 | **Energy Storage Mult** (`10^(n/8)`) | `1.00x` | `1.33x` | `1.78x` | `2.37x` | `3.16x` | `4.22x` | `5.62x` | `7.50x` | `10.00x` |
 | **Energy Consumption Mult** (`10^(-n/8)`) | `1.00x` | `0.75x` | `0.56x` | `0.42x` | `0.32x` | `0.24x` | `0.18x` | `0.13x` | `0.10x` |
 | **Batch Size** (per line) | `1` | `2` | `4` | `8` | `12` | `16` | `24` | `32` | `64` |
+| **Capacity Upgrade Mult** (cabinet-only) | `×1` | `×2` | `×3` | `×4` | `×5` | `×8` | `×10` | `×12` | `×16` |
 
 - Effective time = `max(1, round(baseTime / speedMult))`; effective energy = `max(1, round(baseEnergy × consumptionMult))`.
 - Specialized single-install upgrades (max `1` each): **Backfill**, **Solidification**, **Boundary**, **Dewatering**, and **Filter Upgrade (Mekanism compat)**.
@@ -219,6 +220,16 @@ Both machine families share the same electrical profile:
 | Ascendant | `243` slots | 9 rows × 27 cols |
 | Superior | `486` slots | 2 pages × 9 rows × 27 cols (paginated) |
 
+### 4. Cabinet Item Storage Units (Single-Item Deep Storage)
+
+| Tier | Base Capacity | Max w/ 8 Capacity Upgrades (×16) | Notes |
+| :--- | ---: | ---: | :--- |
+| Primitive | `4,096` | `65,536` | 6-way facing, full `10×10` front screen, drawer interactions, 6-face item I/O |
+| Enhanced | `16,384` | `262,144` | Preserves contents, upgrades, and face config on Instrument Assembling upgrade |
+| Ascendant | `65,536` | `1,048,576` | Same as above |
+| Superior | `262,144` | `4,194,304` | Same as above |
+| Creative | `∞` (`Integer.MAX_VALUE`) | No upgrades | Voids all external/front input when empty; GUI input slot marks item for infinite supply |
+
 - All storage units retain contents, slots, and relative-face configurations when broken or middle-click picked.
 
 ---
@@ -235,6 +246,7 @@ Covers **3 types (Energy / Fluid / Item) × 4 roles (Terminal / Relay / Wireless
 | Superior | `32` | `16,384,000 FE/t` / `96,000,000 FE` | `80,000 mB/t` / `256,000 mB` | `512 items/s` / `128 slots` |
 
 - Only **Terminals** carry internal buffers/slots; up to **6 independent Terminals** of any type/tier can occupy the same block space with isolated per-face capabilities and wireless links.
+- Wireless link ranges: Terminal `16m`, Emitter target faces `32m`, Relay/Forwarder `48m`; **any Relay links to any same-type transfer node within `48m`** regardless of the peer node's range cap.
 - Item terminals run smooth 1-tick token-bucket scheduling (`4 / 16 / 36 / 128` items per 5-tick base budget).
 
 ---

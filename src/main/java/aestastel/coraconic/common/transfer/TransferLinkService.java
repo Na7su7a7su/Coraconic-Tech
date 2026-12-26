@@ -22,8 +22,9 @@ import net.neoforged.neoforge.items.IItemHandler;
 /**
  * 转运传递系统的连接校验、拓扑仲裁与目标面绑定服务。
  *
- * <p>集中执行同类型隔离、中心距判定（{@code min(rangeA, rangeB)}）、无线发信子仅可由
- * 中继子输入、单节点最大连接数及能力暴露检验，并同步维护双向邻接边与拓扑版本。
+ * <p>集中执行同类型隔离、中心距判定（任一端为中继子时按中继子 48 格范围判定，不受对端
+ * 距离限制；其余配对按 {@code min(rangeA, rangeB)}）、无线发信子仅可由中继子输入、
+ * 单节点最大连接数及能力暴露检验，并同步维护双向邻接边与拓扑版本。
  *
  * <p>Central validation and mutation service for node-to-node wireless links and
  * emitter target-face bindings.
@@ -35,17 +36,41 @@ public final class TransferLinkService {
   /**
    * 计算两节点之间允许直连的有效半径（格）。
    *
+   * <p>若任一端为 {@link TransferNodeRole#RELAY}，则以中继子自身范围（48 格）为准，
+   * 不受对端转运单位的距离上限限制；其余非中继子配对仍取两端范围最小值。
+   *
    * <p>Returns the maximum allowed Euclidean center distance between two nodes.
+   * Any link involving a {@link TransferNodeRole#RELAY} uses the relay's 48-block
+   * range regardless of the peer node's range cap; non-relay pairs use the minimum.
    */
   public static int effectiveRange(
     AbstractTransferNodeBlockEntity a,
     AbstractTransferNodeBlockEntity b
   ) {
-    return Math.min(a.getProfile().range(), b.getProfile().range());
+    return effectiveRange(a.getProfile(), b.getProfile());
   }
 
   public static int effectiveRange(TransferNodeRef a, TransferNodeRef b) {
-    return Math.min(a.profile().range(), b.profile().range());
+    return effectiveRange(a.profile(), b.profile());
+  }
+
+  public static int effectiveRange(
+    TransferNodeProfile a,
+    TransferNodeProfile b
+  ) {
+    if (
+      a.role() == TransferNodeRole.RELAY &&
+      b.role() == TransferNodeRole.RELAY
+    ) {
+      return Math.min(a.range(), b.range());
+    }
+    if (a.role() == TransferNodeRole.RELAY) {
+      return a.range();
+    }
+    if (b.role() == TransferNodeRole.RELAY) {
+      return b.range();
+    }
+    return Math.min(a.range(), b.range());
   }
 
   /**

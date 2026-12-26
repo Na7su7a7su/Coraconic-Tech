@@ -9,6 +9,8 @@
 
 package aestastel.coraconic;
 
+import aestastel.coraconic.client.renderer.CabinetItemStorageUnitRenderer;
+import aestastel.coraconic.client.renderer.CoraconicArmorTrimBakedModel;
 import aestastel.coraconic.client.renderer.FluidStorageUnitItemRenderer;
 import aestastel.coraconic.client.renderer.FluidStorageUnitRenderer;
 import aestastel.coraconic.client.renderer.mining.ActiveMinerItemRenderer;
@@ -35,6 +37,7 @@ import aestastel.coraconic.client.screen.machine.SmeltingMetallurgyMachineScreen
 import aestastel.coraconic.client.screen.machine.SystemInstallerScreen;
 import aestastel.coraconic.client.screen.machine.TimeConverterScreen;
 import aestastel.coraconic.client.screen.machine.WeatherConverterScreen;
+import aestastel.coraconic.client.screen.storage.CabinetItemStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.EnergyStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.FluidStorageUnitScreen;
 import aestastel.coraconic.client.screen.storage.ItemStorageUnitScreen;
@@ -118,6 +121,26 @@ public class CoraconicTechClient {
     event.registerBlockEntityRenderer(
       ModBlockEntityType.VOID_EXTRACTOR_CORE_ENTITY.get(),
       VoidExtractorBeamRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
+      CabinetItemStorageUnitRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_ENHANCED_ENTITY.get(),
+      CabinetItemStorageUnitRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+      CabinetItemStorageUnitRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+      CabinetItemStorageUnitRenderer::new
+    );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_CREATIVE_ENTITY.get(),
+      CabinetItemStorageUnitRenderer::new
     );
   }
 
@@ -280,6 +303,21 @@ public class CoraconicTechClient {
         }
       }
     }
+
+    // 盔甲物品零冲突纹饰叠层：包装全部 ArmorItem 物品栏模型以渲染本模组自定义纹饰材料
+    for (Item item : BuiltInRegistries.ITEM) {
+      if (item instanceof net.minecraft.world.item.ArmorItem armorItem) {
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
+        ModelResourceLocation invId = ModelResourceLocation.inventory(itemId);
+        BakedModel original = models.get(invId);
+        if (original != null) {
+          models.put(
+            invId,
+            new CoraconicArmorTrimBakedModel(original, armorItem.getType())
+          );
+        }
+      }
+    }
   }
 
   private static BakedModel wrapCustomRendererModel(BakedModel original) {
@@ -317,6 +355,10 @@ public class CoraconicTechClient {
   @SubscribeEvent
   static void registerScreens(RegisterMenuScreensEvent event) {
     event.register(ModMenuType.ITEM_STORAGE_UNIT.get(), ItemStorageUnitScreen::new);
+    event.register(
+      ModMenuType.CABINET_ITEM_STORAGE_UNIT.get(),
+      CabinetItemStorageUnitScreen::new
+    );
     event.register(
       ModMenuType.ENERGY_STORAGE_UNIT.get(),
       EnergyStorageUnitScreen::new

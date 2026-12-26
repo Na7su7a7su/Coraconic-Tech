@@ -102,6 +102,11 @@
     "coraconic:fluid_crystallizing_machine_primitive",
     "coraconic:fluid_crystallizing_machine_enhanced",
     "coraconic:fluid_crystallizing_machine_ascendant",
-    "coraconic:fluid_crystallizing_machine_superior"
+    "coraconic:fluid_crystallizing_machine_superior",
+    "coraconic:cabinet_item_storage_unit_primitive",
+    "coraconic:cabinet_item_storage_unit_enhanced",
+    "coraconic:cabinet_item_storage_unit_ascendant",
+    "coraconic:cabinet_item_storage_unit_superior",
+    "coraconic:cabinet_item_storage_unit_creative"
   ]
 }

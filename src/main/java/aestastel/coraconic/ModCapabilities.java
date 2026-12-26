@@ -70,6 +70,31 @@ public final class ModCapabilities {
       ModBlockEntityType.ITEM_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getItemHandler()
     );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_ENHANCED_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_ASCENDANT_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_SUPERIOR_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_CREATIVE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
 
     // 工作机器与热力发电机：按面暴露带输入/输出/双向/阻断门控的物品能力。
     // Working machines & heat generators: expose face-mode-gated item handlers.

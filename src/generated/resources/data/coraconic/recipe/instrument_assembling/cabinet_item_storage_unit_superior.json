@@ -1,0 +1,42 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 20480,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:cabinet_item_storage_unit_ascendant"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:sculk_catalyst"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    }
+  ],
+  "inherit_data": true,
+  "result": {
+    "count": 1,
+    "id": "coraconic:cabinet_item_storage_unit_superior"
+  },
+  "time": 90
+}

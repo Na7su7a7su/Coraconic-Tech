@@ -1,0 +1,9 @@
+{
+  "asset_name": "plume_of_dusk",
+  "description": {
+    "color": "#0094FF",
+    "translate": "trim_material.coraconic.plume_of_dusk"
+  },
+  "ingredient": "coraconic:plume_of_dusk",
+  "item_model_index": 0.9
+}

@@ -41,6 +41,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * 配置手柄：旋转、扳手与配置三种工作模式，可通过 Shift + 滚轮切换。
@@ -125,18 +126,35 @@ public class ConfiguranceHandleItem extends Item {
       return removed ? InteractionResult.CONSUME : InteractionResult.PASS;
     }
 
-    if (!state.hasProperty(HorizontalDirectionalBlock.FACING)) {
+    BlockState rotated;
+    if (state.hasProperty(HorizontalDirectionalBlock.FACING)) {
+      Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
+      Direction next = reverse
+        ? facing.getCounterClockWise()
+        : facing.getClockWise();
+      rotated = state.setValue(HorizontalDirectionalBlock.FACING, next);
+    } else if (state.hasProperty(BlockStateProperties.FACING)) {
+      Direction[] order = {
+        Direction.NORTH,
+        Direction.EAST,
+        Direction.SOUTH,
+        Direction.WEST,
+        Direction.UP,
+        Direction.DOWN,
+      };
+      Direction facing = state.getValue(BlockStateProperties.FACING);
+      int idx = 0;
+      for (int i = 0; i < order.length; i++) {
+        if (order[i] == facing) {
+          idx = i;
+          break;
+        }
+      }
+      int nextIdx = Math.floorMod(idx + (reverse ? -1 : 1), order.length);
+      rotated = state.setValue(BlockStateProperties.FACING, order[nextIdx]);
+    } else {
       return InteractionResult.PASS;
     }
-
-    Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
-    Direction next = reverse
-      ? facing.getCounterClockWise()
-      : facing.getClockWise();
-    BlockState rotated = state.setValue(
-      HorizontalDirectionalBlock.FACING,
-      next
-    );
 
     level.setBlock(pos, rotated, 3);
     level.playSound(

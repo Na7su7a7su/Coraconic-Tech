@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:barrel"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "coraconic:steel_casing"
+    },
+    "O": {
+      "item": "coraconic:commonmetal_core"
+    },
+    "R": {
+      "tag": "c:ingots/rose_gold"
+    }
+  },
+  "pattern": [
+    "RGR",
+    "BKO",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:cabinet_item_storage_unit_primitive"
+  }
+}

@@ -97,6 +97,38 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get())
     );
 
+    // 物品箱柜式存储单元：掉落自身并复制方块实体数据（存货、锁定、溢出销毁、面配置与扩容插件）。
+    add(
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE.get()
+      )
+    );
+    add(
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ENHANCED.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_ENHANCED.get()
+      )
+    );
+    add(
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ASCENDANT.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_ASCENDANT.get()
+      )
+    );
+    add(
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_SUPERIOR.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_SUPERIOR.get()
+      )
+    );
+    add(
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_CREATIVE.get(),
+      createBlockEntityDataDrop(
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_CREATIVE.get()
+      )
+    );
+
     // 能量存储单元：掉落自身并复制方块实体数据（能量与两个机器槽位）。
     // Energy storage units drop themselves and copy the block entity data
     // (stored energy and both machine slots).

@@ -49,6 +49,11 @@ public interface MachineUpgradeMenu {
   /** {@return 插件悬浮窗取出槽} */
   Slot getUpgradeExtractSlot();
 
+  /** {@return 是否启用左侧插件按钮与悬浮窗（如创造级存储单元可返回 false 隐藏）} */
+  default boolean isUpgradePanelAvailable() {
+    return true;
+  }
+
   /** {@return 取出指定升级项对应的菜单按钮 ID} */
   default int extractUpgradeButtonId(MachineUpgradeType type) {
     return EXTRACT_BUTTON_OFFSET + type.ordinal();

@@ -96,6 +96,20 @@ public final class MachineUpgradeTable {
         64.0D
       }
     );
+    MULTIPLIER_TABLES.put(
+      MachineUpgradeType.CAPACITY,
+      new double[] {
+        1.0D,
+        2.0D,
+        3.0D,
+        4.0D,
+        5.0D,
+        8.0D,
+        10.0D,
+        12.0D,
+        16.0D
+      }
+    );
   }
 
   private static final int[] BATCH_COUNTS = {
@@ -108,6 +122,18 @@ public final class MachineUpgradeTable {
     24,
     32,
     64
+  };
+
+  private static final int[] CAPACITY_MULTIPLIERS = {
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    10,
+    12,
+    16
   };
 
   private MachineUpgradeTable() {}
@@ -176,6 +202,15 @@ public final class MachineUpgradeTable {
   public static int batchSize(int batchCount) {
     int clamped = Math.max(0, Math.min(batchCount, BATCH_COUNTS.length - 1));
     return BATCH_COUNTS[clamped];
+  }
+
+  /** {@return 安装 {@code capacityCount} 个扩容插件时物品箱柜式存储单元的容量倍率（1/2/3/4/5/8/10/12/16）} */
+  public static int capacityMultiplier(int capacityCount) {
+    int clamped = Math.max(
+      0,
+      Math.min(capacityCount, CAPACITY_MULTIPLIERS.length - 1)
+    );
+    return CAPACITY_MULTIPLIERS[clamped];
   }
 
   /** {@return 经能量消耗插件调整后的每 tick 耗能（FE/t，至少为 1）} */

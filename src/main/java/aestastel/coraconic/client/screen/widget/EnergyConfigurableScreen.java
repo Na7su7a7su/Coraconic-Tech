@@ -62,7 +62,8 @@ public abstract class EnergyConfigurableScreen<
     super(menu, playerInventory, title);
     this.faceConfigPanel = new EnergyFaceConfigPanel(menu, menu.containerId);
     this.upgradePanel =
-      menu instanceof MachineUpgradeMenu upgradeMenu
+      menu instanceof MachineUpgradeMenu upgradeMenu &&
+        upgradeMenu.isUpgradePanelAvailable()
         ? new MachineUpgradePanel(upgradeMenu, menu.containerId)
         : null;
   }
@@ -93,7 +94,7 @@ public abstract class EnergyConfigurableScreen<
     super.renderTooltip(graphics, mouseX, mouseY);
   }
 
-  private boolean isOccludedByPopup(int mouseX, int mouseY) {
+  protected boolean isOccludedByPopup(int mouseX, int mouseY) {
     boolean inFace = this.faceConfigPanel.isInsideOpenPanel(
       mouseX,
       mouseY,

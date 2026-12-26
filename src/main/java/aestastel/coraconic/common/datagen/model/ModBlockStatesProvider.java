@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.datagen.model;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.block.CabinetItemStorageUnitBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.FluidExtractionPumpBlock;
@@ -103,6 +104,33 @@ public class ModBlockStatesProvider extends BlockStateProvider {
           blockObject,
           models().getExistingFile(modLoc("block/" + path))
         );
+        continue;
+      }
+
+      // 物品箱柜式存储单元支持 6 向朝向（正面面向玩家放置，含朝上与朝下）。
+      if (blockObject instanceof CabinetItemStorageUnitBlock) {
+        ModelFile cabinetModel = models().getExistingFile(
+          modLoc("block/" + path)
+        );
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(CabinetItemStorageUnitBlock.FACING);
+          int xRot = switch (facing) {
+            case UP -> 270;
+            case DOWN -> 90;
+            default -> 0;
+          };
+          int yRot = switch (facing) {
+            case NORTH -> 0;
+            case EAST -> 90;
+            case SOUTH, UP, DOWN -> 180;
+            case WEST -> 270;
+          };
+          return ConfiguredModel.builder()
+            .modelFile(cabinetModel)
+            .rotationX(xRot)
+            .rotationY(yRot)
+            .build();
+        });
         continue;
       }
 

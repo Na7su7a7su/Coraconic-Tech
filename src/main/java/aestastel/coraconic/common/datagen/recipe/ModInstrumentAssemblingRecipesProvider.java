@@ -1087,6 +1087,83 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
       null
     );
 
+    // 物品箱柜式存储单元升级链（强化 / 跃升 / 卓越）：消耗上一级并完整继承存货、锁定、面配置与扩容插件。
+    registerGeneratorUpgrade(
+      recipeOutput,
+      "cabinet_item_storage_unit_enhanced",
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE,
+      ModItems.CORACONIC_CORE.get(),
+      Ingredient.of(Blocks.BARREL),
+      4,
+      Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+      2,
+      Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+      4,
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ENHANCED,
+      1_280,
+      50
+    );
+    registerGeneratorUpgrade(
+      recipeOutput,
+      "cabinet_item_storage_unit_ascendant",
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ENHANCED,
+      ModItems.AVIRACONIC_CORE.get(),
+      Ingredient.of(Items.SHULKER_SHELL),
+      2,
+      Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+      2,
+      Ingredient.of(ModItemTags.INGOTS_AVIRACONIC),
+      4,
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ASCENDANT,
+      5_120,
+      70
+    );
+    registerGeneratorUpgrade(
+      recipeOutput,
+      "cabinet_item_storage_unit_superior",
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ASCENDANT,
+      ModItems.EMBERACONIC_CORE.get(),
+      Ingredient.of(Blocks.SCULK_CATALYST),
+      2,
+      Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE),
+      2,
+      Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+      4,
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_SUPERIOR,
+      20_480,
+      90
+    );
+
+    // 扩容升级插件（物品箱柜式存储单元独占，最多 8 个，最高 ×16 容量）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/capacity_upgrade_plugin"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_PRIMITIVE),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_STEEL),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_ROSE_GOLD),
+            2
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Blocks.BARREL), 2),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.REDSTONE), 2)
+        ),
+        new ItemStack(ModItems.CAPACITY_UPGRADE_PLUGIN.get(), 1),
+        2_560,
+        40
+      ),
+      null
+    );
+
     // 安装杆（多方块一键组装工具）
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(

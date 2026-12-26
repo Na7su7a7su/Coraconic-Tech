@@ -1,0 +1,9 @@
+{
+  "asset_name": "coraconic",
+  "description": {
+    "color": "#ECAA4D",
+    "translate": "trim_material.coraconic.coraconic"
+  },
+  "ingredient": "coraconic:coraconic_metal_ingot",
+  "item_model_index": 0.5
+}

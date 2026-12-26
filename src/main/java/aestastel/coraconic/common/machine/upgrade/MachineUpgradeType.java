@@ -41,7 +41,9 @@ public enum MachineUpgradeType {
   /** 除水升级（主动采矿机/区块破坏器专用，上限 1 个）：清除范围内所有水体，含水方块仅排干保留数据，海带海草先采集后除水。 */
   DEWATERING("dewatering", 1),
   /** 过滤升级（通用机械联动，流体提取泵专用，上限 1 个）：使用 {@code mekanism:upgrade_filter}，抽水时输出重水 {@code mekanism:heavy_water}。 */
-  FILTER("filter", 1);
+  FILTER("filter", 1),
+  /** 扩容升级（物品箱柜式存储单元独占，上限 8 个）：按 ×2/×3/×4/×5/×8/×10/×12/×16 倍率提升抽屉容量。 */
+  CAPACITY("capacity", 8);
 
   /** 普通加工机器默认支持的 4 类通用升级插件。 */
   public static final EnumSet<MachineUpgradeType> STANDARD_MACHINE_UPGRADES =
@@ -84,6 +86,7 @@ public enum MachineUpgradeType {
       case BOUNDARY -> ModItems.BOUNDARY_UPGRADE_PLUGIN.get();
       case DEWATERING -> ModItems.DEWATERING_UPGRADE_PLUGIN.get();
       case FILTER -> MekanismCompat.getFilterUpgradeItem();
+      case CAPACITY -> ModItems.CAPACITY_UPGRADE_PLUGIN.get();
     };
   }
 

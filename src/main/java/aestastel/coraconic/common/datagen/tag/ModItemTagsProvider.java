@@ -427,5 +427,13 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(net.neoforged.neoforge.common.Tags.Items.BUCKETS).addTag(
       ModItemTags.BUCKETS_DRAGON_BREATH
     );
+
+    // 原版盔甲纹饰可用材料标签（使锻造台接受核龙/腾龙/烬龙金属锭、龙息结晶与黄昏羽毛作为盔甲纹饰材料）
+    tag(ItemTags.TRIM_MATERIALS)
+      .add(ModItems.CORACONIC_METAL_INGOT.get())
+      .add(ModItems.AVIRACONIC_METAL_INGOT.get())
+      .add(ModItems.EMBERACONIC_METAL_INGOT.get())
+      .add(ModItems.DRAGON_BREATH_CRYSTAL.get())
+      .add(ModItems.PLUME_OF_DUSK.get());
   }
 }

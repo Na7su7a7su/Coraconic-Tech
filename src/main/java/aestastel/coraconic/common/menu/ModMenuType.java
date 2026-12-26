@@ -42,6 +42,14 @@ public class ModMenuType {
 
   public static final DeferredHolder<
     MenuType<?>,
+    MenuType<CabinetItemStorageUnitMenu>
+  > CABINET_ITEM_STORAGE_UNIT = MENU_TYPES.register(
+    "cabinet_item_storage_unit",
+    () -> IMenuTypeExtension.create(CabinetItemStorageUnitMenu::fromNetwork)
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
     MenuType<EnergyStorageUnitMenu>
   > ENERGY_STORAGE_UNIT = MENU_TYPES.register(
     "energy_storage_unit",

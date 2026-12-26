@@ -162,6 +162,9 @@ public class MachineUpgradeItem extends Item {
         case DEWATERING -> Component.translatable(
           "tooltip.coraconic.upgrade_plugin.dewatering_hint"
         );
+        case CAPACITY -> Component.translatable(
+          "tooltip.coraconic.upgrade_plugin.capacity_hint"
+        );
         default -> Component.translatable(
           "tooltip.coraconic.upgrade_plugin.install_hint",
           Component.translatable(this.upgradeType.translationKey())

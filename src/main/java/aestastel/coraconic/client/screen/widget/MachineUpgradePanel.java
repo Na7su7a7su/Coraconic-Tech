@@ -786,6 +786,13 @@ public final class MachineUpgradePanel {
           : "gui.coraconic.upgrade.batch_limit_hint",
         MachineUpgradeTable.batchSize(previewCount)
       ).withStyle(ChatFormatting.GRAY);
+    } else if (type == MachineUpgradeType.CAPACITY) {
+      detailLine = Component.translatable(
+        showMaxPreview
+          ? "gui.coraconic.upgrade.supported_capacity_max"
+          : "gui.coraconic.upgrade.capacity_mult_hint",
+        MachineUpgradeTable.capacityMultiplier(previewCount)
+      ).withStyle(ChatFormatting.GRAY);
     } else {
       detailLine = Component.translatable(
         showMaxPreview

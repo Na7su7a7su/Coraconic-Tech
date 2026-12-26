@@ -2446,7 +2446,7 @@ public final class MachineTierGameTests {
     timeoutTicks = 20
   )
   public void transferRelayPhase2LinkingAndTopologyRules(GameTestHelper helper) {
-    // 1. 距离上限验证（同一区块内沿 Y 轴检验中心距：端子 16、发信子 32、中继子 48）
+    // 1. 距离上限验证（中继子 48 格范围内可连接任意转运单位且不受对端距离限制；非中继子配对按双方较小值）
     BlockPos relayBasePos = new BlockPos(0, 0, 0);
     helper.setBlock(
       relayBasePos,
@@ -2454,34 +2454,75 @@ public final class MachineTierGameTests {
     );
     TransferRelayBlockEntity relayBase = helper.getBlockEntity(relayBasePos);
 
-    BlockPos terminal16Pos = new BlockPos(0, 16, 0);
-    BlockPos terminal17Pos = new BlockPos(0, 17, 0);
+    BlockPos terminalBasePos = new BlockPos(1, 0, 1);
+    BlockPos terminalDirect16Pos = new BlockPos(1, 16, 1);
+    BlockPos terminalDirect17Pos = new BlockPos(1, 17, 1);
     helper.setBlock(
-      terminal16Pos,
+      terminalBasePos,
       ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
     );
     helper.setBlock(
-      terminal17Pos,
+      terminalDirect16Pos,
       ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
     );
-    TransferTerminalBlockEntity terminal16 = helper.getBlockEntity(terminal16Pos);
-    TransferTerminalBlockEntity terminal17 = helper.getBlockEntity(terminal17Pos);
+    helper.setBlock(
+      terminalDirect17Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
+    );
+    TransferTerminalBlockEntity terminalBase = helper.getBlockEntity(terminalBasePos);
+    TransferTerminalBlockEntity terminalDirect16 = helper.getBlockEntity(terminalDirect16Pos);
+    TransferTerminalBlockEntity terminalDirect17 = helper.getBlockEntity(terminalDirect17Pos);
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(terminalBase, terminalDirect16) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(terminalBase, terminalDirect17) == TransferLinkResult.OUT_OF_RANGE &&
+        TransferLinkService.toggleNodeLink(terminalBase, terminalDirect16) == TransferLinkResult.UNLINKED,
+      "Terminal <-> Terminal must still enforce 16-block limit (16 linked, 17 OUT_OF_RANGE)"
+    );
+
+    BlockPos terminal24Pos = new BlockPos(0, 24, 0);
+    BlockPos terminal48Pos = new BlockPos(0, 48, 1);
+    BlockPos terminal49Pos = new BlockPos(0, 49, 0);
+    helper.setBlock(
+      terminal24Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      terminal48Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      terminal49Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
+    );
+    TransferTerminalBlockEntity terminal24 = helper.getBlockEntity(terminal24Pos);
+    TransferTerminalBlockEntity terminal48 = helper.getBlockEntity(terminal48Pos);
+    TransferTerminalBlockEntity terminal49 = helper.getBlockEntity(terminal49Pos);
 
     helper.assertTrue(
-      TransferLinkService.toggleNodeLink(terminal16, relayBase) == TransferLinkResult.LINKED &&
-        terminal16.isLinkedTo(helper.absolutePos(relayBasePos)) &&
-        relayBase.isLinkedTo(helper.absolutePos(terminal16Pos)),
-      "Terminal <-> Relay at exact distance 16 must link bidirectionally"
+      TransferLinkService.toggleNodeLink(relayBase, terminal24) == TransferLinkResult.LINKED &&
+        terminal24.isLinkedTo(helper.absolutePos(relayBasePos)) &&
+        relayBase.isLinkedTo(helper.absolutePos(terminal24Pos)),
+      "Relay <-> Terminal at 24m must link bidirectionally regardless of Terminal's 16m cap"
     );
     helper.assertTrue(
-      TransferLinkService.toggleNodeLink(terminal17, relayBase) == TransferLinkResult.OUT_OF_RANGE,
-      "Terminal <-> Relay at distance 17 must fail OUT_OF_RANGE"
-    );
-    helper.assertTrue(
-      TransferLinkService.toggleNodeLink(terminal16, relayBase) == TransferLinkResult.UNLINKED &&
-        !terminal16.isLinkedTo(helper.absolutePos(relayBasePos)) &&
-        !relayBase.isLinkedTo(helper.absolutePos(terminal16Pos)),
+      TransferLinkService.toggleNodeLink(terminal24, relayBase) == TransferLinkResult.UNLINKED &&
+        !terminal24.isLinkedTo(helper.absolutePos(relayBasePos)) &&
+        !relayBase.isLinkedTo(helper.absolutePos(terminal24Pos)),
       "Re-linking an already linked pair must toggle to UNLINKED"
+    );
+    // 反向选点（先端子后中继子）同样在 48 格内允许，49 格拒绝
+    BlockPos terminalExact48Pos = new BlockPos(0, 48, 0);
+    helper.setBlock(
+      terminalExact48Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.TERMINAL, MachineTier.PRIMITIVE).get()
+    );
+    TransferTerminalBlockEntity terminalExact48 = helper.getBlockEntity(terminalExact48Pos);
+    helper.assertTrue(
+      TransferLinkService.toggleNodeLink(terminalExact48, relayBase) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(terminalExact48, relayBase) == TransferLinkResult.UNLINKED &&
+        TransferLinkService.toggleNodeLink(terminal48, relayBase) == TransferLinkResult.OUT_OF_RANGE &&
+        TransferLinkService.toggleNodeLink(terminal49, relayBase) == TransferLinkResult.OUT_OF_RANGE,
+      "Relay <-> Terminal must allow exact 48m and reject >48m regardless of selection order"
     );
 
     BlockPos relay48Pos = new BlockPos(0, 48, 0);
@@ -2503,21 +2544,29 @@ public final class MachineTierGameTests {
     );
 
     BlockPos emitter32Pos = new BlockPos(0, 32, 0);
-    BlockPos emitter33Pos = new BlockPos(0, 33, 0);
+    BlockPos emitter40Pos = new BlockPos(0, 40, 0);
+    BlockPos emitter49Pos = new BlockPos(0, 49, 1);
     helper.setBlock(
       emitter32Pos,
       ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.EMITTER, MachineTier.PRIMITIVE).get()
     );
     helper.setBlock(
-      emitter33Pos,
+      emitter40Pos,
+      ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.EMITTER, MachineTier.PRIMITIVE).get()
+    );
+    helper.setBlock(
+      emitter49Pos,
       ModBlocks.getTransferNode(TransferType.ENERGY, TransferNodeRole.EMITTER, MachineTier.PRIMITIVE).get()
     );
     TransferEmitterBlockEntity emitter32 = helper.getBlockEntity(emitter32Pos);
-    TransferEmitterBlockEntity emitter33 = helper.getBlockEntity(emitter33Pos);
+    TransferEmitterBlockEntity emitter40 = helper.getBlockEntity(emitter40Pos);
+    TransferEmitterBlockEntity emitter49 = helper.getBlockEntity(emitter49Pos);
     helper.assertTrue(
       TransferLinkService.toggleNodeLink(relayBase, emitter32) == TransferLinkResult.LINKED &&
-        TransferLinkService.toggleNodeLink(relayBase, emitter33) == TransferLinkResult.OUT_OF_RANGE,
-      "Relay <-> Emitter must allow 32 blocks and reject 33 blocks"
+        TransferLinkService.toggleNodeLink(relayBase, emitter40) == TransferLinkResult.LINKED &&
+        TransferLinkService.toggleNodeLink(relayBase, emitter40) == TransferLinkResult.UNLINKED &&
+        TransferLinkService.toggleNodeLink(relayBase, emitter49) == TransferLinkResult.OUT_OF_RANGE,
+      "Relay <-> Emitter must allow up to 48 blocks regardless of Emitter's 32m cap and reject >48 blocks"
     );
 
     // 2. 拓扑隔离校验：发信子仅可接中继子，且禁止跨介质类型互连/自连
@@ -12298,5 +12347,926 @@ public final class MachineTierGameTests {
       helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
     }
     helper.succeed();
+  }
+
+  /**
+   * 核龙金属原版盔甲纹饰材料端到端验证：
+   * 1. 注册表存在 coraconic:coraconic，asset_name=coraconic，材料为核龙金属锭，颜色为 #ECAA4D；
+   * 2. 核龙金属锭位于 #minecraft:trim_materials 标签内；
+   * 3. 原版锻造台纹饰配方可将哨兵锻造模板 + 钻石胸甲 + 核龙金属锭合成为带核龙金属纹饰的胸甲。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 20
+  )
+  public void coraconicArmorTrimMaterialAndSmithingEndToEnd(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    assertDragonTrimMaterial(
+      helper,
+      level,
+      aestastel.coraconic.common.trim.ModTrimMaterials.CORACONIC,
+      aestastel.coraconic.common.trim.ModTrimMaterials.ASSET_CORACONIC,
+      aestastel.coraconic.common.trim.ModTrimMaterials.COLOR_CORACONIC,
+      ModItems.CORACONIC_METAL_INGOT.get()
+    );
+    assertDragonTrimMaterial(
+      helper,
+      level,
+      aestastel.coraconic.common.trim.ModTrimMaterials.AVIRACONIC,
+      aestastel.coraconic.common.trim.ModTrimMaterials.ASSET_AVIRACONIC,
+      aestastel.coraconic.common.trim.ModTrimMaterials.COLOR_AVIRACONIC,
+      ModItems.AVIRACONIC_METAL_INGOT.get()
+    );
+    assertDragonTrimMaterial(
+      helper,
+      level,
+      aestastel.coraconic.common.trim.ModTrimMaterials.EMBERACONIC,
+      aestastel.coraconic.common.trim.ModTrimMaterials.ASSET_EMBERACONIC,
+      aestastel.coraconic.common.trim.ModTrimMaterials.COLOR_EMBERACONIC,
+      ModItems.EMBERACONIC_METAL_INGOT.get()
+    );
+    assertDragonTrimMaterial(
+      helper,
+      level,
+      aestastel.coraconic.common.trim.ModTrimMaterials.DRAGON_BREATH_CRYSTAL,
+      aestastel.coraconic.common.trim.ModTrimMaterials.ASSET_DRAGON_BREATH_CRYSTAL,
+      aestastel.coraconic.common.trim.ModTrimMaterials.COLOR_DRAGON_BREATH_CRYSTAL,
+      ModItems.DRAGON_BREATH_CRYSTAL.get()
+    );
+    assertDragonTrimMaterial(
+      helper,
+      level,
+      aestastel.coraconic.common.trim.ModTrimMaterials.PLUME_OF_DUSK,
+      aestastel.coraconic.common.trim.ModTrimMaterials.ASSET_PLUME_OF_DUSK,
+      aestastel.coraconic.common.trim.ModTrimMaterials.COLOR_PLUME_OF_DUSK,
+      ModItems.PLUME_OF_DUSK.get()
+    );
+    helper.succeed();
+  }
+
+  private static void assertDragonTrimMaterial(
+    GameTestHelper helper,
+    ServerLevel level,
+    net.minecraft.resources.ResourceKey<
+      net.minecraft.world.item.armortrim.TrimMaterial
+    > key,
+    String expectedAssetName,
+    int expectedColor,
+    net.minecraft.world.item.Item expectedIngredient
+  ) {
+    var trimRegistry = level
+      .registryAccess()
+      .registryOrThrow(net.minecraft.core.registries.Registries.TRIM_MATERIAL);
+    var holderOpt = trimRegistry.getHolder(key);
+    helper.assertTrue(
+      holderOpt.isPresent(),
+      key.location() + " trim material must be present in TRIM_MATERIAL registry"
+    );
+    var trimMat = holderOpt.orElseThrow().value();
+    helper.assertTrue(
+      expectedAssetName.equals(trimMat.assetName()),
+      "Trim material assetName must be '" +
+        expectedAssetName +
+        "', got: " +
+        trimMat.assetName()
+    );
+    helper.assertTrue(
+      trimMat.ingredient().value() == expectedIngredient,
+      "Trim material ingredient mismatch for " + key.location()
+    );
+    helper.assertTrue(
+      trimMat.description().getStyle().getColor() != null &&
+        trimMat.description().getStyle().getColor().getValue() == expectedColor,
+      "Trim material tooltip color mismatch for " + key.location()
+    );
+
+    ItemStack ingot = new ItemStack(expectedIngredient);
+    helper.assertTrue(
+      ingot.is(net.minecraft.tags.ItemTags.TRIM_MATERIALS),
+      expectedIngredient + " must be in #minecraft:trim_materials tag"
+    );
+
+    var smithingInput = new net.minecraft.world.item.crafting.SmithingRecipeInput(
+      new ItemStack(
+        net.minecraft.world.item.Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+      ),
+      new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE),
+      ingot
+    );
+    var matchOpt = level
+      .getRecipeManager()
+      .getRecipeFor(
+        net.minecraft.world.item.crafting.RecipeType.SMITHING,
+        smithingInput,
+        level
+      );
+    helper.assertTrue(
+      matchOpt.isPresent(),
+      "Vanilla SmithingTrimRecipe must match for " + key.location()
+    );
+    ItemStack assembled = matchOpt
+      .orElseThrow()
+      .value()
+      .assemble(smithingInput, level.registryAccess());
+    var appliedTrim = assembled.get(
+      net.minecraft.core.component.DataComponents.TRIM
+    );
+    helper.assertTrue(
+      appliedTrim != null &&
+        aestastel.coraconic.common.trim.ModTrimMaterials.isModTrimMaterial(
+          appliedTrim.material()
+        ) &&
+        appliedTrim.material().is(key),
+      "Assembled chestplate must carry " + key.location() + " ArmorTrim component"
+    );
+  }
+
+  /**
+   * 物品箱柜式存储单元与独占扩容升级端到端验证：
+   * 1. 四阶基础容量 4096 / 16384 / 65536 / 262144 与镐加速挖掘标签；
+   * 2. 独占扩容升级倍率表（×2/×3/×4/×5/×8/×10/×12/×16，卓越满装 4,194,304）且拒绝非扩容插件；
+   * 3. 单品种限制、锁定与溢出销毁；
+   * 4. 扩容插件安全防吞校验（超容禁止取出，回落后允许取出）；
+   * 5. 相对面物品 I/O 门控与显式输入/输出主动推拉；
+   * 6. 破坏掉落与重放持久化，以及全部 5 个新配方与器械组合仪升阶数据继承。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 60
+  )
+  public static void cabinetItemStorageUnitEndToEnd(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    // 1. 四阶基础容量与标签校验
+    BlockPos[] tierPositions = {
+      new BlockPos(0, 1, 0),
+      new BlockPos(1, 1, 0),
+      new BlockPos(2, 1, 0),
+      new BlockPos(3, 1, 0),
+    };
+    net.minecraft.world.level.block.Block[] tierBlocks = {
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE.get(),
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ENHANCED.get(),
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ASCENDANT.get(),
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_SUPERIOR.get(),
+    };
+    int[] expectedCaps = { 4_096, 16_384, 65_536, 262_144 };
+    for (int i = 0; i < 4; i++) {
+      helper.setBlock(
+        tierPositions[i].below(),
+        net.minecraft.world.level.block.Blocks.STONE
+      );
+      helper.setBlock(
+        tierPositions[i],
+        tierBlocks[i].defaultBlockState().setValue(
+          aestastel.coraconic.common.block.CabinetItemStorageUnitBlock.FACING,
+          Direction.NORTH
+        )
+      );
+      helper.assertTrue(
+        tierBlocks[i].defaultBlockState().is(
+          net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE
+        ),
+        "Cabinet tier " + i + " must be mineable with pickaxe"
+      );
+      var be =
+        (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+          tierPositions[i]
+        );
+      helper.assertTrue(
+        be.getBaseCapacity() == expectedCaps[i] &&
+          be.getMaxCapacity() == expectedCaps[i],
+        "Cabinet tier " + i + " base capacity must be " + expectedCaps[i]
+      );
+    }
+
+    // 2. 独占扩容升级倍率表校验与非扩容插件拒绝
+    var superiorBe =
+      (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+        tierPositions[3]
+      );
+    helper.assertTrue(
+      superiorBe
+        .getUpgradeHolder()
+        .tryInstall(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED,
+          1
+        ) ==
+        0 &&
+        superiorBe
+          .getUpgradeHolder()
+          .tryInstall(
+            aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.BATCH,
+            1
+          ) ==
+        0,
+      "Cabinet must reject non-CAPACITY upgrades"
+    );
+    int[] expectedMults = { 1, 2, 3, 4, 5, 8, 10, 12, 16 };
+    for (int count = 0; count <= 8; count++) {
+      helper.assertTrue(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable.capacityMultiplier(
+          count
+        ) ==
+          expectedMults[count] &&
+          superiorBe.getMaxCapacity() == 262_144 * expectedMults[count],
+        "Capacity multiplier mismatch at count " + count
+      );
+      if (count < 8) {
+        helper.assertTrue(
+          superiorBe
+            .getUpgradeHolder()
+            .tryInstall(
+              aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.CAPACITY,
+              1
+            ) ==
+            1,
+          "Must install capacity upgrade #" + (count + 1)
+        );
+      }
+    }
+    helper.assertTrue(
+      superiorBe.getMaxCapacity() == 4_194_304 &&
+        superiorBe
+          .getUpgradeHolder()
+          .tryInstall(
+            aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.CAPACITY,
+            1
+          ) ==
+        0,
+      "Superior cabinet with 8 capacity upgrades must cap at 4,194,304 and reject 9th plugin"
+    );
+
+    // 3. 单品种限制、锁定与溢出销毁
+    var primBe =
+      (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+        tierPositions[0]
+      );
+    ItemStack rem1 = primBe.insertItems(
+      new ItemStack(net.minecraft.world.item.Items.DIAMOND, 64),
+      false
+    );
+    ItemStack remWrong = primBe.insertItems(
+      new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 16),
+      false
+    );
+    helper.assertTrue(
+      rem1.isEmpty() &&
+        remWrong.getCount() == 16 &&
+        primBe.getStoredCount() == 64,
+      "Cabinet must accept Diamonds and reject Iron Ingots while holding Diamonds"
+    );
+    primBe.setLocked(true);
+    ItemStack extAll = primBe.extractItems(64, false);
+    helper.assertTrue(
+      extAll.getCount() == 64 &&
+        primBe.getStoredCount() == 0 &&
+        primBe.isLocked() &&
+        primBe.getStoredItemTemplate().is(net.minecraft.world.item.Items.DIAMOND) &&
+        primBe
+          .insertItems(
+            new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 1),
+            false
+          )
+          .getCount() ==
+          1,
+      "Locked empty cabinet must retain Diamond filter and reject Iron Ingots"
+    );
+    primBe.setLocked(false);
+    helper.assertTrue(
+      primBe.getStoredItemTemplate().isEmpty(),
+      "Unlocking an empty cabinet must clear its stored item filter"
+    );
+
+    // 4. 溢出销毁与安全防吞扩容插件校验
+    for (int i = 0; i < 64; i++) {
+      primBe.insertItems(
+        new ItemStack(net.minecraft.world.item.Items.DIAMOND, 64),
+        false
+      );
+    }
+    helper.assertTrue(
+      primBe.getStoredCount() == 4_096 &&
+        primBe
+          .insertItems(
+            new ItemStack(net.minecraft.world.item.Items.DIAMOND, 10),
+            false
+          )
+          .getCount() ==
+          10,
+      "Full cabinet without void overflow must reject excess Diamonds"
+    );
+    primBe.setVoidOverflow(true);
+    helper.assertTrue(
+      primBe
+        .insertItems(
+          new ItemStack(net.minecraft.world.item.Items.DIAMOND, 10),
+          false
+        )
+        .isEmpty() &&
+        primBe.getStoredCount() == 4_096,
+      "Full cabinet with void overflow must consume excess while keeping count at 4,096"
+    );
+    primBe.setVoidOverflow(false);
+
+    // 加装 1 个扩容升级（4096 -> 8192）并填至 5000，验证超容时禁止取出插件
+    helper.assertTrue(
+      primBe
+        .getUpgradeHolder()
+        .tryInstall(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.CAPACITY,
+          1
+        ) ==
+        1 &&
+        primBe.getMaxCapacity() == 8_192,
+      "Primitive cabinet + 1 capacity upgrade must hold 8,192"
+    );
+    for (int i = 0; i < 15; i++) {
+      primBe.insertItems(
+        new ItemStack(net.minecraft.world.item.Items.DIAMOND, 60),
+        false
+      );
+    }
+    helper.assertTrue(
+      primBe.getStoredCount() == 4_996 &&
+        !primBe.canRemoveCapacityUpgrade() &&
+        !primBe.extractUpgrade(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.CAPACITY
+        ),
+      "Removing capacity upgrade must be blocked when storedCount > reduced capacity"
+    );
+    // 取出 1000 个（降到 3996 <= 4096），验证允许安全取出插件
+    for (int i = 0; i < 20; i++) {
+      primBe.extractItems(50, false);
+    }
+    helper.assertTrue(
+      primBe.getStoredCount() == 3_996 &&
+        primBe.canRemoveCapacityUpgrade() &&
+        primBe.extractUpgrade(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.CAPACITY
+        ) &&
+        primBe.getMaxCapacity() == 4_096 &&
+        primBe
+          .getUpgradeHolder()
+          .getSlots()
+          .getStackInSlot(
+            aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder.EXTRACT_SLOT
+          )
+          .is(ModItems.CAPACITY_UPGRADE_PLUGIN.get()),
+      "Removing capacity upgrade must succeed once storedCount <= reduced capacity"
+    );
+    // 清空取出槽后再装回 1 个插件用于后续持久化与升阶验证
+    primBe
+      .getUpgradeHolder()
+      .getSlots()
+      .setStackInSlot(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder.EXTRACT_SLOT,
+        ItemStack.EMPTY
+      );
+    primBe
+      .getUpgradeHolder()
+      .tryInstall(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.CAPACITY,
+        1
+      );
+
+    // 5. 相对面 I/O 门控与主动推/拉验证（FACING = NORTH => FRONT=NORTH, LEFT=EAST, RIGHT=WEST）
+    primBe.setRelativeItemFaceMode(EnergyRelativeFace.FRONT, EnergyFaceMode.BLOCKED);
+    primBe.setRelativeItemFaceMode(EnergyRelativeFace.LEFT, EnergyFaceMode.INPUT);
+    primBe.setRelativeItemFaceMode(EnergyRelativeFace.RIGHT, EnergyFaceMode.OUTPUT);
+    var frontCap = level.getCapability(
+      Capabilities.ItemHandler.BLOCK,
+      helper.absolutePos(tierPositions[0]),
+      Direction.NORTH
+    );
+    var leftCap = level.getCapability(
+      Capabilities.ItemHandler.BLOCK,
+      helper.absolutePos(tierPositions[0]),
+      Direction.EAST
+    );
+    var rightCap = level.getCapability(
+      Capabilities.ItemHandler.BLOCK,
+      helper.absolutePos(tierPositions[0]),
+      Direction.WEST
+    );
+    helper.assertTrue(
+      frontCap != null &&
+        frontCap.getSlots() == 0 &&
+        leftCap != null &&
+        leftCap.extractItem(0, 1, false).isEmpty() &&
+        rightCap != null &&
+        rightCap
+          .insertItem(
+            0,
+            new ItemStack(net.minecraft.world.item.Items.DIAMOND, 1),
+            false
+          )
+          .getCount() ==
+          1,
+      "Relative face gating must enforce BLOCKED/INPUT/OUTPUT correctly"
+    );
+
+    // 显式 OUTPUT 主动推送至相邻箱子（使用增强型箱柜，独立位置）
+    BlockPos pushCabPos = new BlockPos(1, 1, 2);
+    BlockPos pushChestPos = new BlockPos(0, 1, 2);
+    BlockPos pullChestPos = new BlockPos(2, 1, 2);
+    helper.setBlock(pushCabPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(pushChestPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(pullChestPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(
+      pushCabPos,
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_ENHANCED.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.CabinetItemStorageUnitBlock.FACING,
+          Direction.NORTH
+        )
+    );
+    helper.setBlock(pushChestPos, net.minecraft.world.level.block.Blocks.CHEST);
+    helper.setBlock(pullChestPos, net.minecraft.world.level.block.Blocks.CHEST);
+    var ioCab =
+      (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+        pushCabPos
+      );
+    var pullChest =
+      (net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(
+        pullChestPos
+      );
+    var pushChest =
+      (net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(
+        pushChestPos
+      );
+    // NORTH 朝向：WEST 是 RIGHT（输出至 pushChest），EAST 是 LEFT（从 pullChest 输入）
+    ioCab.setRelativeItemFaceMode(EnergyRelativeFace.LEFT, EnergyFaceMode.INPUT);
+    ioCab.setRelativeItemFaceMode(EnergyRelativeFace.RIGHT, EnergyFaceMode.OUTPUT);
+    pullChest.setItem(0, new ItemStack(net.minecraft.world.item.Items.EMERALD, 32));
+    for (int t = 0; t < 8; t++) {
+      ioCab.tickServer();
+    }
+    helper.assertTrue(
+      pullChest.getItem(0).isEmpty() &&
+        pushChest.getItem(0).is(net.minecraft.world.item.Items.EMERALD) &&
+        pushChest.getItem(0).getCount() == 32,
+      "Cabinet active INPUT/OUTPUT ticks must pull 32 Emeralds from EAST chest and push to WEST chest"
+    );
+
+    // 6. 破坏掉落与重放持久化 + 5 个配方存在与升阶数据继承校验
+    primBe.setLocked(true);
+    primBe.setVoidOverflow(true);
+    BlockPos absPrim = helper.absolutePos(tierPositions[0]);
+    BlockState primState = level.getBlockState(absPrim);
+    level.removeBlock(absPrim, false);
+    var drops = net.minecraft.world.level.block.Block.getDrops(
+      primState,
+      level,
+      absPrim,
+      primBe,
+      player,
+      ItemStack.EMPTY
+    );
+    helper.assertTrue(
+      drops.size() == 1 && drops.get(0).has(DataComponents.BLOCK_ENTITY_DATA),
+      "Broken cabinet must drop itself with BLOCK_ENTITY_DATA"
+    );
+
+    // 校验全部 5 个新配方存在，并验证器械组合仪升阶继承存货与扩容插件
+    var rm = level.getRecipeManager();
+    String[] cabinetRecipes = {
+      "cabinet_item_storage_unit_primitive",
+      "instrument_assembling/cabinet_item_storage_unit_enhanced",
+      "instrument_assembling/cabinet_item_storage_unit_ascendant",
+      "instrument_assembling/cabinet_item_storage_unit_superior",
+      "instrument_assembling/capacity_upgrade_plugin",
+    };
+    for (String path : cabinetRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing cabinet recipe: " + id);
+    }
+
+    var upRecipeHolder = rm
+      .byKey(
+        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "instrument_assembling/cabinet_item_storage_unit_enhanced"
+        )
+      )
+      .orElseThrow();
+    var upRecipe =
+      (aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe) upRecipeHolder.value();
+    var upInput =
+      new aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput(
+        java.util.List.of(
+          drops.get(0).copy(),
+          new ItemStack(ModItems.CORACONIC_CORE.get(), 1),
+          new ItemStack(net.minecraft.world.item.Items.BARREL, 4),
+          new ItemStack(ModItems.ENHANCED_COMPUTATION_CIRCUIT.get(), 2),
+          new ItemStack(ModItems.CORACONIC_METAL_INGOT.get(), 4)
+        )
+      );
+    ItemStack upgradedStack = upRecipe.assemble(upInput, level.registryAccess());
+    BlockPos absFloor = helper.absolutePos(tierPositions[0].below());
+    upgradedStack.useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        upgradedStack.copy(),
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absFloor).add(0, 0.5, 0),
+          Direction.UP,
+          absFloor,
+          false
+        )
+      )
+    );
+    var upgradedBe =
+      (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+        tierPositions[0]
+      );
+    helper.assertTrue(
+      upgradedBe.getBaseCapacity() == 16_384 &&
+        upgradedBe.getMaxCapacity() == 32_768 &&
+        upgradedBe.getStoredCount() == 3_996 &&
+        upgradedBe.getStoredItemTemplate().is(net.minecraft.world.item.Items.DIAMOND) &&
+        upgradedBe.isLocked() &&
+        upgradedBe.isVoidOverflow() &&
+        upgradedBe.getRelativeItemFaceMode(EnergyRelativeFace.FRONT) ==
+          EnergyFaceMode.BLOCKED,
+      "Upgraded Enhanced cabinet must preserve 3,996 Diamonds, 1 Capacity Upgrade (cap 32,768), lock, void, and face modes"
+    );
+
+    // 7. 6 向朝向（含朝上 UP 与朝下 DOWN）正面放置与相对面映射验证
+    BlockPos upCabPos = new BlockPos(3, 1, 2);
+    helper.setBlock(upCabPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(
+      upCabPos,
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.CabinetItemStorageUnitBlock.FACING,
+          Direction.UP
+        )
+    );
+    var upCab =
+      (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+        upCabPos
+      );
+    upCab.setRelativeItemFaceMode(EnergyRelativeFace.FRONT, EnergyFaceMode.BLOCKED);
+    upCab.setRelativeItemFaceMode(EnergyRelativeFace.BACK, EnergyFaceMode.OUTPUT);
+    helper.assertTrue(
+      upCab.getFacing() == Direction.UP &&
+        upCab.getItemFaceMode(Direction.UP) == EnergyFaceMode.BLOCKED &&
+        upCab.getItemFaceMode(Direction.DOWN) == EnergyFaceMode.OUTPUT &&
+        level.getCapability(
+          Capabilities.ItemHandler.BLOCK,
+          helper.absolutePos(upCabPos),
+          Direction.UP
+        ).getSlots() ==
+          0,
+      "Cabinet facing UP must map FRONT->UP and BACK->DOWN for face config and capabilities"
+    );
+
+    helper.setBlock(
+      upCabPos,
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.CabinetItemStorageUnitBlock.FACING,
+          Direction.DOWN
+        )
+    );
+    var downCab =
+      (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+        upCabPos
+      );
+    downCab.setRelativeItemFaceMode(EnergyRelativeFace.FRONT, EnergyFaceMode.BLOCKED);
+    downCab.setRelativeItemFaceMode(EnergyRelativeFace.BACK, EnergyFaceMode.INPUT);
+    helper.assertTrue(
+      downCab.getFacing() == Direction.DOWN &&
+        downCab.getItemFaceMode(Direction.DOWN) == EnergyFaceMode.BLOCKED &&
+        downCab.getItemFaceMode(Direction.UP) == EnergyFaceMode.INPUT &&
+        level.getCapability(
+          Capabilities.ItemHandler.BLOCK,
+          helper.absolutePos(upCabPos),
+          Direction.DOWN
+        ).getSlots() ==
+          0,
+      "Cabinet facing DOWN must map FRONT->DOWN and BACK->UP for face config and capabilities"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 创造级物品箱柜式存储单元端到端验证：
+   * 1. 无限容量，不接受扩容插件，隐藏插件面板；
+   * 2. 空态下外部 IItemHandler / 正面直存 / 主动 INPUT 均接受任意物品直接销毁且保持空态；
+   * 3. 打开 GUI 向输入槽放入物品标记后，输出槽、外部抽取与主动 OUTPUT 无限提供对应物品（保留组件）；
+   * 4. 清除标记恢复空态销毁模式；破坏掉落保留已标记物品与面配置。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 60
+  )
+  public static void cabinetItemStorageUnitCreativeEndToEnd(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    BlockPos cabPos = new BlockPos(1, 1, 1);
+    BlockPos inputChestPos = new BlockPos(2, 1, 1);
+    BlockPos outputChestPos = new BlockPos(0, 1, 1);
+    helper.setBlock(cabPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(inputChestPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(outputChestPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+
+    helper.setBlock(
+      cabPos,
+      ModBlocks.CABINET_ITEM_STORAGE_UNIT_CREATIVE.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.CabinetItemStorageUnitBlock.FACING,
+          Direction.NORTH
+        )
+    );
+    helper.setBlock(inputChestPos, net.minecraft.world.level.block.Blocks.CHEST);
+    helper.setBlock(outputChestPos, net.minecraft.world.level.block.Blocks.CHEST);
+
+    var creativeBe =
+      (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+        cabPos
+      );
+    var inChest =
+      (net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(
+        inputChestPos
+      );
+    var outChest =
+      (net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(
+        outputChestPos
+      );
+
+    // 1. 无限容量、无插件支持、隐藏插件窗
+    helper.assertTrue(
+      creativeBe.isCreative() &&
+        creativeBe.getMaxCapacity() == Integer.MAX_VALUE &&
+        creativeBe.isEmptyStorage() &&
+        creativeBe
+          .getUpgradeHolder()
+          .tryInstall(
+            aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.CAPACITY,
+            1
+          ) ==
+          0,
+      "Creative cabinet must have infinite capacity, start empty, and reject upgrades"
+    );
+
+    var menu = new aestastel.coraconic.common.menu.CabinetItemStorageUnitMenu(
+      1,
+      player.getInventory(),
+      creativeBe
+    );
+    helper.assertTrue(
+      menu.isCreative() && !menu.isUpgradePanelAvailable(),
+      "Creative cabinet menu must report isCreative=true and hide upgrade panel"
+    );
+
+    // 2. 空态下外部能力输入与主动 INPUT 均接受所有物品直接销毁且保持空态
+    var cap = level.getCapability(
+      Capabilities.ItemHandler.BLOCK,
+      helper.absolutePos(cabPos),
+      Direction.UP
+    );
+    helper.assertTrue(
+      cap != null &&
+        cap.insertItem(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 64), false).isEmpty() &&
+        cap.insertItem(0, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64), false).isEmpty() &&
+        creativeBe.isEmptyStorage() &&
+        creativeBe.getStoredItemTemplate().isEmpty() &&
+        cap.extractItem(0, 64, false).isEmpty(),
+      "Empty creative cabinet must void any external item without marking itself"
+    );
+    // NORTH 朝向：EAST=LEFT 设为 INPUT，从 inputChest 拉取并直接销毁多种物品
+    creativeBe.setRelativeItemFaceMode(EnergyRelativeFace.LEFT, EnergyFaceMode.INPUT);
+    creativeBe.setRelativeItemFaceMode(EnergyRelativeFace.RIGHT, EnergyFaceMode.OUTPUT);
+    inChest.setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 16));
+    inChest.setItem(1, new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 16));
+    for (int t = 0; t < 8; t++) {
+      creativeBe.tickServer();
+    }
+    helper.assertTrue(
+      inChest.getItem(0).isEmpty() &&
+        inChest.getItem(1).isEmpty() &&
+        creativeBe.isEmptyStorage(),
+      "Empty creative cabinet active INPUT must pull and void mixed items while staying empty"
+    );
+
+    // 3. 通过 GUI 输入槽标记带自定义名称的物品 -> 无限提供该物品
+    ItemStack markedDiamond = new ItemStack(net.minecraft.world.item.Items.DIAMOND, 1);
+    markedDiamond.set(
+      DataComponents.CUSTOM_NAME,
+      net.minecraft.network.chat.Component.literal("Infinite Gem")
+    );
+    menu.slots.get(
+      aestastel.coraconic.common.menu.CabinetItemStorageUnitMenu.INPUT_SLOT_INDEX
+    ).set(markedDiamond.copy());
+    helper.assertTrue(
+      !creativeBe.isEmptyStorage() &&
+        creativeBe.getStoredCount() == Integer.MAX_VALUE &&
+        ItemStack.isSameItemSameComponents(
+          creativeBe.getStoredItemTemplate(),
+          markedDiamond
+        ),
+      "Placing item in GUI input slot must mark creative cabinet with full components"
+    );
+
+    // 连续抽取多组均永不耗尽，外部输入同类销毁、异类拒绝
+    ItemStack extA = cap.extractItem(0, 64, false);
+    ItemStack extB = cap.extractItem(0, 64, false);
+    helper.assertTrue(
+      extA.getCount() == 64 &&
+        extB.getCount() == 64 &&
+        ItemStack.isSameItemSameComponents(extA, markedDiamond) &&
+        creativeBe.getStoredCount() == Integer.MAX_VALUE &&
+        cap.insertItem(0, markedDiamond.copyWithCount(32), false).isEmpty() &&
+        cap.insertItem(0, new ItemStack(net.minecraft.world.item.Items.DIRT, 8), false).getCount() == 8,
+      "Marked creative cabinet must infinitely dispense copies, void matching input, and reject mismatched input"
+    );
+
+    // 主动 OUTPUT 推入相邻箱子多次均满组无限产出
+    for (int t = 0; t < 8; t++) {
+      creativeBe.tickServer();
+    }
+    helper.assertTrue(
+      outChest.getItem(0).getCount() == 64 &&
+        outChest.getItem(1).getCount() == 64 &&
+        ItemStack.isSameItemSameComponents(outChest.getItem(0), markedDiamond),
+      "Marked creative cabinet active OUTPUT must continuously fill adjacent chest"
+    );
+
+    // 4. 破坏掉落与重放保留已标记物品与面配置，清除标记后恢复空态销毁
+    BlockPos absCab = helper.absolutePos(cabPos);
+    BlockState beforeState = level.getBlockState(absCab);
+    level.removeBlock(absCab, false);
+    var drops = net.minecraft.world.level.block.Block.getDrops(
+      beforeState,
+      level,
+      absCab,
+      creativeBe,
+      player,
+      ItemStack.EMPTY
+    );
+    helper.assertTrue(
+      drops.size() == 1 && drops.get(0).has(DataComponents.BLOCK_ENTITY_DATA),
+      "Broken marked creative cabinet must drop itself with BLOCK_ENTITY_DATA"
+    );
+    BlockPos absFloor = helper.absolutePos(cabPos.below());
+    drops.get(0).useOn(
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        drops.get(0).copy(),
+        new net.minecraft.world.phys.BlockHitResult(
+          Vec3.atCenterOf(absFloor).add(0, 0.5, 0),
+          Direction.UP,
+          absFloor,
+          false
+        )
+      )
+    );
+    var restored =
+      (aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity) helper.getBlockEntity(
+        cabPos
+      );
+    helper.assertTrue(
+      restored.isCreative() &&
+        ItemStack.isSameItemSameComponents(
+          restored.getStoredItemTemplate(),
+          markedDiamond
+        ) &&
+        restored.getRelativeItemFaceMode(EnergyRelativeFace.LEFT) ==
+          EnergyFaceMode.INPUT,
+      "Re-placed creative cabinet must preserve marked item and face config"
+    );
+    restored.clearCreativeMark();
+    var clearedUpdateTag = restored.getUpdateTag(level.registryAccess());
+    helper.assertTrue(
+      !clearedUpdateTag.isEmpty() &&
+        !clearedUpdateTag.contains(
+          aestastel.coraconic.common.blockentity.CabinetItemStorageUnitBlockEntity.TAG_STORED_ITEM
+        ) &&
+        restored.isEmptyStorage() &&
+        restored
+          .insertItems(
+            new ItemStack(net.minecraft.world.item.Items.DIRT, 16),
+            false
+          )
+          .isEmpty() &&
+        restored.isEmptyStorage(),
+      "Clearing creative mark must emit a non-empty sync tag and restore empty void-all behavior"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 龙息流体魔法伤害端到端验证：
+   * 1. 生存玩家进入龙息流体时立即受到 6 点（3 颗心）魔法伤害；
+   * 2. 间隔不足 10 tick 重复触发不重复扣血，满 10 tick 后再次受到 6 点魔法伤害；
+   * 3. 创造玩家、旁观玩家与非玩家生物进入龙息流体不受伤害。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public static void dragonBreathFluidMagicDamageToPlayers(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    BlockPos fluidPos = new BlockPos(1, 1, 1);
+    BlockPos absFluid = helper.absolutePos(fluidPos);
+    helper.setBlock(fluidPos.below(), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(fluidPos, ModBlocks.DRAGON_BREATH_BLOCK.get());
+    BlockState fluidState = level.getBlockState(absFluid);
+
+    var survival = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    survival.setPos(absFluid.getX() + 0.5D, absFluid.getY(), absFluid.getZ() + 0.5D);
+    float initialHp = survival.getHealth();
+    fluidState.entityInside(level, absFluid, survival);
+    float afterFirst = survival.getHealth();
+    helper.assertTrue(
+      Math.abs((initialHp - afterFirst) - 6.0F) < 0.01F &&
+        survival.getLastDamageSource() != null &&
+        survival
+          .getLastDamageSource()
+          .is(net.minecraft.world.damagesource.DamageTypes.MAGIC),
+      "Survival player entering Dragon Breath fluid must take 6.0 magic damage immediately"
+    );
+
+    // 同一 tick 再次触发不应重复扣血
+    fluidState.entityInside(level, absFluid, survival);
+    helper.assertTrue(
+      Math.abs(survival.getHealth() - afterFirst) < 0.01F,
+      "Dragon Breath fluid must not double-damage within 10 ticks"
+    );
+
+    // 创造玩家、旁观玩家与普通生物不受伤害
+    var creative = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.CREATIVE
+    );
+    creative.setPos(absFluid.getX() + 0.5D, absFluid.getY(), absFluid.getZ() + 0.5D);
+    fluidState.entityInside(level, absFluid, creative);
+    helper.assertTrue(
+      creative.getHealth() == creative.getMaxHealth(),
+      "Creative player must not take Dragon Breath fluid damage"
+    );
+
+    var spectator = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SPECTATOR
+    );
+    spectator.setPos(absFluid.getX() + 0.5D, absFluid.getY(), absFluid.getZ() + 0.5D);
+    fluidState.entityInside(level, absFluid, spectator);
+    helper.assertTrue(
+      spectator.getHealth() == spectator.getMaxHealth(),
+      "Spectator player must not take Dragon Breath fluid damage"
+    );
+
+    var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+    helper.assertTrue(pig != null, "Pig entity must be created");
+    pig.setPos(absFluid.getX() + 0.5D, absFluid.getY(), absFluid.getZ() + 0.5D);
+    float pigHp = pig.getHealth();
+    fluidState.entityInside(level, absFluid, pig);
+    helper.assertTrue(
+      pig.getHealth() == pigHp,
+      "Non-player mobs must not take Dragon Breath fluid damage"
+    );
+
+    // 10 tick 后再次受到 6 点魔法伤害
+    helper.runAfterDelay(10, () -> {
+      survival.invulnerableTime = 0;
+      fluidState.entityInside(level, absFluid, survival);
+      helper.assertTrue(
+        Math.abs((afterFirst - survival.getHealth()) - 6.0F) < 0.01F,
+        "Survival player must take another 6.0 magic damage after 10 ticks"
+      );
+      helper.succeed();
+    });
   }
 }

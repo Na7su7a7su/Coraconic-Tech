@@ -12,6 +12,7 @@ package aestastel.coraconic.common.blockentity;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.block.AlloyingMachineAscendantBlock;
 import aestastel.coraconic.common.block.AlloyingMachineEnhancedBlock;
+import aestastel.coraconic.common.block.CabinetItemStorageUnitBlock;
 import aestastel.coraconic.common.block.CircuitEtchingMachineBlock;
 import aestastel.coraconic.common.block.CrushingMachineBlock;
 import aestastel.coraconic.common.block.ElementTransmutationMachineBlock;
@@ -133,6 +134,71 @@ public class ModBlockEntityType {
       BlockEntityType.Builder.of(
         ModBlockEntityType::createBlockEntity,
         ModBlocks.ITEM_STORAGE_UNIT_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /** 物品箱柜式存储单元 初始：基础容量 4,096。 */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<CabinetItemStorageUnitBlockEntity>
+  > CABINET_ITEM_STORAGE_UNIT_PRIMITIVE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "cabinet_item_storage_unit_primitive_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCabinetBlockEntity,
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE.get()
+      ).build(null)
+  );
+
+  /** 物品箱柜式存储单元 强化：基础容量 16,384。 */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<CabinetItemStorageUnitBlockEntity>
+  > CABINET_ITEM_STORAGE_UNIT_ENHANCED_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "cabinet_item_storage_unit_enhanced_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCabinetBlockEntity,
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_ENHANCED.get()
+      ).build(null)
+  );
+
+  /** 物品箱柜式存储单元 跃升：基础容量 65,536。 */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<CabinetItemStorageUnitBlockEntity>
+  > CABINET_ITEM_STORAGE_UNIT_ASCENDANT_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "cabinet_item_storage_unit_ascendant_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCabinetBlockEntity,
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_ASCENDANT.get()
+      ).build(null)
+  );
+
+  /** 物品箱柜式存储单元 卓越：基础容量 262,144。 */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<CabinetItemStorageUnitBlockEntity>
+  > CABINET_ITEM_STORAGE_UNIT_SUPERIOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "cabinet_item_storage_unit_superior_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCabinetBlockEntity,
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /** 物品箱柜式存储单元 创造：无限容量，空态销毁，GUI 标记后无限供给。 */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<CabinetItemStorageUnitBlockEntity>
+  > CABINET_ITEM_STORAGE_UNIT_CREATIVE_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "cabinet_item_storage_unit_creative_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createCabinetBlockEntity,
+        ModBlocks.CABINET_ITEM_STORAGE_UNIT_CREATIVE.get()
       ).build(null)
   );
 
@@ -901,6 +967,25 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for item storage unit block entity: " + state
+    );
+  }
+
+  private static CabinetItemStorageUnitBlockEntity createCabinetBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof CabinetItemStorageUnitBlock cabinetBlock) {
+      return new CabinetItemStorageUnitBlockEntity(
+        cabinetBlock.getBlockEntityType(),
+        pos,
+        state,
+        cabinetBlock.getTier(),
+        cabinetBlock.getBaseCapacity(),
+        cabinetBlock.isCreative()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for cabinet item storage unit block entity: " + state
     );
   }
 
