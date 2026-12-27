@@ -19,7 +19,6 @@ import aestastel.coraconic.common.machine.upgrade.MachineUpgradeHolder;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.menu.ChunkDestroyerMenu;
-import aestastel.coraconic.common.mining.active.ActiveMinerBackfillResolver;
 import aestastel.coraconic.common.mining.active.ActiveMinerSolidifier;
 import aestastel.coraconic.common.mining.active.ActiveMinerState;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
@@ -60,6 +59,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
@@ -70,7 +70,6 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -158,6 +157,7 @@ public class ChunkDestroyerBlockEntity
   private int lastSolidificationCount = 0;
   private int lastBoundaryCount = 0;
   private int lastDewateringCount = 0;
+  private int lastBackfillCount = 0;
   private final LongSet forcedChunks = new LongOpenHashSet();
 
   public ChunkDestroyerBlockEntity(
@@ -193,6 +193,7 @@ public class ChunkDestroyerBlockEntity
     );
     int boundaryCount = this.upgrades.getCount(MachineUpgradeType.BOUNDARY);
     int dewateringCount = this.upgrades.getCount(MachineUpgradeType.DEWATERING);
+    int backfillCount = this.upgrades.getCount(MachineUpgradeType.BACKFILL);
     boolean triggerRescan = false;
     if (solidificationCount != this.lastSolidificationCount) {
       this.lastSolidificationCount = solidificationCount;
@@ -209,6 +210,12 @@ public class ChunkDestroyerBlockEntity
     if (dewateringCount != this.lastDewateringCount) {
       this.lastDewateringCount = dewateringCount;
       if (dewateringCount > 0 && this.scanInitialized) {
+        triggerRescan = true;
+      }
+    }
+    if (backfillCount != this.lastBackfillCount) {
+      this.lastBackfillCount = backfillCount;
+      if (backfillCount > 0 && this.scanInitialized) {
         triggerRescan = true;
       }
     }
@@ -246,6 +253,9 @@ public class ChunkDestroyerBlockEntity
     );
     this.lastDewateringCount = this.upgrades.getCount(
       MachineUpgradeType.DEWATERING
+    );
+    this.lastBackfillCount = this.upgrades.getCount(
+      MachineUpgradeType.BACKFILL
     );
   }
 
@@ -330,9 +340,9 @@ public class ChunkDestroyerBlockEntity
         ActiveMinerSolidifier.isSolidifiableFluid(frontState, hasDewatering));
     boolean frontBackfillApplies =
       !frontIsFluid &&
-      hasBackfill &&
       frontLoaded &&
-      frontState.is(Tags.Blocks.ORES);
+      appliesBottomBackfill(serverLevel, frontPos, hasBackfill) &&
+      !frontState.is(Blocks.SMOOTH_STONE);
     int replaceCheckSlot = !frontIsFluid && this.replaceBlocks
       ? findReplacementSlot()
       : -1;
@@ -349,9 +359,11 @@ public class ChunkDestroyerBlockEntity
 
     long minBlockEnergy = frontIsFluid
       ? effectiveSolidifyEnergy()
-      : effectiveBlockEnergy(
-          frontBackfillApplies || (this.replaceBlocks && replaceCheckSlot >= 0)
-        );
+      : (frontBackfillApplies && frontState.isAir()
+          ? effectiveSolidifyEnergy()
+          : effectiveBlockEnergy(
+              frontBackfillApplies || (this.replaceBlocks && replaceCheckSlot >= 0)
+            ));
     if (this.energyStorage.getEnergyStoredLong() < minBlockEnergy) {
       setStateIfChanged(ActiveMinerState.STALLED_ENERGY);
       return;
@@ -441,7 +453,8 @@ public class ChunkDestroyerBlockEntity
           targetPos,
           targetState,
           hasSolidification,
-          hasDewatering
+          hasDewatering,
+          hasBackfill
         )
       ) {
         pollQueue();
@@ -526,8 +539,12 @@ public class ChunkDestroyerBlockEntity
         continue;
       }
 
-      boolean backfillApplies = hasBackfill && targetState.is(Tags.Blocks.ORES);
-      int replaceSlot = this.replaceBlocks ? findReplacementSlot() : -1;
+      boolean backfillApplies =
+        appliesBottomBackfill(serverLevel, targetPos, hasBackfill) &&
+        !targetState.is(Blocks.SMOOTH_STONE);
+      int replaceSlot = !backfillApplies && this.replaceBlocks
+        ? findReplacementSlot()
+        : -1;
       if (
         !backfillApplies &&
         this.replaceBlocks &&
@@ -540,9 +557,13 @@ public class ChunkDestroyerBlockEntity
         return;
       }
 
-      boolean doSlotReplace = this.replaceBlocks && replaceSlot >= 0;
-      boolean doBackfill = !doSlotReplace && backfillApplies;
-      long energyCost = effectiveBlockEnergy(doSlotReplace || doBackfill);
+      boolean doBackfill = backfillApplies;
+      boolean targetIsAir = targetState.isAir();
+      boolean doSlotReplace =
+        !doBackfill && this.replaceBlocks && replaceSlot >= 0;
+      long energyCost = doBackfill && targetIsAir
+        ? effectiveSolidifyEnergy()
+        : effectiveBlockEnergy(doSlotReplace || doBackfill);
       if (this.energyStorage.getEnergyStoredLong() < energyCost) {
         if (mined == 0) {
           setStateIfChanged(ActiveMinerState.STALLED_ENERGY);
@@ -551,7 +572,7 @@ public class ChunkDestroyerBlockEntity
       }
 
       List<ItemStack> drops = List.of();
-      if (!this.voidOutput) {
+      if (!this.voidOutput && !targetIsAir) {
         drops = computeDrops(serverLevel, targetPos, targetState);
         if (!ensureOutputSpace(serverLevel, drops)) {
           if (mined == 0) {
@@ -565,22 +586,18 @@ public class ChunkDestroyerBlockEntity
       this.energyStorage.consumeEnergy(energyCost);
 
       BlockState nextWorldState = Blocks.AIR.defaultBlockState();
-      if (doSlotReplace) {
+      if (doBackfill) {
+        nextWorldState = Blocks.SMOOTH_STONE.defaultBlockState();
+      } else if (doSlotReplace) {
         ItemStack replaceStack = this.inventory.getStackInSlot(replaceSlot);
         if (replaceStack.getItem() instanceof BlockItem blockItem) {
           nextWorldState = blockItem.getBlock().defaultBlockState();
           replaceStack.shrink(1);
           this.inventory.setStackInSlot(replaceSlot, replaceStack);
         }
-      } else if (doBackfill) {
-        nextWorldState = ActiveMinerBackfillResolver.resolve(
-          serverLevel,
-          targetPos,
-          targetState
-        );
       }
 
-      if (this.particles) {
+      if (this.particles && !targetIsAir) {
         serverLevel.levelEvent(
           LevelEvent.PARTICLES_DESTROY_BLOCK,
           targetPos,
@@ -600,7 +617,7 @@ public class ChunkDestroyerBlockEntity
         );
       }
       serverLevel.setBlock(targetPos, nextWorldState, Block.UPDATE_ALL);
-      if (!this.voidOutput) {
+      if (!this.voidOutput && !targetIsAir) {
         insertAllOutputs(drops);
       }
       mined++;
@@ -620,6 +637,8 @@ public class ChunkDestroyerBlockEntity
       this.upgrades.getCount(MachineUpgradeType.SOLIDIFICATION) > 0;
     boolean hasDewatering =
       this.upgrades.getCount(MachineUpgradeType.DEWATERING) > 0;
+    boolean hasBackfill =
+      this.upgrades.getCount(MachineUpgradeType.BACKFILL) > 0;
     int skipped = 0;
     while (this.queueSize > 0 && skipped < maxSkips) {
       BlockPos pos = BlockPos.of(peekQueue());
@@ -635,7 +654,8 @@ public class ChunkDestroyerBlockEntity
           pos,
           blockState,
           hasSolidification,
-          hasDewatering
+          hasDewatering,
+          hasBackfill
         )
       ) {
         break;
@@ -653,6 +673,12 @@ public class ChunkDestroyerBlockEntity
       this.upgrades.getCount(MachineUpgradeType.DEWATERING) > 0;
     boolean hasBoundary =
       this.upgrades.getCount(MachineUpgradeType.BOUNDARY) > 0;
+    boolean hasBackfill =
+      this.upgrades.getCount(MachineUpgradeType.BACKFILL) > 0;
+    int forceScanAirMaxY =
+      hasBackfill && level.dimension() != Level.END
+        ? level.getMinBuildHeight() + BOTTOM_BACKFILL_MAX_OFFSET
+        : Integer.MIN_VALUE;
 
     MiningFastScanner.CursorState cursor = new MiningFastScanner.CursorState(
       this.scanX,
@@ -672,6 +698,7 @@ public class ChunkDestroyerBlockEntity
       bounds.maxBlockZ(),
       SCAN_CHECKS_PER_TICK,
       hasBoundary,
+      forceScanAirMaxY,
       () -> this.queueSize < MAX_SCAN_QUEUE_SIZE,
       (pos, state) ->
         canProcessTarget(
@@ -679,7 +706,8 @@ public class ChunkDestroyerBlockEntity
           pos,
           state,
           hasSolidification,
-          hasDewatering
+          hasDewatering,
+          hasBackfill
         ),
       this::offerQueue
     );
@@ -938,12 +966,30 @@ public class ChunkDestroyerBlockEntity
     return -1;
   }
 
+  public static final int BOTTOM_BACKFILL_MAX_OFFSET = 4;
+
+  /**
+   * 区块破坏器专属回填条件：安装回填升级、非末地维度，且目标处于世界底层至底层+4 格（{@code [minBuildHeight, minBuildHeight + 4]}）。
+   */
+  public static boolean appliesBottomBackfill(
+    ServerLevel level,
+    BlockPos pos,
+    boolean hasBackfill
+  ) {
+    if (!hasBackfill || level.dimension() == Level.END) {
+      return false;
+    }
+    int minY = level.getMinBuildHeight();
+    return pos.getY() >= minY && pos.getY() <= minY + BOTTOM_BACKFILL_MAX_OFFSET;
+  }
+
   private static boolean canProcessTarget(
     ServerLevel level,
     BlockPos pos,
     BlockState state,
     boolean hasSolidification,
-    boolean hasDewatering
+    boolean hasDewatering,
+    boolean hasBackfill
   ) {
     if (hasDewatering && MiningDewaterer.isDewaterTarget(state)) {
       return true;
@@ -954,7 +1000,15 @@ public class ChunkDestroyerBlockEntity
     ) {
       return true;
     }
-    return !isProtectedBlock(level, pos, state);
+    boolean bottomBackfill = appliesBottomBackfill(level, pos, hasBackfill);
+    if (bottomBackfill && state.isAir()) {
+      return true;
+    }
+    if (isProtectedBlock(level, pos, state)) {
+      return false;
+    }
+    // 底层回填后生成的平滑石不再重复挖掘，防止反复刷石陷入死循环
+    return !bottomBackfill || !state.is(Blocks.SMOOTH_STONE);
   }
 
   /**

@@ -661,6 +661,78 @@ public class ModItems {
     "dragon_breath_crystal",
     () -> new Item(new Item.Properties())
   );
+  public static final DeferredItem<RevivalMintItem> REVIVAL_MINT =
+    ITEMS.register("revival_mint", () ->
+      new RevivalMintItem(
+        new Item.Properties()
+          .food(RevivalMintItem.FOOD_PROPERTIES)
+          .rarity(net.minecraft.world.item.Rarity.EPIC)
+      )
+    );
+  // 共振热核反应堆燃料棒（活跃 / 乏燃料棒：核龙 / 腾龙 / 烬龙三阶）
+  public static final DeferredItem<ReactorFuelRodItem> CORACONIC_RESONANCE_FUEL_ROD =
+    ITEMS.register("coraconic_resonance_fuel_rod", () ->
+      new ReactorFuelRodItem(
+        false,
+        12_000L,
+        24_000,
+        12.0D,
+        () -> ModItems.DEPLETED_CORACONIC_FUEL_ROD.get(),
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<ReactorFuelRodItem> DEPLETED_CORACONIC_FUEL_ROD =
+    ITEMS.register("depleted_coraconic_fuel_rod", () ->
+      new ReactorFuelRodItem(
+        true,
+        0L,
+        0,
+        0.0D,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<ReactorFuelRodItem> AVIRACONIC_RESONANCE_FUEL_ROD =
+    ITEMS.register("aviraconic_resonance_fuel_rod", () ->
+      new ReactorFuelRodItem(
+        false,
+        35_000L,
+        36_000,
+        20.0D,
+        () -> ModItems.DEPLETED_AVIRACONIC_FUEL_ROD.get(),
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<ReactorFuelRodItem> DEPLETED_AVIRACONIC_FUEL_ROD =
+    ITEMS.register("depleted_aviraconic_fuel_rod", () ->
+      new ReactorFuelRodItem(
+        true,
+        0L,
+        0,
+        0.0D,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<ReactorFuelRodItem> EMBERACONIC_RESONANCE_FUEL_ROD =
+    ITEMS.register("emberaconic_resonance_fuel_rod", () ->
+      new ReactorFuelRodItem(
+        false,
+        80_000L,
+        48_000,
+        32.0D,
+        () -> ModItems.DEPLETED_EMBERACONIC_FUEL_ROD.get(),
+        new Item.Properties().fireResistant()
+      )
+    );
+  public static final DeferredItem<ReactorFuelRodItem> DEPLETED_EMBERACONIC_FUEL_ROD =
+    ITEMS.register("depleted_emberaconic_fuel_rod", () ->
+      new ReactorFuelRodItem(
+        true,
+        0L,
+        0,
+        0.0D,
+        new Item.Properties().fireResistant()
+      )
+    );
   // 主动采矿机配方链中间组件（共振钻探头 / 地质扫描阵列）
   public static final DeferredItem<Item> RESONANCE_DRILL_HEAD = ITEMS.register(
     "resonance_drill_head",

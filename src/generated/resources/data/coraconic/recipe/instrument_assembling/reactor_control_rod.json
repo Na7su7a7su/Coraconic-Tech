@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 5120,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:resonance_reactor_casing"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/advanced"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:redstone_block"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/steel"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:reactor_control_rod"
+  },
+  "time": 60
+}

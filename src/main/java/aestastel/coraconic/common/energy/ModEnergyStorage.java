@@ -33,7 +33,7 @@ public class ModEnergyStorage implements IEnergyStorage {
 
   private long capacity;
   private long maxReceive;
-  private final long maxExtract;
+  private long maxExtract;
   private final Runnable onChanged;
 
   private long energy;
@@ -170,6 +170,16 @@ public class ModEnergyStorage implements IEnergyStorage {
   /** {@return 单 tick 最大接收速率（long）} */
   public long getMaxReceiveLong() {
     return this.maxReceive;
+  }
+
+  /** 动态调整单 tick 最大输出速率。 */
+  public void setMaxExtract(long newMaxExtract) {
+    long clamped = Math.max(0L, newMaxExtract);
+    if (this.maxExtract == clamped) {
+      return;
+    }
+    this.maxExtract = clamped;
+    this.onChanged.run();
   }
 
   /**

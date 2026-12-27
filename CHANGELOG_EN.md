@@ -8,6 +8,21 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.5a` — `0.1.5a_A_261227-28_a` (2026-12-28)
+- **Resonance Thermonuclear Reactors (Standard `5×5×5` + Advanced `5~13³` Dynamic Cavity)**:
+  - Added the Standard **Resonance Reactor Controller** (`5×5×5` outer / `3×3×3` interior, up to `9` fuel columns, `64,000,000 FE` buffer, `10,000,000 FE/t` output, `64,000 mB` coolant) and the **Advanced Resonance Reactor Controller** (`5~13 × 5~13 × 5~13` arbitrary interior / `7~15` outer shell, off-center front-wall controller allowed, up to `169` fuel columns, `2,000,000,000 FE` buffer, `2,000,000,000 FE/t` output, `512,000 mB` coolant).
+  - Advanced reactors scale power by fuel column height (`innerH / 3`), heat sublinearly (`(innerH / 3)^0.85`), cavity resonance volume (`1.00×–1.50×`), and +5% burn duration per height block above 3 while scaling thermal capacity and active cooling throughput; using the **Installation Rod** on an Advanced controller displays full build/interface requirements in chat and enables the 3D hologram preview without auto-placing blocks.
+  - Implemented event-driven structure validation, granular control-rod insertion (`0%–100%`), 4-neighbor fuel adjacency (`+25%` power / `+35%` heat), interior metal/fluid moderators, `600–1200 K` optimal thermal efficiency, `1800 K` auto-SCRAM safety shutdown (`<800 K` reset), and active cooling with Water, Dragon's Breath, or Mekanism Heavy Water (`+35%` power, `2.7/mB` cooling).
+- **3-Tier Resonance Fuel Rods & Multiblock Fluid Output Port**:
+  - Added **Coraconic** (`12,000 FE/t` / `24,000t` / heat `12.0`), **Aviraconic** (`35,000 FE/t` / `36,000t` / heat `20.0`), and **Emberaconic** (`80,000 FE/t` / `48,000t` / heat `32.0`) Resonance Fuel Rods alongside per-column depleted rod recovery and crushing recipes, with auxiliary-color dual-ring sprites for Aviraconic and Emberaconic rods.
+  - Added **Multiblock Fluid Output Port** (`coraconic:multiblock_fluid_output_port`, orange slot border) with bidirectional conversion recipes from Fluid Input Port and multiblock host forwarding.
+- **Revival Mint Food & Chunk Destroyer Bottom Backfill Rework**:
+  - Added **Revival Mint** (`coraconic:revival_mint`) crafted via Element Transmutation (Plume of Dusk + Golden Apple): `0.8s` fast eat speed (matching Dried Kelp), always edible, `5s` cooldown, granting **Instant Health XII**, **20s Regeneration V**, and **120s Absorption X / Fire Resistance / Resistance III**.
+  - Reworked Chunk Destroyer **Backfill Upgrade**: in non-End dimensions, excavated targets and air across `[minBuildHeight, minBuildHeight + 4]` are backfilled with Smooth Stone while disabling generic ore backfill.
+- **Industrial Texture Standardization & Regression Suite**:
+  - Codified flat `1px` `#29303B` border, horizontal steel shading, and orthogonal louver rules in `AGENTS.md` (§5) plus nearest-neighbor large preview rules (§6), and redrew reactor shell/glass/control-rod blocks, all 6 multiblock ports, steel casing, and 4 void extractor frames.
+  - Expanded the automated GameTest suite to **100/100 passing**.
+
 ### `0.1.4b` — `0.1.4b_B_261226_e` (2026-12-26)
 - **Traditional Chinese (Hong Kong) Parity**: Backfilled 125 missing wireless transfer network keys in `zh_hk.json`, bringing all 7 built-in language files (`en_us`, `en_gb`, `zh_cn`, `zh_tw`, `zh_hk`, `ja_jp`, `lzh`) to exact 805/805 key, order, and placeholder parity.
 

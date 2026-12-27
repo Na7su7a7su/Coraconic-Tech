@@ -23,6 +23,7 @@ import aestastel.coraconic.client.screen.generator.SolarGeneratorScreen;
 import aestastel.coraconic.client.screen.machine.ActiveMinerScreen;
 import aestastel.coraconic.client.screen.machine.ChunkDestroyerScreen;
 import aestastel.coraconic.client.screen.mining.VoidExtractorCoreScreen;
+import aestastel.coraconic.client.screen.reactor.ResonanceReactorScreen;
 import aestastel.coraconic.client.screen.machine.AlloyingMachineAscendantScreen;
 import aestastel.coraconic.client.screen.machine.AlloyingMachineEnhancedScreen;
 import aestastel.coraconic.client.screen.machine.CircuitEtchingMachineScreen;
@@ -452,6 +453,10 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.WEATHER_CONVERTER.get(),
       WeatherConverterScreen::new
+    );
+    event.register(
+      ModMenuType.RESONANCE_REACTOR.get(),
+      ResonanceReactorScreen::new
     );
   }
 }

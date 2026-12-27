@@ -419,7 +419,15 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     dropSelf(ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get());
     dropSelf(ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get());
     dropSelf(ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get());
+    dropSelf(ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get());
+    dropSelf(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get());
     dropSelf(ModBlocks.MULTIBLOCK_BLANK_PORT.get());
+    dropSelf(ModBlocks.RESONANCE_REACTOR_CONTROLLER.get());
+    dropSelf(ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get());
+    dropSelf(ModBlocks.RESONANCE_REACTOR_CASING.get());
+    dropSelf(ModBlocks.RESONANCE_REACTOR_GLASS.get());
+    dropSelf(ModBlocks.REACTOR_FUEL_ROD.get());
+    dropSelf(ModBlocks.REACTOR_CONTROL_ROD.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_EFFICIENCY_MODULE.get());
     dropSelf(ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get());

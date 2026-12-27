@@ -116,7 +116,23 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get());
           output.accept(ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get());
           output.accept(ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get());
+          output.accept(ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get());
+          output.accept(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get());
           output.accept(ModBlocks.MULTIBLOCK_BLANK_PORT.get());
+
+          // 5×5×5 共振热核反应堆系统 / Resonance Thermonuclear Reactor
+          output.accept(ModBlocks.RESONANCE_REACTOR_CONTROLLER.get());
+          output.accept(ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get());
+          output.accept(ModBlocks.RESONANCE_REACTOR_CASING.get());
+          output.accept(ModBlocks.RESONANCE_REACTOR_GLASS.get());
+          output.accept(ModBlocks.REACTOR_FUEL_ROD.get());
+          output.accept(ModBlocks.REACTOR_CONTROL_ROD.get());
+          output.accept(ModItems.CORACONIC_RESONANCE_FUEL_ROD.get());
+          output.accept(ModItems.DEPLETED_CORACONIC_FUEL_ROD.get());
+          output.accept(ModItems.AVIRACONIC_RESONANCE_FUEL_ROD.get());
+          output.accept(ModItems.DEPLETED_AVIRACONIC_FUEL_ROD.get());
+          output.accept(ModItems.EMBERACONIC_RESONANCE_FUEL_ROD.get());
+          output.accept(ModItems.DEPLETED_EMBERACONIC_FUEL_ROD.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_SPEED_MODULE.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_EFFICIENCY_MODULE.get());
           output.accept(ModBlocks.VOID_EXTRACTOR_FORTUNE_MODULE.get());

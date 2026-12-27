@@ -12,16 +12,26 @@ package aestastel.coraconic.common.item;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorFrameBlock;
+import aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock;
 import aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity;
+import aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern.PatternSlot;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorStructurePattern.SlotKind;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorValidator;
+import aestastel.coraconic.common.network.S2CResonanceReactorSyncPayload;
+import aestastel.coraconic.common.reactor.ResonanceReactorStructure;
+import aestastel.coraconic.common.reactor.ResonanceReactorStructure.BoundsDiscovery;
+import aestastel.coraconic.common.reactor.ResonanceReactorStructure.ReactorBounds;
+import aestastel.coraconic.common.reactor.ResonanceReactorTier;
+import aestastel.coraconic.common.reactor.ResonanceReactorValidator;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -35,6 +45,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * 安装杆：右键多方块结构主核时自动消耗背包中的结构框架（创造模式直接安装）补齐固定结构，
@@ -58,7 +69,10 @@ public class InstallationRodItem extends Item {
     Level level = context.getLevel();
     BlockPos pos = context.getClickedPos();
     BlockState clickedState = level.getBlockState(pos);
-    if (!(clickedState.getBlock() instanceof VoidExtractorCoreBlock coreBlock)) {
+    boolean isVoidCore = clickedState.getBlock() instanceof VoidExtractorCoreBlock;
+    boolean isReactorCore =
+      clickedState.getBlock() instanceof ResonanceReactorControllerBlock;
+    if (!isVoidCore && !isReactorCore) {
       return InteractionResult.PASS;
     }
     if (!level.mayInteract(player, pos)) {
@@ -68,18 +82,69 @@ public class InstallationRodItem extends Item {
       return InteractionResult.SUCCESS;
     }
 
-    InstallResult result = installVoidExtractorFrames(
-      level,
-      pos,
-      coreBlock.getProfile(),
-      player
-    );
-    if (
-      level.getBlockEntity(pos) instanceof VoidExtractorCoreBlockEntity core
-    ) {
-      core.revalidateStructure();
-      if (!core.isStructureFormed()) {
-        core.setHologramEnabled(true);
+    InstallResult result;
+    if (isReactorCore) {
+      ResonanceReactorControllerBlock ctrlBlock =
+        (ResonanceReactorControllerBlock) clickedState.getBlock();
+      if (ctrlBlock.getTier().isAdvanced()) {
+        if (
+          level.getBlockEntity(pos) instanceof ResonanceReactorBlockEntity reactor
+        ) {
+          reactor.revalidateStructure();
+          if (!reactor.isStructureFormed()) {
+            reactor.setHologramEnabled(true);
+          }
+          if (player instanceof ServerPlayer serverPlayer) {
+            PacketDistributor.sendToPlayer(
+              serverPlayer,
+              S2CResonanceReactorSyncPayload.fromServer(-1, reactor)
+            );
+          }
+          displayAdvancedReactorRequirements(player, reactor);
+        }
+        return InteractionResult.CONSUME;
+      }
+
+      Direction facing = clickedState.getValue(
+        ResonanceReactorControllerBlock.FACING
+      );
+      result = installReactorCasings(
+        level,
+        pos,
+        facing,
+        ctrlBlock.getTier(),
+        player
+      );
+      if (
+        level.getBlockEntity(pos) instanceof ResonanceReactorBlockEntity reactor
+      ) {
+        reactor.revalidateStructure();
+        if (!reactor.isStructureFormed()) {
+          reactor.setHologramEnabled(true);
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+          PacketDistributor.sendToPlayer(
+            serverPlayer,
+            S2CResonanceReactorSyncPayload.fromServer(-1, reactor)
+          );
+        }
+      }
+    } else {
+      VoidExtractorCoreBlock coreBlock =
+        (VoidExtractorCoreBlock) clickedState.getBlock();
+      result = installVoidExtractorFrames(
+        level,
+        pos,
+        coreBlock.getProfile(),
+        player
+      );
+      if (
+        level.getBlockEntity(pos) instanceof VoidExtractorCoreBlockEntity core
+      ) {
+        core.revalidateStructure();
+        if (!core.isStructureFormed()) {
+          core.setHologramEnabled(true);
+        }
       }
     }
 
@@ -131,7 +196,167 @@ public class InstallationRodItem extends Item {
     return InteractionResult.CONSUME;
   }
 
+  /**
+   * 高级反应堆支持自由尺寸（5~13³ 内腔），安装杆不强行铺设固定框架，而是展示基础接口与结构需求并重检当前结构。
+   */
+  public static void displayAdvancedReactorRequirements(
+    Player player,
+    ResonanceReactorBlockEntity reactor
+  ) {
+    player.displayClientMessage(
+      Component.translatable(
+        "message.coraconic.installation_rod.advanced_reactor.header"
+      ).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+      false
+    );
+    player.displayClientMessage(
+      Component.translatable(
+        "message.coraconic.installation_rod.advanced_reactor.bounds"
+      ).withStyle(ChatFormatting.GRAY),
+      false
+    );
+    player.displayClientMessage(
+      Component.translatable(
+        "message.coraconic.installation_rod.advanced_reactor.required"
+      ).withStyle(ChatFormatting.GOLD),
+      false
+    );
+    player.displayClientMessage(
+      Component.translatable(
+        "message.coraconic.installation_rod.advanced_reactor.optional"
+      ).withStyle(ChatFormatting.GRAY),
+      false
+    );
+
+    if (reactor.isStructureFormed()) {
+      var s = reactor.getSummary();
+      player.displayClientMessage(
+        Component.translatable(
+          "message.coraconic.installation_rod.advanced_reactor.status_formed",
+          s.innerW(),
+          s.innerH(),
+          s.innerD(),
+          s.fuelColumns(),
+          s.energyOutputPorts()
+        ).withStyle(ChatFormatting.GREEN),
+        false
+      );
+    } else {
+      Component reason = Component.translatable(reactor.getFailureReasonKey());
+      BlockPos failPos = reactor.getFirstInvalidPos();
+      if (failPos != null) {
+        player.displayClientMessage(
+          Component.translatable(
+            "message.coraconic.installation_rod.advanced_reactor.status_unformed_pos",
+            reason,
+            failPos.getX(),
+            failPos.getY(),
+            failPos.getZ()
+          ).withStyle(ChatFormatting.YELLOW),
+          false
+        );
+      } else {
+        player.displayClientMessage(
+          Component.translatable(
+            "message.coraconic.installation_rod.advanced_reactor.status_unformed",
+            reason
+          ).withStyle(ChatFormatting.YELLOW),
+          false
+        );
+      }
+    }
+  }
+
   public record InstallResult(int placed, int missing, int blocked) {}
+
+  /**
+   * 为 5×5×5 共振热核反应堆补齐全部外框棱边与底面屏蔽壳体（侧面与顶面中心留空以便自由装配端口、玻璃与控制棒）。
+   */
+  public static InstallResult installReactorCasings(
+    Level level,
+    BlockPos controllerPos,
+    Direction facing,
+    Player player
+  ) {
+    return installReactorCasings(
+      level,
+      controllerPos,
+      facing,
+      ResonanceReactorTier.STANDARD,
+      player
+    );
+  }
+
+  /**
+   * 为标准（5×5×5）反应堆补齐外框棱边与底面屏蔽壳体；高级反应堆不执行自动放置（返回零改动）。
+   */
+  public static InstallResult installReactorCasings(
+    Level level,
+    BlockPos controllerPos,
+    Direction facing,
+    ResonanceReactorTier tier,
+    Player player
+  ) {
+    if (tier.isAdvanced()) {
+      return new InstallResult(0, 0, 0);
+    }
+    ReactorBounds bounds = ResonanceReactorStructure.STANDARD_BOUNDS;
+
+    boolean creative = player.isCreative() || player.hasInfiniteMaterials();
+    Block casingBlock = ModBlocks.RESONANCE_REACTOR_CASING.get();
+    int placed = 0;
+    int missing = 0;
+    int blocked = 0;
+
+    for (ResonanceReactorStructure.StructureSlot slot : ResonanceReactorStructure.slotsFor(
+      facing,
+      bounds
+    )) {
+      boolean fillCasing =
+        slot.kind() == ResonanceReactorStructure.SlotKind.EDGE_CASING ||
+        (slot.kind() == ResonanceReactorStructure.SlotKind.WALL_INTERIOR &&
+          slot.dy() == bounds.minDy());
+      if (!fillCasing) {
+        continue;
+      }
+      BlockPos targetPos = controllerPos.offset(slot.offset());
+      if (!level.isLoaded(targetPos) || !level.mayInteract(player, targetPos)) {
+        blocked++;
+        continue;
+      }
+      BlockState current = level.getBlockState(targetPos);
+      if (ResonanceReactorValidator.isCasing(current)) {
+        continue;
+      }
+      if (!current.canBeReplaced()) {
+        blocked++;
+        continue;
+      }
+      if (!creative && !consumeItemBlock(player.getInventory(), casingBlock)) {
+        missing++;
+        continue;
+      }
+      level.setBlock(targetPos, casingBlock.defaultBlockState(), Block.UPDATE_ALL);
+      placed++;
+    }
+    return new InstallResult(placed, missing, blocked);
+  }
+
+  private static boolean consumeItemBlock(Inventory inv, Block targetBlock) {
+    for (int i = 0; i < inv.getContainerSize(); i++) {
+      ItemStack stack = inv.getItem(i);
+      if (
+        !stack.isEmpty() &&
+        stack.getItem() instanceof BlockItem blockItem &&
+        blockItem.getBlock() == targetBlock
+      ) {
+        stack.shrink(1);
+        inv.setChanged();
+        return true;
+      }
+    }
+    return false;
+  }
 
   public static InstallResult installVoidExtractorFrames(
     Level level,

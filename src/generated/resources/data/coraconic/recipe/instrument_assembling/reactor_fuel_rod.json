@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 5120,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:steel_casing"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/lead"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:coraconic_element"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:clear_wafer"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "coraconic:reactor_fuel_rod"
+  },
+  "time": 60
+}

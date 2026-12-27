@@ -421,7 +421,7 @@ public final class ModCapabilities {
       ModBlocks.CHUNK_DESTROYER_PART.get()
     );
 
-    // 通用多方块端口能力转发（仅成型后按端口类型对外暴露定向能量/物品能力）
+    // 通用多方块端口能力转发（仅成型后按端口类型对外暴露定向能量/物品/流体能力）
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
@@ -431,6 +431,11 @@ public final class ModCapabilities {
       Capabilities.ItemHandler.BLOCK,
       ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
       (port, side) -> port.getForwardedItems()
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
+      (port, side) -> port.getForwardedFluids()
     );
 
     // 系统安装器相对面能量输入能力

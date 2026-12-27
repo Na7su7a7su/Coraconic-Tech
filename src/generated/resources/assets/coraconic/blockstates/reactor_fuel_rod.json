@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "coraconic:block/reactor_fuel_rod"
+    },
+    "lit=true": {
+      "model": "coraconic:block/reactor_fuel_rod_lit"
+    }
+  }
+}

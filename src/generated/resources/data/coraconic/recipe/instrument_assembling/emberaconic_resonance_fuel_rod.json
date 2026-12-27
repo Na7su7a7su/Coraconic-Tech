@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 163840,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/steel"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:gems/emberaconic-diamond-structured"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:emberaconic_element"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:dragon_breath_crystal"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:emberaconic_resonance_fuel_rod"
+  },
+  "time": 160
+}

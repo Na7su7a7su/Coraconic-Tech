@@ -23,6 +23,11 @@ import aestastel.coraconic.common.block.mining.VoidExtractorFrameBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorModuleBlock;
 import aestastel.coraconic.common.block.multiblock.MultiblockBlankPortBlock;
 import aestastel.coraconic.common.block.multiblock.MultiblockPortBlock;
+import aestastel.coraconic.common.block.reactor.ReactorControlRodBlock;
+import aestastel.coraconic.common.block.reactor.ReactorFuelRodBlock;
+import aestastel.coraconic.common.block.reactor.ResonanceReactorCasingBlock;
+import aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock;
+import aestastel.coraconic.common.block.reactor.ResonanceReactorGlassBlock;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorModuleType;
 import aestastel.coraconic.common.mining.voidextractor.VoidExtractorProfile;
 import aestastel.coraconic.common.multiblock.MultiblockPortType;
@@ -39,6 +44,7 @@ import aestastel.coraconic.common.item.ItemStorageUnitItem;
 import aestastel.coraconic.common.item.ModItems;
 import aestastel.coraconic.common.item.TransferTerminalBlockItem;
 import aestastel.coraconic.common.machine.MachineProfiles;
+import aestastel.coraconic.common.reactor.ResonanceReactorTier;
 import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.MultiLineMachineKind;
 import aestastel.coraconic.common.transfer.TransferNodeProfile;
@@ -1252,10 +1258,95 @@ public class ModBlocks {
         BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
       )
     );
+  public static final DeferredBlock<Block> MULTIBLOCK_FLUID_INPUT_PORT =
+    registerBlocks("multiblock_fluid_input_port", () ->
+      new MultiblockPortBlock(
+        MultiblockPortType.FLUID_INPUT,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> MULTIBLOCK_FLUID_OUTPUT_PORT =
+    registerBlocks("multiblock_fluid_output_port", () ->
+      new MultiblockPortBlock(
+        MultiblockPortType.FLUID_OUTPUT,
+        BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
   public static final DeferredBlock<Block> MULTIBLOCK_BLANK_PORT =
     registerBlocks("multiblock_blank_port", () ->
       new MultiblockBlankPortBlock(
         BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+
+  // 5×5×5 标准共振热核反应堆 & 高级（5~13³内腔）共振热核反应堆
+  public static final DeferredBlock<Block> RESONANCE_REACTOR_CONTROLLER =
+    registerBlocks("resonance_reactor_controller", () ->
+      new ResonanceReactorControllerBlock(
+        ResonanceReactorTier.STANDARD,
+        BlockBehaviour.Properties.of()
+          .strength(5.5F, 12.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
+          .lightLevel(state ->
+            state.getValue(ResonanceReactorControllerBlock.ACTIVE) ? 9 : 0
+          )
+      )
+    );
+  public static final DeferredBlock<Block> ADVANCED_RESONANCE_REACTOR_CONTROLLER =
+    registerBlocks("advanced_resonance_reactor_controller", () ->
+      new ResonanceReactorControllerBlock(
+        ResonanceReactorTier.ADVANCED,
+        BlockBehaviour.Properties.of()
+          .strength(6.5F, 16.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
+          .lightLevel(state ->
+            state.getValue(ResonanceReactorControllerBlock.ACTIVE) ? 12 : 0
+          )
+      )
+    );
+  public static final DeferredBlock<Block> RESONANCE_REACTOR_CASING =
+    registerBlocks("resonance_reactor_casing", () ->
+      new ResonanceReactorCasingBlock(
+        BlockBehaviour.Properties.of()
+          .strength(4.5F, 10.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
+      )
+    );
+  public static final DeferredBlock<Block> RESONANCE_REACTOR_GLASS =
+    registerBlocks("resonance_reactor_glass", () ->
+      new ResonanceReactorGlassBlock(
+        BlockBehaviour.Properties.of()
+          .strength(4.0F, 8.0F)
+          .sound(SoundType.GLASS)
+          .requiresCorrectToolForDrops()
+          .noOcclusion()
+          .isViewBlocking((state, getter, pos) -> false)
+          .isSuffocating((state, getter, pos) -> false)
+      )
+    );
+  public static final DeferredBlock<Block> REACTOR_FUEL_ROD =
+    registerBlocks("reactor_fuel_rod", () ->
+      new ReactorFuelRodBlock(
+        BlockBehaviour.Properties.of()
+          .strength(4.0F, 8.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
+          .noOcclusion()
+          .lightLevel(state ->
+            state.getValue(ReactorFuelRodBlock.LIT) ? 12 : 0
+          )
+      )
+    );
+  public static final DeferredBlock<Block> REACTOR_CONTROL_ROD =
+    registerBlocks("reactor_control_rod", () ->
+      new ReactorControlRodBlock(
+        BlockBehaviour.Properties.of()
+          .strength(4.5F, 10.0F)
+          .sound(SoundType.METAL)
+          .requiresCorrectToolForDrops()
       )
     );
 

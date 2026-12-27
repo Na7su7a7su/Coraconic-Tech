@@ -75,6 +75,43 @@ public final class MiningFastScanner {
     BiPredicate<BlockPos, BlockState> targetMatcher,
     LongConsumer enqueueTarget
   ) {
+    advance(
+      level,
+      cursorState,
+      minX,
+      maxX,
+      minY,
+      maxY,
+      minZ,
+      maxZ,
+      maxSolidChecks,
+      hasBoundary,
+      Integer.MIN_VALUE,
+      queueBudget,
+      targetMatcher,
+      enqueueTarget
+    );
+  }
+
+  /**
+   * 推进高速扫描游标；当 {@code y <= forceScanAirMaxY} 时不再跳过空气及全空子区块，而是逐格送入 {@code targetMatcher} 判定。
+   */
+  public static void advance(
+    ServerLevel level,
+    CursorState cursorState,
+    int minX,
+    int maxX,
+    int minY,
+    int maxY,
+    int minZ,
+    int maxZ,
+    int maxSolidChecks,
+    boolean hasBoundary,
+    int forceScanAirMaxY,
+    QueueBudget queueBudget,
+    BiPredicate<BlockPos, BlockState> targetMatcher,
+    LongConsumer enqueueTarget
+  ) {
     int solidChecks = 0;
     int airSkips = 0;
     long sliceArea = (long) (maxX - minX + 1) * (long) (maxZ - minZ + 1);
@@ -87,9 +124,16 @@ public final class MiningFastScanner {
       airSkips < MAX_AIR_SKIPS_PER_TICK
     ) {
       // 1. 整带空子区块快跳：位于某 Y 层起点时，若整个水平范围内对应 16 格高子区块全为空空气，
-      //    直接一次性跳过至该子区块底部（一次 O(chunks) 检查最多跳过数十万格天空空气）。
-      if (cursorState.x == minX && cursorState.z == minZ) {
+      //    直接一次性跳过至该子区块底部（若存在强扫空气上界，则最多跳至 forceScanAirMaxY + 1）。
+      if (
+        cursorState.x == minX &&
+        cursorState.z == minZ &&
+        cursorState.y > forceScanAirMaxY
+      ) {
         int bandBottomY = Math.max(minY, cursorState.y & ~15);
+        int skipBottomY = forceScanAirMaxY >= minY
+          ? Math.max(bandBottomY, forceScanAirMaxY + 1)
+          : bandBottomY;
         int sectionIdx = level.getSectionIndex(cursorState.y);
         if (
           canSkipWholeSectionBand(
@@ -106,9 +150,9 @@ public final class MiningFastScanner {
             hasBoundary
           )
         ) {
-          int skippedLayers = cursorState.y - bandBottomY + 1;
+          int skippedLayers = cursorState.y - skipBottomY + 1;
           cursorState.scannedPositions += sliceArea * skippedLayers;
-          cursorState.y = bandBottomY - 1;
+          cursorState.y = skipBottomY - 1;
           airSkips++;
           if (cursorState.y < minY) {
             cursorState.complete = true;
@@ -134,8 +178,9 @@ public final class MiningFastScanner {
       int sectionIdx = chunk.getSectionIndex(cursorState.y);
       LevelChunkSection section = chunk.getSection(sectionIdx);
       boolean sectionEmpty = section.hasOnlyAir();
+      boolean inspectAir = cursorState.y <= forceScanAirMaxY;
 
-      // 2a. 若该子区块全为空且当前线段无需检测范围外边界，整段 16 格 O(1) 跳过
+      // 2a. 若该子区块全为空、无需强扫空气且当前线段无需检测范围外边界，整段 16 格 O(1) 跳过
       boolean segOnOuterY = cursorState.y == minY || cursorState.y == maxY;
       boolean segOnOuterZ = cursorState.z == minZ || cursorState.z == maxZ;
       boolean segTouchesBoundary =
@@ -145,15 +190,15 @@ public final class MiningFastScanner {
           cursorState.x == minX ||
           segEndX == maxX);
 
-      if (sectionEmpty && !segTouchesBoundary) {
+      if (sectionEmpty && !inspectAir && !segTouchesBoundary) {
         cursorState.scannedPositions += segLen;
         airSkips++;
         advancePastSegment(cursorState, segEndX, minX, maxX, minY, minZ, maxZ);
         continue;
       }
 
-      // 2b. 子区块全为空但贴近外边界：仅需对贴边坐标执行边界封堵，完全跳过普通方块判定
-      if (sectionEmpty) {
+      // 2b. 子区块全为空、无需强扫空气但贴近外边界：仅需对贴边坐标执行边界封堵，跳过普通方块判定
+      if (sectionEmpty && !inspectAir) {
         int y = cursorState.y;
         int z = cursorState.z;
         if (segOnOuterY || segOnOuterZ) {
@@ -243,7 +288,7 @@ public final class MiningFastScanner {
           }
         }
 
-        if (blockState.isAir()) {
+        if (blockState.isAir() && !inspectAir) {
           airSkips++;
         } else {
           solidChecks++;

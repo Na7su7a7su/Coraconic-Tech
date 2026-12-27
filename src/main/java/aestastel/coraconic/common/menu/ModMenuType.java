@@ -276,6 +276,14 @@ public class ModMenuType {
     () -> IMenuTypeExtension.create(WeatherConverterMenu::fromNetwork)
   );
 
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<ResonanceReactorMenu>
+  > RESONANCE_REACTOR = MENU_TYPES.register(
+    "resonance_reactor",
+    () -> IMenuTypeExtension.create(ResonanceReactorMenu::fromNetwork)
+  );
+
   /**
    * 将菜单类型注册器挂到模组事件总线。
    *

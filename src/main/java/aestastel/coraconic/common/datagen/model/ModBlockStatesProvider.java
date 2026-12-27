@@ -27,6 +27,9 @@ import aestastel.coraconic.common.block.mining.ChunkDestroyerBlock;
 import aestastel.coraconic.common.block.mining.ChunkDestroyerPartBlock;
 import aestastel.coraconic.common.block.mining.RangeBoundaryBlock;
 import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
+import aestastel.coraconic.common.block.reactor.ReactorFuelRodBlock;
+import aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock;
+import aestastel.coraconic.common.block.reactor.ResonanceReactorGlassBlock;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure.PartDefinition;
 import aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock;
@@ -579,6 +582,86 @@ public class ModBlockStatesProvider extends BlockStateProvider {
             .rotationY(((int) facing.toYRot() + 180) % 360)
             .build();
         });
+        continue;
+      }
+
+      if (blockObject instanceof ResonanceReactorControllerBlock controller) {
+        String frontBase = controller.getTier().isAdvanced()
+          ? "block/advanced_resonance_reactor_controller_front"
+          : "block/resonance_reactor_controller_front";
+        ResourceLocation casing = modLoc("block/resonance_reactor_casing");
+        ResourceLocation frontIdle = modLoc(frontBase);
+        ResourceLocation frontActive = modLoc(frontBase + "_active");
+        ModelFile idleModel = models()
+          .cube(path, casing, casing, frontIdle, casing, casing, casing)
+          .texture("particle", frontIdle);
+        ModelFile activeModel = models()
+          .cube(
+            path + "_active",
+            casing,
+            casing,
+            frontActive,
+            casing,
+            casing,
+            casing
+          )
+          .texture("particle", frontActive);
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(
+            ResonanceReactorControllerBlock.FACING
+          );
+          boolean active = state.getValue(
+            ResonanceReactorControllerBlock.ACTIVE
+          );
+          return ConfiguredModel.builder()
+            .modelFile(active ? activeModel : idleModel)
+            .rotationY(((int) facing.toYRot() + 180) % 360)
+            .build();
+        });
+        continue;
+      }
+
+      if (blockObject instanceof ResonanceReactorGlassBlock) {
+        simpleBlock(
+          blockObject,
+          models()
+            .cubeAll(path, modLoc("block/" + path))
+            .renderType("translucent")
+        );
+        continue;
+      }
+
+      if (blockObject instanceof ReactorFuelRodBlock) {
+        ResourceLocation cap = modLoc("block/reactor_control_rod");
+        ModelFile unlit = models()
+          .withExistingParent(path, mcLoc("block/block"))
+          .texture("side", modLoc("block/reactor_fuel_rod"))
+          .texture("cap", cap)
+          .texture("particle", modLoc("block/reactor_fuel_rod"))
+          .element()
+          .from(3, 0, 3)
+          .to(13, 16, 13)
+          .allFaces((dir, builder) ->
+            builder.texture(dir.getAxis().isVertical() ? "#cap" : "#side")
+          )
+          .end();
+        ModelFile lit = models()
+          .withExistingParent(path + "_lit", mcLoc("block/block"))
+          .texture("side", modLoc("block/reactor_fuel_rod_lit"))
+          .texture("cap", cap)
+          .texture("particle", modLoc("block/reactor_fuel_rod_lit"))
+          .element()
+          .from(3, 0, 3)
+          .to(13, 16, 13)
+          .allFaces((dir, builder) ->
+            builder.texture(dir.getAxis().isVertical() ? "#cap" : "#side")
+          )
+          .end();
+        getVariantBuilder(blockObject).forAllStates(state ->
+          ConfiguredModel.builder()
+            .modelFile(state.getValue(ReactorFuelRodBlock.LIT) ? lit : unlit)
+            .build()
+        );
         continue;
       }
 

@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.blockentity.multiblock;
 
 import aestastel.coraconic.common.block.multiblock.MultiblockPortBlock;
+import aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity;
 import aestastel.coraconic.common.multiblock.MultiblockPortHost;
 import aestastel.coraconic.common.multiblock.MultiblockPortType;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -112,10 +114,26 @@ public class MultiblockPortBlockEntity extends BlockEntity {
     return type.isInput() ? host.getPortItemInput() : host.getPortItemOutput();
   }
 
+  public @Nullable IFluidHandler getForwardedFluids() {
+    if (!(getBlockState().getBlock() instanceof MultiblockPortBlock portBlock)) {
+      return null;
+    }
+    MultiblockPortType type = portBlock.getPortType();
+    if (!type.isFluid()) {
+      return null;
+    }
+    MultiblockPortHost host = getMasterHost();
+    if (host == null) {
+      return null;
+    }
+    return type.isInput() ? host.getPortFluidInput() : host.getPortFluidOutput();
+  }
+
   /**
    * 通知附近可能覆盖该端口位置的所有 {@link MultiblockPortHost} 宿主重新校验结构。
    */
   public static void notifyNearbyHosts(Level level, BlockPos changedPos) {
+    ResonanceReactorBlockEntity.notifyNearbyReactors(level, changedPos);
     BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     for (int dx = -NOTIFY_HORIZONTAL_RADIUS; dx <= NOTIFY_HORIZONTAL_RADIUS; dx++) {
       for (int dz = -NOTIFY_HORIZONTAL_RADIUS; dz <= NOTIFY_HORIZONTAL_RADIUS; dz++) {

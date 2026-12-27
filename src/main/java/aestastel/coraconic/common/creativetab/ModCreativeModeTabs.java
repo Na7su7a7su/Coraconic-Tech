@@ -11,6 +11,7 @@ package aestastel.coraconic.common.creativetab;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.enchantment.ModEnchantments;
+import aestastel.coraconic.common.item.ModItems;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
@@ -67,11 +68,19 @@ public final class ModCreativeModeTabs {
   }
 
   /**
-   * 将衰朽（Decayed）附魔书加入原版「工具与实用物品」及「战斗用品」创造栏。
+   * 将衰朽（Decayed）附魔书加入原版「工具与实用物品」及「战斗用品」创造栏，
+   * 并将复活薄荷（Revival Mint）加入原版「食物与饮品」创造栏。
    */
   private static void onBuildCreativeModeTabContents(
     BuildCreativeModeTabContentsEvent event
   ) {
+    if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+      ItemStack mint = new ItemStack(ModItems.REVIVAL_MINT.get());
+      if (!event.getParentEntries().contains(mint)) {
+        event.accept(mint);
+      }
+      return;
+    }
     if (
       event.getTabKey() != CreativeModeTabs.TOOLS_AND_UTILITIES &&
       event.getTabKey() != CreativeModeTabs.COMBAT

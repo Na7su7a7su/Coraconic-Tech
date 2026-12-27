@@ -12,6 +12,7 @@ package aestastel.coraconic.client.screen.widget;
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
+import aestastel.coraconic.common.menu.ChunkDestroyerMenu;
 import aestastel.coraconic.common.menu.MachineUpgradeMenu;
 import java.util.ArrayList;
 import java.util.List;
@@ -750,11 +751,15 @@ public final class MachineUpgradePanel {
     double mult = MachineUpgradeTable.multiplier(type, previewCount);
     Component detailLine;
     if (type == MachineUpgradeType.BACKFILL) {
-      detailLine = Component.translatable(
-        showMaxPreview
-          ? "gui.coraconic.upgrade.supported_backfill_hint"
-          : "gui.coraconic.upgrade.backfill_active_hint"
-      ).withStyle(ChatFormatting.GRAY);
+      boolean isChunkDestroyer = this.menu instanceof ChunkDestroyerMenu;
+      String key = isChunkDestroyer
+        ? (showMaxPreview
+            ? "gui.coraconic.upgrade.supported_chunk_backfill_hint"
+            : "gui.coraconic.upgrade.chunk_backfill_active_hint")
+        : (showMaxPreview
+            ? "gui.coraconic.upgrade.supported_backfill_hint"
+            : "gui.coraconic.upgrade.backfill_active_hint");
+      detailLine = Component.translatable(key).withStyle(ChatFormatting.GRAY);
     } else if (type == MachineUpgradeType.SOLIDIFICATION) {
       detailLine = Component.translatable(
         showMaxPreview

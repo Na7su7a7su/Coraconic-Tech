@@ -112,6 +112,7 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.PLUME_OF_DUSK);
           output.accept(ModItems.DRAGON_BREATH_BUCKET);
           output.accept(ModItems.DRAGON_BREATH_CRYSTAL);
+          output.accept(ModItems.REVIVAL_MINT);
           output.accept(ModItems.RESONANCE_DRILL_HEAD);
           output.accept(ModItems.GEOLOGICAL_SCANNER_ARRAY);
           output.accept(ModBlocks.DUSK_FLOWER.get());

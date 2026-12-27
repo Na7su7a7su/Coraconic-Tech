@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 80,
+  "ingredient": {
+    "item": "coraconic:depleted_aviraconic_fuel_rod"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:aviraconic_metal_dust"
+  },
+  "time": 20
+}

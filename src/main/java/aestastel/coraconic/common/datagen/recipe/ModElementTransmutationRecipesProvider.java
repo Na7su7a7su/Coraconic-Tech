@@ -256,6 +256,22 @@ public class ModElementTransmutationRecipesProvider extends RecipeProvider {
       2_560_000,
       140
     );
+
+    // 11. 复活薄荷 ×1（1×黄昏羽毛 + 1×金苹果）
+    register(
+      recipeOutput,
+      "revival_mint",
+      List.of(
+        new ElementTransmutationIngredient(
+          Ingredient.of(ModItems.PLUME_OF_DUSK.get()),
+          1
+        ),
+        new ElementTransmutationIngredient(Ingredient.of(Items.GOLDEN_APPLE), 1)
+      ),
+      new ItemStack(ModItems.REVIVAL_MINT.get(), 1),
+      1_280_000,
+      100
+    );
   }
 
   private static void register(

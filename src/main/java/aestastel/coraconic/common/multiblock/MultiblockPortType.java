@@ -16,11 +16,14 @@ public enum MultiblockPortType {
   ENERGY_INPUT("energy_input", ResourceKind.ENERGY, DirectionKind.INPUT),
   ENERGY_OUTPUT("energy_output", ResourceKind.ENERGY, DirectionKind.OUTPUT),
   ITEM_INPUT("item_input", ResourceKind.ITEM, DirectionKind.INPUT),
-  ITEM_OUTPUT("item_output", ResourceKind.ITEM, DirectionKind.OUTPUT);
+  ITEM_OUTPUT("item_output", ResourceKind.ITEM, DirectionKind.OUTPUT),
+  FLUID_INPUT("fluid_input", ResourceKind.FLUID, DirectionKind.INPUT),
+  FLUID_OUTPUT("fluid_output", ResourceKind.FLUID, DirectionKind.OUTPUT);
 
   public enum ResourceKind {
     ENERGY,
-    ITEM
+    ITEM,
+    FLUID
   }
 
   public enum DirectionKind {
@@ -60,6 +63,10 @@ public enum MultiblockPortType {
 
   public boolean isItem() {
     return this.resourceKind == ResourceKind.ITEM;
+  }
+
+  public boolean isFluid() {
+    return this.resourceKind == ResourceKind.FLUID;
   }
 
   public boolean isInput() {

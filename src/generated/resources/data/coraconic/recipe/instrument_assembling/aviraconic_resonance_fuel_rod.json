@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 40960,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/steel"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:gems/aviraconic-diamond-structured"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:aviraconic_element"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:plume_of_dusk"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:aviraconic_resonance_fuel_rod"
+  },
+  "time": 120
+}

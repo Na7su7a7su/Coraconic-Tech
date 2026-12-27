@@ -1,11 +1,11 @@
 # Coraconic Tech Numerical Reference
 
-- **Version**: `0.1.4a`
-- **Last Updated**: 2026-12-26
+- **Version**: `0.1.5a`
+- **Last Updated**: 2026-12-28
 
 [English Documentation (README_EN.md)](README_EN.md) · [简体中文数值表 (VALUE_LIST.md)](VALUE_LIST.md) · [Changelog (CHANGELOG_EN.md)](CHANGELOG_EN.md)
 
-> Compiled directly from live `0.1.4a` source constants and lookup tables.  
+> Compiled directly from live `0.1.5a` source constants and lookup tables.  
 > `FE/t` denotes Forge Energy per tick; energy buffers use `FE`; fluids use `mB` (`1 B = 1,000 mB`).
 
 ---
@@ -150,7 +150,7 @@ Both machine families share the same electrical profile:
 
 ---
 
-## 4. Generators (3 Families)
+## 4. Generators (4 Families)
 
 ### 1. Heat Generator
 
@@ -185,6 +185,17 @@ Both machine families share the same electrical profile:
 | Superior | `1,920,000 FE` | `9,600 FE/t` | `112 FE/t` | `320 FE/t` | `640 FE/t` |
 
 - Placement requirements: Overworld `Y < -59` directly above bedrock; Nether/other dimensions `Y < 6` directly above bedrock; End `Y < 6` directly above void/air.
+
+### 4. Resonance Thermonuclear Reactor (Standard `5×5×5` & Advanced `5~13³` Cavity)
+
+| Tier | Interior Cavity | Outer Shell | Max Fuel Columns | Energy Buffer / Max Port Output | Coolant Cap |
+| :--- | :---: | :---: | :---: | ---: | ---: |
+| **Standard** | `3×3×3` | `5×5×5` | `9` cols | `64,000,000 FE` / `10,000,000 FE/t` | `64,000 mB` |
+| **Advanced** | `5~13 × 5~13 × 5~13` | `7~15 × 7~15 × 7~15` | `169` cols | `2,000,000,000 FE` / `2,000,000,000 FE/t` | `512,000 mB` |
+
+- **3-Tier Resonance Fuel Rods** (per-rod baseline): **Coraconic** `12,000 FE/t` (`24,000t`, heat `12.0`) · **Aviraconic** `35,000 FE/t` (`36,000t`, heat `20.0`) · **Emberaconic** `80,000 FE/t` (`48,000t`, heat `32.0`).
+- **Structure & Thermodynamics**: 4-neighbor adjacency grants `+25%` power / `+35%` heat per adjacent column; interior moderators boost power (Coraconic/Aviraconic/Emberaconic blocks `1.6× / 2.1× / 2.8×`, Water/Dragon's Breath `1.35×`, Heavy Water `1.75×`); Advanced reactors also apply height power scaling `innerH / 3`, volume resonance `1.00×–1.50×`, burn duration `+5%` per height block above 3, and sublinear heat scaling `(innerH / 3)^0.85`; optimal window `600–1200 K` (`1.0×` efficiency) with `1800 K` auto-SCRAM (`<800 K` reset).
+- **Active Coolants**: Water `1.00×` power / `1.8` heat per `mB`; Dragon's Breath `1.15×` power / `2.4` heat per `mB`; Mekanism Heavy Water `1.35×` power / `2.7` heat per `mB`.
 
 ---
 

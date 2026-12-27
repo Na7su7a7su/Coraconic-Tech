@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 10240,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/lead"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/coraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:gems/coraconic-diamond-structured"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:coraconic_element"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:coraconic_resonance_fuel_rod"
+  },
+  "time": 80
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "c:ingots/coraconic"
+    },
+    "K": {
+      "item": "coraconic:steel_casing"
+    },
+    "L": {
+      "tag": "c:ingots/lead"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "pattern": [
+    "SLS",
+    "CKC",
+    "SLS"
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:resonance_reactor_casing"
+  }
+}

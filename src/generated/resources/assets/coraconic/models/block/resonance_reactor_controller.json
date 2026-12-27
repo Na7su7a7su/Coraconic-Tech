@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/resonance_reactor_casing",
+    "east": "coraconic:block/resonance_reactor_casing",
+    "north": "coraconic:block/resonance_reactor_controller_front",
+    "particle": "coraconic:block/resonance_reactor_controller_front",
+    "south": "coraconic:block/resonance_reactor_casing",
+    "up": "coraconic:block/resonance_reactor_casing",
+    "west": "coraconic:block/resonance_reactor_casing"
+  }
+}

@@ -13269,4 +13269,1328 @@ public final class MachineTierGameTests {
       helper.succeed();
     });
   }
+
+  /**
+   * 复活薄荷（Revival Mint）端到端验证：
+   * 1. 食用速度与干海带完全一致（16 ticks / 0.8s），且满饱食度可食用；
+   * 2. 食用后赋予 20s 生命恢复 V、瞬间治疗 XII（满血恢复）、120s 伤害吸收 X、120s 抗火、120s 抗性提升 III；
+   * 3. 食用后施加 5s（100 ticks）冷却，冷却期间禁止再次使用；
+   * 4. 元素嬗变机可通过 1× 黄昏羽毛 + 1× 金苹果 合成 1× 复活薄荷。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public static void revivalMintFoodEffectsCooldownAndTransmutation(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    ItemStack mintStack = new ItemStack(ModItems.REVIVAL_MINT.get(), 2);
+    ItemStack kelpStack = new ItemStack(net.minecraft.world.item.Items.DRIED_KELP, 1);
+
+    // 1. 食用速度与干海带一致（16 ticks）且满饱食度允许开始食用
+    int mintDuration = mintStack.getUseDuration(player);
+    int kelpDuration = kelpStack.getUseDuration(player);
+    helper.assertTrue(
+      mintDuration == kelpDuration && mintDuration == 16,
+      "Revival Mint use duration must equal Dried Kelp (16 ticks), got mint=" +
+        mintDuration +
+        ", kelp=" +
+        kelpDuration
+    );
+
+    player.getFoodData().setFoodLevel(20);
+    player.setHealth(1.0F);
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      mintStack
+    );
+
+    var useBefore = mintStack.use(
+      level,
+      player,
+      net.minecraft.world.InteractionHand.MAIN_HAND
+    );
+    helper.assertTrue(
+      useBefore.getResult().consumesAction(),
+      "Revival Mint must be edible even at full hunger"
+    );
+
+    // 2. 完成食用：检查全部 5 个效果及瞬间回血
+    ItemStack afterEat = mintStack.finishUsingItem(level, player);
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      afterEat
+    );
+
+    helper.assertTrue(
+      afterEat.getCount() == 1,
+      "Eating 1 Revival Mint must consume 1 item"
+    );
+    helper.assertTrue(
+      player.getHealth() >= player.getMaxHealth() - 0.01F,
+      "Instant Health XII must fully restore player health, got " +
+        player.getHealth()
+    );
+
+    var regen = player.getEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+    var absorb = player.getEffect(net.minecraft.world.effect.MobEffects.ABSORPTION);
+    var fireRes = player.getEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE);
+    var resist = player.getEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+    helper.assertTrue(
+      regen != null && regen.getAmplifier() == 4 && regen.getDuration() == 400,
+      "Expected Regeneration V (amp 4) for 20s (400t), got " + regen
+    );
+    helper.assertTrue(
+      absorb != null && absorb.getAmplifier() == 9 && absorb.getDuration() == 2400,
+      "Expected Absorption X (amp 9) for 120s (2400t), got " + absorb
+    );
+    helper.assertTrue(
+      fireRes != null && fireRes.getAmplifier() == 0 && fireRes.getDuration() == 2400,
+      "Expected Fire Resistance I (amp 0) for 120s (2400t), got " + fireRes
+    );
+    helper.assertTrue(
+      resist != null && resist.getAmplifier() == 2 && resist.getDuration() == 2400,
+      "Expected Resistance III (amp 2) for 120s (2400t), got " + resist
+    );
+
+    // 3. 验证 5s 冷却及冷却期间拒绝再次使用
+    helper.assertTrue(
+      player.getCooldowns().isOnCooldown(ModItems.REVIVAL_MINT.get()) &&
+        player
+          .getCooldowns()
+          .getCooldownPercent(ModItems.REVIVAL_MINT.get(), 0.0F) >
+          0.95F,
+      "Eating Revival Mint must apply 5s (100t) item cooldown"
+    );
+    var useDuringCooldown = afterEat.use(
+      level,
+      player,
+      net.minecraft.world.InteractionHand.MAIN_HAND
+    );
+    helper.assertTrue(
+      useDuringCooldown.getResult() ==
+        net.minecraft.world.InteractionResult.FAIL,
+      "Revival Mint use must fail while on 5s cooldown"
+    );
+
+    // 4. 验证元素嬗变机配方：1× 黄昏羽毛 + 1× 金苹果 -> 1× 复活薄荷
+    var transInput = new aestastel.coraconic.common.recipe.ElementTransmutationRecipeInput(
+      java.util.List.of(
+        new ItemStack(ModItems.PLUME_OF_DUSK.get(), 1),
+        new ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 1),
+        ItemStack.EMPTY,
+        ItemStack.EMPTY,
+        ItemStack.EMPTY
+      )
+    );
+    var recipeHolder = level
+      .getRecipeManager()
+      .getRecipeFor(
+        aestastel.coraconic.common.recipe.ModRecipes.ELEMENT_TRANSMUTATION_TYPE.get(),
+        transInput,
+        level
+      );
+    helper.assertTrue(
+      recipeHolder.isPresent() &&
+        recipeHolder
+          .get()
+          .value()
+          .getResultItem(level.registryAccess())
+          .is(ModItems.REVIVAL_MINT.get()) &&
+        recipeHolder.get().value().energy() == 1_280_000 &&
+        recipeHolder.get().value().time() == 100,
+      "Element Transmutation must match Plume of Dusk + Golden Apple -> Revival Mint (1,280,000 FE, 100t)"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 5×5×5 共振热核反应堆与核龙共振燃料棒端到端验证：
+   * 1. 验证 1× 铅锭 + 2× 核龙金属 + 1× 核龙金刚晶体 + 4× 核龙元素 在器械组装仪合成核龙共振燃料棒；
+   * 2. 安装杆补齐 5×5×5 外壳棱边/底面后，放入燃料棒柱+控制棒、冷却端口与能量输出仓成型；
+   * 3. 棋盘格 5 燃料棒柱 + 腾龙金属慢化 + 流体仓注水稳定发电并向相邻能量存储单元输出 FE；
+   * 4. 无冷却 9 燃料柱满负荷运行突破 1800 K 时触发 Auto-SCRAM 安全停机，无爆炸破坏且冷却前拒绝重启。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 120
+  )
+  public static void resonanceReactor5x5x5EndToEnd(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.CREATIVE
+    );
+
+    // 1. 器械组装仪配方校验：1× 铅锭 + 2× 核龙金属 + 1× 核龙金刚晶体 + 4× 核龙元素 -> 1× 核龙共振燃料棒
+    var asmInput = new aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput(
+      java.util.List.of(
+        new ItemStack(ModItems.LEAD_INGOT.get(), 1),
+        new ItemStack(ModItems.CORACONIC_METAL_INGOT.get(), 2),
+        new ItemStack(ModItems.CORACONIC_DIAMOND_STRUCTURED_CRYSTAL.get(), 1),
+        new ItemStack(ModItems.CORACONIC_ELEMENT.get(), 4),
+        ItemStack.EMPTY
+      )
+    );
+    var rodRecipe = level
+      .getRecipeManager()
+      .getRecipeFor(
+        aestastel.coraconic.common.recipe.ModRecipes.INSTRUMENT_ASSEMBLING_TYPE.get(),
+        asmInput,
+        level
+      );
+    helper.assertTrue(
+      rodRecipe.isPresent() &&
+        rodRecipe
+          .get()
+          .value()
+          .getResultItem(level.registryAccess())
+          .is(ModItems.CORACONIC_RESONANCE_FUEL_ROD.get()),
+      "Instrument Assembling must craft Coraconic Resonance Fuel Rod from 1 Lead + 2 Coraconic Metal + 1 DS Crystal + 4 Element"
+    );
+
+    // 2. 清空测试区 7×7×7 空间，放置主核并使用安装杆自动搭建 5×5×5 框架棱边与底面
+    for (int x = 1; x <= 7; x++) {
+      for (int y = 1; y <= 6; y++) {
+        for (int z = 1; z <= 8; z++) {
+          helper.setBlock(
+            new BlockPos(x, y, z),
+            net.minecraft.world.level.block.Blocks.AIR
+          );
+        }
+      }
+    }
+    BlockPos ctrlPos = new BlockPos(4, 3, 2);
+    helper.setBlock(
+      ctrlPos,
+      ModBlocks.RESONANCE_REACTOR_CONTROLLER.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock.FACING,
+          Direction.NORTH
+        )
+    );
+    var rodInstall = aestastel.coraconic.common.item.InstallationRodItem.installReactorCasings(
+      level,
+      helper.absolutePos(ctrlPos),
+      Direction.NORTH,
+      player
+    );
+    helper.assertTrue(
+      rodInstall.placed() > 0 && rodInstall.blocked() == 0,
+      "Installation Rod must place 5x5x5 reactor edges and floor cleanly, got placed=" +
+        rodInstall.placed() +
+        ", missing=" +
+        rodInstall.missing() +
+        ", blocked=" +
+        rodInstall.blocked()
+    );
+
+    // 用屏蔽壳/玻璃封齐四壁、在背面中心设能量输出仓与流体输入仓，内腔放入棋盘 5 根燃料棒柱 + 金属慢化 + 顶面控制棒
+    for (var slot : aestastel.coraconic.common.reactor.ResonanceReactorStructure.slotsFor(
+      Direction.NORTH
+    )) {
+      BlockPos wp = ctrlPos.offset(slot.offset());
+      if (slot.kind() == aestastel.coraconic.common.reactor.ResonanceReactorStructure.SlotKind.WALL_INTERIOR) {
+        if (slot.dx() == 0 && slot.dy() == 0 && slot.dz() == 4) {
+          helper.setBlock(wp, ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get());
+        } else if (slot.dx() == -1 && slot.dy() == 0 && slot.dz() == 4) {
+          helper.setBlock(wp, ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get());
+        } else if (slot.dy() != -2) {
+          helper.setBlock(wp, ModBlocks.RESONANCE_REACTOR_GLASS.get());
+        }
+      }
+    }
+
+    for (int ix = -1; ix <= 1; ix++) {
+      for (int iz = -1; iz <= 1; iz++) {
+        boolean fuelCol = ((Math.abs(ix) + Math.abs(iz)) % 2 == 0);
+        BlockPos topCap = aestastel.coraconic.common.reactor.ResonanceReactorStructure.interiorPos(
+          ctrlPos,
+          Direction.NORTH,
+          ix,
+          2,
+          iz
+        );
+        if (fuelCol) {
+          for (int dy = -1; dy <= 1; dy++) {
+            helper.setBlock(
+              aestastel.coraconic.common.reactor.ResonanceReactorStructure.interiorPos(
+                ctrlPos,
+                Direction.NORTH,
+                ix,
+                dy,
+                iz
+              ),
+              ModBlocks.REACTOR_FUEL_ROD.get()
+            );
+          }
+          helper.setBlock(topCap, ModBlocks.REACTOR_CONTROL_ROD.get());
+        } else {
+          for (int dy = -1; dy <= 1; dy++) {
+            helper.setBlock(
+              aestastel.coraconic.common.reactor.ResonanceReactorStructure.interiorPos(
+                ctrlPos,
+                Direction.NORTH,
+                ix,
+                dy,
+                iz
+              ),
+              ModBlocks.AVIRACONIC_METAL_BLOCK.get()
+            );
+          }
+          helper.setBlock(topCap, ModBlocks.RESONANCE_REACTOR_CASING.get());
+        }
+      }
+    }
+
+    var reactor =
+      (aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity) helper.getBlockEntity(
+        ctrlPos
+      );
+    reactor.revalidateStructure();
+    helper.assertTrue(
+      reactor.isStructureFormed() &&
+        reactor.getSummary().fuelColumns() == 5 &&
+        Math.abs(reactor.getSummary().moderatorPowerMultiplier() - 2.1D) < 0.01D,
+      "5x5x5 Resonance Reactor must form with 5 fuel columns and 2.1x Aviraconic moderator"
+    );
+
+    // 在能量输出仓外接一个原始能量存储单元，向物品输入仓投放燃料棒，向流体输入仓注水并启动
+    BlockPos energySinkPos = ctrlPos.south(5);
+    helper.setBlock(energySinkPos, ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.get());
+    var sinkBe =
+      (aestastel.coraconic.common.blockentity.EnergyStorageUnitBlockEntity) helper.getBlockEntity(
+        energySinkPos
+      );
+
+    BlockPos itemInPort = ctrlPos.offset(1, 0, 4);
+    helper.setBlock(itemInPort, ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get());
+    reactor.revalidateStructure();
+
+    var itemInCap = level.getCapability(
+      Capabilities.ItemHandler.BLOCK,
+      helper.absolutePos(itemInPort),
+      Direction.SOUTH
+    );
+    var fluidInCap = level.getCapability(
+      Capabilities.FluidHandler.BLOCK,
+      helper.absolutePos(ctrlPos.offset(-1, 0, 4)),
+      Direction.SOUTH
+    );
+    helper.assertTrue(
+      itemInCap != null && fluidInCap != null,
+      "Formed reactor must expose item input and fluid input capabilities on ports"
+    );
+
+    itemInCap.insertItem(
+      0,
+      new ItemStack(ModItems.CORACONIC_RESONANCE_FUEL_ROD.get(), 5),
+      false
+    );
+    fluidInCap.fill(
+      new net.neoforged.neoforge.fluids.FluidStack(
+        net.minecraft.world.level.material.Fluids.WATER,
+        16_000
+      ),
+      net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+    );
+
+    reactor.setRunning(true);
+    for (int t = 0; t < 20; t++) {
+      reactor.tick();
+    }
+
+    helper.assertTrue(
+      reactor.getState() ==
+        aestastel.coraconic.common.reactor.ResonanceReactorState.RUNNING &&
+        reactor.getCurrentPowerPerTick() >= 60_000L &&
+        sinkBe.getEnergyStoredLong() > 500_000L,
+      "Running reactor must generate high power (>=60K FE/t) and transfer energy to adjacent unit, got power=" +
+        reactor.getCurrentPowerPerTick() +
+        ", sink=" +
+        sinkBe.getEnergyStoredLong()
+    );
+
+    // 3. 拆除慢化并装满 9 根燃料柱、排空冷却液 -> 验证升温至 1800K 触发 Auto-SCRAM 安全停机且拒绝重启
+    reactor.getCoolantTank().drain(64_000, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+    for (int ix = -1; ix <= 1; ix++) {
+      for (int iz = -1; iz <= 1; iz++) {
+        BlockPos topCap = aestastel.coraconic.common.reactor.ResonanceReactorStructure.interiorPos(
+          ctrlPos,
+          Direction.NORTH,
+          ix,
+          2,
+          iz
+        );
+        for (int dy = -1; dy <= 1; dy++) {
+          helper.setBlock(
+            aestastel.coraconic.common.reactor.ResonanceReactorStructure.interiorPos(
+              ctrlPos,
+              Direction.NORTH,
+              ix,
+              dy,
+              iz
+            ),
+            ModBlocks.REACTOR_FUEL_ROD.get()
+          );
+        }
+        helper.setBlock(topCap, ModBlocks.REACTOR_CONTROL_ROD.get());
+      }
+    }
+    reactor.revalidateStructure();
+    itemInCap.insertItem(
+      0,
+      new ItemStack(ModItems.CORACONIC_RESONANCE_FUEL_ROD.get(), 4),
+      false
+    );
+    for (int t = 0; t < 500 && !reactor.isScrammed(); t++) {
+      reactor.tick();
+    }
+    helper.assertTrue(
+      reactor.isScrammed() &&
+        !reactor.isRunning() &&
+        reactor.getState() ==
+          aestastel.coraconic.common.reactor.ResonanceReactorState.SCRAMMED &&
+        reactor.isStructureFormed(),
+      "Uncooled 9-column reactor must trigger Auto-SCRAM at >=1800K without destroying the structure"
+    );
+    reactor.setRunning(true);
+    helper.assertTrue(
+      !reactor.isRunning(),
+      "Scrammed reactor above 800K must refuse manual restart until cooled down"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 区块破坏器回填升级端到端验证：
+   * 1. 主世界（非末地）安装回填升级后，在 [minBuildHeight, minBuildHeight + 4] 范围内挖掘可挖掘方块（如深板岩/矿石）或扫描到空气时均以平滑石（SMOOTH_STONE）回填；
+   * 2. 超出世界底层+4（如 minBuildHeight + 5）即便是矿石也彻底抛弃矿石回填逻辑，直接挖成空气；
+   * 3. 范围外层已有平滑石与基岩不会被重复挖掘；
+   * 4. 在末地（Level.END）维度安装回填升级时不生效，底层范围内挖除后保持空气。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 120
+  )
+  public static void chunkDestroyerBottomSmoothStoneBackfillAndEndExclusion(
+    GameTestHelper helper
+  ) {
+    ServerLevel overworld = helper.getLevel();
+    int owMinY = overworld.getMinBuildHeight();
+
+    // 在主世界测试区块角落选定一处 3×1×3 主机基座（Y = minY + 12 避免干扰底层测量）并安装回填升级
+    BlockPos masterRel = new BlockPos(4, 12, 4);
+    BlockPos absMaster = helper.absolutePos(masterRel);
+    helper.setBlock(
+      masterRel,
+      ModBlocks.CHUNK_DESTROYER.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.mining.ChunkDestroyerBlock.FACING,
+          Direction.NORTH
+        )
+    );
+    var destroyer =
+      (aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity) helper.getBlockEntity(
+        masterRel
+      );
+    destroyer.setChunkExtents(0, 0, 0, 0);
+    destroyer.setVoidOutput(true);
+    destroyer
+      .getUpgradeHolder()
+      .setCount(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.BACKFILL,
+        1
+      );
+    destroyer
+      .getInternalEnergyStorage()
+      .setEnergyStored(10_000_000L);
+
+    // 选一个在本区块内且不与主机结构重叠的 XZ 柱子
+    int testX = absMaster.getX() + 3;
+    int testZ = absMaster.getZ() + 3;
+    // 确保选定点还在当前单区块范围内
+    var bounds = destroyer.computeChunkBounds();
+    if (testX > bounds.maxBlockX()) testX = bounds.minBlockX();
+    if (testZ > bounds.maxBlockZ()) testZ = bounds.minBlockZ();
+
+    // 清空当前测试单区块底层 [minY, minY + 7] 全截面杂物（避免超平坦泥土数量导致队列耗时），仅精确摆放测试目标方块
+    for (int bx = bounds.minBlockX(); bx <= bounds.maxBlockX(); bx++) {
+      for (int bz = bounds.minBlockZ(); bz <= bounds.maxBlockZ(); bz++) {
+        for (int by = owMinY; by <= owMinY + 7; by++) {
+          overworld.setBlock(
+            new BlockPos(bx, by, bz),
+            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+            3
+          );
+        }
+      }
+    }
+
+    // 在 [minY, minY + 4] 摆放普通石头、空气、已存在的平滑石、矿石；在 minY + 5 与 minY + 6 摆放深板岩铁矿与空气
+    BlockPos pMin0 = new BlockPos(testX, owMinY, testZ); // 可挖石头 -> 应回填为平滑石
+    BlockPos pAirInRange = new BlockPos(testX, owMinY + 1, testZ); // 区域内空气 -> 同样应回填为平滑石
+    BlockPos pMin3 = new BlockPos(testX, owMinY + 3, testZ); // 矿石 -> 应回填为平滑石
+    BlockPos pMin4 = new BlockPos(testX, owMinY + 4, testZ); // 边界上界(+4) -> 应回填为平滑石
+    BlockPos pAbove5 = new BlockPos(testX, owMinY + 5, testZ); // 超过底层+4 -> 抛弃矿石回填，应挖成空气
+    BlockPos pAirAbove5 = new BlockPos(testX, owMinY + 6, testZ); // 超过底层+4 的空气 -> 应保持空气
+    BlockPos pExistingSmooth = new BlockPos(testX, owMinY + 2, testZ); // 已有平滑石 -> 应跳过
+
+    overworld.setBlock(pMin0, net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState(), 3);
+    overworld.setBlock(pExistingSmooth, net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+    overworld.setBlock(pMin3, net.minecraft.world.level.block.Blocks.DEEPSLATE_IRON_ORE.defaultBlockState(), 3);
+    overworld.setBlock(pMin4, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+    overworld.setBlock(pAbove5, net.minecraft.world.level.block.Blocks.DEEPSLATE_IRON_ORE.defaultBlockState(), 3);
+
+    // 令主世界区块破坏器从 Y = minY + 7 向下扫描，避免从 y=319 浪费大量扫描步数
+    destroyer.setRunning(true);
+    destroyer.tick();
+    // 直接验证静态判定与实际挖掘结算（逐格从 minY+6 到 minY 执行）
+    helper.assertTrue(
+      aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity.appliesBottomBackfill(
+        overworld,
+        pMin0,
+        true
+      ) &&
+        aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity.appliesBottomBackfill(
+          overworld,
+          pMin4,
+          true
+        ) &&
+        !aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity.appliesBottomBackfill(
+          overworld,
+          pAbove5,
+          true
+        ),
+      "ChunkDestroyer appliesBottomBackfill must cover [minBuildHeight, minBuildHeight + 4] only"
+    );
+
+    // 推进若干 tick 让区块破坏器完成整层 [minY, minY+7] 扫描并回填（含 16x16x5 = 1280 格空气与实体方块）
+    destroyer.rescan();
+    // 将扫描游标移近底层以提高单测运行速度
+    try {
+      var fScanY = aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity.class.getDeclaredField("scanY");
+      fScanY.setAccessible(true);
+      fScanY.setInt(destroyer, owMinY + 7);
+    } catch (ReflectiveOperationException e) {
+      throw new RuntimeException(e);
+    }
+
+    for (int t = 0; t < 64; t++) {
+      destroyer.tick();
+    }
+
+    helper.assertTrue(
+      overworld.getBlockState(pMin0).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE) &&
+        overworld.getBlockState(pAirInRange).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE) &&
+        overworld.getBlockState(pMin3).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE) &&
+        overworld.getBlockState(pMin4).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE) &&
+        overworld.getBlockState(pExistingSmooth).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE) &&
+        overworld.getBlockState(pAbove5).isAir() &&
+        overworld.getBlockState(pAirAbove5).isAir(),
+      "ChunkDestroyer with BACKFILL must replace mined blocks AND scanned air in [minY, minY+4] with SMOOTH_STONE, leaving minY+5+ as AIR, got min0=" +
+        overworld.getBlockState(pMin0) +
+        ", airInRange=" +
+        overworld.getBlockState(pAirInRange) +
+        ", min4=" +
+        overworld.getBlockState(pMin4) +
+        ", above5=" +
+        overworld.getBlockState(pAbove5)
+    );
+
+    // 再次 tick 确保已回填的 SMOOTH_STONE 不会被重新挖掘循环吞掉或破坏
+    for (int t = 0; t < 10; t++) {
+      destroyer.tick();
+    }
+    helper.assertTrue(
+      overworld.getBlockState(pMin3).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE),
+      "Already-backfilled SMOOTH_STONE inside [minY, minY+4] must remain untouched"
+    );
+
+    // 2. 验证末地维度不适用底层回填（保留为空气）
+    ServerLevel endLevel = overworld
+      .getServer()
+      .getLevel(net.minecraft.world.level.Level.END);
+    if (endLevel != null) {
+      int endMinY = endLevel.getMinBuildHeight();
+      BlockPos endTarget = new BlockPos(16, endMinY + 2, 16);
+      BlockPos endMaster = new BlockPos(16, endMinY + 12, 16);
+      endLevel.setBlock(
+        endMaster,
+        ModBlocks.CHUNK_DESTROYER.get()
+          .defaultBlockState()
+          .setValue(
+            aestastel.coraconic.common.block.mining.ChunkDestroyerBlock.FACING,
+            Direction.NORTH
+          ),
+        3
+      );
+      var endDestroyer =
+        (aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity) endLevel.getBlockEntity(
+          endMaster
+        );
+      endDestroyer.setChunkExtents(0, 0, 0, 0);
+      endDestroyer.setVoidOutput(true);
+      var endBounds = endDestroyer.computeChunkBounds();
+      for (int bx = endBounds.minBlockX(); bx <= endBounds.maxBlockX(); bx++) {
+        for (int bz = endBounds.minBlockZ(); bz <= endBounds.maxBlockZ(); bz++) {
+          for (int by = endMinY; by <= endMinY + 5; by++) {
+            endLevel.setBlock(
+              new BlockPos(bx, by, bz),
+              net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+              3
+            );
+          }
+        }
+      }
+      endLevel.setBlock(
+        endTarget,
+        net.minecraft.world.level.block.Blocks.END_STONE.defaultBlockState(),
+        3
+      );
+      endDestroyer
+        .getUpgradeHolder()
+        .setCount(
+          aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.BACKFILL,
+          1
+        );
+      endDestroyer.getInternalEnergyStorage().setEnergyStored(1_000_000L);
+      endDestroyer.setRunning(true);
+      endDestroyer.rescan();
+      try {
+        var fScanY = aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity.class.getDeclaredField("scanY");
+        fScanY.setAccessible(true);
+        fScanY.setInt(endDestroyer, endMinY + 4);
+      } catch (ReflectiveOperationException e) {
+        throw new RuntimeException(e);
+      }
+      for (int t = 0; t < 20; t++) {
+        endDestroyer.tick();
+      }
+      helper.assertTrue(
+        !aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity.appliesBottomBackfill(
+          endLevel,
+          endTarget,
+          true
+        ) &&
+          endLevel.getBlockState(endTarget).isAir(),
+        "ChunkDestroyer BACKFILL must NOT apply in The End (should mine to AIR), got " +
+          endLevel.getBlockState(endTarget)
+      );
+    }
+
+    helper.succeed();
+  }
+
+  /**
+   * 通用流体输出仓实现与配方验证：
+   * 1. 注册属性为 FLUID + OUTPUT；
+   * 2. 未绑定或主控未成型时 FluidHandler 能力返回 null；
+   * 3. 绑定已成型主控后精确转发 getPortFluidOutput()（与 getPortFluidInput 隔离）；
+   * 4. 无序合成配方及流体输入/输出仓双向互转配方均已生成。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 40
+  )
+  public static void multiblockFluidOutputPortForwardingAndRecipes(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    var fluidOutBlock =
+      (aestastel.coraconic.common.block.multiblock.MultiblockPortBlock) ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get();
+    helper.assertTrue(
+      fluidOutBlock.getPortType() ==
+        aestastel.coraconic.common.multiblock.MultiblockPortType.FLUID_OUTPUT &&
+        fluidOutBlock.getPortType().isFluid() &&
+        fluidOutBlock.getPortType().isOutput() &&
+        !fluidOutBlock.getPortType().isInput(),
+      "MULTIBLOCK_FLUID_OUTPUT_PORT must use FLUID_OUTPUT type"
+    );
+
+    BlockPos relPort = new BlockPos(3, 2, 3);
+    BlockPos absPort = helper.absolutePos(relPort);
+    helper.setBlock(relPort, fluidOutBlock);
+    helper.assertTrue(
+      level.getCapability(
+        Capabilities.FluidHandler.BLOCK,
+        absPort,
+        Direction.NORTH
+      ) ==
+      null,
+      "Unbound MULTIBLOCK_FLUID_OUTPUT_PORT must expose null FluidHandler"
+    );
+
+    var fluidOutTank =
+      new net.neoforged.neoforge.fluids.capability.templates.FluidTank(8_000);
+    fluidOutTank.fill(
+      new net.neoforged.neoforge.fluids.FluidStack(
+        net.minecraft.world.level.material.Fluids.WATER,
+        3_000
+      ),
+      net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+    );
+    var fluidInTank =
+      new net.neoforged.neoforge.fluids.capability.templates.FluidTank(8_000);
+    final boolean[] formed = { false };
+    aestastel.coraconic.common.multiblock.MultiblockPortHost host =
+      new aestastel.coraconic.common.multiblock.MultiblockPortHost() {
+        @Override
+        public boolean isStructureFormed() {
+          return formed[0];
+        }
+
+        @Override
+        public void markStructureDirty() {}
+
+        @Override
+        public net.neoforged.neoforge.fluids.capability.IFluidHandler getPortFluidInput() {
+          return fluidInTank;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.capability.IFluidHandler getPortFluidOutput() {
+          return fluidOutTank;
+        }
+      };
+
+    var proxyPort =
+      new aestastel.coraconic.common.blockentity.multiblock.MultiblockPortBlockEntity(
+        aestastel.coraconic.common.blockentity.ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
+        absPort,
+        fluidOutBlock.defaultBlockState()
+      ) {
+        @Override
+        public aestastel.coraconic.common.multiblock.MultiblockPortHost getMasterHost() {
+          return host.isStructureFormed() ? host : null;
+        }
+      };
+    level.setBlockEntity(proxyPort);
+    level.invalidateCapabilities(absPort);
+
+    helper.assertTrue(
+      level.getCapability(
+        Capabilities.FluidHandler.BLOCK,
+        absPort,
+        Direction.NORTH
+      ) ==
+      null,
+      "MULTIBLOCK_FLUID_OUTPUT_PORT must return null when host is unformed"
+    );
+
+    formed[0] = true;
+    level.invalidateCapabilities(absPort);
+    var exposed = level.getCapability(
+      Capabilities.FluidHandler.BLOCK,
+      absPort,
+      Direction.NORTH
+    );
+    helper.assertTrue(
+      exposed == fluidOutTank && exposed.getFluidInTank(0).getAmount() == 3_000,
+      "Formed MULTIBLOCK_FLUID_OUTPUT_PORT must forward host.getPortFluidOutput()"
+    );
+    var drained = exposed.drain(
+      1_500,
+      net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+    );
+    helper.assertTrue(
+      drained.getAmount() == 1_500 &&
+        fluidOutTank.getFluidAmount() == 1_500 &&
+        fluidInTank.getFluidAmount() == 0,
+      "Draining from MULTIBLOCK_FLUID_OUTPUT_PORT must drain getPortFluidOutput() only"
+    );
+
+    var rm = level.getRecipeManager();
+    var craftOut = rm.getRecipeFor(
+      net.minecraft.world.item.crafting.RecipeType.CRAFTING,
+      net.minecraft.world.item.crafting.CraftingInput.of(
+        2,
+        2,
+        java.util.List.of(
+          new ItemStack(ModBlocks.MULTIBLOCK_BLANK_PORT.get()),
+          new ItemStack(net.minecraft.world.item.Items.BUCKET),
+          new ItemStack(net.minecraft.world.level.block.Blocks.DISPENSER),
+          ItemStack.EMPTY
+        )
+      ),
+      level
+    );
+    var swapOut = rm.getRecipeFor(
+      net.minecraft.world.item.crafting.RecipeType.CRAFTING,
+      net.minecraft.world.item.crafting.CraftingInput.of(
+        1,
+        1,
+        java.util.List.of(
+          new ItemStack(ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get())
+        )
+      ),
+      level
+    );
+    var swapIn = rm.getRecipeFor(
+      net.minecraft.world.item.crafting.RecipeType.CRAFTING,
+      net.minecraft.world.item.crafting.CraftingInput.of(
+        1,
+        1,
+        java.util.List.of(
+          new ItemStack(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get())
+        )
+      ),
+      level
+    );
+    helper.assertTrue(
+      craftOut.isPresent() &&
+        craftOut
+          .get()
+          .value()
+          .getResultItem(level.registryAccess())
+          .is(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get().asItem()) &&
+        swapOut.isPresent() &&
+        swapOut
+          .get()
+          .value()
+          .getResultItem(level.registryAccess())
+          .is(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get().asItem()) &&
+        swapIn.isPresent() &&
+        swapIn
+          .get()
+          .value()
+          .getResultItem(level.registryAccess())
+          .is(ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get().asItem()),
+      "Fluid output port crafting and bidirectional fluid_input<->fluid_output conversion must exist"
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 腾龙与烬龙共振燃料棒端到端验证：
+   * 1. 验证两款燃料棒及乏燃料棒基础数值、耐火属性与对应乏燃料映射；
+   * 2. 在 5×5×5 共振反应堆中先后装填腾龙（35,000 FE/t）与烬龙（80,000 FE/t）燃料棒验证发电与精确产出对应的乏燃料棒；
+   * 3. 验证精密装配机配方与粉碎回收（腾龙粉/烬龙粉）配方全部正确生成。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 120
+  )
+  public static void aviraconicAndEmberaconicFuelRodsPowerDepletionAndRecipes(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    var aviRod = ModItems.AVIRACONIC_RESONANCE_FUEL_ROD.get();
+    var embRod = ModItems.EMBERACONIC_RESONANCE_FUEL_ROD.get();
+    helper.assertTrue(
+      aviRod.getBasePowerPerTick() == 35_000L &&
+        aviRod.getBurnTicks() == 36_000 &&
+        aviRod.getDepletedRodItem() ==
+          ModItems.DEPLETED_AVIRACONIC_FUEL_ROD.get() &&
+        embRod.getBasePowerPerTick() == 80_000L &&
+        embRod.getBurnTicks() == 48_000 &&
+        embRod.getDepletedRodItem() ==
+          ModItems.DEPLETED_EMBERACONIC_FUEL_ROD.get() &&
+        new ItemStack(embRod).has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT),
+      "Aviraconic & Emberaconic fuel rods must expose planned specs, depleted mapping, and fire-resistance for Emberaconic"
+    );
+
+    // 验证装配机配方与乏燃料粉碎配方
+    var rm = level.getRecipeManager();
+    var aviAssemble = rm.getRecipeFor(
+      aestastel.coraconic.common.recipe.ModRecipes.INSTRUMENT_ASSEMBLING_TYPE.get(),
+      new aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput(
+        java.util.List.of(
+          new ItemStack(ModItems.STEEL_INGOT.get(), 1),
+          new ItemStack(ModItems.AVIRACONIC_METAL_INGOT.get(), 2),
+          new ItemStack(ModItems.AVIRACONIC_DIAMOND_STRUCTURED_CRYSTAL.get(), 1),
+          new ItemStack(ModItems.AVIRACONIC_ELEMENT.get(), 4),
+          new ItemStack(ModItems.PLUME_OF_DUSK.get(), 1)
+        )
+      ),
+      level
+    );
+    var embAssemble = rm.getRecipeFor(
+      aestastel.coraconic.common.recipe.ModRecipes.INSTRUMENT_ASSEMBLING_TYPE.get(),
+      new aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput(
+        java.util.List.of(
+          new ItemStack(ModItems.STEEL_INGOT.get(), 1),
+          new ItemStack(ModItems.EMBERACONIC_METAL_INGOT.get(), 2),
+          new ItemStack(ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL.get(), 1),
+          new ItemStack(ModItems.EMBERACONIC_ELEMENT.get(), 4),
+          new ItemStack(ModItems.DRAGON_BREATH_CRYSTAL.get(), 1)
+        )
+      ),
+      level
+    );
+    var aviCrush = rm.getRecipeFor(
+      aestastel.coraconic.common.recipe.ModRecipes.CRUSHING_TYPE.get(),
+      new net.minecraft.world.item.crafting.SingleRecipeInput(
+        new ItemStack(ModItems.DEPLETED_AVIRACONIC_FUEL_ROD.get())
+      ),
+      level
+    );
+    var embCrush = rm.getRecipeFor(
+      aestastel.coraconic.common.recipe.ModRecipes.CRUSHING_TYPE.get(),
+      new net.minecraft.world.item.crafting.SingleRecipeInput(
+        new ItemStack(ModItems.DEPLETED_EMBERACONIC_FUEL_ROD.get())
+      ),
+      level
+    );
+    helper.assertTrue(
+      aviAssemble.isPresent() &&
+        aviAssemble.get().value().result().is(aviRod) &&
+        embAssemble.isPresent() &&
+        embAssemble.get().value().result().is(embRod) &&
+        aviCrush.isPresent() &&
+        aviCrush
+          .get()
+          .value()
+          .getResultItem(level.registryAccess())
+          .is(ModItems.AVIRACONIC_METAL_DUST.get()) &&
+        embCrush.isPresent() &&
+        embCrush
+          .get()
+          .value()
+          .getResultItem(level.registryAccess())
+          .is(ModItems.EMBERACONIC_METAL_DUST.get()),
+      "Instrument Assembling and Crushing recipes for Aviraconic & Emberaconic fuel rods must exist"
+    );
+
+    // 搭建最小 1 燃料棒柱 5×5×5 共振反应堆，验证腾龙/烬龙实际发电与各自对应乏燃料产出
+    BlockPos ctrlPos = helper.absolutePos(new BlockPos(4, 3, 2));
+    level.setBlock(
+      ctrlPos,
+      ModBlocks.RESONANCE_REACTOR_CONTROLLER.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock.FACING,
+          Direction.NORTH
+        ),
+      3
+    );
+    for (var slot : aestastel.coraconic.common.reactor.ResonanceReactorStructure.slotsFor(
+      Direction.NORTH
+    )) {
+      BlockPos wp = ctrlPos.offset(slot.offset());
+      if (slot.kind() == aestastel.coraconic.common.reactor.ResonanceReactorStructure.SlotKind.EDGE_CASING) {
+        level.setBlock(wp, ModBlocks.RESONANCE_REACTOR_CASING.get().defaultBlockState(), 3);
+      } else if (slot.kind() == aestastel.coraconic.common.reactor.ResonanceReactorStructure.SlotKind.WALL_INTERIOR) {
+        if (slot.dx() == 0 && slot.dy() == 0 && slot.dz() == 4) {
+          level.setBlock(wp, ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get().defaultBlockState(), 3);
+        } else {
+          level.setBlock(wp, ModBlocks.RESONANCE_REACTOR_CASING.get().defaultBlockState(), 3);
+        }
+      }
+    }
+    for (int ix = -1; ix <= 1; ix++) {
+      for (int iz = -1; iz <= 1; iz++) {
+        BlockPos topCap = aestastel.coraconic.common.reactor.ResonanceReactorStructure.interiorPos(
+          ctrlPos,
+          Direction.NORTH,
+          ix,
+          2,
+          iz
+        );
+        if (ix == 0 && iz == 0) {
+          for (int dy = -1; dy <= 1; dy++) {
+            level.setBlock(
+              aestastel.coraconic.common.reactor.ResonanceReactorStructure.interiorPos(
+                ctrlPos,
+                Direction.NORTH,
+                0,
+                dy,
+                0
+              ),
+              ModBlocks.REACTOR_FUEL_ROD.get().defaultBlockState(),
+              3
+            );
+          }
+          level.setBlock(topCap, ModBlocks.REACTOR_CONTROL_ROD.get().defaultBlockState(), 3);
+        } else {
+          for (int dy = -1; dy <= 1; dy++) {
+            level.setBlock(
+              aestastel.coraconic.common.reactor.ResonanceReactorStructure.interiorPos(
+                ctrlPos,
+                Direction.NORTH,
+                ix,
+                dy,
+                iz
+              ),
+              net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+              3
+            );
+          }
+          level.setBlock(topCap, ModBlocks.RESONANCE_REACTOR_CASING.get().defaultBlockState(), 3);
+        }
+      }
+    }
+
+    var reactor =
+      (aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity) level.getBlockEntity(
+        ctrlPos
+      );
+    reactor.revalidateStructure();
+    reactor.setRunning(true);
+    helper.assertTrue(
+      reactor.isStructureFormed(),
+      "1-column test reactor must form, failure=" + reactor.getFailureReasonKey()
+    );
+
+    // 1) 装填 1 根腾龙燃料棒并推进 1 tick 验证发电功率（> 20,000 FE/t），随后令其燃尽验证产出乏腾龙燃料棒
+    reactor.setItem(0, new ItemStack(aviRod, 1));
+    reactor.tick();
+    long aviOutput = reactor.getCurrentPowerPerTick();
+    helper.assertTrue(
+      aviOutput > 20_000L && reactor.getEnergyStorage().getEnergyStoredLong() > 20_000L,
+      "Aviraconic fuel rod must power reactor (>20k FE/t), got " + aviOutput
+    );
+    try {
+      var fRem = aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity.class.getDeclaredField("columnRemainingTicks");
+      fRem.setAccessible(true);
+      ((double[]) fRem.get(reactor))[0] = 0.5D;
+    } catch (ReflectiveOperationException e) {
+      throw new RuntimeException(e);
+    }
+    reactor.tick();
+    helper.assertTrue(
+      reactor.getItem(9).is(ModItems.DEPLETED_AVIRACONIC_FUEL_ROD.get()),
+      "Exhausting Aviraconic fuel rod must output DEPLETED_AVIRACONIC_FUEL_ROD, got " +
+        reactor.getItem(9)
+    );
+
+    // 2) 装填 1 根烬龙燃料棒验证显著更高发电功率，随后令其燃尽验证产出乏烬龙燃料棒
+    reactor.setItem(0, new ItemStack(embRod, 1));
+    reactor.tick();
+    long embOutput = reactor.getCurrentPowerPerTick();
+    helper.assertTrue(
+      embOutput > aviOutput * 2L,
+      "Emberaconic fuel rod output (" +
+        embOutput +
+        ") must exceed 2x Aviraconic output (" +
+        aviOutput +
+        ")"
+    );
+    try {
+      var fRem = aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity.class.getDeclaredField("columnRemainingTicks");
+      fRem.setAccessible(true);
+      ((double[]) fRem.get(reactor))[0] = 0.5D;
+    } catch (ReflectiveOperationException e) {
+      throw new RuntimeException(e);
+    }
+    reactor.tick();
+    helper.assertTrue(
+      reactor.getItem(10).is(ModItems.DEPLETED_EMBERACONIC_FUEL_ROD.get()),
+      "Exhausting Emberaconic fuel rod must output DEPLETED_EMBERACONIC_FUEL_ROD, got " +
+        reactor.getItem(10)
+    );
+
+    helper.succeed();
+  }
+
+  /**
+   * 高级共振热核反应堆端到端验证：
+   * 1. 验证非对称动态内腔（5×6×7 内腔 = 7×8×9 外框）且主核偏心摆放时成功探测成型；
+   * 2. 验证按高度（6/3 = 2.0x）与内腔体积缩放发电出力，且高容缓存（2 GFE）与 512B 冷却罐正常生效；
+   * 3. 验证最大边界 13×13×13 内腔（15×15×15 外框）合法成型且超出/不足边界（如 4×5×5）被精确拦截；
+   * 4. 验证安装杆一键补齐最小高级外框与精密装配机主核配方。
+   */
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 120
+  )
+  public static void advancedResonanceReactorDynamicCavityScalingAndBounds(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+    BlockPos baseOrigin = helper.absolutePos(new BlockPos(2, 24, 2));
+
+    // 清空 17×17×17 工作区确保无任何残留方块干扰
+    for (int x = -1; x <= 15; x++) {
+      for (int y = -1; y <= 15; y++) {
+        for (int z = -1; z <= 15; z++) {
+          level.setBlock(
+            baseOrigin.offset(x, y, z),
+            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+            3
+          );
+        }
+      }
+    }
+
+    // 1. 对高级主核使用安装杆时：不自动放置任何方块，而是开启全息并展示基本接口与搭建需求
+    BlockPos rodCtrlPos = baseOrigin.offset(3, 3, 0);
+    level.setBlock(
+      rodCtrlPos,
+      ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock.FACING,
+          Direction.NORTH
+        ),
+      3
+    );
+    var rodUseResult = ModItems.INSTALLATION_ROD.get().onItemUseFirst(
+      new ItemStack(ModItems.INSTALLATION_ROD.get()),
+      new net.minecraft.world.item.context.UseOnContext(
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        new ItemStack(ModItems.INSTALLATION_ROD.get()),
+        new net.minecraft.world.phys.BlockHitResult(
+          net.minecraft.world.phys.Vec3.atCenterOf(rodCtrlPos),
+          Direction.NORTH,
+          rodCtrlPos,
+          false
+        )
+      )
+    );
+    var rodRes = aestastel.coraconic.common.item.InstallationRodItem.installReactorCasings(
+      level,
+      rodCtrlPos,
+      Direction.NORTH,
+      aestastel.coraconic.common.reactor.ResonanceReactorTier.ADVANCED,
+      player
+    );
+    var rodReactor =
+      (aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity) level.getBlockEntity(
+        rodCtrlPos
+      );
+    helper.assertTrue(
+      rodUseResult == net.minecraft.world.InteractionResult.CONSUME &&
+        rodRes.placed() == 0 &&
+        level.getBlockState(baseOrigin.offset(0, 0, 0)).isAir() &&
+        rodReactor.isHologramEnabled(),
+      "InstallationRod on advanced reactor controller must NOT auto-place blocks, only show requirements & enable hologram"
+    );
+
+    // 清空并搭建 5×6×7 非对称内腔（外框 7×8×9：x=0..6, y=0..7, z=0..8），主核偏心置于前墙 (dx=1, dy=4, dz=0)
+    for (int x = 0; x <= 6; x++) {
+      for (int y = 0; y <= 7; y++) {
+        for (int z = 0; z <= 8; z++) {
+          level.setBlock(
+            baseOrigin.offset(x, y, z),
+            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+            3
+          );
+        }
+      }
+    }
+    BlockPos asymCtrl = baseOrigin.offset(1, 4, 0);
+    aestastel.coraconic.common.reactor.ResonanceReactorStructure.ReactorBounds asymBounds =
+      new aestastel.coraconic.common.reactor.ResonanceReactorStructure.ReactorBounds(
+        -1,
+        5,
+        -4,
+        3,
+        0,
+        8
+      );
+    for (var slot : aestastel.coraconic.common.reactor.ResonanceReactorStructure.slotsFor(
+      Direction.NORTH,
+      asymBounds
+    )) {
+      BlockPos wp = asymCtrl.offset(slot.offset());
+      switch (slot.kind()) {
+        case CONTROLLER -> level.setBlock(
+          wp,
+          ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get()
+            .defaultBlockState()
+            .setValue(
+              aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock.FACING,
+              Direction.NORTH
+            ),
+          3
+        );
+        case EDGE_CASING -> level.setBlock(
+          wp,
+          ModBlocks.RESONANCE_REACTOR_CASING.get().defaultBlockState(),
+          3
+        );
+        case WALL_INTERIOR -> {
+          if (slot.dx() == 4 && slot.dy() == -3 && slot.dz() == 8) {
+            level.setBlock(
+              wp,
+              ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get().defaultBlockState(),
+              3
+            );
+          } else {
+            level.setBlock(
+              wp,
+              ModBlocks.RESONANCE_REACTOR_GLASS.get().defaultBlockState(),
+              3
+            );
+          }
+        }
+        case TOP_CAP -> level.setBlock(
+          wp,
+          ModBlocks.RESONANCE_REACTOR_CASING.get().defaultBlockState(),
+          3
+        );
+        default -> {}
+      }
+    }
+    // 在非对称内腔 (x=3, z=4) 放 1 根 6 格高燃料棒柱与顶盖控制棒
+    for (int y = 1; y <= 6; y++) {
+      level.setBlock(
+        baseOrigin.offset(3, y, 4),
+        ModBlocks.REACTOR_FUEL_ROD.get().defaultBlockState(),
+        3
+      );
+    }
+    level.setBlock(
+      baseOrigin.offset(3, 7, 4),
+      ModBlocks.REACTOR_CONTROL_ROD.get().defaultBlockState(),
+      3
+    );
+
+    var asymReactor =
+      (aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity) level.getBlockEntity(
+        asymCtrl
+      );
+    asymReactor.revalidateStructure();
+    helper.assertTrue(
+      asymReactor.isStructureFormed() &&
+        asymReactor.getSummary().innerW() == 5 &&
+        asymReactor.getSummary().innerH() == 6 &&
+        asymReactor.getSummary().innerD() == 7 &&
+        asymReactor.getEnergyStorage().getCapacityLong() == 2_000_000_000L &&
+        asymReactor.getCoolantTank().getCapacity() == 512_000,
+      "Asymmetric 5x6x7 cavity with off-center controller must form cleanly, failure=" +
+        asymReactor.getFailureReasonKey()
+    );
+
+    // 运行 1 tick：核龙基础 12,000 * heightScale(6/3=2.0) * volBonus(>1.0) * efficiency(0.65) > 15,000 FE/t
+    asymReactor.setItem(0, new ItemStack(ModItems.CORACONIC_RESONANCE_FUEL_ROD.get(), 1));
+    asymReactor.setRunning(true);
+    asymReactor.tick();
+    helper.assertTrue(
+      asymReactor.getCurrentPowerPerTick() > 15_500L &&
+        level
+          .getBlockState(baseOrigin.offset(3, 6, 4))
+          .getValue(aestastel.coraconic.common.block.reactor.ReactorFuelRodBlock.LIT),
+      "6-tall fuel rod column must scale power by height*volume and light rods dynamically, got " +
+        asymReactor.getCurrentPowerPerTick()
+    );
+
+    // 2. 在主核内侧探测平面（z=1, y=4）第 4 格处挡住壳体，使探测内腔窄至 4 格 -> 必须因内腔不足 5 拒绝成型
+    level.setBlock(
+      baseOrigin.offset(5, 4, 1),
+      ModBlocks.RESONANCE_REACTOR_CASING.get().defaultBlockState(),
+      3
+    );
+    var tooSmallRes = aestastel.coraconic.common.reactor.ResonanceReactorValidator.validate(
+      level,
+      asymCtrl,
+      Direction.NORTH,
+      aestastel.coraconic.common.reactor.ResonanceReactorTier.ADVANCED
+    );
+    helper.assertTrue(
+      !tooSmallRes.structureFormed() &&
+        "gui.coraconic.resonance_reactor.error.invalid_advanced_bounds".equals(
+          tooSmallRes.failureReasonKey()
+        ),
+      "Cavity smaller than 5 in any axis must be rejected, got " +
+        tooSmallRes.failureReasonKey()
+    );
+
+    // 3. 验证最大边界 13×13×13 内腔（15×15×15 外框：0..14）合法探测与成型
+    for (int x = 0; x <= 14; x++) {
+      for (int y = 0; y <= 14; y++) {
+        for (int z = 0; z <= 14; z++) {
+          boolean onX = (x == 0 || x == 14);
+          boolean onY = (y == 0 || y == 14);
+          boolean onZ = (z == 0 || z == 14);
+          int bCount = (onX ? 1 : 0) + (onY ? 1 : 0) + (onZ ? 1 : 0);
+          if (bCount >= 2) {
+            level.setBlock(
+              baseOrigin.offset(x, y, z),
+              ModBlocks.RESONANCE_REACTOR_CASING.get().defaultBlockState(),
+              3
+            );
+          } else if (bCount == 1) {
+            level.setBlock(
+              baseOrigin.offset(x, y, z),
+              ModBlocks.RESONANCE_REACTOR_CASING.get().defaultBlockState(),
+              3
+            );
+          } else {
+            level.setBlock(
+              baseOrigin.offset(x, y, z),
+              net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+              3
+            );
+          }
+        }
+      }
+    }
+    BlockPos maxCtrl = baseOrigin.offset(7, 7, 0);
+    level.setBlock(
+      maxCtrl,
+      ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get()
+        .defaultBlockState()
+        .setValue(
+          aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock.FACING,
+          Direction.NORTH
+        ),
+      3
+    );
+    level.setBlock(
+      baseOrigin.offset(7, 7, 14),
+      ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get().defaultBlockState(),
+      3
+    );
+    for (int y = 1; y <= 13; y++) {
+      level.setBlock(
+        baseOrigin.offset(7, y, 7),
+        ModBlocks.REACTOR_FUEL_ROD.get().defaultBlockState(),
+        3
+      );
+    }
+    level.setBlock(
+      baseOrigin.offset(7, 14, 7),
+      ModBlocks.REACTOR_CONTROL_ROD.get().defaultBlockState(),
+      3
+    );
+    var maxReactor =
+      (aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity) level.getBlockEntity(
+        maxCtrl
+      );
+    maxReactor.revalidateStructure();
+    helper.assertTrue(
+      maxReactor.isStructureFormed() &&
+        maxReactor.getSummary().innerW() == 13 &&
+        maxReactor.getSummary().innerH() == 13 &&
+        maxReactor.getSummary().innerD() == 13,
+      "Max 13x13x13 cavity (15x15x15 outer) must form cleanly, failure=" +
+        maxReactor.getFailureReasonKey()
+    );
+
+    // 验证高级主核装配机配方
+    var ctrlRecipe = level
+      .getRecipeManager()
+      .byKey(
+        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+          aestastel.coraconic.CoraconicTech.MODID,
+          "instrument_assembling/advanced_resonance_reactor_controller"
+        )
+      );
+    helper.assertTrue(
+      ctrlRecipe.isPresent(),
+      "Instrument Assembling recipe for advanced_resonance_reactor_controller must exist"
+    );
+
+    helper.succeed();
+  }
 }

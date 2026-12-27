@@ -51,6 +51,7 @@ public class ModMultiblockRecipesProvider extends RecipeProvider {
     buildVoidExtractorFrameRecipes(recipeOutput);
     buildVoidExtractorCoreRecipes(recipeOutput);
     buildVoidExtractorModuleRecipes(recipeOutput);
+    buildResonanceReactorRecipes(recipeOutput);
   }
 
   private void buildPortRecipes(RecipeOutput recipeOutput) {
@@ -108,6 +109,26 @@ public class ModMultiblockRecipesProvider extends RecipeProvider {
       .requires(ModBlocks.MULTIBLOCK_BLANK_PORT.get())
       .requires(Blocks.CHEST)
       .requires(Blocks.DROPPER)
+      .unlockedBy("has_blank_port", has(ModBlocks.MULTIBLOCK_BLANK_PORT.get()))
+      .save(recipeOutput);
+
+    ShapelessRecipeBuilder.shapeless(
+      RecipeCategory.MISC,
+      ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get()
+    )
+      .requires(ModBlocks.MULTIBLOCK_BLANK_PORT.get())
+      .requires(Items.BUCKET)
+      .requires(Blocks.GLASS_PANE)
+      .unlockedBy("has_blank_port", has(ModBlocks.MULTIBLOCK_BLANK_PORT.get()))
+      .save(recipeOutput);
+
+    ShapelessRecipeBuilder.shapeless(
+      RecipeCategory.MISC,
+      ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get()
+    )
+      .requires(ModBlocks.MULTIBLOCK_BLANK_PORT.get())
+      .requires(Items.BUCKET)
+      .requires(Blocks.DISPENSER)
       .unlockedBy("has_blank_port", has(ModBlocks.MULTIBLOCK_BLANK_PORT.get()))
       .save(recipeOutput);
 
@@ -177,6 +198,40 @@ public class ModMultiblockRecipesProvider extends RecipeProvider {
         ResourceLocation.fromNamespaceAndPath(
           CoraconicTech.MODID,
           "multiblock_item_output_port_from_input"
+        )
+      );
+
+    ShapelessRecipeBuilder.shapeless(
+      RecipeCategory.MISC,
+      ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get()
+    )
+      .requires(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get())
+      .unlockedBy(
+        "has_fluid_output_port",
+        has(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get())
+      )
+      .save(
+        recipeOutput,
+        ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "multiblock_fluid_input_port_from_output"
+        )
+      );
+
+    ShapelessRecipeBuilder.shapeless(
+      RecipeCategory.MISC,
+      ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get()
+    )
+      .requires(ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get())
+      .unlockedBy(
+        "has_fluid_input_port",
+        has(ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get())
+      )
+      .save(
+        recipeOutput,
+        ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "multiblock_fluid_output_port_from_input"
         )
       );
   }
@@ -555,6 +610,255 @@ public class ModMultiblockRecipesProvider extends RecipeProvider {
       new ItemStack(ModBlocks.VOID_EXTRACTOR_BUFFER_MODULE.get(), 1),
       5_120,
       60
+    );
+  }
+
+  private void buildResonanceReactorRecipes(RecipeOutput recipeOutput) {
+    // 反应堆辐射屏蔽壳 ×4
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.RESONANCE_REACTOR_CASING.get(),
+      4
+    )
+      .define('S', ModItemTags.INGOTS_STEEL)
+      .define('C', ModItemTags.INGOTS_CORACONIC)
+      .define('L', ModItemTags.INGOTS_LEAD)
+      .define('K', ModBlocks.STEEL_CASING.get())
+      .pattern("SLS")
+      .pattern("CKC")
+      .pattern("SLS")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
+      .save(recipeOutput);
+
+    // 反应堆辐射屏蔽玻璃 ×4
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.RESONANCE_REACTOR_GLASS.get(),
+      4
+    )
+      .define('C', ModBlocks.RESONANCE_REACTOR_CASING.get())
+      .define('G', Blocks.GLASS)
+      .define('W', ModItems.CLEAR_WAFER.get())
+      .pattern("GCG")
+      .pattern("CWC")
+      .pattern("GCG")
+      .unlockedBy(
+        "has_reactor_casing",
+        has(ModBlocks.RESONANCE_REACTOR_CASING.get())
+      )
+      .save(recipeOutput);
+
+    // 反应堆燃料棒柱（结构方块）×2
+    registerAssembling(
+      recipeOutput,
+      "reactor_fuel_rod",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.STEEL_CASING.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_LEAD),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.CORACONIC_ELEMENT.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.CLEAR_WAFER.get()),
+          1
+        )
+      ),
+      new ItemStack(ModBlocks.REACTOR_FUEL_ROD.get(), 2),
+      5_120,
+      60
+    );
+
+    // 共振控制棒顶盖 ×1
+    registerAssembling(
+      recipeOutput,
+      "reactor_control_rod",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.RESONANCE_REACTOR_CASING.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(Blocks.REDSTONE_BLOCK),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_STEEL),
+          1
+        )
+      ),
+      new ItemStack(ModBlocks.REACTOR_CONTROL_ROD.get(), 1),
+      5_120,
+      60
+    );
+
+    // 共振热核反应堆主核 ×1
+    registerAssembling(
+      recipeOutput,
+      "resonance_reactor_controller",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.CORACONIC_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.RESONANCE_REACTOR_CASING.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.ENERGY_CENTER_CHIP_ENHANCED.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.GEMS_CORACONIC_DS),
+          2
+        )
+      ),
+      new ItemStack(ModBlocks.RESONANCE_REACTOR_CONTROLLER.get(), 1),
+      40_960,
+      120
+    );
+
+    // 核龙共振燃料棒 ×1（铅锭×1 + 核龙金属×2 + 核龙金刚晶体×1 + 核龙元素×4）
+    registerAssembling(
+      recipeOutput,
+      "coraconic_resonance_fuel_rod",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_LEAD),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.GEMS_CORACONIC_DS),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.CORACONIC_ELEMENT.get()),
+          4
+        )
+      ),
+      new ItemStack(ModItems.CORACONIC_RESONANCE_FUEL_ROD.get(), 1),
+      10_240,
+      80
+    );
+
+    // 腾龙共振燃料棒 ×1（钢锭×1 + 腾龙金属×2 + 腾龙金刚晶体×1 + 腾龙元素×4 + 黄昏羽毛×1）
+    registerAssembling(
+      recipeOutput,
+      "aviraconic_resonance_fuel_rod",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_STEEL),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_AVIRACONIC),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.GEMS_AVIRACONIC_DS),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.AVIRACONIC_ELEMENT.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.PLUME_OF_DUSK.get()),
+          1
+        )
+      ),
+      new ItemStack(ModItems.AVIRACONIC_RESONANCE_FUEL_ROD.get(), 1),
+      40_960,
+      120
+    );
+
+    // 烬龙共振燃料棒 ×1（钢锭×1 + 烬龙金属×2 + 烬龙金刚晶体×1 + 烬龙元素×4 + 龙息结晶×1）
+    registerAssembling(
+      recipeOutput,
+      "emberaconic_resonance_fuel_rod",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_STEEL),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.GEMS_EMBERACONIC_DS),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.EMBERACONIC_ELEMENT.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.DRAGON_BREATH_CRYSTAL.get()),
+          1
+        )
+      ),
+      new ItemStack(ModItems.EMBERACONIC_RESONANCE_FUEL_ROD.get(), 1),
+      163_840,
+      160
+    );
+
+    // 高级共振热核反应堆主核 ×1（标准主核×1 + 腾龙核心×1 + 腾龙金属锭×4 + 卓越运算电路×2 + 卓越能量中心芯片×2）
+    registerAssembling(
+      recipeOutput,
+      "advanced_resonance_reactor_controller",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.RESONANCE_REACTOR_CONTROLLER.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.AVIRACONIC_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_AVIRACONIC),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get()),
+          2
+        )
+      ),
+      new ItemStack(ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get(), 1),
+      327_680,
+      200
     );
   }
 

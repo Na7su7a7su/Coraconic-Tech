@@ -34,6 +34,7 @@ import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
 import aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity;
 import aestastel.coraconic.common.blockentity.mining.VoidExtractorCoreBlockEntity;
+import aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity;
 import aestastel.coraconic.common.blockentity.multiblock.MultiblockPortBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferEmitterBlockEntity;
 import aestastel.coraconic.common.blockentity.transfer.TransferForwarderBlockEntity;
@@ -873,7 +874,27 @@ public class ModBlockEntityType {
         ModBlocks.MULTIBLOCK_ENERGY_INPUT_PORT.get(),
         ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get(),
         ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get(),
-        ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get()
+        ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get(),
+        ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get(),
+        ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<ResonanceReactorBlockEntity>
+  > RESONANCE_REACTOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "resonance_reactor_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new ResonanceReactorBlockEntity(
+            ModBlockEntityType.RESONANCE_REACTOR_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.RESONANCE_REACTOR_CONTROLLER.get(),
+        ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get()
       ).build(null)
   );
 

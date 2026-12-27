@@ -13,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.4b-2E7FA6?style=flat-square" alt="Version 0.1.4b" />
+  <img src="https://img.shields.io/badge/Version-0.1.5a-2E7FA6?style=flat-square" alt="Version 0.1.5a" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.4b`, latest tag `0.1.4b_B_261226_e`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5a`, latest tag `0.1.5a_A_261227-28_a`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,15 @@
 
 ## Latest Highlights
 
-**`0.1.4b`** (latest commit `0.1.4b_B_261226_e`, 2026-12-26):
+**`0.1.5a`** (latest commit `0.1.5a_A_261227-28_a`, 2026-12-28):
+
+- **Resonance Thermonuclear Reactors (Standard `5×5×5` + Advanced `5~13³` Interior) & 3-Tier Fuel Rods**:
+  - Added Standard `5×5×5` (`3×3×3` interior, up to `9` fuel columns, `64M FE` buffer / `10M FE/t` output / `64B` coolant) and Advanced dynamic-cavity (`5~13 × 5~13 × 5~13` interior / `7~15` outer shell, off-center front-wall controller allowed, up to `169` fuel columns, `2 GFE` buffer / `2 GFE/t` output / `512B` coolant) Resonance Thermonuclear Reactors. Advanced reactors scale power by column height (`innerH / 3`) and cavity resonance volume (`1.00×–1.50×`), while using the Installation Rod on an Advanced controller shows full build/interface requirements and enables the hologram preview without auto-placing blocks.
+  - Added **Coraconic** (`12,000 FE/t`, `24,000t`), **Aviraconic** (`35,000 FE/t`, `36,000t`), and **Emberaconic** (`80,000 FE/t`, `48,000t`) Resonance Fuel Rods with per-column depleted rods and crushing recycling recipes, 4-neighbor rod adjacency bonuses, metal/fluid interior moderators, `600–1200 K` optimal thermal efficiency, `1800 K` auto-SCRAM safety shutdown, and active coolant support (Water, Dragon's Breath, and Mekanism Heavy Water `+35%` power).
+- **Multiblock Fluid Output Port & Chunk Destroyer Bottom Backfill**: Added the orange **Multiblock Fluid Output Port** (with mutual conversion recipes); Chunk Destroyer with a Backfill Upgrade (non-End dimensions) now fills excavated blocks and air across `[minBuildHeight, minBuildHeight + 4]` with Smooth Stone.
+- **Revival Mint & Industrial Texture Standardization**: Added **Revival Mint** crystal food (Element Transmutation, 0.8s eat speed, 5s cooldown, Instant Health XII + 20s Regeneration V + 120s Absorption X / Fire Resistance / Resistance III); standardized flat `1px` `#29303B` borders and mixed steel shading across reactor, port, steel casing, and void frame textures; expanded GameTests to **100/100 passing**.
+
+**`0.1.4b`** (`0.1.4b_B_261226_e`, 2026-12-26):
 
 - **Expanded Built-in Localizations (4 → 7 Languages, 100% Parity)**: Added full 805-key localizations for **Japanese** (`ja_jp`, using modern shinjitai kanji `核竜テック` & vanilla MC `ja_jp` terminology), **British English** (`en_gb`, standard UK `-our` / `-re` / `-ise` spelling plus typo fix for `Common-Metal Core` in both `en_us` and `en_gb`), and **Classical Chinese** (`lzh`, Song-dynasty technical prose aligned with vanilla MC `lzh` conventions), and backfilled 125 missing wireless transfer keys in `zh_hk` so all 7 languages share exact 805-key parity.
 - **Localized Max-Level Rainbow Tooltip Support**: Extended `SuiteTooltipEvents.applyMaxLevelRainbow` so max-level (`16級`, `8級`, etc.) and single-slot (`單槽`) augment labels in Classical Chinese tooltips render with the same animated rainbow color cycling as `Lv.16` and `Single`.
@@ -120,7 +128,7 @@ Most processing machines, generators, storage units, and transfer nodes scale ac
 | **Energy Storage Upgrade** | 8 | Processing machines, System Installer, converters, miners | Expands internal FE buffer capacity |
 | **Energy Consumption Upgrade** | 8 | Processing machines, System Installer, converters, miners | Lowers FE consumed per operation |
 | **Batch Upgrade** | 8 | Multi-line processing machines | Processes multiple recipe batches per line simultaneously |
-| **Backfill Upgrade** | 1 | Active Miner | Replaces mined ores with dimension-appropriate host stone |
+| **Backfill Upgrade** | 1 | Active Miner, Chunk Destroyer | Active Miner replaces mined ores with host stone; Chunk Destroyer backfills `[minBuildHeight, minBuildHeight + 4]` (incl. air, non-End) with Smooth Stone |
 | **Solidification Upgrade** | 1 | Active Miner, Chunk Destroyer | Turns source water/lava into packed ice/obsidian and clears flowing fluids |
 | **Boundary Upgrade** | 1 | Active Miner, Chunk Destroyer | Places instabreak, blast-resistant Range Boundary blocks on fluids 1m outside bounds; drains waterlogged blocks preserving data |
 | **Dewatering Upgrade** | 1 | Active Miner, Chunk Destroyer | Silently clears water with anti-refill suppression, harvests kelp/seagrass, preserves waterlogged block data (overrides Solidification on water) |
@@ -152,13 +160,14 @@ Most processing machines, generators, storage units, and transfer nodes scale ac
 | **Time Converter** | `1,000,000 FE` base buffer (up to `10M FE` with storage upgrades); forward shifts time anywhere across `0–24000`, includes 5 presets (Day / Noon / Evening / Night / Midnight), Skip Day, sky-gradient timeline slider, edge-triggered redstone control, and Energy Storage/Consumption upgrades |
 | **Weather Converter** | `1,000,000 FE` base buffer; switches Clear / Rain / Thunder using vanilla natural durations, with edge-triggered redstone control and Energy Storage/Consumption upgrades |
 
-#### Generators (3 Families)
+#### Generators (4 Families)
 
 | Generator | Tiers | Generation Mode |
 | :--- | :--- | :--- |
 | **Heat Generator** | Primitive – Superior | Burns solid fuels and flammable fluid containers while also harvesting heat from adjacent lava (`Mix > Active > Passive > Idle`) |
 | **Solar Generator** | Primitive – Superior | Generates FE from sunlight and sky visibility, with radiation-boosted output at higher tiers |
 | **Geomagnetic Generator** | Primitive – Superior | Steady geomagnetic power generation |
+| **Resonance Thermonuclear Reactor** | Standard (`5×5×5`) · Advanced (`5~13³` Cavity) | Multiblock fission-resonance reactor featuring 3 tiers of Dragon fuel rods, 4-way adjacency & interior moderator multipliers, active fluid cooling, `1800 K` auto-SCRAM protection, and dynamic height/volume scaling |
 
 > For detailed per-tier buffers, transfer caps, and curve tables, refer to [VALUE_LIST_EN.md](VALUE_LIST_EN.md).
 
@@ -193,7 +202,7 @@ Supported by shared multiblock input/output ports, blank port fillers, in-world 
 | Multiblock | Focus | Highlights |
 | :--- | :--- | :--- |
 | **Active Miner** | Filtered Quarry | Configurable 3D bounds and block filters; supports Backfill, Solidification, Boundary, Dewatering, and generic plugins; force-loads active chunks and skips empty chunk sections |
-| **Chunk Destroyer** | Full-Chunk Clearing | `3×2×3` single-entity multiblock adjusting `-X / +X / -Z / +Z` full-height chunk bounds around itself; `32 blocks/t` base speed (`768 blocks/t` cap), strictly skips BlockEntities, includes Void Output toggle, 3D chunk-grid wireframe preview, and full miner upgrade compatibility |
+| **Chunk Destroyer** | Full-Chunk Clearing | `3×2×3` single-entity multiblock adjusting `-X / +X / -Z / +Z` full-height chunk bounds around itself; `32 blocks/t` base speed (`768 blocks/t` cap), strictly skips BlockEntities, includes Void Output toggle, 3D chunk-grid wireframe preview, and full miner upgrade compatibility (incl. bottom Smooth Stone backfill) |
 | **Void Ore Extractor** | Void Mining | Minimalist arch structure generating vanilla and modded ores (including Mekanism ores) by dimension-weighted pools viewable in JEI |
 
 ---
@@ -274,7 +283,7 @@ All optional integrations use runtime `mod_loaded` conditions and registry looku
 | `.\gradlew.bat runClientDebug` | Launch dev client with JDWP open on port `5005` |
 | `.\gradlew.bat runServer` | Launch headless dev server |
 | `.\gradlew.bat runData --no-daemon` | Regenerate all data-driven assets under `src/generated/resources` |
-| `.\gradlew.bat runGameTestServer --no-daemon` | Run the full automated GameTest suite (**90** tests) |
+| `.\gradlew.bat runGameTestServer --no-daemon` | Run the full automated GameTest suite (**100** tests) |
 | `.\gradlew.bat build` | Assemble release JAR into `build/libs/` |
 
 > [!TIP]
@@ -289,8 +298,8 @@ coraconic-mc1.21.1-nf/
 ├── src/main/java/aestastel/coraconic/
 │   ├── client/          # Renderers, screens, GUI widgets, JEI plugin, keybindings
 │   ├── common/          # Blocks, items, BEs, menus, networking, recipes, machines, transfer, mining, suite, enchantments, compat, datagen
-│   └── gametest/        # Automated GameTest regression suite (90 tests)
-├── src/main/resources/  # Hand-authored textures, models, 4 language files, metadata
+│   └── gametest/        # Automated GameTest regression suite (100 tests)
+├── src/main/resources/  # Hand-authored textures, models, 7 language files, metadata
 ├── src/generated/       # Datagen outputs (recipes, tags, loot tables, blockstates, models)
 ├── plan/                # Subsystem design documents
 ├── CHANGELOG.md         # Full release history (ZH)
