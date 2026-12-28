@@ -14132,6 +14132,13 @@ public final class MachineTierGameTests {
       ),
       level
     );
+    var corCrush = rm.getRecipeFor(
+      aestastel.coraconic.common.recipe.ModRecipes.CRUSHING_TYPE.get(),
+      new net.minecraft.world.item.crafting.SingleRecipeInput(
+        new ItemStack(ModItems.DEPLETED_CORACONIC_FUEL_ROD.get())
+      ),
+      level
+    );
     var aviCrush = rm.getRecipeFor(
       aestastel.coraconic.common.recipe.ModRecipes.CRUSHING_TYPE.get(),
       new net.minecraft.world.item.crafting.SingleRecipeInput(
@@ -14151,19 +14158,27 @@ public final class MachineTierGameTests {
         aviAssemble.get().value().result().is(aviRod) &&
         embAssemble.isPresent() &&
         embAssemble.get().value().result().is(embRod) &&
+        corCrush.isPresent() &&
+        ItemStack.isSameItemSameComponents(
+          corCrush.get().value().getResultItem(level.registryAccess()),
+          new ItemStack(net.minecraft.world.item.Items.REDSTONE, 8)
+        ) &&
+        corCrush.get().value().getResultItem(level.registryAccess()).getCount() == 8 &&
         aviCrush.isPresent() &&
         aviCrush
           .get()
           .value()
           .getResultItem(level.registryAccess())
-          .is(ModItems.AVIRACONIC_METAL_DUST.get()) &&
+          .is(ModItems.DRAGON_BREATH_CRYSTAL.get()) &&
+        aviCrush.get().value().getResultItem(level.registryAccess()).getCount() == 8 &&
         embCrush.isPresent() &&
         embCrush
           .get()
           .value()
           .getResultItem(level.registryAccess())
-          .is(ModItems.EMBERACONIC_METAL_DUST.get()),
-      "Instrument Assembling and Crushing recipes for Aviraconic & Emberaconic fuel rods must exist"
+          .is(ModItems.PLUME_OF_DUSK.get()) &&
+        embCrush.get().value().getResultItem(level.registryAccess()).getCount() == 8,
+      "Instrument Assembling and Crushing recipes for Coraconic/Aviraconic/Emberaconic fuel rods must exist"
     );
 
     // 搭建最小 1 燃料棒柱 5×5×5 共振反应堆，验证腾龙/烬龙实际发电与各自对应乏燃料产出
@@ -14589,6 +14604,333 @@ public final class MachineTierGameTests {
     helper.assertTrue(
       ctrlRecipe.isPresent(),
       "Instrument Assembling recipe for advanced_resonance_reactor_controller must exist"
+    );
+
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE, timeoutTicks = 120)
+  public static void machineInstallerKitsUpgradeInPlacePreservingAllData(
+    GameTestHelper helper
+  ) {
+    ServerLevel level = helper.getLevel();
+    var rm = level.getRecipeManager();
+
+    // 1. 校验三种器械安装套件的器械组装机配方（含木板占位）
+    for (String recipeId : java.util.List.of(
+      "instrument_assembling/enhanced_machine_installer_kit",
+      "instrument_assembling/ascendant_machine_installer_kit",
+      "instrument_assembling/superior_machine_installer_kit"
+    )) {
+      helper.assertTrue(
+        rm
+          .byKey(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+              aestastel.coraconic.CoraconicTech.MODID,
+              recipeId
+            )
+          )
+          .isPresent(),
+        "Missing installer kit recipe: " + recipeId
+      );
+    }
+
+    // 2. 放置初始合金炉（朝向 EAST），写入能量、输入/输出/放电槽物品、升级插件与面配置
+    BlockPos alloyPos = helper.absolutePos(new BlockPos(3, 2, 3));
+    level.setBlock(
+      alloyPos,
+      ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get()
+        .defaultBlockState()
+        .setValue(
+          net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+          Direction.EAST
+        ),
+      3
+    );
+    var primBe =
+      (aestastel.coraconic.common.blockentity.AlloyingMachineEnhancedBlockEntity) level.getBlockEntity(
+        alloyPos
+      );
+    helper.assertTrue(primBe != null, "Primitive Alloying BE must exist");
+    primBe.setItem(0, new ItemStack(Items.IRON_INGOT, 4));
+    primBe.setItem(3, new ItemStack(ModItems.STEEL_INGOT.get(), 2));
+    ItemStack battery = new ItemStack(
+      ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.asItem(),
+      1
+    );
+    primBe.setItem(4, battery.copy());
+    primBe
+      .getUpgradeHolder()
+      .setCount(
+        aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED,
+        2
+      );
+    primBe.setRelativeFaceMode(
+      aestastel.coraconic.common.energy.EnergyRelativeFace.LEFT,
+      aestastel.coraconic.common.energy.EnergyFaceMode.BLOCKED
+    );
+    // 直接注入能量
+    var primEnergy = level.getCapability(
+      net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+      alloyPos,
+      Direction.UP
+    );
+    helper.assertTrue(primEnergy != null, "Primitive Alloying energy cap must exist");
+    long expectedEnergy = primEnergy.receiveEnergy(12_345, false);
+    helper.assertTrue(expectedEnergy > 0L, "Primitive Alloying must accept energy");
+
+    Player player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+    player.setShiftKeyDown(true);
+
+    // 3. 阶层不匹配拦截：跃升套件不能升级初始机器，且不消耗套件
+    ItemStack ascKit = new ItemStack(
+      ModItems.ASCENDANT_MACHINE_INSTALLER_KIT.get(),
+      2
+    );
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ascKit);
+    var wrongHit = new net.minecraft.world.phys.BlockHitResult(
+      net.minecraft.world.phys.Vec3.atCenterOf(alloyPos),
+      Direction.UP,
+      alloyPos,
+      false
+    );
+    var wrongRes = ModItems.ASCENDANT_MACHINE_INSTALLER_KIT.get()
+      .onItemUseFirst(
+        ascKit,
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          ascKit,
+          wrongHit
+        )
+      );
+    helper.assertTrue(
+      wrongRes == net.minecraft.world.InteractionResult.CONSUME &&
+        level
+          .getBlockState(alloyPos)
+          .is(ModBlocks.ALLOYING_MACHINE_PRIMITIVE.get()) &&
+        ascKit.getCount() == 2,
+      "Ascendant kit must reject Primitive machine without consuming kit"
+    );
+
+    // 4. 初始 -> 强化（3 产线：输入 0..8，输出 9..11，放电 12）
+    ItemStack enhKit = new ItemStack(
+      ModItems.ENHANCED_MACHINE_INSTALLER_KIT.get(),
+      1
+    );
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, enhKit);
+    var enhRes = ModItems.ENHANCED_MACHINE_INSTALLER_KIT.get()
+      .onItemUseFirst(
+        enhKit,
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          enhKit,
+          wrongHit
+        )
+      );
+    helper.assertTrue(
+      enhRes.consumesAction() &&
+        enhKit.isEmpty() &&
+        level
+          .getBlockState(alloyPos)
+          .is(ModBlocks.ALLOYING_MACHINE_ENHANCED.get()) &&
+        level
+          .getBlockState(alloyPos)
+          .getValue(
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING
+          ) ==
+          Direction.EAST,
+      "Enhanced kit must upgrade Primitive -> Enhanced preserving facing and consuming kit"
+    );
+    var enhBe =
+      (aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity) level.getBlockEntity(
+        alloyPos
+      );
+    helper.assertTrue(
+      enhBe != null &&
+        enhBe.getItem(0).is(Items.IRON_INGOT) &&
+        enhBe.getItem(0).getCount() == 4 &&
+        enhBe.getItem(9).is(ModItems.STEEL_INGOT.get()) &&
+        enhBe.getItem(9).getCount() == 2 &&
+        enhBe.getItem(12).is(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.asItem()) &&
+        enhBe
+          .getUpgradeHolder()
+          .getCount(
+            aestastel.coraconic.common.machine.upgrade.MachineUpgradeType.SPEED
+          ) ==
+          2 &&
+        enhBe.getRelativeFaceMode(
+          aestastel.coraconic.common.energy.EnergyRelativeFace.LEFT
+        ) ==
+          aestastel.coraconic.common.energy.EnergyFaceMode.BLOCKED &&
+        enhBe.getEnergyStoredLong() == expectedEnergy,
+      "Enhanced Alloying must preserve energy=" +
+        expectedEnergy +
+        " (got " +
+        (enhBe != null ? enhBe.getEnergyStoredLong() : -1) +
+        "), remapped slots [0=" +
+        (enhBe != null ? enhBe.getItem(0) : "null") +
+        ", 9=" +
+        (enhBe != null ? enhBe.getItem(9) : "null") +
+        ", 12=" +
+        (enhBe != null ? enhBe.getItem(12) : "null") +
+        "], upgrades=" +
+        (enhBe != null ? enhBe.getUpgradeHolder().getSlots().getStackInSlot(0) : "null") +
+        ", face=" +
+        (enhBe != null
+          ? enhBe.getRelativeFaceMode(
+              aestastel.coraconic.common.energy.EnergyRelativeFace.LEFT
+            )
+          : "null")
+    );
+    // 校验地面零掉落物（无物品复制）
+    var dropped = level.getEntitiesOfClass(
+      net.minecraft.world.entity.item.ItemEntity.class,
+      new net.minecraft.world.phys.AABB(alloyPos).inflate(2.0D)
+    );
+    helper.assertTrue(
+      dropped.isEmpty(),
+      "In-place upgrade must not drop old machine contents on ground"
+    );
+
+    // 5. 强化 -> 跃升（5 产线：输入 0..14，输出 15..19，放电 20）
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ascKit);
+    ModItems.ASCENDANT_MACHINE_INSTALLER_KIT.get()
+      .onItemUseFirst(
+        ascKit,
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          ascKit,
+          wrongHit
+        )
+      );
+    var ascBe =
+      (aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity) level.getBlockEntity(
+        alloyPos
+      );
+    helper.assertTrue(
+      level
+        .getBlockState(alloyPos)
+        .is(ModBlocks.ALLOYING_MACHINE_ASCENDANT.get()) &&
+        ascBe != null &&
+        ascBe.getItem(0).is(Items.IRON_INGOT) &&
+        ascBe.getItem(15).is(ModItems.STEEL_INGOT.get()) &&
+        ascBe.getItem(20).is(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.asItem()) &&
+        ascBe.getEnergyStoredLong() == expectedEnergy,
+      "Ascendant kit must upgrade Enhanced -> Ascendant preserving remapped slots and energy"
+    );
+
+    // 6. 跃升 -> 卓越（7 产线：输入 0..20，输出 21..27，放电 28）
+    ItemStack supKit = new ItemStack(
+      ModItems.SUPERIOR_MACHINE_INSTALLER_KIT.get(),
+      2
+    );
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, supKit);
+    ModItems.SUPERIOR_MACHINE_INSTALLER_KIT.get()
+      .onItemUseFirst(
+        supKit,
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          supKit,
+          wrongHit
+        )
+      );
+    var supBe =
+      (aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity) level.getBlockEntity(
+        alloyPos
+      );
+    helper.assertTrue(
+      level
+        .getBlockState(alloyPos)
+        .is(ModBlocks.ALLOYING_MACHINE_SUPERIOR.get()) &&
+        supBe != null &&
+        supBe.getItem(0).is(Items.IRON_INGOT) &&
+        supBe.getItem(21).is(ModItems.STEEL_INGOT.get()) &&
+        supBe.getItem(28).is(ModBlocks.ENERGY_STORAGE_UNIT_PRIMITIVE.asItem()) &&
+        supBe.getEnergyStoredLong() == expectedEnergy &&
+        supKit.getCount() == 1,
+      "Superior kit must upgrade Ascendant -> Superior preserving remapped slots and energy"
+    );
+
+    // 7. 满级卓越机器不可再次升级，且不消耗套件
+    ModItems.SUPERIOR_MACHINE_INSTALLER_KIT.get()
+      .onItemUseFirst(
+        supKit,
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          supKit,
+          wrongHit
+        )
+      );
+    helper.assertTrue(
+      supKit.getCount() == 1,
+      "Superior machine must not consume installer kit when already max tier"
+    );
+
+    // 8. 流体结晶器 初始 -> 强化 原地升级保留流体槽
+    BlockPos fcPos = helper.absolutePos(new BlockPos(6, 2, 3));
+    level.setBlock(
+      fcPos,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get().defaultBlockState(),
+      3
+    );
+    var fcFluid = level.getCapability(
+      net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+      fcPos,
+      Direction.UP
+    );
+    helper.assertTrue(fcFluid != null, "Primitive Fluid Crystallizer fluid cap must exist");
+    fcFluid.fill(
+      new net.neoforged.neoforge.fluids.FluidStack(
+        net.minecraft.world.level.material.Fluids.WATER,
+        2_500
+      ),
+      net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+    );
+    ItemStack enhKit2 = new ItemStack(
+      ModItems.ENHANCED_MACHINE_INSTALLER_KIT.get(),
+      1
+    );
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, enhKit2);
+    ModItems.ENHANCED_MACHINE_INSTALLER_KIT.get()
+      .onItemUseFirst(
+        enhKit2,
+        new net.minecraft.world.item.context.UseOnContext(
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          enhKit2,
+          new net.minecraft.world.phys.BlockHitResult(
+            net.minecraft.world.phys.Vec3.atCenterOf(fcPos),
+            Direction.UP,
+            fcPos,
+            false
+          )
+        )
+      );
+    var fcEnhFluid = level.getCapability(
+      net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+      fcPos,
+      Direction.UP
+    );
+    helper.assertTrue(
+      level
+        .getBlockState(fcPos)
+        .is(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get()) &&
+        fcEnhFluid != null &&
+        fcEnhFluid.getFluidInTank(0).getAmount() == 2_500,
+      "Fluid Crystallizer in-place upgrade must preserve fluid tank contents"
     );
 
     helper.succeed();

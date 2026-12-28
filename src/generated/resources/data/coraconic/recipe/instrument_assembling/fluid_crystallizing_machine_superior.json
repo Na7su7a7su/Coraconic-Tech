@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 40960,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:fluid_crystallizing_machine_ascendant"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:netherite_ingot"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    }
+  ],
+  "inherit_data": true,
+  "result": {
+    "count": 1,
+    "id": "coraconic:fluid_crystallizing_machine_superior"
+  }
+}

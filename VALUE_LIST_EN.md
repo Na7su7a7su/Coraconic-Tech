@@ -1,11 +1,11 @@
 # Coraconic Tech Numerical Reference
 
-- **Version**: `0.1.5a`
+- **Version**: `0.1.5b`
 - **Last Updated**: 2026-12-28
 
 [English Documentation (README_EN.md)](README_EN.md) · [简体中文数值表 (VALUE_LIST.md)](VALUE_LIST.md) · [Changelog (CHANGELOG_EN.md)](CHANGELOG_EN.md)
 
-> Compiled directly from live `0.1.5a` source constants and lookup tables.  
+> Compiled directly from live `0.1.5b` source constants and lookup tables.  
 > `FE/t` denotes Forge Energy per tick; energy buffers use `FE`; fluids use `mB` (`1 B = 1,000 mB`).
 
 ---

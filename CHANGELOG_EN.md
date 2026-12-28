@@ -8,6 +8,20 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.5b` — `0.1.5b_A_261228_b` (2026-12-28)
+- **Enhanced / Ascendant / Superior Machine Installer Kits (In-Place Machine Upgrades)**:
+  - Added `enhanced_machine_installer_kit`, `ascendant_machine_installer_kit`, and `superior_machine_installer_kit` (`MachineInstallerKitItem`, placed in the Tools creative tab).
+  - `Shift + Right-Click` any of the **7 four-tier processing machines** (Alloying, Resonance Crystallizing, Smelting Metallurgy, Instrument Assembling, Fluid Crystallizing, Circuit Etching, Crushing) to upgrade it in-place while preserving facing, energy, fluid tanks, installed upgrades, auto-balance, and relative face I/O configs, automatically remapping multi-line output/discharge slots and single-line recipe progress without dropping items.
+  - Added 3 Instrument Assembling recipes (`#minecraft:planks ×1` placeholder in slot 1), `12×14` pale-ivory hardware PCB cartridge sprites (keyed chamfer, side notches, bottom gold edge fingers, orthogonal symmetric `1px` traces), and synced all 7 localizations to 870/870 keys.
+- **Processing Machine Upgrade Tree & Depleted Fuel Crushing Update**:
+  - Added all **20 missing** Instrument Assembling upgrade recipes across the 7 processing machine families (Enhanced `Steel Casing ×1`, Ascendant `Diamond ×4`, Superior `Netherite Ingot ×2`, all with data inheritance).
+  - Updated depleted resonance fuel rod crushing outputs to **Redstone ×8** (Coraconic), **Dragon's Breath Crystal ×8** (Aviraconic), and **Plume of Dusk ×8** (Emberaconic).
+- **Block & Tool Texture Overhauls**:
+  - Redrew **Coraconic / Aviraconic / Emberaconic Metal Blocks** (cold-forged brushed plate with centrally symmetric, edge-connecting corner star bridges in dual-tone metal palettes).
+  - Redrew **Lead / Tin / Silver Ores & Deepslate Variants** (6 textures on vanilla 1.21.1 stone/deepslate with identical per-metal masks, distinct organic mineral silhouettes, and refined 3-step top-edge rock crevices).
+  - Redrew **Configurance Handle** (`configurance_handle.png`) as a strict 45°-symmetric open-jaw industrial precision wrench aligned with Installation Rod and Transfer Linker.
+- **Regression Suite**: Expanded GameTests to **101/101 passing** (`machineInstallerKitsUpgradeInPlacePreservingAllData`).
+
 ### `0.1.5a` — `0.1.5a_A_261227-28_a` (2026-12-28)
 - **Resonance Thermonuclear Reactors (Standard `5×5×5` + Advanced `5~13³` Dynamic Cavity)**:
   - Added the Standard **Resonance Reactor Controller** (`5×5×5` outer / `3×3×3` interior, up to `9` fuel columns, `64,000,000 FE` buffer, `10,000,000 FE/t` output, `64,000 mB` coolant) and the **Advanced Resonance Reactor Controller** (`5~13 × 5~13 × 5~13` arbitrary interior / `7~15` outer shell, off-center front-wall controller allowed, up to `169` fuel columns, `2,000,000,000 FE` buffer, `2,000,000,000 FE/t` output, `512,000 mB` coolant).

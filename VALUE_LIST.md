@@ -1,11 +1,11 @@
 # 核龙科技数值列表
 
-- **对应版本**：`0.1.5a`
+- **对应版本**：`0.1.5b`
 - **最后更新**：2026-12-28
 
 [返回中文文档 (README.md)](README.md) · [English Value List (VALUE_LIST_EN.md)](VALUE_LIST_EN.md) · [更新日志 (CHANGELOG.md)](CHANGELOG.md)
 
-> 本文按当前 `0.1.5a` 代码中的实际常量与查表整理。  
+> 本文按当前 `0.1.5b` 代码中的实际常量与查表整理。  
 > `FE/t` 表示每 tick 能量；机器能量缓存单位为 `FE`；流体单位为 `mB`（`1 B = 1,000 mB`）。
 
 ---

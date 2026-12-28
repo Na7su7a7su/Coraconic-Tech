@@ -13,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.5a-2E7FA6?style=flat-square" alt="Version 0.1.5a" />
+  <img src="https://img.shields.io/badge/Version-0.1.5b-2E7FA6?style=flat-square" alt="Version 0.1.5b" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5a`, latest tag `0.1.5a_A_261227-28_a`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5b`, latest tag `0.1.5b_A_261228_b`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,13 @@
 
 ## Latest Highlights
 
-**`0.1.5a`** (latest commit `0.1.5a_A_261227-28_a`, 2026-12-28):
+**`0.1.5b`** (latest commit `0.1.5b_A_261228_b`, 2026-12-28):
+
+- **Enhanced / Ascendant / Superior Machine Installer Kits (In-Place Upgrade)**: Added three tier installer kits (`12×14` pale-ivory industrial PCB cartridge sprites with gold edge-connector fingers and orthogonal fine traces, in the Tools creative tab). `Shift + Right-Click` any of the **7 four-tier processing machines** to upgrade it in-place to the next tier while preserving facing, energy, remapped multi-line output/discharge slots, active recipe progress, fluid tanks, upgrades, auto-balance, and relative face I/O configs with zero item drops.
+- **Complete Processing Machine Upgrade Tree & Depleted Fuel Crushing Rebalance**: Filled all **20 missing** Instrument Assembling upgrade recipes across the 7 processing machine families (Enhanced `Steel Casing ×1`, Ascendant `Diamond ×4`, Superior `Netherite Ingot ×2`) plus the 3 installer kit recipes (slot-1 `#minecraft:planks` placeholder); updated depleted fuel rod crushing outputs to **Redstone ×8** (Coraconic), **Dragon's Breath Crystal ×8** (Aviraconic), and **Plume of Dusk ×8** (Emberaconic).
+- **Texture Overhauls & Full Localization/Test Parity**: Redrew **Coraconic / Aviraconic / Emberaconic Metal Blocks** (cold-forged brushed plate + centrally symmetric edge-connecting star bridges), **Lead / Tin / Silver Ores & Deepslate Variants** (6 textures on vanilla 1.21.1 stone/deepslate with soft top-lip rock crevices and distinct mineral silhouettes), and **Configurance Handle** (strict 45° symmetric open-jaw industrial wrench matching Installation Rod & Transfer Linker); synced all 7 languages to **870 keys** and expanded GameTests to **101/101 passing**.
+
+**`0.1.5a`** (`0.1.5a_A_261227-28_a`, 2026-12-28):
 
 - **Resonance Thermonuclear Reactors (Standard `5×5×5` + Advanced `5~13³` Interior) & 3-Tier Fuel Rods**:
   - Added Standard `5×5×5` (`3×3×3` interior, up to `9` fuel columns, `64M FE` buffer / `10M FE/t` output / `64B` coolant) and Advanced dynamic-cavity (`5~13 × 5~13 × 5~13` interior / `7~15` outer shell, off-center front-wall controller allowed, up to `169` fuel columns, `2 GFE` buffer / `2 GFE/t` output / `512B` coolant) Resonance Thermonuclear Reactors. Advanced reactors scale power by column height (`innerH / 3`) and cavity resonance volume (`1.00×–1.50×`), while using the Installation Rod on an Advanced controller shows full build/interface requirements and enables the hologram preview without auto-placing blocks.
@@ -259,7 +265,8 @@ All optional integrations use runtime `mod_loaded` conditions and registry looku
 | :--- | :--- |
 | `N` (rebindable) | Open the **Upgrade Suite Configuration** screen for equipped gear |
 | `Shift + Left-Click` (upgrade panel open) | Directly install compatible upgrade plugins from inventory into the machine |
-| Right-click multiblock core with **Installation Rod** | Auto-assemble multiblock structure from inventory materials |
+| `Shift + Right-Click` processing machine with **Machine Installer Kit** | Upgrade any of the 7 processing machines in-place to the next tier preserving all internal data & configs |
+| Right-click multiblock core with **Installation Rod** | Auto-assemble multiblock structure from inventory materials (Advanced Reactor controller shows build/interface requirements & hologram only) |
 | Right-click nodes with **Transfer Linker** | Pair or unpair wireless transfer links |
 | Aim at a multi-face Transfer Terminal face | Open GUI, link, middle-click pick, or break that specific face independently |
 
@@ -283,7 +290,7 @@ All optional integrations use runtime `mod_loaded` conditions and registry looku
 | `.\gradlew.bat runClientDebug` | Launch dev client with JDWP open on port `5005` |
 | `.\gradlew.bat runServer` | Launch headless dev server |
 | `.\gradlew.bat runData --no-daemon` | Regenerate all data-driven assets under `src/generated/resources` |
-| `.\gradlew.bat runGameTestServer --no-daemon` | Run the full automated GameTest suite (**100** tests) |
+| `.\gradlew.bat runGameTestServer --no-daemon` | Run the full automated GameTest suite (**101** tests) |
 | `.\gradlew.bat build` | Assemble release JAR into `build/libs/` |
 
 > [!TIP]
@@ -298,7 +305,7 @@ coraconic-mc1.21.1-nf/
 ├── src/main/java/aestastel/coraconic/
 │   ├── client/          # Renderers, screens, GUI widgets, JEI plugin, keybindings
 │   ├── common/          # Blocks, items, BEs, menus, networking, recipes, machines, transfer, mining, suite, enchantments, compat, datagen
-│   └── gametest/        # Automated GameTest regression suite (100 tests)
+│   └── gametest/        # Automated GameTest regression suite (101 tests)
 ├── src/main/resources/  # Hand-authored textures, models, 7 language files, metadata
 ├── src/generated/       # Datagen outputs (recipes, tags, loot tables, blockstates, models)
 ├── plan/                # Subsystem design documents

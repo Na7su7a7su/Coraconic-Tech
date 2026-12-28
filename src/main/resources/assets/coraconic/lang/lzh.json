@@ -860,5 +860,13 @@
   "gui.coraconic.resonance_reactor.error.need_fuel_column": "內腔至少須具完整燃料柱一根",
   "gui.coraconic.resonance_reactor.error.need_energy_port": "至少須備出能倉一座",
   "gui.coraconic.upgrade.supported_chunk_backfill_hint": "非終界之域，底層至底層加四格既掘及遇氣者，悉以平滑石回填（增耗 200 FE/塊）",
-  "gui.coraconic.upgrade.chunk_backfill_active_hint": "已啟非終界底層四格平滑石回填（含虛氣，增耗 200 FE/塊）"
+  "gui.coraconic.upgrade.chunk_backfill_active_hint": "已啟非終界底層四格平滑石回填（含虛氣，增耗 200 FE/塊）",
+  "item.coraconic.enhanced_machine_installer_kit": "強化器械裝組",
+  "item.coraconic.ascendant_machine_installer_kit": "躍昇器械裝組",
+  "item.coraconic.superior_machine_installer_kit": "卓越器械裝組",
+  "tooltip.coraconic.machine_installer_kit.usage": "潛行右擊%s製器，就地晉陞為%s品",
+  "tooltip.coraconic.machine_installer_kit.preserve": "悉存內蘊靈能、器物、流質、增件與六面之制",
+  "message.coraconic.machine_installer_kit.upgraded": "已就地晉陞為 %s",
+  "message.coraconic.machine_installer_kit.wrong_tier": "品階未合：此裝組惟可晉%s製器為%s",
+  "message.coraconic.machine_installer_kit.already_max": "此製器已臻極品"
 }

@@ -860,5 +860,13 @@
   "gui.coraconic.resonance_reactor.error.need_fuel_column": "内部に最低 1 本の完全な燃料棒が必要です",
   "gui.coraconic.resonance_reactor.error.need_energy_port": "エネルギー出力ポートが最低 1 個必要です",
   "gui.coraconic.upgrade.supported_chunk_backfill_hint": "ジ・エンド以外で世界の最下層〜+4マスの採掘跡・空気を滑らかな石で自動埋め戻し（+200 FE/ブロック）",
-  "gui.coraconic.upgrade.chunk_backfill_active_hint": "最下層+4マスの滑らかな石埋め戻し有効（空気含む・ジ・エンド除く、+200 FE/ブロック）"
+  "gui.coraconic.upgrade.chunk_backfill_active_hint": "最下層+4マスの滑らかな石埋め戻し有効（空気含む・ジ・エンド除く、+200 FE/ブロック）",
+  "item.coraconic.enhanced_machine_installer_kit": "強化機械換装キット",
+  "item.coraconic.ascendant_machine_installer_kit": "躍昇機械換装キット",
+  "item.coraconic.superior_machine_installer_kit": "卓越機械換装キット",
+  "tooltip.coraconic.machine_installer_kit.usage": "%s加工機械にスニーク右クリックでその場で%sへ昇格",
+  "tooltip.coraconic.machine_installer_kit.preserve": "内部エネルギー・アイテム・液体・プラグイン・面設定を完全保持",
+  "message.coraconic.machine_installer_kit.upgraded": "その場で %s へ昇格しました",
+  "message.coraconic.machine_installer_kit.wrong_tier": "階級不一致：このキットは%s加工機械を%sへ昇格させる専用です",
+  "message.coraconic.machine_installer_kit.already_max": "この加工機械はすでに最高階級です"
 }

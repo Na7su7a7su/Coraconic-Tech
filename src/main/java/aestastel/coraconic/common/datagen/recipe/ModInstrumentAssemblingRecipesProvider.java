@@ -22,6 +22,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -132,21 +133,156 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
       2_560,
       60
     );
-    // 合金炉 强化：首次引入钢制机壳并继承初始合金炉内部数据。
-    registerGeneratorUpgrade(
+    // 7 类四阶加工机器完整升级链（强化 / 跃升 / 卓越）：
+    // 消耗上一阶机器并继承内部能量、槽位与相对面 I/O 配置；
+    // 槽 3 统一使用钢制机壳 ×1（强化）、钻石 ×4（跃升）、下界合金锭 ×2（卓越）。
+    registerProcessingMachineUpgradeChain(
       recipeOutput,
-      "alloying_furnace_enhanced",
+      "alloying_furnace",
       ModBlocks.ALLOYING_MACHINE_PRIMITIVE,
-      ModItems.CORACONIC_CORE.get(),
-      Ingredient.of(ModBlocks.STEEL_CASING.get()),
-      1,
-      Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
-      2,
-      Ingredient.of(ModItemTags.INGOTS_CORACONIC),
-      4,
       ModBlocks.ALLOYING_MACHINE_ENHANCED,
-      2_560,
-      60
+      ModBlocks.ALLOYING_MACHINE_ASCENDANT,
+      ModBlocks.ALLOYING_MACHINE_SUPERIOR
+    );
+    registerProcessingMachineUpgradeChain(
+      recipeOutput,
+      "resonance_crystallizing_machine",
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_PRIMITIVE,
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ENHANCED,
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_ASCENDANT,
+      ModBlocks.RESONANCE_CRYSTALLIZING_MACHINE_SUPERIOR
+    );
+    registerProcessingMachineUpgradeChain(
+      recipeOutput,
+      "smelting_metallurgy_furnace",
+      ModBlocks.SMELTING_METALLURGY_MACHINE_PRIMITIVE,
+      ModBlocks.SMELTING_METALLURGY_MACHINE_ENHANCED,
+      ModBlocks.SMELTING_METALLURGY_MACHINE_ASCENDANT,
+      ModBlocks.SMELTING_METALLURGY_MACHINE_SUPERIOR
+    );
+    registerProcessingMachineUpgradeChain(
+      recipeOutput,
+      "instrument_assembling_machine",
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_PRIMITIVE,
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ENHANCED,
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_ASCENDANT,
+      ModBlocks.INSTRUMENT_ASSEMBLING_MACHINE_SUPERIOR
+    );
+    registerProcessingMachineUpgradeChain(
+      recipeOutput,
+      "fluid_crystallizing_machine",
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR
+    );
+    registerProcessingMachineUpgradeChain(
+      recipeOutput,
+      "circuit_etching_machine",
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE,
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED,
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT,
+      ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR
+    );
+    registerProcessingMachineUpgradeChain(
+      recipeOutput,
+      "crushing_machine",
+      ModBlocks.CRUSHING_MACHINE_PRIMITIVE,
+      ModBlocks.CRUSHING_MACHINE_ENHANCED,
+      ModBlocks.CRUSHING_MACHINE_ASCENDANT,
+      ModBlocks.CRUSHING_MACHINE_SUPERIOR
+    );
+
+    // 强化 / 跃升 / 卓越器械安装套件（以木板作槽 1 占位，与 7 类加工机器升阶原料完全对应）
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/enhanced_machine_installer_kit"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(Ingredient.of(ItemTags.PLANKS), 1),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.CORACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModBlocks.STEEL_CASING.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+            4
+          )
+        ),
+        new ItemStack(ModItems.ENHANCED_MACHINE_INSTALLER_KIT.get(), 1),
+        2_560,
+        60
+      ),
+      null
+    );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/ascendant_machine_installer_kit"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(Ingredient.of(ItemTags.PLANKS), 1),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.AVIRACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(Ingredient.of(Items.DIAMOND), 4),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_AVIRACONIC),
+            4
+          )
+        ),
+        new ItemStack(ModItems.ASCENDANT_MACHINE_INSTALLER_KIT.get(), 1),
+        10_240,
+        80
+      ),
+      null
+    );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "instrument_assembling/superior_machine_installer_kit"
+      ),
+      new InstrumentAssemblingRecipe(
+        List.of(
+          new InstrumentAssemblingIngredient(Ingredient.of(ItemTags.PLANKS), 1),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+            1
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(Items.NETHERITE_INGOT),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE),
+            2
+          ),
+          new InstrumentAssemblingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+            4
+          )
+        ),
+        new ItemStack(ModItems.SUPERIOR_MACHINE_INSTALLER_KIT.get(), 1),
+        40_960,
+        100
+      ),
+      null
     );
     registerGeneratorUpgrade(
       recipeOutput,
@@ -1195,6 +1331,65 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
         60
       ),
       null
+    );
+  }
+
+  /**
+   * 注册单个四阶加工机器的完整升级链（初始 → 强化 → 跃升 → 卓越）。
+   * 槽 3 统一使用钢制机壳 ×1（强化）、钻石 ×4（跃升）、下界合金锭 ×2（卓越）。
+   */
+  private void registerProcessingMachineUpgradeChain(
+    RecipeOutput recipeOutput,
+    String baseName,
+    net.minecraft.world.level.ItemLike primitive,
+    net.minecraft.world.level.ItemLike enhanced,
+    net.minecraft.world.level.ItemLike ascendant,
+    net.minecraft.world.level.ItemLike superior
+  ) {
+    registerGeneratorUpgrade(
+      recipeOutput,
+      baseName + "_enhanced",
+      primitive,
+      ModItems.CORACONIC_CORE.get(),
+      Ingredient.of(ModBlocks.STEEL_CASING.get()),
+      1,
+      Ingredient.of(ModItemTags.CIRCUITS_ADVANCED),
+      2,
+      Ingredient.of(ModItemTags.INGOTS_CORACONIC),
+      4,
+      enhanced,
+      2_560,
+      60
+    );
+    registerGeneratorUpgrade(
+      recipeOutput,
+      baseName + "_ascendant",
+      enhanced,
+      ModItems.AVIRACONIC_CORE.get(),
+      Ingredient.of(Items.DIAMOND),
+      4,
+      Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+      2,
+      Ingredient.of(ModItemTags.INGOTS_AVIRACONIC),
+      4,
+      ascendant,
+      10_240,
+      80
+    );
+    registerGeneratorUpgrade(
+      recipeOutput,
+      baseName + "_superior",
+      ascendant,
+      ModItems.EMBERACONIC_CORE.get(),
+      Ingredient.of(Items.NETHERITE_INGOT),
+      2,
+      Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE),
+      2,
+      Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+      4,
+      superior,
+      40_960,
+      100
     );
   }
 

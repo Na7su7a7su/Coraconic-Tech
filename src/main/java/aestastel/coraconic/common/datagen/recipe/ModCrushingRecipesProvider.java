@@ -74,45 +74,45 @@ public class ModCrushingRecipesProvider extends RecipeProvider {
     registerIngotToDust(recipeOutput, "aviraconic", ModItemTags.INGOTS_AVIRACONIC, ModItems.AVIRACONIC_METAL_DUST.get());
     registerIngotToDust(recipeOutput, "emberaconic", ModItemTags.INGOTS_EMBERACONIC, ModItems.EMBERACONIC_METAL_DUST.get());
 
-    // 乏核龙燃料棒粉碎回收：1× 乏核龙燃料棒 -> 1× 核龙金属粉（回收 50% 核龙金属）
+    // 乏核龙燃料棒粉碎回收：1× 乏核龙燃料棒 -> 8× 红石
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(
         CoraconicTech.MODID,
-        "crushing/depleted_coraconic_fuel_rod_to_dust"
+        "crushing/depleted_coraconic_fuel_rod_to_redstone"
       ),
       new CrushingRecipe(
         Ingredient.of(ModItems.DEPLETED_CORACONIC_FUEL_ROD.get()),
-        new ItemStack(ModItems.CORACONIC_METAL_DUST.get(), 1),
+        new ItemStack(Items.REDSTONE, 8),
         40,
         20
       ),
       null
     );
 
-    // 乏腾龙燃料棒粉碎回收：1× 乏腾龙燃料棒 -> 1× 腾龙金属粉（回收 50% 腾龙金属）
+    // 乏腾龙燃料棒粉碎回收：1× 乏腾龙燃料棒 -> 8× 龙息结晶
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(
         CoraconicTech.MODID,
-        "crushing/depleted_aviraconic_fuel_rod_to_dust"
+        "crushing/depleted_aviraconic_fuel_rod_to_dragon_breath_crystal"
       ),
       new CrushingRecipe(
         Ingredient.of(ModItems.DEPLETED_AVIRACONIC_FUEL_ROD.get()),
-        new ItemStack(ModItems.AVIRACONIC_METAL_DUST.get(), 1),
+        new ItemStack(ModItems.DRAGON_BREATH_CRYSTAL.get(), 8),
         80,
         20
       ),
       null
     );
 
-    // 乏烬龙燃料棒粉碎回收：1× 乏烬龙燃料棒 -> 1× 烬龙金属粉（回收 50% 烬龙金属）
+    // 乏烬龙燃料棒粉碎回收：1× 乏烬龙燃料棒 -> 8× 黄昏羽毛
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(
         CoraconicTech.MODID,
-        "crushing/depleted_emberaconic_fuel_rod_to_dust"
+        "crushing/depleted_emberaconic_fuel_rod_to_plume_of_dusk"
       ),
       new CrushingRecipe(
         Ingredient.of(ModItems.DEPLETED_EMBERACONIC_FUEL_ROD.get()),
-        new ItemStack(ModItems.EMBERACONIC_METAL_DUST.get(), 1),
+        new ItemStack(ModItems.PLUME_OF_DUSK.get(), 8),
         160,
         20
       ),

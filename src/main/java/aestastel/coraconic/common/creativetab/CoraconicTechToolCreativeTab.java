@@ -64,6 +64,9 @@ public final class CoraconicTechToolCreativeTab {
           output.accept(ModItems.CONFIGURANCE_HANDLE);
           output.accept(ModItems.TRANSFER_LINKER);
           output.accept(ModItems.INSTALLATION_ROD);
+          output.accept(ModItems.ENHANCED_MACHINE_INSTALLER_KIT);
+          output.accept(ModItems.ASCENDANT_MACHINE_INSTALLER_KIT);
+          output.accept(ModItems.SUPERIOR_MACHINE_INSTALLER_KIT);
         })
         .build()
     );

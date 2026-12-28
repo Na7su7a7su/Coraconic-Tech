@@ -29,6 +29,7 @@ import aestastel.coraconic.common.item.suite.MiningSpeedModuleItem;
 import aestastel.coraconic.common.item.suite.ReachExtensionModuleItem;
 import aestastel.coraconic.common.item.suite.SilkTouchModuleItem;
 import aestastel.coraconic.common.item.suite.SuiteCoreKitItem;
+import aestastel.coraconic.common.machine.MachineTier;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeType;
 import aestastel.coraconic.common.suite.SuiteMaterialTier;
 import aestastel.coraconic.common.suite.augment.AttackSpeedBoostAugment;
@@ -745,6 +746,31 @@ public class ModItems {
   public static final DeferredItem<InstallationRodItem> INSTALLATION_ROD =
     ITEMS.register("installation_rod", () ->
       new InstallationRodItem(new Item.Properties().stacksTo(1))
+    );
+  // 强化 / 跃升 / 卓越器械安装套件（Shift+右键原地升阶 7 类四阶加工机器）
+  public static final DeferredItem<MachineInstallerKitItem> ENHANCED_MACHINE_INSTALLER_KIT =
+    ITEMS.register("enhanced_machine_installer_kit", () ->
+      new MachineInstallerKitItem(
+        MachineTier.PRIMITIVE,
+        MachineTier.ENHANCED,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<MachineInstallerKitItem> ASCENDANT_MACHINE_INSTALLER_KIT =
+    ITEMS.register("ascendant_machine_installer_kit", () ->
+      new MachineInstallerKitItem(
+        MachineTier.ENHANCED,
+        MachineTier.ASCENDANT,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<MachineInstallerKitItem> SUPERIOR_MACHINE_INSTALLER_KIT =
+    ITEMS.register("superior_machine_installer_kit", () ->
+      new MachineInstallerKitItem(
+        MachineTier.ASCENDANT,
+        MachineTier.SUPERIOR,
+        new Item.Properties().fireResistant()
+      )
     );
 
   // 套件系统中间组件（套件框架 / 空白增强基板 / 共振模块耦合器）

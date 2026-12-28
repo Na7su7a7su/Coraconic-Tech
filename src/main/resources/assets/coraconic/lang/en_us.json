@@ -860,5 +860,13 @@
   "gui.coraconic.resonance_reactor.error.need_fuel_column": "Requires at least 1 complete Fuel Rod column inside",
   "gui.coraconic.resonance_reactor.error.need_energy_port": "Requires at least 1 Energy Output Port",
   "gui.coraconic.upgrade.supported_chunk_backfill_hint": "Backfills mined blocks and scanned air within minY..minY+4 with Smooth Stone (non-End; +200 FE/blk)",
-  "gui.coraconic.upgrade.chunk_backfill_active_hint": "Bottom Smooth Stone backfill active for minY..minY+4 incl. air (non-End; +200 FE/blk)"
+  "gui.coraconic.upgrade.chunk_backfill_active_hint": "Bottom Smooth Stone backfill active for minY..minY+4 incl. air (non-End; +200 FE/blk)",
+  "item.coraconic.enhanced_machine_installer_kit": "Enhanced Machine Installer Kit",
+  "item.coraconic.ascendant_machine_installer_kit": "Ascendant Machine Installer Kit",
+  "item.coraconic.superior_machine_installer_kit": "Superior Machine Installer Kit",
+  "tooltip.coraconic.machine_installer_kit.usage": "Shift + Right-Click a %s processing machine to upgrade it in-place to %s",
+  "tooltip.coraconic.machine_installer_kit.preserve": "Preserves internal energy, items, fluids, upgrades, and face configs",
+  "message.coraconic.machine_installer_kit.upgraded": "Upgraded in-place to %s",
+  "message.coraconic.machine_installer_kit.wrong_tier": "Tier mismatch: this kit only upgrades %s processing machines to %s",
+  "message.coraconic.machine_installer_kit.already_max": "This processing machine is already at maximum tier"
 }

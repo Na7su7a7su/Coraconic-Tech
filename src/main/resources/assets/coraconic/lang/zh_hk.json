@@ -860,5 +860,13 @@
   "gui.coraconic.resonance_reactor.error.need_fuel_column": "內腔至少需要 1 根完整的燃料棒柱",
   "gui.coraconic.resonance_reactor.error.need_energy_port": "至少需要 1 個能量輸出倉",
   "gui.coraconic.upgrade.supported_chunk_backfill_hint": "非終界世界底層~底層+4 格挖掘及掃描到空氣時使用平滑石自動回填（+200 FE/塊）",
-  "gui.coraconic.upgrade.chunk_backfill_active_hint": "已啟用非終界底層+4 格平滑石回填（含空氣，+200 FE/塊）"
+  "gui.coraconic.upgrade.chunk_backfill_active_hint": "已啟用非終界底層+4 格平滑石回填（含空氣，+200 FE/塊）",
+  "item.coraconic.enhanced_machine_installer_kit": "強化器械安裝套件",
+  "item.coraconic.ascendant_machine_installer_kit": "躍升器械安裝套件",
+  "item.coraconic.superior_machine_installer_kit": "卓越器械安裝套件",
+  "tooltip.coraconic.machine_installer_kit.usage": "對%s加工機器潛行右鍵，原地升級至%s階層",
+  "tooltip.coraconic.machine_installer_kit.preserve": "完整保留內部能量、物品、流體、插件與面配置",
+  "message.coraconic.machine_installer_kit.upgraded": "已原地升級為 %s",
+  "message.coraconic.machine_installer_kit.wrong_tier": "階層不符：此套件僅可將%s加工機器升級為%s",
+  "message.coraconic.machine_installer_kit.already_max": "該加工機器已達最高階層"
 }
