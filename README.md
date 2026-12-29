@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5c`, latest tag `0.1.5c_B_261229_b`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5c`, latest tag `0.1.5c_C_261229_c`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,7 @@
 
 ## Latest Highlights
 
-**`0.1.5c`** (latest commit `0.1.5c_B_261229_b`, 2026-12-29):
+**`0.1.5c`** (latest commit `0.1.5c_C_261229_c`, 2026-12-29):
 
 - **Four-Tier Extraction Separator, Quartz Dust & Enriched Ore Multiplication Chain**:
   - Added the 4-tier **Extraction Separator** (`1 / 3 / 5 / 7` parallel threads, 1 input + 1 output per thread, shared energy buffer & discharge slot, JEI recipe category, full crafting & Instrument Assembling upgrade tree, Machine Installer Kit support, and strictly symmetric family-matched front textures with the signature light-blue band).

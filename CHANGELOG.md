@@ -8,6 +8,9 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.5c` — `0.1.5c_C_261229_c` (2026-12-29)
+- **Repository Cleanup**: Removed the unused NeoForge MDK `TEMPLATE_LICENSE.txt` file.
+
 ### `0.1.5c` — `0.1.5c_B_261229_b` (2026-12-29)
 - **English-Default Documentation Layout**: Switched root `README.md`, `CHANGELOG.md`, and `VALUE_LIST.md` to English by default, extracted Simplified Chinese docs into `README.zh-CN.md`, `CHANGELOG.zh-CN.md`, and `VALUE_LIST.zh-CN.md`, removed legacy `*_EN.md` files, and updated all bidirectional cross-links.
 

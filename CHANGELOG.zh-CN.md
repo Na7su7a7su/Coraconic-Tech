@@ -8,6 +8,9 @@
 
 ## `0.1.x` 系列 — 功能机械、多方块采矿强化与系统定型
 
+### `0.1.5c` — `0.1.5c_C_261229_c` (2026-12-29)
+- **仓库清理**：移除未使用的 NeoForge 模板遗留文件 `TEMPLATE_LICENSE.txt`。
+
 ### `0.1.5c` — `0.1.5c_B_261229_b` (2026-12-29)
 - **英文默认文档结构调整**：将根目录 `README.md`、`CHANGELOG.md`、`VALUE_LIST.md` 统一切换为英文默认文档，简体中文文档独立拆分为 `README.zh-CN.md`、`CHANGELOG.zh-CN.md`、`VALUE_LIST.zh-CN.md`，移除旧 `*_EN.md` 文件并更新全部双向互链。
 
