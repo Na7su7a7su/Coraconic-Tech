@@ -40,7 +40,8 @@ public final class TierNameColoring {
   );
 
   private static final Map<String, Integer> EXPLICIT_ITEM_COLORS = Map.of(
-    "element_transmutation_machine", 0xE05C4F
+    "element_transmutation_machine", 0xE05C4F,
+    "neutrino_capturer", 0xE05C4F
   );
 
   private TierNameColoring() {}

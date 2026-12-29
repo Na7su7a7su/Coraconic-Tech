@@ -8,6 +8,25 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.6a` — `0.1.6a_A_261229_d` (2026-12-29)
+- **Four-Tier Solid Liquefier**:
+  - Added `solid_liquefier_{primitive,enhanced,ascendant,superior}` (`1 / 3 / 5 / 7` parallel lines, `100B / 200B / 400B / 800B` per-line fluid tanks, 1 item input + 1 fluid output container slot per line, `320k / 640k / 2.08M / 8M FE` energy buffer & `5k / 10k / 40k / 160k FE/t` max input) with `SolidLiquefyingRecipe`, active output-only fluid face pushing, vertical multi-line GUI, JEI category, full crafting & Instrument Assembling upgrade chain, Machine Installer Kit in-place upgrades, and symmetric family-matched front textures.
+  - Added liquefaction recipes: Ice `→ 1B` Water (`10k FE / 60t`), Packed Ice `→ 9B` Water (`40k FE / 100t`), Blue Ice `→ 81B` Water (`160k FE / 160t`), Obsidian `→ 1B` Lava (`40k FE / 100t`), Dragon's Breath Crystal `→ 250 mB` Dragon's Breath (`20k FE / 80t`), Plume of Dusk `→ 250 mB` Dusk (`20k FE / 80t`), Neutrino Aerogel `→ 250 mB` Neutrino (`40k FE / 100t`), and High-Energy Neutrino Cluster `→ 200 mB` High-Energy Neutrino Fuel (`80k FE / 100t`).
+- **Dusk Fluid, Dusk Bottle & 4-Level Fluid Cauldrons**:
+  - Registered twilight-azure **Dusk** fluid (`coraconic:dusk`, `#c:dusk`, `dusk_bucket`, light level 7, 8-block spread, 2× water speed): applies Glowing to living entities inside, deals `1` magic damage/second to Undead without regeneration, and grants continuous Regeneration I to non-undead; added bidirectional `1× Plume of Dusk ↔ 250 mB Dusk` recipes and upgraded **Plume of Dusk** to `Rarity.RARE`.
+  - Added drinkable **Dusk Bottle** (`coraconic:dusk_bottle`, `250 mB` item fluid capability, vanilla dragon-breath bottle silhouette in twilight azure; Regeneration V 30s, Glowing 60s, Night Vision 3m, Resistance II 30s; directly crystallizable into Plume of Dusk).
+  - Added 4-level translucent **Dusk Cauldron** & **Dragon's Breath Cauldron** (`250 mB` per level, lossless `1 bucket ↔ 4 bottles` right-click interactions, comparator output `1..4`, contact fluid effects).
+- **Neutrino Capturer & Endgame Neutrino Fuel Chain**:
+  - Registered pale-green **Neutrino** fluid (`coraconic:neutrino`, `#c:neutrino`, `neutrino_bucket`, light level 7) and single-tier **Neutrino Capturer** (`coraconic:neutrino_capturer`, Superior-tier name color `0xE05C4F`, `8,000,000 FE` buffer, `160,000 FE/t` max input, `64B` tank, fluid container output & energy discharge slots, active fluid face output): scans the 5 non-bottom adjacent faces for `Radiation`-mode Superior Solar Generators, consuming a fixed **`8,000 FE/t`** while scaling output linearly by radiation source count (`N × 2 mB/t`, `2–10 mB/t`, `×N` efficiency).
+  - Added **High-Energy Matter Cluster** (`coraconic:high_energy_matter_cluster`, Rare, fire-resistant, 3-element dwell-cycling animated orb) produced in Alloying Furnace from `2× Depleted Fuel Rod + 1× Catalyst + 3× Element` (`1×` Coraconic / `3×` Aviraconic / `9×` Emberaconic).
+  - Added **Neutrino Aerogel** (`coraconic:neutrino_aerogel`, Epic, fire-resistant, translucent pale-green breathing animated orb; bidirectional `250 mB Neutrino ↔ 1× Aerogel` at `40k FE / 100t`).
+  - Added **High-Energy Neutrino Cluster** (`coraconic:high_energy_neutrino_cluster`, Epic, fire-resistant, bright Minecraft lime multi-core animated cluster; Element Transmutation `2× High-Energy Matter Cluster + 4× Neutrino Aerogel → 5× Cluster`, `2,560,000 FE / 140t`) and bright lime **High-Energy Neutrino Fuel** (`coraconic:high_energy_neutrino_fuel`, `#c:high_energy_neutrino_fuel`, bucket, light level 12; bidirectional `1× Cluster ↔ 200 mB Fuel` at `80k FE / 100t`).
+- **Single-Entity Multiblock Culling & Polish**:
+  - Reorganized Active Miner & Chunk Destroyer textures under `textures/block/multiblock/{active_miner,chunk_destroyer}/`.
+  - Eliminated internal contact-face rendering and Z-fighting across all 36 Active Miner / Chunk Destroyer models via global 2D boolean face subtraction, outer `cullface` tagging, and exact per-part `VoxelShape` occlusion.
+  - Removed the obsolete metal-dust recovery tooltip from depleted resonance fuel rods.
+- **Localization**: Synced all 7 language files to **914/914 keys**.
+
 ### `0.1.5c` — `0.1.5c_C_261229_c` (2026-12-29)
 - **Repository Cleanup**: Removed the unused NeoForge MDK `TEMPLATE_LICENSE.txt` file.
 

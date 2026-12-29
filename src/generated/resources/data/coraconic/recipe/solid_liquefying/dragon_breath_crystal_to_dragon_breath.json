@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:solid_liquefying",
+  "energy": 20000,
+  "ingredient": {
+    "item": "coraconic:dragon_breath_crystal"
+  },
+  "result": {
+    "amount": 250,
+    "id": "coraconic:dragon_breath"
+  },
+  "time": 80
+}

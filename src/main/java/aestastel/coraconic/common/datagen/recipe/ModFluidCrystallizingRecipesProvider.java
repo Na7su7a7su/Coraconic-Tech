@@ -64,6 +64,30 @@ public class ModFluidCrystallizingRecipesProvider extends RecipeProvider {
       20_000,
       80
     );
+    register(
+      recipeOutput,
+      "dusk_to_plume_of_dusk",
+      SizedFluidIngredient.of(ModFluidTags.DUSK, 250),
+      new ItemStack(ModItems.PLUME_OF_DUSK.get(), 1),
+      20_000,
+      80
+    );
+    register(
+      recipeOutput,
+      "neutrino_to_aerogel",
+      SizedFluidIngredient.of(ModFluidTags.NEUTRINO, 250),
+      new ItemStack(ModItems.NEUTRINO_AEROGEL.get(), 1),
+      40_000,
+      100
+    );
+    register(
+      recipeOutput,
+      "high_energy_neutrino_fuel_to_cluster",
+      SizedFluidIngredient.of(ModFluidTags.HIGH_ENERGY_NEUTRINO_FUEL, 200),
+      new ItemStack(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get(), 1),
+      80_000,
+      100
+    );
   }
 
   private static void register(

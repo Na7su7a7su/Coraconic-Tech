@@ -92,6 +92,7 @@ public class CoraconicTech {
         ModBlocks.DUSK_FLOWER.getId(),
         ModBlocks.POTTED_DUSK_FLOWER
       );
+      aestastel.coraconic.common.fluid.ModCauldronInteractions.register();
     });
     LOGGER.info("Coraconic Tech common setup initialized");
   }

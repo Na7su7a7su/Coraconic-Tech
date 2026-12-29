@@ -13,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.5c-2E7FA6?style=flat-square" alt="Version 0.1.5c" />
+  <img src="https://img.shields.io/badge/Version-0.1.6a-2E7FA6?style=flat-square" alt="Version 0.1.6a" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5c`, latest tag `0.1.5c_C_261229_c`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6a`, latest tag `0.1.6a_A_261229_d`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,16 @@
 
 ## Latest Highlights
 
-**`0.1.5c`** (latest commit `0.1.5c_C_261229_c`, 2026-12-29):
+**`0.1.6a`** (latest commit `0.1.6a_A_261229_d`, 2026-12-29):
+
+- **Four-Tier Solid Liquefier**: Added `solid_liquefier_{primitive,enhanced,ascendant,superior}` (`1 / 3 / 5 / 7` parallel threads, `100B / 200B / 400B / 800B` per-line fluid tanks, item input + fluid container output per line, active fluid face output, JEI category, vertical multi-line GUI, full upgrade tree & Machine Installer Kit support) with recipes for Ice/Packed Ice/Blue Ice `→` Water, Obsidian `→` Lava, Dragon's Breath Crystal `→` Dragon's Breath, Plume of Dusk `→` Dusk, Neutrino Aerogel `→` Neutrino, and High-Energy Neutrino Cluster `→` High-Energy Neutrino Fuel.
+- **Dusk Fluid, Dusk Bottle & 4-Level Fluid Cauldrons**: Added twilight-azure **Dusk** fluid (`#c:dusk`, 8-block spread, 2× water speed, Glowing to all living entities, `1` magic damage/s to Undead, Regeneration I to non-undead) with bidirectional `1× Plume of Dusk ↔ 250 mB Dusk` recipes (upgraded Plume of Dusk to Rare), drinkable **Dusk Bottle** (`250 mB` fluid item), and 4-level translucent **Dusk / Dragon's Breath Cauldrons** (`250 mB`/level, lossless bucket ↔ 4 bottles).
+- **Neutrino Capturer & Endgame Neutrino Fuel Chain**:
+  - Added **Neutrino Capturer** (`coraconic:neutrino_capturer`, Superior-tier name color `0xE05C4F`, `8M FE` buffer / `160k FE/t` input / `64B` tank): detects adjacent `Radiation`-mode Superior Solar Generators across the 5 non-bottom faces, consuming a fixed **`8,000 FE/t`** while scaling pale-green **Neutrino** output linearly by source count (`N × 2 mB/t`, `2–10 mB/t`, `×N` efficiency).
+  - Added animated **High-Energy Matter Cluster** (3-tier Alloying from depleted fuel rods + catalysts + elements), translucent breathing **Neutrino Aerogel** (`250 mB Neutrino ↔ 1× Aerogel`), bright Minecraft lime **High-Energy Neutrino Cluster** (Element Transmutation: `2× Matter Cluster + 4× Aerogel → 5× Cluster`), and bright lime **High-Energy Neutrino Fuel** (`1× Cluster ↔ 200 mB Fuel`, light level 12).
+- **Multiblock Culling & Polish**: Moved Active Miner / Chunk Destroyer textures into `textures/block/multiblock/`, eliminated all internal contact-face overlaps and Z-fighting via 2D boolean face culling + outer `cullface` + exact per-part `VoxelShape`s, removed the obsolete depleted fuel rod metal-dust tooltip, and aligned all 7 languages to **914 keys**.
+
+**`0.1.5c`** (`0.1.5c_C_261229_c`, 2026-12-29):
 
 - **Four-Tier Extraction Separator, Quartz Dust & Enriched Ore Multiplication Chain**:
   - Added the 4-tier **Extraction Separator** (`1 / 3 / 5 / 7` parallel threads, 1 input + 1 output per thread, shared energy buffer & discharge slot, JEI recipe category, full crafting & Instrument Assembling upgrade tree, Machine Installer Kit support, and strictly symmetric family-matched front textures with the signature light-blue band).
@@ -155,24 +164,27 @@ Most processing machines, generators, storage units, and transfer nodes scale ac
 
 ### 3. Processing Machines, Utility Devices & Generators
 
-#### Processing Machines (8 Families)
+#### Processing Machines (10 Families)
 
 | Machine | Tiers | Purpose |
 | :--- | :--- | :--- |
-| **Alloying Furnace** | Primitive – Superior | Multi-input alloy smelting (steel, bronze, rose/amber gold, dragon metals, Mekanism alloys) |
+| **Alloying Furnace** | Primitive – Superior | Multi-input alloy smelting (steel, bronze, rose/amber gold, dragon metals, High-Energy Matter Clusters, Mekanism alloys) |
 | **Resonance Crystallizing Machine** | Primitive – Superior | Crystal synthesis and multiplication (dragon crystals, AE2 Certus Quartz) |
 | **Smelting Metallurgy Furnace** | Primitive – Superior | Electric parallel execution of all vanilla smelting recipes (no fuel required) |
 | **Instrument Assembling Machine** | Primitive – Superior | High-energy 5-slot precision assembler for machines, plugins, multiblocks, and suite modules |
 | **Circuit Etching Machine** | Primitive – Superior | Wafer and circuit etching (with AE2 processor and Mekanism circuit recipes) |
-| **Crushing Machine** | Primitive – Superior | Ore and metal pulverization |
-| **Fluid Crystallizing Machine** | Primitive – Superior | Solidifies fluids into items (water → ice, lava → obsidian, dragon's breath → crystal, lithium → dust, brine → salt) |
-| **Element Transmutation Machine** | Single High-Tier | Converts common matter and high FE into Coraconic/Aviraconic/Emberaconic elements, Plumes of Dusk, and rare vanilla items (Nether Star, Shulker Shell, Echo Shard, Heart of the Sea) |
+| **Crushing Machine** | Primitive – Superior | Ore, enriched ore, depleted fuel rod, and quartz pulverization |
+| **Extraction Separator** | Primitive – Superior | Ore/raw-ore enrichment (`×3` / `×2`) and mineral/crystal extraction |
+| **Fluid Crystallizing Machine** | Primitive – Superior | Solidifies fluids into items (water → ice, lava → obsidian, dragon's breath → crystal, dusk → plume, neutrino → aerogel, high-energy neutrino fuel → cluster, lithium → dust, brine → salt) |
+| **Solid Liquefier** | Primitive – Superior | Liquefies solids into fluids (`100B–800B` tanks/line: ice/obsidian/dragon's breath crystal/plume of dusk/neutrino aerogel/high-energy neutrino cluster) |
+| **Element Transmutation Machine** | Single High-Tier | Converts common matter and high FE into Coraconic/Aviraconic/Emberaconic elements, Plumes of Dusk, High-Energy Neutrino Clusters, Revival Mint, and rare vanilla items |
 
-#### Utility Devices (3 Machines)
+#### Utility Devices (4 Machines)
 
 | Machine | Specifications & Behavior |
 | :--- | :--- |
 | **Fluid Extraction Pump** | `12×12×16` symmetrical model with automatic horizontal neighbor struts; extracts fluids from the `16×16×16` volume below (non-destructive on water), `96B` internal buffer with steady interval collection, top fluid output, 4-side energy input, and Mekanism Filter Upgrade compat for Heavy Water |
+| **Neutrino Capturer** | Superior-tier single-block collector (`8M FE` buffer / `160k FE/t` input / `64B` tank); scans 5 non-bottom faces for `Radiation`-mode Superior Solar Generators, consuming a fixed `8,000 FE/t` to produce `N × 2 mB/t` (`2–10 mB/t`, `×N` efficiency) pale-green Neutrino fluid |
 | **Time Converter** | `1,000,000 FE` base buffer (up to `10M FE` with storage upgrades); forward shifts time anywhere across `0–24000`, includes 5 presets (Day / Noon / Evening / Night / Midnight), Skip Day, sky-gradient timeline slider, edge-triggered redstone control, and Energy Storage/Consumption upgrades |
 | **Weather Converter** | `1,000,000 FE` base buffer; switches Clear / Rain / Thunder using vanilla natural durations, with edge-triggered redstone control and Energy Storage/Consumption upgrades |
 

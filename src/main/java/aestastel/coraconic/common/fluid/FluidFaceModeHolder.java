@@ -81,6 +81,25 @@ public final class FluidFaceModeHolder {
     );
   }
 
+  /**
+   * 构造仅允许输出或阻断、默认输出的状态持有器。
+   *
+   * <p>Creates a holder that defaults to OUTPUT and only allows OUTPUT or BLOCKED.
+   */
+  public static FluidFaceModeHolder outputOnly(
+    FluidIOConfigurable config,
+    IFluidHandler backingHandler,
+    Runnable markDirty
+  ) {
+    return new FluidFaceModeHolder(
+      config,
+      EnergyFaceMode.OUTPUT,
+      mode -> mode == EnergyFaceMode.OUTPUT || mode == EnergyFaceMode.BLOCKED,
+      backingHandler,
+      markDirty
+    );
+  }
+
   public EnergyFaceMode get(EnergyRelativeFace face) {
     EnergyFaceMode mode = this.modes[face.ordinal()];
     return this.modeAllowed.test(mode) ? mode : this.defaultMode;

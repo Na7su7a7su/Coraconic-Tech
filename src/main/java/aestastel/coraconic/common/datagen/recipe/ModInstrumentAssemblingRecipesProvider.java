@@ -178,6 +178,14 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
     );
     registerProcessingMachineUpgradeChain(
       recipeOutput,
+      "solid_liquefier",
+      ModBlocks.SOLID_LIQUEFIER_PRIMITIVE,
+      ModBlocks.SOLID_LIQUEFIER_ENHANCED,
+      ModBlocks.SOLID_LIQUEFIER_ASCENDANT,
+      ModBlocks.SOLID_LIQUEFIER_SUPERIOR
+    );
+    registerProcessingMachineUpgradeChain(
+      recipeOutput,
       "circuit_etching_machine",
       ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE,
       ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED,

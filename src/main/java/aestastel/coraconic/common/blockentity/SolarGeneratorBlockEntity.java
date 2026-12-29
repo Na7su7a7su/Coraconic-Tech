@@ -321,6 +321,19 @@ public class SolarGeneratorBlockEntity
     return this.currentMode;
   }
 
+  /**
+   * 判定当前太阳能发电机是否处于 {@link SolarGeneratorMode#RADIATION} 模式（含首 tick 实时校验）。
+   */
+  public boolean isInRadiationMode() {
+    if (this.currentMode == SolarGeneratorMode.RADIATION) {
+      return true;
+    }
+    return (
+      this.level != null &&
+      computeStatus().mode() == SolarGeneratorMode.RADIATION
+    );
+  }
+
   /** 供菜单客户端同步使用。 */
   public void setEnergyStored(int value) {
     this.energy = Mth.clamp(value, 0, this.capacity);

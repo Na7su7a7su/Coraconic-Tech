@@ -136,6 +136,15 @@ public class MachineInstallerKitItem extends Item {
     registerChain(
       map,
       maxSet,
+      ModBlocks.SOLID_LIQUEFIER_PRIMITIVE,
+      ModBlocks.SOLID_LIQUEFIER_ENHANCED,
+      ModBlocks.SOLID_LIQUEFIER_ASCENDANT,
+      ModBlocks.SOLID_LIQUEFIER_SUPERIOR,
+      1
+    );
+    registerChain(
+      map,
+      maxSet,
       ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE,
       ModBlocks.CIRCUIT_ETCHING_MACHINE_ENHANCED,
       ModBlocks.CIRCUIT_ETCHING_MACHINE_ASCENDANT,

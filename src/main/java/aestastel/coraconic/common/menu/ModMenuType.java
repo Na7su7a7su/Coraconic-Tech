@@ -173,6 +173,22 @@ public class ModMenuType {
 
   public static final DeferredHolder<
     MenuType<?>,
+    MenuType<SolidLiquefierMenu>
+  > SOLID_LIQUEFIER = MENU_TYPES.register(
+    "solid_liquefier",
+    () -> IMenuTypeExtension.create(SolidLiquefierMenu::fromNetwork)
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<NeutrinoCapturerMenu>
+  > NEUTRINO_CAPTURER = MENU_TYPES.register(
+    "neutrino_capturer",
+    () -> IMenuTypeExtension.create(NeutrinoCapturerMenu::fromNetwork)
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
     MenuType<CircuitEtchingMachineMenu>
   > CIRCUIT_ETCHING_MACHINE = MENU_TYPES.register(
     "circuit_etching_machine",

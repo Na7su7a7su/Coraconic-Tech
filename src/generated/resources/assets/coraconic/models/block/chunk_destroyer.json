@@ -1,12 +1,68 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#bottom"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        0,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        16,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
   "textures": {
-    "down": "coraconic:block/chunk_destroyer_chassis_bottom",
-    "east": "coraconic:block/chunk_destroyer_chassis_dark",
-    "north": "coraconic:block/chunk_destroyer_master_front",
-    "particle": "coraconic:block/chunk_destroyer_master_front",
-    "south": "coraconic:block/chunk_destroyer_chassis_dark",
-    "up": "coraconic:block/chunk_destroyer_chassis_top",
-    "west": "coraconic:block/chunk_destroyer_chassis_dark"
+    "bottom": "coraconic:block/multiblock/chunk_destroyer/chassis_bottom",
+    "dark": "coraconic:block/multiblock/chunk_destroyer/chassis_dark",
+    "front": "coraconic:block/multiblock/chunk_destroyer/master_front",
+    "particle": "coraconic:block/multiblock/chunk_destroyer/master_front",
+    "top": "coraconic:block/multiblock/chunk_destroyer/chassis_top"
   }
 }

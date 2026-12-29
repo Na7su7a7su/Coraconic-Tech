@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "E": {
+      "item": "coraconic:energy_center_chip_primitive"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "K": {
+      "item": "coraconic:steel_casing"
+    },
+    "O": {
+      "item": "coraconic:commonmetal_core"
+    },
+    "T": {
+      "tag": "c:ingots/tin"
+    }
+  },
+  "pattern": [
+    "CBC",
+    "FKF",
+    "ETO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:solid_liquefier_primitive"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:solid_liquefying",
+  "energy": 40000,
+  "ingredient": {
+    "item": "coraconic:neutrino_aerogel"
+  },
+  "result": {
+    "amount": 250,
+    "id": "coraconic:neutrino"
+  },
+  "time": 100
+}

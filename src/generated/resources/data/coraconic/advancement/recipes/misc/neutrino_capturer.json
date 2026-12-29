@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_high_energy_matter_cluster": {
+      "conditions": {
+        "items": [
+          {
+            "items": "coraconic:high_energy_matter_cluster"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "coraconic:neutrino_capturer"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_high_energy_matter_cluster"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "coraconic:neutrino_capturer"
+    ]
+  }
+}

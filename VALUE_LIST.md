@@ -1,11 +1,11 @@
 # Coraconic Tech Numerical Reference
 
-- **Version**: `0.1.5c`
+- **Version**: `0.1.6a`
 - **Last Updated**: 2026-12-29
 
 [English Documentation (README.md)](README.md) · [简体中文数值表 (VALUE_LIST.zh-CN.md)](VALUE_LIST.zh-CN.md) · [Changelog (CHANGELOG.md)](CHANGELOG.md)
 
-> Compiled directly from live `0.1.5c` source constants and lookup tables.  
+> Compiled directly from live `0.1.6a` source constants and lookup tables.  
 > `FE/t` denotes Forge Energy per tick; energy buffers use `FE`; fluids use `mB` (`1 B = 1,000 mB`).
 
 ---
@@ -38,7 +38,7 @@
 
 ---
 
-## 2. Processing Machines (9 Families)
+## 2. Processing Machines (10 Families)
 
 All multi-line processing machines share 1 energy-item discharge slot, support the 4 generic upgrades (Speed / Storage / Consumption / Batch), support relative-face item & energy I/O config, and provide an Auto-Balance toggle (off by default) on 3/5/7-line tiers.
 
@@ -111,7 +111,18 @@ Both machine families share the same electrical profile:
 | Ascendant | `1,040,000 FE` | `40,000 FE/t` | `5` | `1.2x` |
 | Superior | `4,000,000 FE` | `160,000 FE/t` | `7` | `1.5x` |
 
-### 9. Element Transmutation Machine (Single High-Tier)
+### 9. Solid Liquefier (1 Item Input + 1 Fluid Tank + 1 Container Fill per Line)
+
+| Tier | Energy Buffer | Max Input / Discharge | Tank Capacity / Line | Lines | Speed Mult |
+| :--- | ---: | ---: | ---: | :---: | :---: |
+| Primitive | `320,000 FE` | `5,000 FE/t` | `100,000 mB` | `1` | `1.0x` |
+| Enhanced | `640,000 FE` | `10,000 FE/t` | `200,000 mB` | `3` | `1.0x` |
+| Ascendant | `2,080,000 FE` | `40,000 FE/t` | `400,000 mB` | `5` | `1.2x` |
+| Superior | `8,000,000 FE` | `160,000 FE/t` | `800,000 mB` | `7` | `1.5x` |
+
+- Supports output-only relative-face fluid configuration with active pushing.
+
+### 10. Element Transmutation Machine (Single High-Tier)
 
 | Property | Value |
 | :--- | ---: |
@@ -123,7 +134,7 @@ Both machine families share the same electrical profile:
 
 ---
 
-## 3. Utility Machines (3 Devices)
+## 3. Utility Machines (4 Devices)
 
 ### 1. Fluid Extraction Pump
 
@@ -156,6 +167,17 @@ Both machine families share the same electrical profile:
 | Base Cost per Switch | Uniform `100,000 FE` (`10,000 FE` with 8 consumption upgrades) |
 | Weather Targets | Clear / Rain / Thunder using vanilla randomized natural durations |
 | Redstone & Upgrades | Edge-triggered redstone (Ignore / High / Low); Energy Storage & Consumption upgrades (max 8 each) |
+
+### 4. Neutrino Capturer (Superior Single-Tier)
+
+| Property | Value |
+| :--- | ---: |
+| Energy Buffer / Max Input | `8,000,000 FE` / `160,000 FE/t` |
+| Fluid Buffer | `64,000 mB` (`64 B`, output-only face config + active push) |
+| Detection Faces | `5` faces (`UP`, `NORTH`, `SOUTH`, `EAST`, `WEST`; excludes `DOWN`) for `Radiation`-mode Superior Solar Generators |
+| Fixed Power Cost | `8,000 FE/t` whenever active (`N >= 1`) |
+| Neutrino Output | `N × 2 mB/t` (`2 / 4 / 6 / 8 / 10 mB/t` for `1–5` sources; `×N` energy efficiency) |
+| Slots | 1 fluid output container slot + 1 energy discharge slot |
 
 ---
 

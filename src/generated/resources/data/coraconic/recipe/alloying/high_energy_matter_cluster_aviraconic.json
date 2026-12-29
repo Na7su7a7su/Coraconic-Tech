@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:alloying",
+  "energy": 160000,
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:depleted_aviraconic_fuel_rod"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:dragon_breath_crystal"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "tag": "c:elements/aviraconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "coraconic:high_energy_matter_cluster"
+  },
+  "time": 80
+}

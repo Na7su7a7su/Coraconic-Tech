@@ -266,5 +266,82 @@ public class ModAlloyingRecipesProvider extends RecipeProvider {
       ),
       null
     );
+
+    // 高能物质团（三原料 2:1:3）：烬龙耗能最少，腾龙次之，核龙最高；产出 1 / 3 / 9 个
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "alloying/high_energy_matter_cluster_coraconic"
+      ),
+      new AlloyingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            Ingredient.of(ModItems.DEPLETED_CORACONIC_FUEL_ROD.get()),
+            2
+          ),
+          new AlloyingIngredient(Ingredient.of(Items.REDSTONE), 1),
+          new AlloyingIngredient(
+            Ingredient.of(ModItemTags.ELEMENTS_CORACONIC),
+            3
+          )
+        ),
+        new ItemStack(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get(), 1),
+        320_000,
+        100
+      ),
+      null
+    );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "alloying/high_energy_matter_cluster_aviraconic"
+      ),
+      new AlloyingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            Ingredient.of(ModItems.DEPLETED_AVIRACONIC_FUEL_ROD.get()),
+            2
+          ),
+          new AlloyingIngredient(
+            Ingredient.of(ModItems.DRAGON_BREATH_CRYSTAL.get()),
+            1
+          ),
+          new AlloyingIngredient(
+            Ingredient.of(ModItemTags.ELEMENTS_AVIRACONIC),
+            3
+          )
+        ),
+        new ItemStack(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get(), 3),
+        160_000,
+        80
+      ),
+      null
+    );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "alloying/high_energy_matter_cluster_emberaconic"
+      ),
+      new AlloyingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            Ingredient.of(ModItems.DEPLETED_EMBERACONIC_FUEL_ROD.get()),
+            2
+          ),
+          new AlloyingIngredient(
+            Ingredient.of(ModItems.PLUME_OF_DUSK.get()),
+            1
+          ),
+          new AlloyingIngredient(
+            Ingredient.of(ModItemTags.ELEMENTS_EMBERACONIC),
+            3
+          )
+        ),
+        new ItemStack(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get(), 9),
+        80_000,
+        60
+      ),
+      null
+    );
   }
 }

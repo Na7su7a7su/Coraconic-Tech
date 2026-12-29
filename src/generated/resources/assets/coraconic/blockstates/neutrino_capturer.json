@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "coraconic:block/neutrino_capturer",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coraconic:block/neutrino_capturer"
+    },
+    "facing=south": {
+      "model": "coraconic:block/neutrino_capturer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/neutrino_capturer",
+      "y": 270
+    }
+  }
+}

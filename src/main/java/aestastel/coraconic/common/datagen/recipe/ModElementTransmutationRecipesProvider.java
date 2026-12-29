@@ -272,6 +272,25 @@ public class ModElementTransmutationRecipesProvider extends RecipeProvider {
       1_280_000,
       100
     );
+
+    // 12. 高能中微子团簇 ×5（2×高能物质团 + 4×中微子气凝胶）
+    register(
+      recipeOutput,
+      "high_energy_neutrino_cluster",
+      List.of(
+        new ElementTransmutationIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()),
+          2
+        ),
+        new ElementTransmutationIngredient(
+          Ingredient.of(ModItems.NEUTRINO_AEROGEL.get()),
+          4
+        )
+      ),
+      new ItemStack(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get(), 5),
+      2_560_000,
+      140
+    );
   }
 
   private static void register(

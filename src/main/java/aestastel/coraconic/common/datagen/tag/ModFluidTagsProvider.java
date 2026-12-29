@@ -39,5 +39,14 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
     tag(ModFluidTags.DRAGON_BREATH)
       .add(ModFluids.DRAGON_BREATH.get())
       .add(ModFluids.FLOWING_DRAGON_BREATH.get());
+    tag(ModFluidTags.DUSK)
+      .add(ModFluids.DUSK.get())
+      .add(ModFluids.FLOWING_DUSK.get());
+    tag(ModFluidTags.NEUTRINO)
+      .add(ModFluids.NEUTRINO.get())
+      .add(ModFluids.FLOWING_NEUTRINO.get());
+    tag(ModFluidTags.HIGH_ENERGY_NEUTRINO_FUEL)
+      .add(ModFluids.HIGH_ENERGY_NEUTRINO_FUEL.get())
+      .add(ModFluids.FLOWING_HIGH_ENERGY_NEUTRINO_FUEL.get());
   }
 }

@@ -34,8 +34,10 @@ import aestastel.coraconic.client.screen.machine.FluidCrystallizingMachineScreen
 import aestastel.coraconic.client.screen.machine.FluidExtractionPumpScreen;
 import aestastel.coraconic.client.screen.machine.InstrumentAssemblingMachineScreen;
 import aestastel.coraconic.client.screen.machine.MultiLineProcessingMachineScreen;
+import aestastel.coraconic.client.screen.machine.NeutrinoCapturerScreen;
 import aestastel.coraconic.client.screen.machine.ResonanceCrystallizingMachineScreen;
 import aestastel.coraconic.client.screen.machine.SmeltingMetallurgyMachineScreen;
+import aestastel.coraconic.client.screen.machine.SolidLiquefierScreen;
 import aestastel.coraconic.client.screen.machine.SystemInstallerScreen;
 import aestastel.coraconic.client.screen.machine.TimeConverterScreen;
 import aestastel.coraconic.client.screen.machine.WeatherConverterScreen;
@@ -231,6 +233,95 @@ public class CoraconicTechClient {
       },
       ModFluids.DRAGON_BREATH_TYPE.get()
     );
+
+    event.registerFluidType(
+      new IClientFluidTypeExtensions() {
+        private static final ResourceLocation STILL =
+          ResourceLocation.withDefaultNamespace("block/water_still");
+        private static final ResourceLocation FLOWING =
+          ResourceLocation.withDefaultNamespace("block/water_flow");
+
+        @Override
+        public ResourceLocation getStillTexture() {
+          return STILL;
+        }
+
+        @Override
+        public ResourceLocation getFlowingTexture() {
+          return FLOWING;
+        }
+
+        @Override
+        public int getTintColor() {
+          return 0xFF28A4FF;
+        }
+      },
+      ModFluids.DUSK_TYPE.get()
+    );
+
+    event.registerFluidType(
+      new IClientFluidTypeExtensions() {
+        private static final ResourceLocation STILL =
+          ResourceLocation.withDefaultNamespace("block/water_still");
+        private static final ResourceLocation FLOWING =
+          ResourceLocation.withDefaultNamespace("block/water_flow");
+
+        @Override
+        public ResourceLocation getStillTexture() {
+          return STILL;
+        }
+
+        @Override
+        public ResourceLocation getFlowingTexture() {
+          return FLOWING;
+        }
+
+        @Override
+        public int getTintColor() {
+          return 0xFF7EFFA8;
+        }
+      },
+      ModFluids.NEUTRINO_TYPE.get()
+    );
+
+    event.registerFluidType(
+      new IClientFluidTypeExtensions() {
+        private static final ResourceLocation STILL =
+          ResourceLocation.withDefaultNamespace("block/water_still");
+        private static final ResourceLocation FLOWING =
+          ResourceLocation.withDefaultNamespace("block/water_flow");
+
+        @Override
+        public ResourceLocation getStillTexture() {
+          return STILL;
+        }
+
+        @Override
+        public ResourceLocation getFlowingTexture() {
+          return FLOWING;
+        }
+
+        @Override
+        public int getTintColor() {
+          return 0xFFA2FF28;
+        }
+      },
+      ModFluids.HIGH_ENERGY_NEUTRINO_FUEL_TYPE.get()
+    );
+  }
+
+  @SubscribeEvent
+  static void registerBlockColors(
+    net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event
+  ) {
+    event.register(
+      (state, level, pos, tintIndex) -> tintIndex == 0 ? 0xFF28A4FF : -1,
+      ModBlocks.DUSK_CAULDRON.get()
+    );
+    event.register(
+      (state, level, pos, tintIndex) -> tintIndex == 0 ? 0xFFD93BFF : -1,
+      ModBlocks.DRAGON_BREATH_CAULDRON.get()
+    );
   }
 
   /**
@@ -408,6 +499,14 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.FLUID_CRYSTALLIZING_MACHINE.get(),
       FluidCrystallizingMachineScreen::new
+    );
+    event.register(
+      ModMenuType.SOLID_LIQUEFIER.get(),
+      SolidLiquefierScreen::new
+    );
+    event.register(
+      ModMenuType.NEUTRINO_CAPTURER.get(),
+      NeutrinoCapturerScreen::new
     );
     event.register(
       ModMenuType.CIRCUIT_ETCHING_MACHINE.get(),

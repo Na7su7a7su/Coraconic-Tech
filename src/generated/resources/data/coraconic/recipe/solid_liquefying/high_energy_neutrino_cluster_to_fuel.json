@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:solid_liquefying",
+  "energy": 80000,
+  "ingredient": {
+    "item": "coraconic:high_energy_neutrino_cluster"
+  },
+  "result": {
+    "amount": 200,
+    "id": "coraconic:high_energy_neutrino_fuel"
+  },
+  "time": 100
+}

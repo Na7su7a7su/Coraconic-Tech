@@ -235,6 +235,14 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     // Register Dusk Flower and its potted variant under vanilla small flowers and flower pots tags.
     tag(BlockTags.SMALL_FLOWERS).add(ModBlocks.DUSK_FLOWER.get());
     tag(BlockTags.FLOWER_POTS).add(ModBlocks.POTTED_DUSK_FLOWER.get());
+    tag(BlockTags.CAULDRONS).add(
+      ModBlocks.DUSK_CAULDRON.get(),
+      ModBlocks.DRAGON_BREATH_CAULDRON.get()
+    );
+    tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
+      ModBlocks.DUSK_CAULDRON.get(),
+      ModBlocks.DRAGON_BREATH_CAULDRON.get()
+    );
 
     // 转运传递节点可由镐快速挖掘。
     // Transfer relay nodes are mineable with a pickaxe.
@@ -289,10 +297,15 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.TIME_CONVERTER.get(),
       ModBlocks.WEATHER_CONVERTER.get(),
       ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get(),
+      ModBlocks.NEUTRINO_CAPTURER.get(),
       ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get(),
       ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get(),
       ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get(),
       ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get(),
+      ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get(),
+      ModBlocks.SOLID_LIQUEFIER_ENHANCED.get(),
+      ModBlocks.SOLID_LIQUEFIER_ASCENDANT.get(),
+      ModBlocks.SOLID_LIQUEFIER_SUPERIOR.get(),
       ModBlocks.CABINET_ITEM_STORAGE_UNIT_PRIMITIVE.get(),
       ModBlocks.CABINET_ITEM_STORAGE_UNIT_ENHANCED.get(),
       ModBlocks.CABINET_ITEM_STORAGE_UNIT_ASCENDANT.get(),

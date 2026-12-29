@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:alloying",
+  "energy": 80000,
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:depleted_emberaconic_fuel_rod"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:plume_of_dusk"
+      }
+    },
+    {
+      "count": 3,
+      "ingredient": {
+        "tag": "c:elements/emberaconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "coraconic:high_energy_matter_cluster"
+  },
+  "time": 60
+}

@@ -148,6 +148,50 @@ public final class MachineProfiles {
       7
     );
 
+  public static final SimpleMachineProfile SOLID_LIQUEFYING_PRIMITIVE =
+    new SimpleMachineProfile(
+      MachineType.SOLID_LIQUEFYING,
+      MachineTier.PRIMITIVE,
+      320_000L,
+      5_000L,
+      0L,
+      1.0D,
+      1
+    );
+
+  public static final SimpleMachineProfile SOLID_LIQUEFYING_ENHANCED =
+    new SimpleMachineProfile(
+      MachineType.SOLID_LIQUEFYING,
+      MachineTier.ENHANCED,
+      640_000L,
+      10_000L,
+      0L,
+      1.0D,
+      3
+    );
+
+  public static final SimpleMachineProfile SOLID_LIQUEFYING_ASCENDANT =
+    new SimpleMachineProfile(
+      MachineType.SOLID_LIQUEFYING,
+      MachineTier.ASCENDANT,
+      2_080_000L,
+      40_000L,
+      0L,
+      1.2D,
+      5
+    );
+
+  public static final SimpleMachineProfile SOLID_LIQUEFYING_SUPERIOR =
+    new SimpleMachineProfile(
+      MachineType.SOLID_LIQUEFYING,
+      MachineTier.SUPERIOR,
+      8_000_000L,
+      160_000L,
+      0L,
+      1.5D,
+      7
+    );
+
   public static final SmeltingMetallurgyMachineProfile
     SMELTING_METALLURGY_PRIMITIVE = new SmeltingMetallurgyMachineProfile(
       MachineTier.PRIMITIVE,
@@ -239,6 +283,17 @@ public final class MachineProfiles {
       MachineTier.SUPERIOR,
       3_200_000_000L,
       313_600L,
+      0L,
+      1.0D,
+      1
+    );
+
+  public static final SimpleMachineProfile NEUTRINO_CAPTURER =
+    new SimpleMachineProfile(
+      MachineType.NEUTRINO_CAPTURING,
+      MachineTier.SUPERIOR,
+      8_000_000L,
+      160_000L,
       0L,
       1.0D,
       1

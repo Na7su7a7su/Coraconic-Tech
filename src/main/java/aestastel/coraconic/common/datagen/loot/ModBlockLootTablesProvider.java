@@ -297,6 +297,26 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       )
     );
     add(
+      ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get(),
+      createBlockEntityDataDrop(ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get())
+    );
+    add(
+      ModBlocks.SOLID_LIQUEFIER_ENHANCED.get(),
+      createBlockEntityDataDrop(ModBlocks.SOLID_LIQUEFIER_ENHANCED.get())
+    );
+    add(
+      ModBlocks.SOLID_LIQUEFIER_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.SOLID_LIQUEFIER_ASCENDANT.get())
+    );
+    add(
+      ModBlocks.SOLID_LIQUEFIER_SUPERIOR.get(),
+      createBlockEntityDataDrop(ModBlocks.SOLID_LIQUEFIER_SUPERIOR.get())
+    );
+    add(
+      ModBlocks.NEUTRINO_CAPTURER.get(),
+      createBlockEntityDataDrop(ModBlocks.NEUTRINO_CAPTURER.get())
+    );
+    add(
       ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get(),
       createBlockEntityDataDrop(
         ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()
@@ -514,6 +534,14 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     add(
       ModBlocks.POTTED_DUSK_FLOWER.get(),
       createPotFlowerItemTable(ModBlocks.DUSK_FLOWER.get())
+    );
+    dropOther(
+      ModBlocks.DUSK_CAULDRON.get(),
+      net.minecraft.world.level.block.Blocks.CAULDRON
+    );
+    dropOther(
+      ModBlocks.DRAGON_BREATH_CAULDRON.get(),
+      net.minecraft.world.level.block.Blocks.CAULDRON
     );
   }
 

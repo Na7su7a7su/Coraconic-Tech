@@ -123,6 +123,28 @@ public final class ModRecipes {
 
   public static final DeferredHolder<
     RecipeType<?>,
+    RecipeType<SolidLiquefyingRecipe>
+  > SOLID_LIQUEFYING_TYPE = RECIPE_TYPES.register(
+    "solid_liquefying",
+    () ->
+      RecipeType.simple(
+        ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "solid_liquefying"
+        )
+      )
+  );
+
+  public static final DeferredHolder<
+    RecipeSerializer<?>,
+    RecipeSerializer<SolidLiquefyingRecipe>
+  > SOLID_LIQUEFYING_SERIALIZER = RECIPE_SERIALIZERS.register(
+    "solid_liquefying",
+    SolidLiquefyingRecipeSerializer::new
+  );
+
+  public static final DeferredHolder<
+    RecipeType<?>,
     RecipeType<InstrumentAssemblingRecipe>
   > INSTRUMENT_ASSEMBLING_TYPE = RECIPE_TYPES.register(
     "instrument_assembling",

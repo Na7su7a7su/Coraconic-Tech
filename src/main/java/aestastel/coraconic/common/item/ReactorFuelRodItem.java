@@ -85,12 +85,7 @@ public class ReactorFuelRodItem extends Item {
     TooltipFlag tooltipFlag
   ) {
     super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-    if (this.depleted) {
-      tooltipComponents.add(
-        Component.translatable("tooltip.coraconic.reactor_fuel_rod.depleted")
-          .withStyle(ChatFormatting.GRAY)
-      );
-    } else {
+    if (!this.depleted) {
       tooltipComponents.add(
         Component.translatable(
           "tooltip.coraconic.reactor_fuel_rod.stats",

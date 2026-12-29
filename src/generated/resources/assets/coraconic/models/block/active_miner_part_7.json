@@ -4,22 +4,19 @@
     {
       "faces": {
         "down": {
+          "cullface": "down",
           "texture": "#bottom"
         },
         "east": {
+          "cullface": "east",
           "texture": "#coil"
         },
-        "north": {
-          "texture": "#dark"
-        },
         "south": {
+          "cullface": "south",
           "texture": "#coil"
         },
         "up": {
           "texture": "#top"
-        },
-        "west": {
-          "texture": "#dark"
         }
       },
       "from": [
@@ -35,13 +32,13 @@
     }
   ],
   "textures": {
-    "bottom": "coraconic:block/active_miner_chassis_bottom",
-    "coil": "coraconic:block/active_miner_vent_coil",
-    "dark": "coraconic:block/active_miner_chassis_dark",
-    "energy": "coraconic:block/active_miner_energy_port",
-    "item": "coraconic:block/active_miner_item_port",
-    "particle": "coraconic:block/active_miner_chassis_dark",
-    "radar": "coraconic:block/active_miner_radar",
-    "top": "coraconic:block/active_miner_chassis_top"
+    "bottom": "coraconic:block/multiblock/active_miner/chassis_bottom",
+    "coil": "coraconic:block/multiblock/active_miner/vent_coil",
+    "dark": "coraconic:block/multiblock/active_miner/chassis_dark",
+    "energy": "coraconic:block/multiblock/active_miner/energy_port",
+    "item": "coraconic:block/multiblock/active_miner/item_port",
+    "particle": "coraconic:block/multiblock/active_miner/chassis_dark",
+    "radar": "coraconic:block/multiblock/active_miner/radar",
+    "top": "coraconic:block/multiblock/active_miner/chassis_top"
   }
 }

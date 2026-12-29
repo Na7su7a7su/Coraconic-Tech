@@ -18,6 +18,7 @@ import aestastel.coraconic.common.block.FluidStorageUnitBlock;
 import aestastel.coraconic.common.block.FluidStorageUnitCreativeBlock;
 import aestastel.coraconic.common.block.HeatGeneratorBlock;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.block.ModLayeredCauldronBlock;
 import aestastel.coraconic.common.block.SystemInstallerBlock;
 import aestastel.coraconic.common.block.TimeConverterBlock;
 import aestastel.coraconic.common.block.WeatherConverterBlock;
@@ -30,8 +31,14 @@ import aestastel.coraconic.common.block.mining.VoidExtractorCoreBlock;
 import aestastel.coraconic.common.block.reactor.ReactorFuelRodBlock;
 import aestastel.coraconic.common.block.reactor.ResonanceReactorControllerBlock;
 import aestastel.coraconic.common.block.reactor.ResonanceReactorGlassBlock;
+import aestastel.coraconic.common.mining.active.ActiveMinerGeometry;
+import aestastel.coraconic.common.mining.active.ActiveMinerGeometry.BoxDef;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure.PartDefinition;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import aestastel.coraconic.common.block.transfer.AbstractFloatingTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.block.transfer.TransferTerminalBlock;
@@ -93,6 +100,23 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         simpleBlock(
           blockObject,
           models().getBuilder(path).texture("particle", mcLoc("block/water_still"))
+        );
+        continue;
+      }
+
+      if (blockObject instanceof ModLayeredCauldronBlock) {
+        ModelFile[] levelModels = new ModelFile[ModLayeredCauldronBlock.MAX_LEVEL];
+        for (int lvl = ModLayeredCauldronBlock.MIN_LEVEL; lvl <= ModLayeredCauldronBlock.MAX_LEVEL; lvl++) {
+          int contentY = 3 + 3 * lvl;
+          levelModels[lvl - 1] = buildFluidCauldronModel(
+            path + "_level" + lvl,
+            contentY
+          );
+        }
+        getVariantBuilder(blockObject).forAllStates(state ->
+          ConfiguredModel.builder()
+            .modelFile(levelModels[state.getValue(ModLayeredCauldronBlock.LEVEL) - 1])
+            .build()
         );
         continue;
       }
@@ -379,18 +403,12 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         continue;
       }
 
-      // 主动采矿机：18 格拼装静态模型（主核 + 17 个部位差异化结构/接口/雷达网格）。
-      // Active Miner: 18-part static multiblock models (master core + 17 part geometries).
+      // 主动采矿机：18 格拼装静态模型（主核 + 17 个部位，内部接触面已精确剔除/裁切，外边界面启用 cullface）。
+      // Active Miner: 18-part static multiblock models with internal contact face culling and outer cullfaces.
       if (blockObject instanceof ActiveMinerBlock) {
-        ResourceLocation front = modLoc("block/active_miner_master_front");
-        ResourceLocation top = modLoc("block/active_miner_chassis_top");
-        ResourceLocation bottom = modLoc("block/active_miner_chassis_bottom");
-        ResourceLocation dark = modLoc("block/active_miner_chassis_dark");
         horizontalBlock(
           blockObject,
-          models()
-            .cube(path, bottom, top, front, dark, dark, dark)
-            .texture("particle", front)
+          buildActiveMinerMasterModel(path, "multiblock/active_miner")
         );
         continue;
       }
@@ -399,7 +417,7 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         for (PartDefinition def : ActiveMinerStructure.parts()) {
           partModels[def.index()] = buildActiveMinerPartModel(
             "active_miner_part_" + def.index(),
-            "active_miner",
+            "multiblock/active_miner",
             def
           );
         }
@@ -416,15 +434,9 @@ public class ModBlockStatesProvider extends BlockStateProvider {
 
       // 区块破坏器：18 格拼装重型工业静态模型（复用 3×2×3 骨架与专属重装贴图）
       if (blockObject instanceof ChunkDestroyerBlock) {
-        ResourceLocation front = modLoc("block/chunk_destroyer_master_front");
-        ResourceLocation top = modLoc("block/chunk_destroyer_chassis_top");
-        ResourceLocation bottom = modLoc("block/chunk_destroyer_chassis_bottom");
-        ResourceLocation dark = modLoc("block/chunk_destroyer_chassis_dark");
         horizontalBlock(
           blockObject,
-          models()
-            .cube(path, bottom, top, front, dark, dark, dark)
-            .texture("particle", front)
+          buildActiveMinerMasterModel(path, "multiblock/chunk_destroyer")
         );
         continue;
       }
@@ -433,7 +445,7 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         for (PartDefinition def : ActiveMinerStructure.parts()) {
           partModels[def.index()] = buildActiveMinerPartModel(
             "chunk_destroyer_part_" + def.index(),
-            "chunk_destroyer",
+            "multiblock/chunk_destroyer",
             def
           );
         }
@@ -768,6 +780,9 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         "block/" + tierPrefix + "_fluid_crystallizing_machine_front"
       );
     }
+    if (path.startsWith("solid_liquefier_")) {
+      return modLoc("block/" + tierPrefix + "_solid_liquefier_front");
+    }
     if (path.startsWith("smelting_metallurgy_furnace_")) {
       return modLoc(
         "block/" + tierPrefix + "_smelting_metallurgy_furnace_front"
@@ -799,108 +814,351 @@ public class ModBlockStatesProvider extends BlockStateProvider {
     if (path.equals("element_transmutation_machine")) {
       return modLoc("block/element_transmutation_machine_front");
     }
+    if (path.equals("neutrino_capturer")) {
+      return modLoc("block/neutrino_capturer_front");
+    }
     return modLoc("block/" + tierPrefix + "_smelting_metallurgy_furnace_front");
   }
 
-  private ModelFile buildActiveMinerPartModel(
+  private ModelFile buildFluidCauldronModel(String name, int contentY) {
+    var b = models()
+      .withExistingParent(name, mcLoc("block/block"))
+      .renderType("translucent")
+      .texture("particle", mcLoc("block/cauldron_side"))
+      .texture("top", mcLoc("block/cauldron_top"))
+      .texture("bottom", mcLoc("block/cauldron_bottom"))
+      .texture("side", mcLoc("block/cauldron_side"))
+      .texture("inside", mcLoc("block/cauldron_inner"))
+      .texture("content", mcLoc("block/water_still"));
+
+    // 底部内板
+    b.element()
+      .from(2, 3, 2)
+      .to(14, 4, 14)
+      .face(Direction.UP).texture("#inside").end()
+      .face(Direction.DOWN).texture("#bottom").end()
+      .end();
+
+    // 四周锅壁（对齐原版 cauldron.json 几何）
+    b.element()
+      .from(0, 3, 0)
+      .to(16, 16, 2)
+      .face(Direction.NORTH).texture("#side").cullface(Direction.NORTH).end()
+      .face(Direction.SOUTH).texture("#inside").end()
+      .face(Direction.WEST).texture("#side").cullface(Direction.WEST).end()
+      .face(Direction.EAST).texture("#side").cullface(Direction.EAST).end()
+      .face(Direction.UP).texture("#top").cullface(Direction.UP).end()
+      .face(Direction.DOWN).texture("#bottom").end()
+      .end();
+    b.element()
+      .from(0, 3, 14)
+      .to(16, 16, 16)
+      .face(Direction.NORTH).texture("#inside").end()
+      .face(Direction.SOUTH).texture("#side").cullface(Direction.SOUTH).end()
+      .face(Direction.WEST).texture("#side").cullface(Direction.WEST).end()
+      .face(Direction.EAST).texture("#side").cullface(Direction.EAST).end()
+      .face(Direction.UP).texture("#top").cullface(Direction.UP).end()
+      .face(Direction.DOWN).texture("#bottom").end()
+      .end();
+    b.element()
+      .from(0, 3, 2)
+      .to(2, 16, 14)
+      .face(Direction.WEST).texture("#side").cullface(Direction.WEST).end()
+      .face(Direction.EAST).texture("#inside").end()
+      .face(Direction.UP).texture("#top").cullface(Direction.UP).end()
+      .face(Direction.DOWN).texture("#bottom").end()
+      .end();
+    b.element()
+      .from(14, 3, 2)
+      .to(16, 16, 14)
+      .face(Direction.WEST).texture("#inside").end()
+      .face(Direction.EAST).texture("#side").cullface(Direction.EAST).end()
+      .face(Direction.UP).texture("#top").cullface(Direction.UP).end()
+      .face(Direction.DOWN).texture("#bottom").end()
+      .end();
+
+    // 四个锅脚
+    int[][] feet = {
+      { 0, 0, 0, 4, 3, 2 },
+      { 0, 0, 2, 2, 3, 4 },
+      { 12, 0, 0, 16, 3, 2 },
+      { 14, 0, 2, 16, 3, 4 },
+      { 0, 0, 14, 4, 3, 16 },
+      { 0, 0, 12, 2, 3, 14 },
+      { 12, 0, 14, 16, 3, 16 },
+      { 14, 0, 12, 16, 3, 14 },
+    };
+    for (int[] f : feet) {
+      b.element()
+        .from(f[0], f[1], f[2])
+        .to(f[3], f[4], f[5])
+        .face(Direction.NORTH).texture("#side").end()
+        .face(Direction.SOUTH).texture("#side").end()
+        .face(Direction.WEST).texture("#side").end()
+        .face(Direction.EAST).texture("#side").end()
+        .face(Direction.DOWN).texture("#bottom").cullface(Direction.DOWN).end()
+        .end();
+    }
+
+    // 内部液面（绑定 tintindex 0，由客户端按流体颜色着色）
+    b.element()
+      .from(2, contentY, 2)
+      .to(14, contentY, 14)
+      .face(Direction.UP).texture("#content").tintindex(0).end()
+      .end();
+
+    return b;
+  }
+
+  private record Rect2i(int u0, int v0, int u1, int v1) {}
+
+  private ModelFile buildActiveMinerMasterModel(
     String name,
-    String texturePrefix,
-    PartDefinition def
+    String textureDir
   ) {
     var builder = models()
       .withExistingParent(name, mcLoc("block/block"))
-      .texture("particle", modLoc("block/" + texturePrefix + "_chassis_dark"))
-      .texture("dark", modLoc("block/" + texturePrefix + "_chassis_dark"))
-      .texture("top", modLoc("block/" + texturePrefix + "_chassis_top"))
-      .texture("bottom", modLoc("block/" + texturePrefix + "_chassis_bottom"))
-      .texture("energy", modLoc("block/" + texturePrefix + "_energy_port"))
-      .texture("item", modLoc("block/" + texturePrefix + "_item_port"))
-      .texture("coil", modLoc("block/" + texturePrefix + "_vent_coil"))
-      .texture("radar", modLoc("block/" + texturePrefix + "_radar"));
+      .texture("particle", modLoc("block/" + textureDir + "/master_front"))
+      .texture("front", modLoc("block/" + textureDir + "/master_front"))
+      .texture("dark", modLoc("block/" + textureDir + "/chassis_dark"))
+      .texture("top", modLoc("block/" + textureDir + "/chassis_top"))
+      .texture("bottom", modLoc("block/" + textureDir + "/chassis_bottom"));
 
-    int lx = def.localX();
-    int ly = def.localY();
-    int lz = def.localZ();
-
-    if (ly == 0) {
-      if (lz == 0) {
-        String westTex = lx < 0 ? "coil" : "dark";
-        String eastTex = lx > 0 ? "coil" : "dark";
-        addMinerBox(builder, 0, 0, 0, 16, 14, 16, "dark", "dark", westTex, eastTex, "top", "bottom");
-        addMinerBox(builder, 1, 14, 1, 15, 16, 16, "dark", "dark", westTex, eastTex, "top", "dark");
-      } else if (lz == 1) {
-        String westTex = lx < 0 ? "energy" : "dark";
-        String eastTex = lx > 0 ? "energy" : "dark";
-        addMinerBox(builder, 0, 0, 0, 16, 16, 16, "dark", "dark", westTex, eastTex, "top", "bottom");
-      } else {
-        if (lx == 0) {
-          addMinerBox(builder, 0, 0, 0, 16, 16, 16, "dark", "item", "dark", "dark", "top", "bottom");
-        } else {
-          String westTex = lx < 0 ? "coil" : "dark";
-          String eastTex = lx > 0 ? "coil" : "dark";
-          addMinerBox(builder, 0, 0, 0, 16, 15, 16, "dark", "coil", westTex, eastTex, "top", "bottom");
-        }
-      }
-      return builder;
-    }
-
-    // 顶层 (ly == 1) 形成台阶式工业机架、电容器散热鳍、中央物品端口与雷达天线阵列
-    if (lz == 0) {
-      if (lx == 0) {
-        addMinerBox(builder, 0, 0, 0, 16, 12, 16, "radar", "dark", "dark", "dark", "top", "dark");
-        addMinerBox(builder, 2, 12, 3, 14, 15, 16, "coil", "dark", "coil", "coil", "top", "dark");
-      } else {
-        addMinerBox(builder, 1, 0, 1, 15, 11, 16, "coil", "dark", "dark", "dark", "top", "dark");
-        float bx0 = lx < 0 ? 12 : 0;
-        float bx1 = lx < 0 ? 16 : 4;
-        addMinerBox(builder, bx0, 0, 1, bx1, 14, 16, "dark", "dark", "dark", "dark", "top", "dark");
-      }
-    } else if (lz == 1) {
-      if (lx == 0) {
-        addMinerBox(builder, 0, 0, 0, 16, 16, 16, "dark", "dark", "dark", "dark", "item", "dark");
-      } else {
-        String outer = lx < 0 ? "coil" : "dark";
-        String other = lx > 0 ? "coil" : "dark";
-        addMinerBox(builder, 1, 0, 0, 15, 9, 16, "dark", "dark", outer, other, "top", "dark");
-        addMinerBox(builder, 3, 9, 2, 7, 13, 14, "coil", "coil", "coil", "coil", "radar", "dark");
-        addMinerBox(builder, 9, 9, 2, 13, 13, 14, "coil", "coil", "coil", "coil", "radar", "dark");
-      }
-    } else {
-      if (lx == 0) {
-        addMinerBox(builder, 0, 0, 0, 16, 10, 15, "dark", "dark", "dark", "dark", "top", "dark");
-        addMinerBox(builder, 4, 10, 4, 12, 13, 12, "coil", "coil", "coil", "coil", "dark", "dark");
-        addMinerBox(builder, 1, 13, 2, 15, 15, 14, "top", "top", "top", "top", "radar", "radar");
-        addMinerBox(builder, 7, 15, 7, 9, 16, 9, "radar", "radar", "radar", "radar", "radar", "radar");
-      } else {
-        addMinerBox(builder, 1, 0, 0, 15, 11, 15, "dark", "coil", "dark", "dark", "top", "dark");
-        addMinerBox(builder, 4, 11, 4, 12, 14, 12, "coil", "coil", "coil", "coil", "dark", "dark");
-      }
+    for (BoxDef box : ActiveMinerGeometry.masterBoxes()) {
+      emitCulledMinerBox(builder, box, ActiveMinerGeometry.allBoxes());
     }
     return builder;
   }
 
-  private void addMinerBox(
-    net.neoforged.neoforge.client.model.generators.BlockModelBuilder builder,
-    float x0,
-    float y0,
-    float z0,
-    float x1,
-    float y1,
-    float z1,
-    String north,
-    String south,
-    String west,
-    String east,
-    String up,
-    String down
+  private ModelFile buildActiveMinerPartModel(
+    String name,
+    String textureDir,
+    PartDefinition def
   ) {
-    var element = builder.element().from(x0, y0, z0).to(x1, y1, z1);
-    element.face(Direction.NORTH).texture("#" + north).end();
-    element.face(Direction.SOUTH).texture("#" + south).end();
-    element.face(Direction.WEST).texture("#" + west).end();
-    element.face(Direction.EAST).texture("#" + east).end();
-    element.face(Direction.UP).texture("#" + up).end();
-    element.face(Direction.DOWN).texture("#" + down).end();
-    element.end();
+    var builder = models()
+      .withExistingParent(name, mcLoc("block/block"))
+      .texture("particle", modLoc("block/" + textureDir + "/chassis_dark"))
+      .texture("dark", modLoc("block/" + textureDir + "/chassis_dark"))
+      .texture("top", modLoc("block/" + textureDir + "/chassis_top"))
+      .texture("bottom", modLoc("block/" + textureDir + "/chassis_bottom"))
+      .texture("energy", modLoc("block/" + textureDir + "/energy_port"))
+      .texture("item", modLoc("block/" + textureDir + "/item_port"))
+      .texture("coil", modLoc("block/" + textureDir + "/vent_coil"))
+      .texture("radar", modLoc("block/" + textureDir + "/radar"));
+
+    for (BoxDef box : ActiveMinerGeometry.partBoxes(def.index())) {
+      emitCulledMinerBox(builder, box, ActiveMinerGeometry.allBoxes());
+    }
+    return builder;
+  }
+
+  /**
+   * 按 18 格全局像素坐标对盒体 6 个面执行精确接触面剔除与 2D 布尔减法裁切：
+   * <ul>
+   *   <li>被同格兄弟盒或邻格盒完全覆盖的接触面直接省略；</li>
+   *   <li>被部分覆盖的接触面拆分为暴露的零厚度面片并保持像素对齐 UV；</li>
+   *   <li>位于方块外边界且朝向 {@code 3×2×3} 外部的面自动附加 {@code cullface}。</li>
+   * </ul>
+   */
+  private void emitCulledMinerBox(
+    net.neoforged.neoforge.client.model.generators.BlockModelBuilder builder,
+    BoxDef box,
+    List<BoxDef> allBoxes
+  ) {
+    Map<Direction, String> unclippedFaces = new EnumMap<>(Direction.class);
+    Map<Direction, List<Rect2i>> clippedFaces = new EnumMap<>(Direction.class);
+
+    for (Direction dir : Direction.values()) {
+      Rect2i full = faceRectGlobal(box, dir);
+      List<Rect2i> visible = new ArrayList<>();
+      visible.add(full);
+
+      for (BoxDef other : allBoxes) {
+        if (other == box || !touchesOppositeFace(box, other, dir)) {
+          continue;
+        }
+        Rect2i occ = faceRectGlobal(other, dir.getOpposite());
+        List<Rect2i> next = new ArrayList<>(visible.size() + 2);
+        for (Rect2i r : visible) {
+          subtractRect(r, occ, next);
+        }
+        visible = next;
+        if (visible.isEmpty()) {
+          break;
+        }
+      }
+
+      if (visible.isEmpty()) {
+        continue;
+      }
+      if (visible.size() == 1 && visible.get(0).equals(full)) {
+        unclippedFaces.put(dir, box.textureFor(dir));
+      } else {
+        clippedFaces.put(dir, visible);
+      }
+    }
+
+    if (!unclippedFaces.isEmpty()) {
+      var element = builder
+        .element()
+        .from(box.x0(), box.y0(), box.z0())
+        .to(box.x1(), box.y1(), box.z1());
+      for (Map.Entry<Direction, String> entry : unclippedFaces.entrySet()) {
+        Direction dir = entry.getKey();
+        var faceBuilder = element.face(dir).texture("#" + entry.getValue());
+        if (shouldAddOuterCullface(box, dir)) {
+          faceBuilder.cullface(dir);
+        }
+        faceBuilder.end();
+      }
+      element.end();
+    }
+
+    int ox = box.localX() * 16;
+    int oy = box.localY() * 16;
+    int oz = box.localZ() * 16;
+    for (Map.Entry<Direction, List<Rect2i>> entry : clippedFaces.entrySet()) {
+      Direction dir = entry.getKey();
+      String tex = box.textureFor(dir);
+      boolean addCull = shouldAddOuterCullface(box, dir);
+      for (Rect2i r : entry.getValue()) {
+        int fx0, fy0, fz0, fx1, fy1, fz1;
+        switch (dir) {
+          case NORTH -> {
+            fx0 = r.u0() - ox;
+            fx1 = r.u1() - ox;
+            fy0 = r.v0() - oy;
+            fy1 = r.v1() - oy;
+            fz0 = box.z0();
+            fz1 = box.z0();
+          }
+          case SOUTH -> {
+            fx0 = r.u0() - ox;
+            fx1 = r.u1() - ox;
+            fy0 = r.v0() - oy;
+            fy1 = r.v1() - oy;
+            fz0 = box.z1();
+            fz1 = box.z1();
+          }
+          case WEST -> {
+            fx0 = box.x0();
+            fx1 = box.x0();
+            fz0 = r.u0() - oz;
+            fz1 = r.u1() - oz;
+            fy0 = r.v0() - oy;
+            fy1 = r.v1() - oy;
+          }
+          case EAST -> {
+            fx0 = box.x1();
+            fx1 = box.x1();
+            fz0 = r.u0() - oz;
+            fz1 = r.u1() - oz;
+            fy0 = r.v0() - oy;
+            fy1 = r.v1() - oy;
+          }
+          case DOWN -> {
+            fx0 = r.u0() - ox;
+            fx1 = r.u1() - ox;
+            fy0 = box.y0();
+            fy1 = box.y0();
+            fz0 = r.v0() - oz;
+            fz1 = r.v1() - oz;
+          }
+          case UP -> {
+            fx0 = r.u0() - ox;
+            fx1 = r.u1() - ox;
+            fy0 = box.y1();
+            fy1 = box.y1();
+            fz0 = r.v0() - oz;
+            fz1 = r.v1() - oz;
+          }
+          default -> throw new IllegalStateException("Unexpected direction: " + dir);
+        }
+        var element = builder.element().from(fx0, fy0, fz0).to(fx1, fy1, fz1);
+        var faceBuilder = element.face(dir).texture("#" + tex);
+        if (addCull) {
+          faceBuilder.cullface(dir);
+        }
+        faceBuilder.end();
+        element.end();
+      }
+    }
+  }
+
+  private static Rect2i faceRectGlobal(BoxDef b, Direction dir) {
+    return switch (dir) {
+      case NORTH, SOUTH -> new Rect2i(b.gx0(), b.gy0(), b.gx1(), b.gy1());
+      case WEST, EAST -> new Rect2i(b.gz0(), b.gy0(), b.gz1(), b.gy1());
+      case DOWN, UP -> new Rect2i(b.gx0(), b.gz0(), b.gx1(), b.gz1());
+    };
+  }
+
+  private static boolean touchesOppositeFace(
+    BoxDef box,
+    BoxDef other,
+    Direction dir
+  ) {
+    return switch (dir) {
+      case NORTH -> other.gz1() == box.gz0();
+      case SOUTH -> other.gz0() == box.gz1();
+      case WEST -> other.gx1() == box.gx0();
+      case EAST -> other.gx0() == box.gx1();
+      case DOWN -> other.gy1() == box.gy0();
+      case UP -> other.gy0() == box.gy1();
+    };
+  }
+
+  private static boolean shouldAddOuterCullface(BoxDef box, Direction dir) {
+    boolean flush = switch (dir) {
+      case NORTH -> box.z0() == 0;
+      case SOUTH -> box.z1() == 16;
+      case WEST -> box.x0() == 0;
+      case EAST -> box.x1() == 16;
+      case DOWN -> box.y0() == 0;
+      case UP -> box.y1() == 16;
+    };
+    if (!flush) {
+      return false;
+    }
+    return switch (dir) {
+      case NORTH -> box.localZ() == 0;
+      case SOUTH -> box.localZ() == 2;
+      case WEST -> box.localX() == -1;
+      case EAST -> box.localX() == 1;
+      case DOWN -> box.localY() == 0;
+      case UP -> box.localY() == 1;
+    };
+  }
+
+  private static void subtractRect(
+    Rect2i r,
+    Rect2i occ,
+    List<Rect2i> out
+  ) {
+    if (
+      r.u1() <= occ.u0() ||
+      r.u0() >= occ.u1() ||
+      r.v1() <= occ.v0() ||
+      r.v0() >= occ.v1()
+    ) {
+      out.add(r);
+      return;
+    }
+    if (r.v0() < occ.v0()) {
+      out.add(new Rect2i(r.u0(), r.v0(), r.u1(), occ.v0()));
+    }
+    if (occ.v1() < r.v1()) {
+      out.add(new Rect2i(r.u0(), occ.v1(), r.u1(), r.v1()));
+    }
+    int cv0 = Math.max(r.v0(), occ.v0());
+    int cv1 = Math.min(r.v1(), occ.v1());
+    if (cv0 < cv1) {
+      if (r.u0() < occ.u0()) {
+        out.add(new Rect2i(r.u0(), cv0, occ.u0(), cv1));
+      }
+      if (occ.u1() < r.u1()) {
+        out.add(new Rect2i(occ.u1(), cv0, r.u1(), cv1));
+      }
+    }
   }
 }

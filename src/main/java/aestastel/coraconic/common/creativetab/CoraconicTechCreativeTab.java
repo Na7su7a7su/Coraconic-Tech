@@ -121,8 +121,15 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.AVIRACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.PLUME_OF_DUSK);
+          output.accept(ModItems.DUSK_BOTTLE);
+          output.accept(ModItems.DUSK_BUCKET);
+          output.accept(ModItems.NEUTRINO_BUCKET);
+          output.accept(ModItems.HIGH_ENERGY_NEUTRINO_FUEL_BUCKET);
           output.accept(ModItems.DRAGON_BREATH_BUCKET);
           output.accept(ModItems.DRAGON_BREATH_CRYSTAL);
+          output.accept(ModItems.HIGH_ENERGY_MATTER_CLUSTER);
+          output.accept(ModItems.NEUTRINO_AEROGEL);
+          output.accept(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER);
           output.accept(ModItems.REVIVAL_MINT);
           output.accept(ModItems.RESONANCE_DRILL_HEAD);
           output.accept(ModItems.GEOLOGICAL_SCANNER_ARRAY);

@@ -22,6 +22,7 @@ import aestastel.coraconic.common.item.EnergyStorageUnitItem;
 import aestastel.coraconic.common.item.FluidStorageUnitCreativeItem;
 import aestastel.coraconic.common.item.FluidStorageUnitItem;
 import aestastel.coraconic.common.fluid.DragonBreathBottleFluidHandler;
+import aestastel.coraconic.common.fluid.DuskBottleFluidHandler;
 import aestastel.coraconic.common.item.ModItems;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -131,6 +132,11 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.ItemHandler.BLOCK,
       ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.ItemHandler.BLOCK,
+      ModBlockEntityType.SOLID_LIQUEFIER_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getItemHandlerForSide(side)
     );
     event.registerBlockEntity(
@@ -247,6 +253,16 @@ public final class ModCapabilities {
     event.registerBlockEntity(
       Capabilities.EnergyStorage.BLOCK,
       ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.SOLID_LIQUEFIER_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.EnergyStorage.BLOCK,
+      ModBlockEntityType.NEUTRINO_CAPTURER_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getEnergyStorageForSide(side)
     );
     event.registerBlockEntity(
@@ -506,6 +522,16 @@ public final class ModCapabilities {
     );
     event.registerBlockEntity(
       Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.SOLID_LIQUEFIER_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
+      ModBlockEntityType.NEUTRINO_CAPTURER_ENTITY.get(),
+      (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
+    );
+    event.registerBlockEntity(
+      Capabilities.FluidHandler.BLOCK,
       ModBlockEntityType.FLUID_STORAGE_UNIT_PRIMITIVE_ENTITY.get(),
       (blockEntity, side) -> blockEntity.getFluidHandlerForSide(side)
     );
@@ -580,6 +606,11 @@ public final class ModCapabilities {
       Capabilities.FluidHandler.ITEM,
       (stack, context) -> new DragonBreathBottleFluidHandler(stack),
       Items.DRAGON_BREATH
+    );
+    event.registerItem(
+      Capabilities.FluidHandler.ITEM,
+      (stack, context) -> new DuskBottleFluidHandler(stack),
+      ModItems.DUSK_BOTTLE.get()
     );
   }
 

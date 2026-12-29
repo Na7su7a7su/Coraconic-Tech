@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:solid_liquefying",
+  "energy": 40000,
+  "ingredient": {
+    "item": "minecraft:obsidian"
+  },
+  "result": {
+    "amount": 1000,
+    "id": "minecraft:lava"
+  },
+  "time": 100
+}

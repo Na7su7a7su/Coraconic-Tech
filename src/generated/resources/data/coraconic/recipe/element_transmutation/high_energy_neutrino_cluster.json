@@ -1,0 +1,23 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 2560000,
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:high_energy_matter_cluster"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:neutrino_aerogel"
+      }
+    }
+  ],
+  "result": {
+    "count": 5,
+    "id": "coraconic:high_energy_neutrino_cluster"
+  },
+  "time": 140
+}

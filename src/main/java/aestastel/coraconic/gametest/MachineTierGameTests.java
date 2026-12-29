@@ -15032,4 +15032,834 @@ public final class MachineTierGameTests {
       helper.succeed();
     });
   }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 220
+  )
+  public void solidLiquefierProcessesAllRecipesAndFillsContainersAcrossTiers(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    var rm = level.getRecipeManager();
+    String[] required = {
+      "solid_liquefying/ice_to_water",
+      "solid_liquefying/packed_ice_to_water",
+      "solid_liquefying/blue_ice_to_water",
+      "solid_liquefying/dragon_breath_crystal_to_dragon_breath",
+      "solid_liquefying/obsidian_to_lava",
+      "solid_liquefier_primitive",
+      "instrument_assembling/solid_liquefier_enhanced",
+      "instrument_assembling/solid_liquefier_ascendant",
+      "instrument_assembling/solid_liquefier_superior",
+    };
+    for (String path : required) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
+    }
+
+    // 1. 初始固体液化机（1 线，100B 缓存）：蓝冰 -> 81B 水，并用流体输出容器槽灌装 1 桶水
+    BlockPos primRel = new BlockPos(1, 0, 1);
+    helper.setBlock(primRel, ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get());
+    var primBe =
+      (aestastel.coraconic.common.blockentity.SolidLiquefierBlockEntity) helper.getBlockEntity(
+        primRel
+      );
+    helper.assertTrue(
+      primBe.getThreadCount() == 1 && primBe.getTankCapacity() == 100_000,
+      "Primitive Solid Liquefier must have 1 thread and 100B (100,000 mB) tank capacity"
+    );
+    primBe.setEnergyStored(300_000L);
+    primBe.setItem(0, new ItemStack(Items.BLUE_ICE, 1));
+    primBe.setItem(1, new ItemStack(Items.BUCKET, 1));
+
+    // 2. 跃升固体液化机（5 线，400B 缓存）：并行运行全部 5 条配方，且 4 号线灌装熔岩桶
+    BlockPos ascRel = new BlockPos(3, 0, 1);
+    helper.setBlock(ascRel, ModBlocks.SOLID_LIQUEFIER_ASCENDANT.get());
+    var ascBe =
+      (aestastel.coraconic.common.blockentity.SolidLiquefierBlockEntity) helper.getBlockEntity(
+        ascRel
+      );
+    helper.assertTrue(
+      ascBe.getThreadCount() == 5 && ascBe.getTankCapacity() == 400_000,
+      "Ascendant Solid Liquefier must have 5 threads and 400B (400,000 mB) tank capacity"
+    );
+    ascBe.setEnergyStored(1_000_000L);
+    ascBe.setItem(0, new ItemStack(Items.ICE, 1));
+    ascBe.setItem(1, new ItemStack(Items.PACKED_ICE, 1));
+    ascBe.setItem(2, new ItemStack(Items.BLUE_ICE, 1));
+    ascBe.setItem(3, new ItemStack(ModItems.DRAGON_BREATH_CRYSTAL.get(), 1));
+    ascBe.setItem(4, new ItemStack(Items.OBSIDIAN, 1));
+    ascBe.setItem(9, new ItemStack(Items.BUCKET, 1));
+
+    helper.runAfterDelay(170, () -> {
+      helper.assertTrue(
+        primBe.getItem(0).isEmpty() &&
+          primBe.getItem(1).is(Items.WATER_BUCKET) &&
+          primBe.getFluidInLine(0).getFluid() ==
+            net.minecraft.world.level.material.Fluids.WATER &&
+          primBe.getFluidInLine(0).getAmount() == 80_000 &&
+          primBe.getEnergyStoredLong() == 140_000L,
+        "Primitive Solid Liquefier must liquefy 1 blue ice into 81B water (160k FE), fill 1 water bucket, leaving 80B"
+      );
+      helper.assertTrue(
+        ascBe.getFluidInLine(0).getFluid() ==
+            net.minecraft.world.level.material.Fluids.WATER &&
+          ascBe.getFluidInLine(0).getAmount() == 1_000 &&
+          ascBe.getFluidInLine(1).getFluid() ==
+            net.minecraft.world.level.material.Fluids.WATER &&
+          ascBe.getFluidInLine(1).getAmount() == 9_000 &&
+          ascBe.getFluidInLine(2).getFluid() ==
+            net.minecraft.world.level.material.Fluids.WATER &&
+          ascBe.getFluidInLine(2).getAmount() == 81_000 &&
+          ascBe.getFluidInLine(3).getFluid() ==
+            aestastel.coraconic.common.fluid.ModFluids.DRAGON_BREATH.get() &&
+          ascBe.getFluidInLine(3).getAmount() == 250 &&
+          ascBe.getFluidInLine(4).isEmpty() &&
+          ascBe.getItem(9).is(Items.LAVA_BUCKET),
+        "Ascendant Solid Liquefier must liquefy all 5 test recipes in parallel and fill lava bucket on line 4"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 120
+  )
+  public void duskFluidEffectsAndPlumeRoundTrip(GameTestHelper helper) {
+    var level = helper.getLevel();
+    var rm = level.getRecipeManager();
+    String[] required = {
+      "solid_liquefying/plume_of_dusk_to_dusk",
+      "fluid_crystallizing/dusk_to_plume_of_dusk",
+    };
+    for (String path : required) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
+    }
+
+    // 1. 校验黄昏流体标签、桶注册与流动参数（8 格蔓延 + 2 倍水速）
+    var duskFluid = aestastel.coraconic.common.fluid.ModFluids.DUSK.get();
+    helper.assertTrue(
+      duskFluid
+        .builtInRegistryHolder()
+        .is(aestastel.coraconic.common.tag.ModFluidTags.DUSK) &&
+        duskFluid.getBucket() == ModItems.DUSK_BUCKET.get() &&
+        duskFluid.getTickDelay(level) == 2 &&
+        duskFluid.getFluidType().getViscosity() == 500,
+      "Dusk fluid must carry c:dusk tag, bind to dusk_bucket, flow at 2-tick delay, and have viscosity 500"
+    );
+
+    // 2. 校验黄昏流体方块施加发光与生命恢复 I
+    BlockPos fluidRel = new BlockPos(2, 1, 2);
+    helper.setBlock(fluidRel, ModBlocks.DUSK_BLOCK.get());
+    var fluidAbs = helper.absolutePos(fluidRel);
+    var mob = helper.spawn(
+      net.minecraft.world.entity.EntityType.VILLAGER,
+      fluidRel
+    );
+    mob.setPos(
+      fluidAbs.getX() + 0.5D,
+      fluidAbs.getY() + 0.1D,
+      fluidAbs.getZ() + 0.5D
+    );
+    ModBlocks.DUSK_BLOCK.get()
+      .defaultBlockState()
+      .entityInside(level, fluidAbs, mob);
+    var glowing = mob.getEffect(net.minecraft.world.effect.MobEffects.GLOWING);
+    var regen = mob.getEffect(
+      net.minecraft.world.effect.MobEffects.REGENERATION
+    );
+    helper.assertTrue(
+      glowing != null &&
+        regen != null &&
+        regen.getAmplifier() == 0,
+      "Entity inside Dusk fluid block must receive Glowing and Regeneration I"
+    );
+
+    // 2b. 校验亡灵生物进入黄昏流体受到 1 点魔法伤害且不获得生命恢复
+    var zombie = helper.spawn(
+      net.minecraft.world.entity.EntityType.ZOMBIE,
+      fluidRel
+    );
+    zombie.setPos(
+      fluidAbs.getX() + 0.5D,
+      fluidAbs.getY() + 0.1D,
+      fluidAbs.getZ() + 0.5D
+    );
+    float zombieHpBefore = zombie.getHealth();
+    ModBlocks.DUSK_BLOCK.get()
+      .defaultBlockState()
+      .entityInside(level, fluidAbs, zombie);
+    helper.assertTrue(
+      zombie.getHealth() == zombieHpBefore - 1.0F &&
+        zombie.getEffect(net.minecraft.world.effect.MobEffects.GLOWING) != null &&
+        zombie.getEffect(net.minecraft.world.effect.MobEffects.REGENERATION) ==
+          null,
+      "Undead entity inside Dusk fluid block must take 1 magic damage per second and receive Glowing without Regeneration"
+    );
+
+    // 3. 校验双向转化：1× 黄昏羽毛 -> 250mB 黄昏（固体液化机），250mB 黄昏 -> 1× 黄昏羽毛（流体结晶器）
+    BlockPos liqRel = new BlockPos(1, 0, 1);
+    helper.setBlock(liqRel, ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get());
+    var liqBe =
+      (aestastel.coraconic.common.blockentity.SolidLiquefierBlockEntity) helper.getBlockEntity(
+        liqRel
+      );
+    liqBe.setEnergyStored(100_000L);
+    liqBe.setItem(0, new ItemStack(ModItems.PLUME_OF_DUSK.get(), 1));
+
+    BlockPos crysRel = new BlockPos(3, 0, 1);
+    helper.setBlock(
+      crysRel,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+    );
+    var crysBe =
+      (aestastel.coraconic.common.blockentity.FluidCrystallizingMachineBlockEntity) helper.getBlockEntity(
+        crysRel
+      );
+    crysBe.setEnergyStored(100_000L);
+    crysBe
+      .getTank(0)
+      .fill(
+        new net.neoforged.neoforge.fluids.FluidStack(
+          aestastel.coraconic.common.fluid.ModFluids.DUSK.get(),
+          250
+        ),
+        net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+      );
+
+    helper.runAfterDelay(85, () -> {
+      helper.assertTrue(
+        liqBe.getItem(0).isEmpty() &&
+          liqBe.getFluidInLine(0).getFluid() ==
+            aestastel.coraconic.common.fluid.ModFluids.DUSK.get() &&
+          liqBe.getFluidInLine(0).getAmount() == 250 &&
+          liqBe.getEnergyStoredLong() == 80_000L,
+        "Solid Liquefier must liquefy 1 plume_of_dusk into 250mB dusk consuming 20,000 FE"
+      );
+      helper.assertTrue(
+        crysBe.getFluidInLine(0).isEmpty() &&
+          crysBe.getItem(1).is(ModItems.PLUME_OF_DUSK.get()) &&
+          crysBe.getItem(1).getCount() == 1 &&
+          crysBe.getEnergyStoredLong() == 80_000L,
+        "Fluid Crystallizer must crystallize 250mB dusk into 1 plume_of_dusk consuming 20,000 FE"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 120
+  )
+  public void duskBottleAndFluidCauldronsEndToEnd(GameTestHelper helper) {
+    var level = helper.getLevel();
+    var player = helper.makeMockPlayer(
+      net.minecraft.world.level.GameType.SURVIVAL
+    );
+
+    // 1. 饮用黄昏瓶：赋予生命恢复 V (30s)、发光 (60s)、夜视 (3m)、抗性提升 II (30s) 并返还玻璃瓶
+    ItemStack bottleStack = new ItemStack(ModItems.DUSK_BOTTLE.get(), 1);
+    ItemStack afterDrink = bottleStack.finishUsingItem(level, player);
+    var regen = player.getEffect(
+      net.minecraft.world.effect.MobEffects.REGENERATION
+    );
+    var glow = player.getEffect(net.minecraft.world.effect.MobEffects.GLOWING);
+    var nv = player.getEffect(
+      net.minecraft.world.effect.MobEffects.NIGHT_VISION
+    );
+    var res = player.getEffect(
+      net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE
+    );
+    helper.assertTrue(
+      afterDrink.is(Items.GLASS_BOTTLE) &&
+        regen != null &&
+        regen.getAmplifier() == 4 &&
+        regen.getDuration() == 600 &&
+        glow != null &&
+        glow.getDuration() == 1200 &&
+        nv != null &&
+        nv.getDuration() == 3600 &&
+        res != null &&
+        res.getAmplifier() == 1 &&
+        res.getDuration() == 600,
+      "Drinking Dusk Bottle must grant Regen V 30s, Glowing 60s, Night Vision 3m, Resistance II 30s and return Glass Bottle"
+    );
+
+    // 2. 黄昏炼药锅：桶倒满 4 层 -> 玻璃瓶连续舀出 4 瓶黄昏瓶归空 -> 黄昏瓶倒回 4 层 -> 空桶舀回黄昏桶
+    BlockPos duskCaulRel = new BlockPos(1, 0, 2);
+    BlockPos duskCaulAbs = helper.absolutePos(duskCaulRel);
+    helper.setBlock(duskCaulRel, net.minecraft.world.level.block.Blocks.CAULDRON);
+    var hitDusk = new net.minecraft.world.phys.BlockHitResult(
+      net.minecraft.world.phys.Vec3.atCenterOf(duskCaulAbs),
+      Direction.UP,
+      duskCaulAbs,
+      false
+    );
+
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new ItemStack(ModItems.DUSK_BUCKET.get(), 1)
+    );
+    level
+      .getBlockState(duskCaulAbs)
+      .useItemOn(
+        player.getMainHandItem(),
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        hitDusk
+      );
+    helper.assertTrue(
+      level.getBlockState(duskCaulAbs).is(ModBlocks.DUSK_CAULDRON.get()) &&
+        level
+          .getBlockState(duskCaulAbs)
+          .getValue(
+            aestastel.coraconic.common.block.ModLayeredCauldronBlock.LEVEL
+          ) ==
+          4 &&
+        player.getMainHandItem().is(Items.BUCKET),
+      "Pouring Dusk Bucket into empty cauldron must fill Dusk Cauldron to level 4"
+    );
+
+    for (int i = 0; i < 4; i++) {
+      player.setItemInHand(
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        new ItemStack(Items.GLASS_BOTTLE, 1)
+      );
+      level
+        .getBlockState(duskCaulAbs)
+        .useItemOn(
+          player.getMainHandItem(),
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          hitDusk
+        );
+      helper.assertTrue(
+        player.getMainHandItem().is(ModItems.DUSK_BOTTLE.get()),
+        "Right-clicking Dusk Cauldron with Glass Bottle must fill Dusk Bottle (step " +
+          i +
+          ")"
+      );
+    }
+    helper.assertTrue(
+      level
+        .getBlockState(duskCaulAbs)
+        .is(net.minecraft.world.level.block.Blocks.CAULDRON),
+      "Draining 4 Dusk Bottles must empty Dusk Cauldron back to vanilla Cauldron"
+    );
+
+    for (int i = 1; i <= 4; i++) {
+      player.setItemInHand(
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        new ItemStack(ModItems.DUSK_BOTTLE.get(), 1)
+      );
+      level
+        .getBlockState(duskCaulAbs)
+        .useItemOn(
+          player.getMainHandItem(),
+          level,
+          player,
+          net.minecraft.world.InteractionHand.MAIN_HAND,
+          hitDusk
+        );
+      helper.assertTrue(
+        player.getMainHandItem().is(Items.GLASS_BOTTLE) &&
+          level.getBlockState(duskCaulAbs).is(ModBlocks.DUSK_CAULDRON.get()) &&
+          level
+            .getBlockState(duskCaulAbs)
+            .getValue(
+              aestastel.coraconic.common.block.ModLayeredCauldronBlock.LEVEL
+            ) ==
+            i,
+        "Pouring Dusk Bottle into cauldron must increment level to " + i
+      );
+    }
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new ItemStack(Items.BUCKET, 1)
+    );
+    level
+      .getBlockState(duskCaulAbs)
+      .useItemOn(
+        player.getMainHandItem(),
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        hitDusk
+      );
+    helper.assertTrue(
+      player.getMainHandItem().is(ModItems.DUSK_BUCKET.get()) &&
+        level
+          .getBlockState(duskCaulAbs)
+          .is(net.minecraft.world.level.block.Blocks.CAULDRON),
+      "Scooping level-4 Dusk Cauldron with Bucket must yield Dusk Bucket"
+    );
+
+    // 3. 龙息炼药锅：龙息桶倒满 4 层 -> 玻璃瓶舀出原版龙息瓶（剩余 3 层）
+    BlockPos dbCaulRel = new BlockPos(3, 0, 2);
+    BlockPos dbCaulAbs = helper.absolutePos(dbCaulRel);
+    helper.setBlock(dbCaulRel, net.minecraft.world.level.block.Blocks.CAULDRON);
+    var hitDb = new net.minecraft.world.phys.BlockHitResult(
+      net.minecraft.world.phys.Vec3.atCenterOf(dbCaulAbs),
+      Direction.UP,
+      dbCaulAbs,
+      false
+    );
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new ItemStack(ModItems.DRAGON_BREATH_BUCKET.get(), 1)
+    );
+    level
+      .getBlockState(dbCaulAbs)
+      .useItemOn(
+        player.getMainHandItem(),
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        hitDb
+      );
+    player.setItemInHand(
+      net.minecraft.world.InteractionHand.MAIN_HAND,
+      new ItemStack(Items.GLASS_BOTTLE, 1)
+    );
+    level
+      .getBlockState(dbCaulAbs)
+      .useItemOn(
+        player.getMainHandItem(),
+        level,
+        player,
+        net.minecraft.world.InteractionHand.MAIN_HAND,
+        hitDb
+      );
+    helper.assertTrue(
+      player.getMainHandItem().is(Items.DRAGON_BREATH) &&
+        level
+          .getBlockState(dbCaulAbs)
+          .is(ModBlocks.DRAGON_BREATH_CAULDRON.get()) &&
+        level
+          .getBlockState(dbCaulAbs)
+          .getValue(
+            aestastel.coraconic.common.block.ModLayeredCauldronBlock.LEVEL
+          ) ==
+          3,
+      "Dragon's Breath Cauldron must fill with bucket (level 4) and scoop into vanilla Dragon's Breath bottle (level 3)"
+    );
+
+    // 4. 黄昏瓶放入流体结晶器输入槽 -> 自动排入 250 mB 黄昏并结晶为 1× 黄昏羽毛，输入槽返还玻璃瓶
+    BlockPos crysRel = new BlockPos(2, 0, 1);
+    helper.setBlock(
+      crysRel,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+    );
+    var crysBe =
+      (aestastel.coraconic.common.blockentity.FluidCrystallizingMachineBlockEntity) helper.getBlockEntity(
+        crysRel
+      );
+    crysBe.setEnergyStored(100_000L);
+    crysBe.setItem(0, new ItemStack(ModItems.DUSK_BOTTLE.get(), 1));
+
+    helper.runAfterDelay(85, () -> {
+      helper.assertTrue(
+        crysBe.getItem(0).is(Items.GLASS_BOTTLE) &&
+          crysBe.getFluidInLine(0).isEmpty() &&
+          crysBe.getItem(1).is(ModItems.PLUME_OF_DUSK.get()) &&
+          crysBe.getItem(1).getCount() == 1 &&
+          crysBe.getEnergyStoredLong() == 80_000L,
+        "Dusk Bottle placed in Fluid Crystallizer must drain 250mB dusk (returning Glass Bottle) and crystallize into 1 Plume of Dusk"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 130
+  )
+  public void highEnergyMatterClusterAlloyingRecipes(GameTestHelper helper) {
+    var level = helper.getLevel();
+    var rm = level.getRecipeManager();
+    String[] required = {
+      "alloying/high_energy_matter_cluster_coraconic",
+      "alloying/high_energy_matter_cluster_aviraconic",
+      "alloying/high_energy_matter_cluster_emberaconic",
+    };
+    for (String path : required) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
+    }
+
+    // 分别用三台隔开 1 格的强化合金炉验证 2:1:3 -> 1/3/9 高能物质团与递增能耗（烬龙 80k < 腾龙 160k < 核龙 320k）
+    BlockPos corPos = new BlockPos(0, 0, 1);
+    BlockPos aviPos = new BlockPos(2, 0, 1);
+    BlockPos embPos = new BlockPos(4, 0, 1);
+    helper.setBlock(corPos, ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
+    helper.setBlock(aviPos, ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
+    helper.setBlock(embPos, ModBlocks.ALLOYING_MACHINE_ENHANCED.get());
+
+    var corBe =
+      (aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity) helper.getBlockEntity(
+        corPos
+      );
+    var aviBe =
+      (aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity) helper.getBlockEntity(
+        aviPos
+      );
+    var embBe =
+      (aestastel.coraconic.common.blockentity.AlloyingMachineAscendantBlockEntity) helper.getBlockEntity(
+        embPos
+      );
+
+    corBe.setEnergyStored(320_000L);
+    corBe.setItem(0, new ItemStack(ModItems.DEPLETED_CORACONIC_FUEL_ROD.get(), 2));
+    corBe.setItem(1, new ItemStack(Items.REDSTONE, 1));
+    corBe.setItem(2, new ItemStack(ModItems.CORACONIC_ELEMENT.get(), 3));
+
+    aviBe.setEnergyStored(320_000L);
+    aviBe.setItem(0, new ItemStack(ModItems.DEPLETED_AVIRACONIC_FUEL_ROD.get(), 2));
+    aviBe.setItem(1, new ItemStack(ModItems.DRAGON_BREATH_CRYSTAL.get(), 1));
+    aviBe.setItem(2, new ItemStack(ModItems.AVIRACONIC_ELEMENT.get(), 3));
+
+    embBe.setEnergyStored(320_000L);
+    embBe.setItem(0, new ItemStack(ModItems.DEPLETED_EMBERACONIC_FUEL_ROD.get(), 2));
+    embBe.setItem(1, new ItemStack(ModItems.PLUME_OF_DUSK.get(), 1));
+    embBe.setItem(2, new ItemStack(ModItems.EMBERACONIC_ELEMENT.get(), 3));
+
+    int outSlot = corBe.getLineCount() * 3;
+    helper.runAfterDelay(105, () -> {
+      helper.assertTrue(
+        corBe.getItem(outSlot).is(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()) &&
+          corBe.getItem(outSlot).getCount() == 1 &&
+          corBe.getEnergyStoredLong() == 0L,
+        "Coraconic alloying recipe must yield 1 High-Energy Matter Cluster consuming 320,000 FE"
+      );
+      helper.assertTrue(
+        aviBe.getItem(outSlot).is(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()) &&
+          aviBe.getItem(outSlot).getCount() == 3 &&
+          aviBe.getEnergyStoredLong() == 160_000L,
+        "Aviraconic alloying recipe must yield 3 High-Energy Matter Clusters consuming 160,000 FE"
+      );
+      helper.assertTrue(
+        embBe.getItem(outSlot).is(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()) &&
+          embBe.getItem(outSlot).getCount() == 9 &&
+          embBe.getEnergyStoredLong() == 240_000L,
+        "Emberaconic alloying recipe must yield 9 High-Energy Matter Clusters consuming 80,000 FE"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 80
+  )
+  public void neutrinoCapturerDetectsRadiationSolarsAndStacksOutput(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    var rm = level.getRecipeManager();
+    var craftId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "neutrino_capturer"
+    );
+    helper.assertTrue(rm.byKey(craftId).isPresent(), "Missing recipe: " + craftId);
+    var capturerStack = new ItemStack(ModBlocks.NEUTRINO_CAPTURER.get());
+    var capturerColor = capturerStack.getHoverName().getStyle().getColor();
+    helper.assertTrue(
+      Integer.valueOf(0xE05C4F).equals(
+        aestastel.coraconic.common.item.TierNameColoring.resolveTierColor(
+          "neutrino_capturer"
+        )
+      ) &&
+        capturerColor != null &&
+        capturerColor.getValue() == 0xE05C4F,
+      "Neutrino Capturer item name must use Superior tier color 0xE05C4F"
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.fluid.ModFluids.NEUTRINO.get()
+        .builtInRegistryHolder()
+        .is(aestastel.coraconic.common.tag.ModFluidTags.NEUTRINO) &&
+        aestastel.coraconic.common.fluid.ModFluids.NEUTRINO.get().getBucket() ==
+          ModItems.NEUTRINO_BUCKET.get(),
+      "Neutrino fluid must carry c:neutrino tag and bind to neutrino_bucket"
+    );
+
+    // 1. 低海拔（非 Radiation 模式）不产出中微子
+    BlockPos lowCap = new BlockPos(1, 0, 1);
+    helper.setBlock(lowCap, ModBlocks.NEUTRINO_CAPTURER.get());
+    helper.setBlock(lowCap.above(), ModBlocks.SOLAR_GENERATOR_SUPERIOR.get());
+    var lowBe =
+      (aestastel.coraconic.common.blockentity.NeutrinoCapturerBlockEntity) helper.getBlockEntity(
+        lowCap
+      );
+    lowBe.setEnergyStored(100_000L);
+    helper.assertTrue(
+      lowBe.countAdjacentRadiationSolars() == 0,
+      "Superior solar below Y=315 in Overworld must not be in Radiation mode"
+    );
+
+    // 2. 高海拔 Y=316：上/北各放 1 台卓越太阳能（均处于 Radiation 模式），下方 Y=315 再放 1 台（底面应被排除）
+    BlockPos baseAbs = helper.absolutePos(new BlockPos(2, 0, 2));
+    BlockPos highPos = new BlockPos(baseAbs.getX(), 316, baseAbs.getZ());
+    BlockPos upPos = highPos.above();
+    BlockPos northPos = highPos.north();
+    BlockPos downPos = highPos.below();
+
+    level.setBlock(highPos, ModBlocks.NEUTRINO_CAPTURER.get().defaultBlockState(), 3);
+    level.setBlock(upPos, ModBlocks.SOLAR_GENERATOR_SUPERIOR.get().defaultBlockState(), 3);
+    level.setBlock(northPos, ModBlocks.SOLAR_GENERATOR_SUPERIOR.get().defaultBlockState(), 3);
+    level.setBlock(downPos, ModBlocks.SOLAR_GENERATOR_SUPERIOR.get().defaultBlockState(), 3);
+
+    var highBe =
+      (aestastel.coraconic.common.blockentity.NeutrinoCapturerBlockEntity) level.getBlockEntity(
+        highPos
+      );
+    for (var face : aestastel.coraconic.common.energy.EnergyRelativeFace.values()) {
+      highBe.setRelativeFaceMode(
+        face,
+        aestastel.coraconic.common.energy.EnergyFaceMode.BLOCKED
+      );
+    }
+    highBe.setEnergyStored(5_000_000L);
+    highBe.setItem(
+      aestastel.coraconic.common.blockentity.NeutrinoCapturerBlockEntity.SLOT_FLUID_OUTPUT,
+      new ItemStack(Items.BUCKET, 1)
+    );
+
+    helper.assertTrue(
+      highBe.countAdjacentRadiationSolars() == 2 &&
+        highBe.getCapacity() == 8_000_000L &&
+        highBe.getProfile().maxEnergyInput() == 160_000L,
+      "Neutrino Capturer must count UP and NORTH Radiation solars (2) while ignoring DOWN and have Superior energy profile (8M FE / 160k FE/t)"
+    );
+
+    // 手动精确步进 250 tick：2 台 × 2 mB/t × 250t = 1,000 mB（正好灌满 1 桶中微子），耗能固定 8,000 FE/t × 250t = 2,000,000 FE
+    for (int t = 0; t < 250; t++) {
+      highBe.tick();
+    }
+
+    ItemStack bucketResult = highBe.getItem(
+      aestastel.coraconic.common.blockentity.NeutrinoCapturerBlockEntity.SLOT_FLUID_OUTPUT
+    );
+    long energyAfter = highBe.getEnergyStoredLong();
+    boolean tankEmpty = highBe.getFluid().isEmpty();
+
+    // 清理高空测试方块
+    level.setBlock(upPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+    level.setBlock(northPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+    level.setBlock(downPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+    level.setBlock(highPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+
+    helper.assertTrue(
+      bucketResult.is(ModItems.NEUTRINO_BUCKET.get()) &&
+        tankEmpty &&
+        energyAfter == 3_000_000L,
+      "2 adjacent Radiation solars over 250 ticks must produce 1,000 mB neutrino (filling neutrino_bucket) while consuming fixed 2,000,000 FE (remaining=" +
+        energyAfter +
+        ")"
+    );
+    helper.succeed();
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 130
+  )
+  public void neutrinoAerogelRoundTripAndRarities(GameTestHelper helper) {
+    var level = helper.getLevel();
+    var rm = level.getRecipeManager();
+    String[] required = {
+      "fluid_crystallizing/neutrino_to_aerogel",
+      "solid_liquefying/neutrino_aerogel_to_neutrino",
+    };
+    for (String path : required) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
+    }
+
+    helper.assertTrue(
+      new ItemStack(ModItems.NEUTRINO_AEROGEL.get()).getRarity() ==
+        net.minecraft.world.item.Rarity.EPIC &&
+        new ItemStack(ModItems.PLUME_OF_DUSK.get()).getRarity() ==
+          net.minecraft.world.item.Rarity.RARE,
+      "neutrino_aerogel must be EPIC and plume_of_dusk must be RARE"
+    );
+
+    BlockPos liqRel = new BlockPos(1, 0, 1);
+    helper.setBlock(liqRel, ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get());
+    var liqBe =
+      (aestastel.coraconic.common.blockentity.SolidLiquefierBlockEntity) helper.getBlockEntity(
+        liqRel
+      );
+    liqBe.setEnergyStored(100_000L);
+    liqBe.setItem(0, new ItemStack(ModItems.NEUTRINO_AEROGEL.get(), 1));
+
+    BlockPos crysRel = new BlockPos(3, 0, 1);
+    helper.setBlock(
+      crysRel,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+    );
+    var crysBe =
+      (aestastel.coraconic.common.blockentity.FluidCrystallizingMachineBlockEntity) helper.getBlockEntity(
+        crysRel
+      );
+    crysBe.setEnergyStored(100_000L);
+    crysBe
+      .getTank(0)
+      .fill(
+        new net.neoforged.neoforge.fluids.FluidStack(
+          aestastel.coraconic.common.fluid.ModFluids.NEUTRINO.get(),
+          250
+        ),
+        net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+      );
+
+    helper.runAfterDelay(105, () -> {
+      helper.assertTrue(
+        liqBe.getItem(0).isEmpty() &&
+          liqBe.getFluidInLine(0).getFluid() ==
+            aestastel.coraconic.common.fluid.ModFluids.NEUTRINO.get() &&
+          liqBe.getFluidInLine(0).getAmount() == 250 &&
+          liqBe.getEnergyStoredLong() == 60_000L,
+        "Solid Liquefier must liquefy 1 neutrino_aerogel into 250mB neutrino consuming 40,000 FE"
+      );
+      helper.assertTrue(
+        crysBe.getFluidInLine(0).isEmpty() &&
+          crysBe.getItem(1).is(ModItems.NEUTRINO_AEROGEL.get()) &&
+          crysBe.getItem(1).getCount() == 1 &&
+          crysBe.getEnergyStoredLong() == 60_000L,
+        "Fluid Crystallizer must crystallize 250mB neutrino into 1 neutrino_aerogel consuming 40,000 FE"
+      );
+      helper.succeed();
+    });
+  }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 130
+  )
+  public void highEnergyNeutrinoChainEndToEnd(GameTestHelper helper) {
+    var level = helper.getLevel();
+    var rm = level.getRecipeManager();
+    String[] required = {
+      "element_transmutation/high_energy_neutrino_cluster",
+      "solid_liquefying/high_energy_neutrino_cluster_to_fuel",
+      "fluid_crystallizing/high_energy_neutrino_fuel_to_cluster",
+    };
+    for (String path : required) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
+    }
+
+    var fuelFluid =
+      aestastel.coraconic.common.fluid.ModFluids.HIGH_ENERGY_NEUTRINO_FUEL.get();
+    helper.assertTrue(
+      fuelFluid
+        .builtInRegistryHolder()
+        .is(aestastel.coraconic.common.tag.ModFluidTags.HIGH_ENERGY_NEUTRINO_FUEL) &&
+        fuelFluid.getBucket() ==
+          ModItems.HIGH_ENERGY_NEUTRINO_FUEL_BUCKET.get() &&
+        fuelFluid.getFluidType().getLightLevel() == 12 &&
+        new ItemStack(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()).getRarity() ==
+          net.minecraft.world.item.Rarity.EPIC,
+      "High-energy neutrino fuel must carry tag, bucket, light 12, and cluster must be EPIC"
+    );
+
+    // 1. 元素嬗变仪：2× 高能物质团 + 4× 中微子气凝胶 -> 5× 高能中微子团簇（2,560,000 FE / 140t）
+    BlockPos transPos = new BlockPos(1, 0, 3);
+    helper.setBlock(transPos, ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get());
+    var transBe =
+      (aestastel.coraconic.common.blockentity.ElementTransmutationMachineBlockEntity) helper.getBlockEntity(
+        transPos
+      );
+    transBe.setEnergyStored(3_000_000L);
+    transBe.setItem(0, new ItemStack(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get(), 2));
+    transBe.setItem(1, new ItemStack(ModItems.NEUTRINO_AEROGEL.get(), 4));
+    for (int t = 0; t < 145; t++) {
+      transBe.tick();
+    }
+    ItemStack transOut = transBe.getItem(
+      aestastel.coraconic.common.blockentity.ElementTransmutationMachineBlockEntity.OUTPUT_SLOT
+    );
+    helper.assertTrue(
+      transOut.is(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()) &&
+        transOut.getCount() == 5 &&
+        transBe.getEnergyStoredLong() == 440_000L,
+      "Element Transmuter must produce 5 high_energy_neutrino_cluster consuming 2,560,000 FE (out=" +
+        transOut +
+        ", rem=" +
+        transBe.getEnergyStoredLong() +
+        ")"
+    );
+
+    // 2. 双向液化/结晶：1× 高能中微子团簇 <-> 200 mB 高能中微子燃料（80,000 FE / 100t）
+    BlockPos liqRel = new BlockPos(1, 0, 1);
+    helper.setBlock(liqRel, ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get());
+    var liqBe =
+      (aestastel.coraconic.common.blockentity.SolidLiquefierBlockEntity) helper.getBlockEntity(
+        liqRel
+      );
+    liqBe.setEnergyStored(100_000L);
+    liqBe.setItem(0, new ItemStack(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get(), 1));
+
+    BlockPos crysRel = new BlockPos(3, 0, 1);
+    helper.setBlock(
+      crysRel,
+      ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get()
+    );
+    var crysBe =
+      (aestastel.coraconic.common.blockentity.FluidCrystallizingMachineBlockEntity) helper.getBlockEntity(
+        crysRel
+      );
+    crysBe.setEnergyStored(100_000L);
+    crysBe
+      .getTank(0)
+      .fill(
+        new net.neoforged.neoforge.fluids.FluidStack(fuelFluid, 200),
+        net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+      );
+
+    helper.runAfterDelay(105, () -> {
+      helper.assertTrue(
+        liqBe.getItem(0).isEmpty() &&
+          liqBe.getFluidInLine(0).getFluid() == fuelFluid &&
+          liqBe.getFluidInLine(0).getAmount() == 200 &&
+          liqBe.getEnergyStoredLong() == 20_000L,
+        "Solid Liquefier must liquefy 1 high_energy_neutrino_cluster into 200mB fuel consuming 80,000 FE"
+      );
+      helper.assertTrue(
+        crysBe.getFluidInLine(0).isEmpty() &&
+          crysBe.getItem(1).is(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()) &&
+          crysBe.getItem(1).getCount() == 1 &&
+          crysBe.getEnergyStoredLong() == 20_000L,
+        "Fluid Crystallizer must crystallize 200mB fuel into 1 high_energy_neutrino_cluster consuming 80,000 FE"
+      );
+      helper.succeed();
+    });
+  }
 }

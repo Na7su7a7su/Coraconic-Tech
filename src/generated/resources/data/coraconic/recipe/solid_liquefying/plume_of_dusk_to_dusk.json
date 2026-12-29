@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:solid_liquefying",
+  "energy": 20000,
+  "ingredient": {
+    "item": "coraconic:plume_of_dusk"
+  },
+  "result": {
+    "amount": 250,
+    "id": "coraconic:dusk"
+  },
+  "time": 80
+}

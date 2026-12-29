@@ -348,6 +348,44 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
 
+    // 固体液化机 初始：以钢制机壳为中心骨架，搭配熔炉与铁桶。
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.SOLID_LIQUEFIER_PRIMITIVE
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('B', Items.BUCKET)
+      .define('F', Blocks.FURNACE)
+      .define('K', ModBlocks.STEEL_CASING.get())
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CBC")
+      .pattern("FKF")
+      .pattern("ETO")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
+      .save(recipeOutput);
+
+    // 中微子俘获仪：搭配高能物质团、腾龙金属锭、玻璃、铁桶与跃升能量芯片合成
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.NEUTRINO_CAPTURER
+    )
+      .define('A', ModItemTags.INGOTS_AVIRACONIC)
+      .define('H', ModItems.HIGH_ENERGY_MATTER_CLUSTER.get())
+      .define('G', Tags.Items.GLASS_BLOCKS)
+      .define('B', Items.BUCKET)
+      .define('K', ModBlocks.STEEL_CASING.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_ASCENDANT.get())
+      .pattern("AHA")
+      .pattern("GKG")
+      .pattern("EBH")
+      .unlockedBy(
+        "has_high_energy_matter_cluster",
+        has(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get())
+      )
+      .save(recipeOutput);
+
     // 三个初始存储单元：统一以钢制机壳居中替换原 2× 钢锭。
     ShapedRecipeBuilder.shaped(
       RecipeCategory.MISC,

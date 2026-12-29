@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.common.block.mining;
 
+import aestastel.coraconic.common.mining.active.ActiveMinerGeometry;
 import aestastel.coraconic.common.mining.active.ActiveMinerPartRole;
 import aestastel.coraconic.common.mining.active.ActiveMinerStructure;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +28,8 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 区块破坏器轻量化边界占位方块（无 {@code BlockEntity}，零物品形态）。
@@ -54,6 +58,24 @@ public class ChunkDestroyerPartBlock extends Block {
     StateDefinition.Builder<Block, BlockState> builder
   ) {
     builder.add(FACING, PART_INDEX);
+  }
+
+  @Override
+  protected boolean useShapeForLightOcclusion(BlockState state) {
+    return true;
+  }
+
+  @Override
+  protected VoxelShape getShape(
+    BlockState state,
+    BlockGetter level,
+    BlockPos pos,
+    CollisionContext context
+  ) {
+    return ActiveMinerGeometry.getPartShape(
+      state.getValue(FACING),
+      state.getValue(PART_INDEX)
+    );
   }
 
   public static BlockPos resolveMasterPos(BlockPos partPos, BlockState state) {

@@ -1,0 +1,11 @@
+{
+  "type": "coraconic:fluid_crystallizing",
+  "fluid": {
+    "amount": 250,
+    "tag": "c:dusk"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:plume_of_dusk"
+  }
+}

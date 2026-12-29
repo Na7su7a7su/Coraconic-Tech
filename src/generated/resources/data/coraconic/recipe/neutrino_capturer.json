@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:ingots/aviraconic"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "E": {
+      "item": "coraconic:energy_center_chip_ascendant"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "H": {
+      "item": "coraconic:high_energy_matter_cluster"
+    },
+    "K": {
+      "item": "coraconic:steel_casing"
+    }
+  },
+  "pattern": [
+    "AHA",
+    "GKG",
+    "EBH"
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:neutrino_capturer"
+  }
+}

@@ -78,11 +78,20 @@ public final class CoraconicTechMachineCreativeTab {
           // 元素嬗变仪 / Element Transmutation Machine
           output.accept(ModBlocks.ELEMENT_TRANSMUTATION_MACHINE.get());
 
+          // 中微子俘获仪 / Neutrino Capturer
+          output.accept(ModBlocks.NEUTRINO_CAPTURER.get());
+
           // 流体结晶器 / Fluid Crystallizers
           output.accept(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE.get());
           output.accept(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get());
           output.accept(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get());
           output.accept(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get());
+
+          // 固体液化机 / Solid Liquefiers
+          output.accept(ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get());
+          output.accept(ModBlocks.SOLID_LIQUEFIER_ENHANCED.get());
+          output.accept(ModBlocks.SOLID_LIQUEFIER_ASCENDANT.get());
+          output.accept(ModBlocks.SOLID_LIQUEFIER_SUPERIOR.get());
 
           // 电路蚀刻仪 / Circuit Etching Machines
           output.accept(ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get());

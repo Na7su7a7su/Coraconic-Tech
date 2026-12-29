@@ -54,6 +54,16 @@ public class DragonBreathLiquidBlock extends LiquidBlock {
     if (fluidHeight <= 0.0F || player.getY() >= pos.getY() + fluidHeight) {
       return;
     }
+    applyDragonBreathDamage(level, player);
+  }
+
+  public static void applyDragonBreathDamage(Level level, Entity entity) {
+    if (level.isClientSide || !(entity instanceof Player player)) {
+      return;
+    }
+    if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+      return;
+    }
     long now = level.getGameTime();
     Long prev = LAST_DAMAGE_TICK.get(player);
     if (prev != null && now >= prev && (now - prev) < DAMAGE_INTERVAL_TICKS) {

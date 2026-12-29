@@ -746,6 +746,16 @@ public class ModBlocks {
         MachineProfiles.ELEMENT_TRANSMUTATION
       )
     );
+  public static final DeferredBlock<Block> NEUTRINO_CAPTURER =
+    registerBlocks("neutrino_capturer", () ->
+      new NeutrinoCapturerBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.NEUTRINO_CAPTURER_ENTITY.get(),
+        MachineProfiles.NEUTRINO_CAPTURER
+      )
+    );
   public static final DeferredBlock<Block> FLUID_CRYSTALLIZING_MACHINE_PRIMITIVE =
     registerBlocks("fluid_crystallizing_machine_primitive", () ->
       new FluidCrystallizingMachineBlock(
@@ -788,6 +798,50 @@ public class ModBlocks {
         () -> ModBlockEntityType.FLUID_CRYSTALLIZING_MACHINE_ENTITY.get(),
         MachineProfiles.FLUID_CRYSTALLIZING_SUPERIOR,
         64_000
+      )
+    );
+  public static final DeferredBlock<Block> SOLID_LIQUEFIER_PRIMITIVE =
+    registerBlocks("solid_liquefier_primitive", () ->
+      new SolidLiquefierBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.SOLID_LIQUEFIER_ENTITY.get(),
+        MachineProfiles.SOLID_LIQUEFYING_PRIMITIVE,
+        100_000
+      )
+    );
+  public static final DeferredBlock<Block> SOLID_LIQUEFIER_ENHANCED =
+    registerBlocks("solid_liquefier_enhanced", () ->
+      new SolidLiquefierBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.SOLID_LIQUEFIER_ENTITY.get(),
+        MachineProfiles.SOLID_LIQUEFYING_ENHANCED,
+        200_000
+      )
+    );
+  public static final DeferredBlock<Block> SOLID_LIQUEFIER_ASCENDANT =
+    registerBlocks("solid_liquefier_ascendant", () ->
+      new SolidLiquefierBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.SOLID_LIQUEFIER_ENTITY.get(),
+        MachineProfiles.SOLID_LIQUEFYING_ASCENDANT,
+        400_000
+      )
+    );
+  public static final DeferredBlock<Block> SOLID_LIQUEFIER_SUPERIOR =
+    registerBlocks("solid_liquefier_superior", () ->
+      new SolidLiquefierBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.SOLID_LIQUEFIER_ENTITY.get(),
+        MachineProfiles.SOLID_LIQUEFYING_SUPERIOR,
+        800_000
       )
     );
   public static final DeferredBlock<Block> CIRCUIT_ETCHING_MACHINE_PRIMITIVE =
@@ -1135,6 +1189,60 @@ public class ModBlocks {
           .lightLevel(state -> 7)
       )
     );
+
+  public static final DeferredBlock<LiquidBlock> DUSK_BLOCK = BLOCK.register(
+    "dusk",
+    () ->
+      new DuskLiquidBlock(
+        ModFluids.DUSK.get(),
+        BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
+          .noLootTable()
+          .lightLevel(state -> 7)
+      )
+  );
+
+  public static final DeferredBlock<LiquidBlock> NEUTRINO_BLOCK =
+    BLOCK.register("neutrino", () ->
+      new LiquidBlock(
+        ModFluids.NEUTRINO.get(),
+        BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
+          .noLootTable()
+          .lightLevel(state -> 7)
+      )
+    );
+
+  public static final DeferredBlock<LiquidBlock> HIGH_ENERGY_NEUTRINO_FUEL_BLOCK =
+    BLOCK.register("high_energy_neutrino_fuel", () ->
+      new LiquidBlock(
+        ModFluids.HIGH_ENERGY_NEUTRINO_FUEL.get(),
+        BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
+          .noLootTable()
+          .lightLevel(state -> 12)
+      )
+    );
+
+  public static final DeferredBlock<ModLayeredCauldronBlock> DUSK_CAULDRON =
+    BLOCK.register("dusk_cauldron", () ->
+      new ModLayeredCauldronBlock(
+        BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).lightLevel(
+          state -> 7
+        ),
+        aestastel.coraconic.common.fluid.ModCauldronInteractions.DUSK,
+        DuskLiquidBlock::applyDuskEffects
+      )
+    );
+
+  public static final DeferredBlock<
+    ModLayeredCauldronBlock
+  > DRAGON_BREATH_CAULDRON = BLOCK.register("dragon_breath_cauldron", () ->
+    new ModLayeredCauldronBlock(
+      BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).lightLevel(
+        state -> 7
+      ),
+      aestastel.coraconic.common.fluid.ModCauldronInteractions.DRAGON_BREATH,
+      DragonBreathLiquidBlock::applyDragonBreathDamage
+    )
+  );
 
   public static final DeferredBlock<Block> ACTIVE_MINER_PART = BLOCK.register(
     "active_miner_part",

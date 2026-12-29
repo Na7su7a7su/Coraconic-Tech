@@ -1,0 +1,13 @@
+{
+  "type": "coraconic:fluid_crystallizing",
+  "energy": 80000,
+  "fluid": {
+    "amount": 200,
+    "tag": "c:high_energy_neutrino_fuel"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:high_energy_neutrino_cluster"
+  },
+  "time": 100
+}

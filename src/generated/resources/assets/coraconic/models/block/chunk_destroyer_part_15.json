@@ -3,20 +3,11 @@
   "elements": [
     {
       "faces": {
-        "down": {
-          "texture": "#dark"
-        },
         "east": {
-          "texture": "#dark"
-        },
-        "north": {
           "texture": "#dark"
         },
         "south": {
           "texture": "#dark"
-        },
-        "up": {
-          "texture": "#top"
         },
         "west": {
           "texture": "#dark"
@@ -35,9 +26,74 @@
     },
     {
       "faces": {
-        "down": {
-          "texture": "#dark"
-        },
+        "up": {
+          "texture": "#top"
+        }
+      },
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#top"
+        }
+      },
+      "from": [
+        0,
+        10,
+        12
+      ],
+      "to": [
+        16,
+        10,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#top"
+        }
+      },
+      "from": [
+        0,
+        10,
+        4
+      ],
+      "to": [
+        4,
+        10,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#top"
+        }
+      },
+      "from": [
+        12,
+        10,
+        4
+      ],
+      "to": [
+        16,
+        10,
+        12
+      ]
+    },
+    {
+      "faces": {
         "east": {
           "texture": "#coil"
         },
@@ -46,9 +102,6 @@
         },
         "south": {
           "texture": "#coil"
-        },
-        "up": {
-          "texture": "#dark"
         },
         "west": {
           "texture": "#coil"
@@ -67,9 +120,6 @@
     },
     {
       "faces": {
-        "down": {
-          "texture": "#radar"
-        },
         "east": {
           "texture": "#top"
         },
@@ -78,9 +128,6 @@
         },
         "south": {
           "texture": "#top"
-        },
-        "up": {
-          "texture": "#radar"
         },
         "west": {
           "texture": "#top"
@@ -101,7 +148,140 @@
       "faces": {
         "down": {
           "texture": "#radar"
-        },
+        }
+      },
+      "from": [
+        1,
+        13,
+        2
+      ],
+      "to": [
+        15,
+        13,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#radar"
+        }
+      },
+      "from": [
+        1,
+        13,
+        12
+      ],
+      "to": [
+        15,
+        13,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#radar"
+        }
+      },
+      "from": [
+        1,
+        13,
+        4
+      ],
+      "to": [
+        4,
+        13,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#radar"
+        }
+      },
+      "from": [
+        12,
+        13,
+        4
+      ],
+      "to": [
+        15,
+        13,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#radar"
+        }
+      },
+      "from": [
+        1,
+        15,
+        2
+      ],
+      "to": [
+        15,
+        15,
+        7
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#radar"
+        }
+      },
+      "from": [
+        1,
+        15,
+        9
+      ],
+      "to": [
+        15,
+        15,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#radar"
+        }
+      },
+      "from": [
+        1,
+        15,
+        7
+      ],
+      "to": [
+        7,
+        15,
+        9
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#radar"
+        }
+      },
+      "from": [
+        9,
+        15,
+        7
+      ],
+      "to": [
+        15,
+        15,
+        9
+      ]
+    },
+    {
+      "faces": {
         "east": {
           "texture": "#radar"
         },
@@ -112,6 +292,7 @@
           "texture": "#radar"
         },
         "up": {
+          "cullface": "up",
           "texture": "#radar"
         },
         "west": {
@@ -131,13 +312,13 @@
     }
   ],
   "textures": {
-    "bottom": "coraconic:block/chunk_destroyer_chassis_bottom",
-    "coil": "coraconic:block/chunk_destroyer_vent_coil",
-    "dark": "coraconic:block/chunk_destroyer_chassis_dark",
-    "energy": "coraconic:block/chunk_destroyer_energy_port",
-    "item": "coraconic:block/chunk_destroyer_item_port",
-    "particle": "coraconic:block/chunk_destroyer_chassis_dark",
-    "radar": "coraconic:block/chunk_destroyer_radar",
-    "top": "coraconic:block/chunk_destroyer_chassis_top"
+    "bottom": "coraconic:block/multiblock/chunk_destroyer/chassis_bottom",
+    "coil": "coraconic:block/multiblock/chunk_destroyer/vent_coil",
+    "dark": "coraconic:block/multiblock/chunk_destroyer/chassis_dark",
+    "energy": "coraconic:block/multiblock/chunk_destroyer/energy_port",
+    "item": "coraconic:block/multiblock/chunk_destroyer/item_port",
+    "particle": "coraconic:block/multiblock/chunk_destroyer/chassis_dark",
+    "radar": "coraconic:block/multiblock/chunk_destroyer/radar",
+    "top": "coraconic:block/multiblock/chunk_destroyer/chassis_top"
   }
 }

@@ -19,6 +19,7 @@ import aestastel.coraconic.common.recipe.CrushingRecipe;
 import aestastel.coraconic.common.recipe.ElementTransmutationRecipe;
 import aestastel.coraconic.common.recipe.ExtractionSeparationRecipe;
 import aestastel.coraconic.common.recipe.FluidCrystallizingRecipe;
+import aestastel.coraconic.common.recipe.SolidLiquefyingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.ModRecipes;
 import aestastel.coraconic.common.recipe.ResonanceCrystallizingRecipe;
@@ -86,6 +87,15 @@ public class CoraconicJeiPlugin implements IModPlugin {
     ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
       "fluid_crystallizing"
+    )
+  );
+
+  public static final RecipeType<
+    RecipeHolder<SolidLiquefyingRecipe>
+  > SOLID_LIQUEFYING_RECIPE_TYPE = RecipeType.createRecipeHolderType(
+    ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "solid_liquefying"
     )
   );
 
@@ -161,6 +171,9 @@ public class CoraconicJeiPlugin implements IModPlugin {
       new FluidCrystallizingRecipeCategory(
         registration.getJeiHelpers().getGuiHelper()
       ),
+      new SolidLiquefyingRecipeCategory(
+        registration.getJeiHelpers().getGuiHelper()
+      ),
       new CircuitEtchingRecipeCategory(
         registration.getJeiHelpers().getGuiHelper()
       ),
@@ -226,6 +239,14 @@ public class CoraconicJeiPlugin implements IModPlugin {
     registration.addRecipes(
       FLUID_CRYSTALLIZING_RECIPE_TYPE,
       fluidCrystallizingRecipes
+    );
+
+    List<RecipeHolder<SolidLiquefyingRecipe>> solidLiquefyingRecipes = level
+      .getRecipeManager()
+      .getAllRecipesFor(ModRecipes.SOLID_LIQUEFYING_TYPE.get());
+    registration.addRecipes(
+      SOLID_LIQUEFYING_RECIPE_TYPE,
+      solidLiquefyingRecipes
     );
 
     List<RecipeHolder<CircuitEtchingRecipe>> etchingRecipes = level
@@ -368,6 +389,22 @@ public class CoraconicJeiPlugin implements IModPlugin {
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get()),
       FLUID_CRYSTALLIZING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get()),
+      SOLID_LIQUEFYING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.SOLID_LIQUEFIER_ENHANCED.get()),
+      SOLID_LIQUEFYING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.SOLID_LIQUEFIER_ASCENDANT.get()),
+      SOLID_LIQUEFYING_RECIPE_TYPE
+    );
+    registration.addRecipeCatalyst(
+      new ItemStack(ModBlocks.SOLID_LIQUEFIER_SUPERIOR.get()),
+      SOLID_LIQUEFYING_RECIPE_TYPE
     );
     registration.addRecipeCatalyst(
       new ItemStack(ModBlocks.CIRCUIT_ETCHING_MACHINE_PRIMITIVE.get()),

@@ -603,7 +603,12 @@ public class ModItems {
     );
   public static final DeferredItem<Item> PLUME_OF_DUSK = ITEMS.register(
     "plume_of_dusk",
-    () -> new Item(new Item.Properties().fireResistant())
+    () ->
+      new Item(
+        new Item.Properties()
+          .fireResistant()
+          .rarity(net.minecraft.world.item.Rarity.RARE)
+      )
   );
   public static final DeferredItem<EnergyStorageUnitCreativeItem> ENERGY_STORAGE_UNIT_CREATIVE_EMPTY =
     ITEMS.register("energy_storage_unit_creative_empty", () ->
@@ -699,6 +704,61 @@ public class ModItems {
         new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
       )
   );
+  public static final DeferredItem<Item> DUSK_BUCKET = ITEMS.register(
+    "dusk_bucket",
+    () ->
+      new BucketItem(
+        ModFluids.DUSK.get(),
+        new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+      )
+  );
+  public static final DeferredItem<Item> NEUTRINO_BUCKET = ITEMS.register(
+    "neutrino_bucket",
+    () ->
+      new BucketItem(
+        ModFluids.NEUTRINO.get(),
+        new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+      )
+  );
+  public static final DeferredItem<Item> HIGH_ENERGY_NEUTRINO_FUEL_BUCKET =
+    ITEMS.register("high_energy_neutrino_fuel_bucket", () ->
+      new BucketItem(
+        ModFluids.HIGH_ENERGY_NEUTRINO_FUEL.get(),
+        new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+      )
+    );
+  public static final DeferredItem<Item> DUSK_BOTTLE = ITEMS.register(
+    "dusk_bottle",
+    () ->
+      new DuskBottleItem(
+        new Item.Properties().craftRemainder(Items.GLASS_BOTTLE).stacksTo(16)
+      )
+  );
+  public static final DeferredItem<Item> HIGH_ENERGY_MATTER_CLUSTER =
+    ITEMS.register("high_energy_matter_cluster", () ->
+      new Item(
+        new Item.Properties()
+          .fireResistant()
+          .rarity(net.minecraft.world.item.Rarity.RARE)
+      )
+    );
+  public static final DeferredItem<Item> NEUTRINO_AEROGEL = ITEMS.register(
+    "neutrino_aerogel",
+    () ->
+      new Item(
+        new Item.Properties()
+          .fireResistant()
+          .rarity(net.minecraft.world.item.Rarity.EPIC)
+      )
+  );
+  public static final DeferredItem<Item> HIGH_ENERGY_NEUTRINO_CLUSTER =
+    ITEMS.register("high_energy_neutrino_cluster", () ->
+      new Item(
+        new Item.Properties()
+          .fireResistant()
+          .rarity(net.minecraft.world.item.Rarity.EPIC)
+      )
+    );
   public static final DeferredItem<Item> DRAGON_BREATH_CRYSTAL = ITEMS.register(
     "dragon_breath_crystal",
     () -> new Item(new Item.Properties())

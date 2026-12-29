@@ -28,9 +28,11 @@ import aestastel.coraconic.common.block.InstrumentAssemblingMachineBlock;
 import aestastel.coraconic.common.block.ItemStorageUnitBlock;
 import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.block.MultiLineProcessingMachineBlock;
+import aestastel.coraconic.common.block.NeutrinoCapturerBlock;
 import aestastel.coraconic.common.block.ResonanceCrystallizingMachineBlock;
 import aestastel.coraconic.common.block.SmeltingMetallurgyMachineBlock;
 import aestastel.coraconic.common.block.SolarGeneratorBlock;
+import aestastel.coraconic.common.block.SolidLiquefierBlock;
 import aestastel.coraconic.common.block.transfer.AbstractTransferNodeBlock;
 import aestastel.coraconic.common.blockentity.mining.ActiveMinerBlockEntity;
 import aestastel.coraconic.common.blockentity.mining.ChunkDestroyerBlockEntity;
@@ -495,6 +497,43 @@ public class ModBlockEntityType {
         ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ENHANCED.get(),
         ModBlocks.FLUID_CRYSTALLIZING_MACHINE_ASCENDANT.get(),
         ModBlocks.FLUID_CRYSTALLIZING_MACHINE_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /**
+   * 固体液化机（四阶共用）。
+   *
+   * <p>Solid Liquefier (shared across all 4 tiers).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<SolidLiquefierBlockEntity>
+  > SOLID_LIQUEFIER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "solid_liquefier_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createSolidLiquefierBlockEntity,
+        ModBlocks.SOLID_LIQUEFIER_PRIMITIVE.get(),
+        ModBlocks.SOLID_LIQUEFIER_ENHANCED.get(),
+        ModBlocks.SOLID_LIQUEFIER_ASCENDANT.get(),
+        ModBlocks.SOLID_LIQUEFIER_SUPERIOR.get()
+      ).build(null)
+  );
+
+  /**
+   * 中微子俘获仪（一阶）。
+   *
+   * <p>Neutrino Capturer (single tier).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<NeutrinoCapturerBlockEntity>
+  > NEUTRINO_CAPTURER_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "neutrino_capturer_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createNeutrinoCapturerBlockEntity,
+        ModBlocks.NEUTRINO_CAPTURER.get()
       ).build(null)
   );
 
@@ -1244,6 +1283,41 @@ public class ModBlockEntityType {
     throw new IllegalStateException(
       "Unexpected block for fluid crystallizing machine block entity: " +
         state
+    );
+  }
+
+  private static SolidLiquefierBlockEntity createSolidLiquefierBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof SolidLiquefierBlock machineBlock) {
+      return new SolidLiquefierBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.machineProfile(),
+        machineBlock.getTankCapacity()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for solid liquefier block entity: " + state
+    );
+  }
+
+  private static NeutrinoCapturerBlockEntity createNeutrinoCapturerBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof NeutrinoCapturerBlock machineBlock) {
+      return new NeutrinoCapturerBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.machineProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for neutrino capturer block entity: " + state
     );
   }
 

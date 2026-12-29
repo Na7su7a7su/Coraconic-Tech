@@ -24,6 +24,17 @@ public final class ModFluidTags {
   /** 通用龙息流体标签 {@code #c:dragon_breath}。 */
   public static final TagKey<Fluid> DRAGON_BREATH = commonTag("dragon_breath");
 
+  /** 通用黄昏流体标签 {@code #c:dusk}。 */
+  public static final TagKey<Fluid> DUSK = commonTag("dusk");
+
+  /** 通用中微子流体标签 {@code #c:neutrino}。 */
+  public static final TagKey<Fluid> NEUTRINO = commonTag("neutrino");
+
+  /** 通用高能中微子燃料流体标签 {@code #c:high_energy_neutrino_fuel}。 */
+  public static final TagKey<Fluid> HIGH_ENERGY_NEUTRINO_FUEL = commonTag(
+    "high_energy_neutrino_fuel"
+  );
+
   private ModFluidTags() {}
 
   private static TagKey<Fluid> commonTag(String path) {

@@ -1,0 +1,13 @@
+{
+  "type": "coraconic:fluid_crystallizing",
+  "energy": 40000,
+  "fluid": {
+    "amount": 250,
+    "tag": "c:neutrino"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:neutrino_aerogel"
+  },
+  "time": 100
+}
