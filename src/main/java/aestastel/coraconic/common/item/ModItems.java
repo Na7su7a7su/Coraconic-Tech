@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.item;
 
 import aestastel.coraconic.CoraconicTech;
+import aestastel.coraconic.common.compat.MekanismCompat;
 import aestastel.coraconic.common.fluid.ModFluids;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
@@ -226,6 +227,46 @@ public class ModItems {
   public static final DeferredItem<Item> EMBERACONIC_METAL_DUST =
     ITEMS.register("emberaconic_metal_dust", () ->
       new Item(new Item.Properties().fireResistant())
+    );
+  public static final DeferredItem<Item> QUARTZ_DUST = ITEMS.register(
+    "quartz_dust",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> ENRICHED_GOLD_ORE = ITEMS.register(
+    "enriched_gold_ore",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> ENRICHED_IRON_ORE = ITEMS.register(
+    "enriched_iron_ore",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> ENRICHED_COPPER_ORE = ITEMS.register(
+    "enriched_copper_ore",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> ENRICHED_TIN_ORE = ITEMS.register(
+    "enriched_tin_ore",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> ENRICHED_LEAD_ORE = ITEMS.register(
+    "enriched_lead_ore",
+    () -> new Item(new Item.Properties())
+  );
+  public static final DeferredItem<Item> ENRICHED_SILVER_ORE = ITEMS.register(
+    "enriched_silver_ore",
+    () -> new Item(new Item.Properties())
+  );
+
+  // 通用机械（Mekanism）软适配物品：仅在检测到 mekanism 已加载时注册至事件总线。
+  public static final DeferredRegister.Items MEKANISM_ITEMS =
+    DeferredRegister.createItems(CoraconicTech.MODID);
+  public static final DeferredItem<Item> ENRICHED_OSMIUM_ORE =
+    MEKANISM_ITEMS.register("enriched_osmium_ore", () ->
+      new Item(new Item.Properties())
+    );
+  public static final DeferredItem<Item> ENRICHED_URANIUM_ORE =
+    MEKANISM_ITEMS.register("enriched_uranium_ore", () ->
+      new Item(new Item.Properties())
     );
   public static final DeferredItem<Item> CORACONIC_CORE = ITEMS.register(
     "coraconic_core",
@@ -1061,5 +1102,8 @@ public class ModItems {
    */
   public static void register(IEventBus eventBus) {
     ITEMS.register(eventBus);
+    if (MekanismCompat.isLoaded()) {
+      MEKANISM_ITEMS.register(eventBus);
+    }
   }
 }

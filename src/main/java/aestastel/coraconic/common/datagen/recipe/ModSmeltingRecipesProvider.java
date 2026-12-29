@@ -264,30 +264,30 @@ public class ModSmeltingRecipesProvider extends RecipeProvider {
     registerDustToIngot(recipeOutput, "aviraconic", ModItemTags.DUSTS_AVIRACONIC, ModItems.AVIRACONIC_METAL_INGOT.get());
     registerDustToIngot(recipeOutput, "emberaconic", ModItemTags.DUSTS_EMBERACONIC, ModItems.EMBERACONIC_METAL_INGOT.get());
 
-    // 硅：下界石英（c:gems/quartz）经熔炉（含熔炼冶金仪）或高炉冶炼产出 1× 硅
+    // 硅：石英粉（c:dusts/quartz）经熔炉（含熔炼冶金仪）或高炉冶炼产出 1× 硅
     SimpleCookingRecipeBuilder.smelting(
-      Ingredient.of(Tags.Items.GEMS_QUARTZ),
+      Ingredient.of(ModItemTags.DUSTS_QUARTZ),
       RecipeCategory.MISC,
       ModItems.SILICON.get(),
       0.35F,
       200
     )
-      .unlockedBy("has_quartz", has(Tags.Items.GEMS_QUARTZ))
+      .unlockedBy("has_quartz_dust", has(ModItemTags.DUSTS_QUARTZ))
       .save(
         recipeOutput,
-        CoraconicTech.MODID + ":silicon_from_smelting_quartz"
+        CoraconicTech.MODID + ":silicon_from_smelting_quartz_dust"
       );
     SimpleCookingRecipeBuilder.blasting(
-      Ingredient.of(Tags.Items.GEMS_QUARTZ),
+      Ingredient.of(ModItemTags.DUSTS_QUARTZ),
       RecipeCategory.MISC,
       ModItems.SILICON.get(),
       0.35F,
       100
     )
-      .unlockedBy("has_quartz", has(Tags.Items.GEMS_QUARTZ))
+      .unlockedBy("has_quartz_dust", has(ModItemTags.DUSTS_QUARTZ))
       .save(
         recipeOutput,
-        CoraconicTech.MODID + ":silicon_from_blasting_quartz"
+        CoraconicTech.MODID + ":silicon_from_blasting_quartz_dust"
       );
   }
 

@@ -80,6 +80,17 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.CORACONIC_METAL_DUST);
           output.accept(ModItems.AVIRACONIC_METAL_DUST);
           output.accept(ModItems.EMBERACONIC_METAL_DUST);
+          output.accept(ModItems.QUARTZ_DUST);
+          output.accept(ModItems.ENRICHED_GOLD_ORE);
+          output.accept(ModItems.ENRICHED_IRON_ORE);
+          output.accept(ModItems.ENRICHED_COPPER_ORE);
+          output.accept(ModItems.ENRICHED_TIN_ORE);
+          output.accept(ModItems.ENRICHED_LEAD_ORE);
+          output.accept(ModItems.ENRICHED_SILVER_ORE);
+          if (aestastel.coraconic.common.compat.MekanismCompat.isLoaded()) {
+            output.accept(ModItems.ENRICHED_OSMIUM_ORE);
+            output.accept(ModItems.ENRICHED_URANIUM_ORE);
+          }
           output.accept(ModItems.COMMONMETAL_CORE);
           output.accept(ModItems.CORACONIC_CORE);
           output.accept(ModItems.AVIRACONIC_CORE);

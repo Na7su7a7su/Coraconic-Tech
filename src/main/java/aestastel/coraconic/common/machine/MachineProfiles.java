@@ -332,6 +332,50 @@ public final class MachineProfiles {
       7
     );
 
+  public static final SimpleMachineProfile EXTRACTION_SEPARATION_PRIMITIVE =
+    new SimpleMachineProfile(
+      MachineType.EXTRACTION_SEPARATION,
+      MachineTier.PRIMITIVE,
+      160_000L,
+      5_000L,
+      0L,
+      1.0D,
+      1
+    );
+
+  public static final SimpleMachineProfile EXTRACTION_SEPARATION_ENHANCED =
+    new SimpleMachineProfile(
+      MachineType.EXTRACTION_SEPARATION,
+      MachineTier.ENHANCED,
+      320_000L,
+      10_000L,
+      0L,
+      1.0D,
+      3
+    );
+
+  public static final SimpleMachineProfile EXTRACTION_SEPARATION_ASCENDANT =
+    new SimpleMachineProfile(
+      MachineType.EXTRACTION_SEPARATION,
+      MachineTier.ASCENDANT,
+      1_040_000L,
+      40_000L,
+      0L,
+      1.2D,
+      5
+    );
+
+  public static final SimpleMachineProfile EXTRACTION_SEPARATION_SUPERIOR =
+    new SimpleMachineProfile(
+      MachineType.EXTRACTION_SEPARATION,
+      MachineTier.SUPERIOR,
+      4_000_000L,
+      160_000L,
+      0L,
+      1.5D,
+      7
+    );
+
   public static final EnergyStorageUnitProfile ENERGY_STORAGE_PRIMITIVE =
     new EnergyStorageUnitProfile(
       MachineTier.PRIMITIVE,

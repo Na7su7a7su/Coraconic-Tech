@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "tag": "c:ores/tin"
+  },
+  "result": {
+    "count": 3,
+    "id": "coraconic:enriched_tin_ore"
+  },
+  "time": 40
+}

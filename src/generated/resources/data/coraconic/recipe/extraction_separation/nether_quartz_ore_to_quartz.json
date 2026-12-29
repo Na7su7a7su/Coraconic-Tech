@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "tag": "c:ores/quartz"
+  },
+  "result": {
+    "count": 12,
+    "id": "minecraft:quartz"
+  },
+  "time": 40
+}

@@ -30,6 +30,133 @@ public final class VanillaGuiWidgets {
   public static final int ENERGY_FILL_COLOR = 0x9A4FD784;
 
   /**
+   * 绘制 12×12 正方体六面展开图图标（与 I/O 面配置面板内部 3×3 展开布局同款，居中于 18×18 按钮）。
+   *
+   * <p>展开布局：上(1,0)、左(0,1)、前(1,1)、右(2,1)、下(1,2)、后(2,2)，每格 3×3 像素、间距 1px。
+   */
+  public static void drawFaceConfigIcon(
+    GuiGraphics graphics,
+    int x,
+    int y,
+    boolean highlighted
+  ) {
+    int border = 0xFF232A32;
+    int faceNormal = highlighted ? 0xFFE8EEF5 : 0xFFC8D2DC;
+    int faceFront = highlighted ? 0xFF64D8FF : 0xFF29B6F6;
+    int faceBack = highlighted ? 0xFFFFC44D : 0xFFECAA4D;
+
+    // 6 faces in exact EnergyFaceConfigPanel net: (col, row)
+    int[][] cells = {
+      { 1, 0, faceNormal }, // UP
+      { 0, 1, faceNormal }, // LEFT
+      { 1, 1, faceFront },  // FRONT
+      { 2, 1, faceNormal }, // RIGHT
+      { 1, 2, faceNormal }, // DOWN
+      { 2, 2, faceBack },   // BACK
+    };
+    int ox = x + 1;
+    int oy = y + 1;
+    for (int[] cell : cells) {
+      int cx = ox + cell[0] * 4;
+      int cy = oy + cell[1] * 4;
+      // 1px 暗色底框 + 3x3 面块（右下 1px 阴影增强立体感）
+      graphics.fill(cx - 1, cy - 1, cx + 3, cy + 3, border);
+      graphics.fill(cx, cy, cx + 3, cy + 3, cell[2]);
+    }
+  }
+
+  /**
+   * 绘制 12×12 插件/升级芯片图标（居中于 18×18 正方形侧边按钮）。
+   */
+  public static void drawUpgradeIcon(
+    GuiGraphics graphics,
+    int x,
+    int y,
+    boolean highlighted
+  ) {
+    int pinCol = highlighted ? 0xFFFFD878 : 0xFFECAA4D;
+    int bodyBorder = 0xFF232C36;
+    int bodyFill = 0xFF394654;
+    int chevron = highlighted ? 0xFFA6FF70 : 0xFF54FB0D;
+
+    // 四周 8 根金手指引脚
+    for (int p : new int[] { 4, 7 }) {
+      graphics.fill(x + p, y + 1, x + p + 1, y + 3, pinCol);
+      graphics.fill(x + p, y + 9, x + p + 1, y + 11, pinCol);
+      graphics.fill(x + 1, y + p, x + 3, y + p + 1, pinCol);
+      graphics.fill(x + 9, y + p, x + 11, y + p + 1, pinCol);
+    }
+    // 芯片主体 (6x6)
+    graphics.fill(x + 3, y + 3, x + 9, y + 9, bodyBorder);
+    graphics.fill(x + 4, y + 4, x + 8, y + 8, bodyFill);
+    // 内部向上升级箭头 (^)
+    graphics.fill(x + 5, y + 4, x + 7, y + 5, chevron);
+    graphics.fill(x + 4, y + 5, x + 8, y + 6, chevron);
+    graphics.fill(x + 5, y + 6, x + 7, y + 8, chevron);
+  }
+
+  /**
+   * 绘制 12×12 线程自动均分图标（上 1 格对下 3 格，中间以对称虚线分流相连，居中于 18×18 按钮）。
+   */
+  public static void drawAutoBalanceIcon(
+    GuiGraphics graphics,
+    int x,
+    int y,
+    boolean enabled,
+    boolean hovered
+  ) {
+    int border = enabled ? 0xFF143C08 : 0xFF232A32;
+    int cellCol = enabled
+      ? 0xFF54FB0D
+      : (hovered ? 0xFFFFFFA0 : 0xFFD8E0E8);
+    int dashCol = enabled
+      ? 0xFFA6FF70
+      : (hovered ? 0xFFFFFFC8 : 0xFFAEB8C4);
+
+    int ox = x + 1;
+    int oy = y + 1;
+    // 上 1 格 (4,0) + 下 3 格 (0,8), (4,8), (8,8)，每格 3×3
+    int[][] boxes = { { 4, 0 }, { 0, 8 }, { 4, 8 }, { 8, 8 } };
+    for (int[] b : boxes) {
+      int cx = ox + b[0];
+      int cy = oy + b[1];
+      graphics.fill(cx - 1, cy - 1, cx + 3, cy + 3, border);
+      graphics.fill(cx, cy, cx + 3, cy + 3, cellCol);
+    }
+
+    // 中间 1 对 3 虚线分流连接：上引点 (5,4) -> 水平虚线 (1,3,5,7,9 @ y=5) -> 下三路引点 (1,5,9 @ y=6)
+    graphics.fill(ox + 5, oy + 4, ox + 6, oy + 5, dashCol);
+    for (int dx : new int[] { 1, 3, 5, 7, 9 }) {
+      graphics.fill(ox + dx, oy + 5, ox + dx + 1, oy + 6, dashCol);
+    }
+    for (int dx : new int[] { 1, 5, 9 }) {
+      graphics.fill(ox + dx, oy + 6, ox + dx + 1, oy + 7, dashCol);
+    }
+  }
+
+  /**
+   * 绘制 16×14 竖直向下进度箭头（用于多线程竖直列布局，底槽 #8B8B8B，进度填充 #FFFFFF）。
+   */
+  public static void drawDownProgressArrow(
+    GuiGraphics graphics,
+    int x,
+    int y,
+    double progressRatio
+  ) {
+    // 16x14 downward arrow pixel rows (startX, width) relative to (x, y)
+    int[] rowStart = { 6, 6, 6, 6, 6, 6, 6, 2, 3, 4, 5, 6, 7, 7 };
+    int[] rowWidth = { 4, 4, 4, 4, 4, 4, 4, 12, 10, 8, 6, 4, 2, 2 };
+    double clamped = Math.max(0.0D, Math.min(1.0D, progressRatio));
+    int filledRows = (int) Math.round(rowStart.length * clamped);
+    for (int row = 0; row < rowStart.length; row++) {
+      int rx = x + rowStart[row];
+      int rw = rowWidth[row];
+      int color = row < filledRows ? WHITE : SLOT_FILL;
+      graphics.fill(rx, y + row, rx + rw, y + row + 1, color);
+    }
+  }
+
+  /**
    * 固定六类功能物品槽与普通槽的分类标志色（详见根目录 AGENTS.md §4.1）。
    */
   public enum SlotStyle {

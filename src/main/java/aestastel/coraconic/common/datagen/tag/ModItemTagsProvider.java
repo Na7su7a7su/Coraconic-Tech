@@ -132,6 +132,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.DUSTS_EMBERACONIC).add(
       ModItems.EMBERACONIC_METAL_DUST.get()
     );
+    tag(ModItemTags.DUSTS_QUARTZ).add(ModItems.QUARTZ_DUST.get());
     tag(Tags.Items.DUSTS)
       .addTag(ModItemTags.DUSTS_TIN)
       .addTag(ModItemTags.DUSTS_LEAD)
@@ -145,7 +146,37 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.DUSTS_BRONZE)
       .addTag(ModItemTags.DUSTS_CORACONIC)
       .addTag(ModItemTags.DUSTS_AVIRACONIC)
-      .addTag(ModItemTags.DUSTS_EMBERACONIC);
+      .addTag(ModItemTags.DUSTS_EMBERACONIC)
+      .addTag(ModItemTags.DUSTS_QUARTZ);
+
+    // 浓缩矿：注册各金属浓缩矿标签并挂到 c:enriched_ores 父标签。
+    tag(ModItemTags.ENRICHED_ORES_GOLD).add(ModItems.ENRICHED_GOLD_ORE.get());
+    tag(ModItemTags.ENRICHED_ORES_IRON).add(ModItems.ENRICHED_IRON_ORE.get());
+    tag(ModItemTags.ENRICHED_ORES_COPPER).add(ModItems.ENRICHED_COPPER_ORE.get());
+    tag(ModItemTags.ENRICHED_ORES_TIN).add(ModItems.ENRICHED_TIN_ORE.get());
+    tag(ModItemTags.ENRICHED_ORES_LEAD).add(ModItems.ENRICHED_LEAD_ORE.get());
+    tag(ModItemTags.ENRICHED_ORES_SILVER).add(ModItems.ENRICHED_SILVER_ORE.get());
+    tag(ModItemTags.ENRICHED_ORES_OSMIUM).addOptional(
+      net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "enriched_osmium_ore"
+      )
+    );
+    tag(ModItemTags.ENRICHED_ORES_URANIUM).addOptional(
+      net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "enriched_uranium_ore"
+      )
+    );
+    tag(ModItemTags.ENRICHED_ORES)
+      .addTag(ModItemTags.ENRICHED_ORES_GOLD)
+      .addTag(ModItemTags.ENRICHED_ORES_IRON)
+      .addTag(ModItemTags.ENRICHED_ORES_COPPER)
+      .addTag(ModItemTags.ENRICHED_ORES_TIN)
+      .addTag(ModItemTags.ENRICHED_ORES_LEAD)
+      .addTag(ModItemTags.ENRICHED_ORES_SILVER)
+      .addOptionalTag(ModItemTags.ENRICHED_ORES_OSMIUM.location())
+      .addOptionalTag(ModItemTags.ENRICHED_ORES_URANIUM.location());
 
     // 粗矿：注册粗锡/粗铅并挂到 c:raw_materials 父标签。
     // Raw materials: register raw tin/lead and attach them to the c:raw_materials parent tag.

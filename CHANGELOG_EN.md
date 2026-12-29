@@ -8,6 +8,20 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.5c` — `0.1.5c_A_261229_a` (2026-12-29)
+- **Four-Tier Extraction Separator & Recipe System**:
+  - Added `extraction_separator_{primitive,enhanced,ascendant,superior}` (`1 / 3 / 5 / 7` parallel threads, 1 input + 1 output per thread, shared `160k / 320k / 1.04M / 4M FE` energy buffer & discharge slot) with `ExtractionSeparationRecipe`, JEI category, full crafting & Instrument Assembling upgrade tree, Machine Installer Kit in-place upgrade support, and strictly symmetric family-matched front textures preserving the signature light-blue center band.
+- **Quartz Dust & Silicon Smelting Rework**:
+  - Added **Quartz Dust** (`coraconic:quartz_dust`) tagged with `c:dusts/quartz` and `c:dusts`; Crushing Machine processes `1× c:gems/quartz → 1× Quartz Dust` and `1× Quartz Block variants → 4× Quartz Dust`; Silicon smelting/blasting now accepts `c:dusts/quartz` exclusively (removing direct raw quartz smelting).
+- **Enriched Ore Multiplication & Conditional Mekanism Compat**:
+  - Added **Enriched Gold / Iron / Copper / Tin / Lead / Silver Ores** (`coraconic:enriched_*_ore`, 5-cluster varied-size textures recolored from raw ores / gold ingot) tagged under `c:enriched_ores/*` & `c:enriched_ores`, with Extraction Separator (`1× Ore → 3× Enriched`, `1× Raw → 2× Enriched`) and Crushing (`1× Enriched → 1× Metal Dust`) chains.
+  - Added **Mekanism soft-compat**: conditionally registers **Enriched Osmium Ore** (`enriched_osmium_ore`) and **Enriched Uranium Ore** (`enriched_uranium_ore`) via a dedicated `MEKANISM_ITEMS` DeferredRegister only when `mekanism` is loaded, paired with optional tags, always-generated item models, and `mod_loaded` extraction/crushing recipes.
+  - Added 12 mineral/crystal extraction recipes: Redstone Ore `→ 12× Redstone`, Diamond Ore `→ 3× Diamond`, Emerald Ore `→ 3× Emerald`, Lapis Ore `→ 12× Lapis`, Nether Quartz Ore `→ 12× Quartz`, Quartz Blocks `→ 4× Quartz`, Glowstone `→ 4× Glowstone Dust`, Prismarine `→ 4× Prismarine Shard`, Coal Ore `→ 12× Coal`, Amethyst Block `→ 4× Amethyst Shard`, Nether Gold Ore `→ 16× Gold Nugget` (with `DifferenceIngredient` excluding Nether Gold Ore from Enriched Gold Ore), and Dusk Ore `→ 2× Plume of Dusk`.
+- **Vertical Multi-Line GUIs & Dynamic Square Icon Side Buttons**:
+  - Introduced shared `VerticalMultiLineLayout` and `VanillaGuiWidgets.drawDownProgressArrow`, converting all multi-line processing machines (`MultiLineProcessingMachine`, `AlloyingMachineAscendant`, and `FluidCrystallizingMachine` `3/5/7`-line tiers with vertical fluid tanks) to **vertical thread columns** that auto-widen 7-line GUIs to `200px` with centered player inventories and compact `196–246px` heights.
+  - Refactored `EnergyConfigurableScreen`, `EnergyFaceConfigPanel`, and `MachineUpgradePanel` side buttons to track main GUI bounds dynamically (flipping/clamping automatically, zero gaps) and upgraded them to `18×18` **square pixel-art icon buttons** (3×3 cube-net I/O icon, gold-pin upgrade chip icon, 1-to-3 dashed auto-balance icon).
+- **Localization**: Synced all 7 language files to **886/886 keys**.
+
 ### `0.1.5b` — `0.1.5b_A_261228_b` (2026-12-28)
 - **Enhanced / Ascendant / Superior Machine Installer Kits (In-Place Machine Upgrades)**:
   - Added `enhanced_machine_installer_kit`, `ascendant_machine_installer_kit`, and `superior_machine_installer_kit` (`MachineInstallerKitItem`, placed in the Tools creative tab).
@@ -20,7 +34,6 @@ This document records the release history of **Coraconic Tech** from its earlies
   - Redrew **Coraconic / Aviraconic / Emberaconic Metal Blocks** (cold-forged brushed plate with centrally symmetric, edge-connecting corner star bridges in dual-tone metal palettes).
   - Redrew **Lead / Tin / Silver Ores & Deepslate Variants** (6 textures on vanilla 1.21.1 stone/deepslate with identical per-metal masks, distinct organic mineral silhouettes, and refined 3-step top-edge rock crevices).
   - Redrew **Configurance Handle** (`configurance_handle.png`) as a strict 45°-symmetric open-jaw industrial precision wrench aligned with Installation Rod and Transfer Linker.
-- **Regression Suite**: Expanded GameTests to **101/101 passing** (`machineInstallerKitsUpgradeInPlacePreservingAllData`).
 
 ### `0.1.5a` — `0.1.5a_A_261227-28_a` (2026-12-28)
 - **Resonance Thermonuclear Reactors (Standard `5×5×5` + Advanced `5~13³` Dynamic Cavity)**:
@@ -33,9 +46,8 @@ This document records the release history of **Coraconic Tech** from its earlies
 - **Revival Mint Food & Chunk Destroyer Bottom Backfill Rework**:
   - Added **Revival Mint** (`coraconic:revival_mint`) crafted via Element Transmutation (Plume of Dusk + Golden Apple): `0.8s` fast eat speed (matching Dried Kelp), always edible, `5s` cooldown, granting **Instant Health XII**, **20s Regeneration V**, and **120s Absorption X / Fire Resistance / Resistance III**.
   - Reworked Chunk Destroyer **Backfill Upgrade**: in non-End dimensions, excavated targets and air across `[minBuildHeight, minBuildHeight + 4]` are backfilled with Smooth Stone while disabling generic ore backfill.
-- **Industrial Texture Standardization & Regression Suite**:
+- **Industrial Texture Standardization**:
   - Codified flat `1px` `#29303B` border, horizontal steel shading, and orthogonal louver rules in `AGENTS.md` (§5) plus nearest-neighbor large preview rules (§6), and redrew reactor shell/glass/control-rod blocks, all 6 multiblock ports, steel casing, and 4 void extractor frames.
-  - Expanded the automated GameTest suite to **100/100 passing**.
 
 ### `0.1.4b` — `0.1.4b_B_261226_e` (2026-12-26)
 - **Traditional Chinese (Hong Kong) Parity**: Backfilled 125 missing wireless transfer network keys in `zh_hk.json`, bringing all 7 built-in language files (`en_us`, `en_gb`, `zh_cn`, `zh_tw`, `zh_hk`, `ja_jp`, `lzh`) to exact 805/805 key, order, and placeholder parity.
@@ -54,7 +66,7 @@ This document records the release history of **Coraconic Tech** from its earlies
   - Added the **Creative Cabinet Item Storage Unit** (infinite capacity; voids all incoming items when empty without opening GUI; placing an item in the GUI input slot marks it for infinite supply, with instant client-synced Clear Mark).
 - **5 Vanilla Armor Trim Materials**: Added **Coraconic Metal** (`#ECAA4D`), **Aviraconic Metal** (`#54D2CA`), **Emberaconic Metal** (`#E05C4F`), **Dragon's Breath Crystal** (`#D44CF0`), and **Plume of Dusk** (`#0094FF`) smithing trim materials with zero-conflict held/inventory overlay rendering.
 - **Transfer Relay 48m Unconditional Linking**: All Transfer Relays can now link to any same-type transfer node within `48` blocks regardless of the peer node's range cap (e.g., 16m Terminals or 32m Emitters).
-- **Official Mod Logo, Dragon's Breath & QoL**: Installed the official square orange deconstructivist dragon logo (`logo.png`); redrew Dragon's Breath Bucket to match vanilla bucket style and dragon breath palette; players (non-creative/spectator) entering Dragon's Breath fluid take `6` magic damage every `10 ticks`; moved Installation Rod to the Tools creative tab; expanded GameTests to **94/94 passing**.
+- **Official Mod Logo, Dragon's Breath & QoL**: Installed the official square orange deconstructivist dragon logo (`logo.png`); redrew Dragon's Breath Bucket to match vanilla bucket style and dragon breath palette; players (non-creative/spectator) entering Dragon's Breath fluid take `6` magic damage every `10 ticks`; moved Installation Rod to the Tools creative tab.
 
 ### `0.1.3a` — `0.1.3a_C_261226_c` (2026-12-26)
 - **English Changelog & Bilingual Value List Update**: Added `CHANGELOG_EN.md` and `VALUE_LIST_EN.md`, and updated `VALUE_LIST.md` from `0.0.20c` to live `0.1.3a` constants (1/3/5/7 lines, all 8 processing machines, 3 utility devices, all 4 Heat Generator tiers, 48 transfer nodes, multiblock miners, all 14 suite augment curves, Curse of Decay, and `ModToolTiers`); linked all CN/EN docs bidirectionally.

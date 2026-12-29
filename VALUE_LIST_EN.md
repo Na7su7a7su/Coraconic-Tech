@@ -1,11 +1,11 @@
 # Coraconic Tech Numerical Reference
 
-- **Version**: `0.1.5b`
-- **Last Updated**: 2026-12-28
+- **Version**: `0.1.5c`
+- **Last Updated**: 2026-12-29
 
 [English Documentation (README_EN.md)](README_EN.md) · [简体中文数值表 (VALUE_LIST.md)](VALUE_LIST.md) · [Changelog (CHANGELOG_EN.md)](CHANGELOG_EN.md)
 
-> Compiled directly from live `0.1.5b` source constants and lookup tables.  
+> Compiled directly from live `0.1.5c` source constants and lookup tables.  
 > `FE/t` denotes Forge Energy per tick; energy buffers use `FE`; fluids use `mB` (`1 B = 1,000 mB`).
 
 ---
@@ -38,7 +38,7 @@
 
 ---
 
-## 2. Processing Machines (8 Families)
+## 2. Processing Machines (9 Families)
 
 All multi-line processing machines share 1 energy-item discharge slot, support the 4 generic upgrades (Speed / Storage / Consumption / Batch), support relative-face item & energy I/O config, and provide an Auto-Balance toggle (off by default) on 3/5/7-line tiers.
 
@@ -102,7 +102,16 @@ Both machine families share the same electrical profile:
 | Ascendant | `1,040,000 FE` | `40,000 FE/t` | `5` | `1.2x` |
 | Superior | `4,000,000 FE` | `160,000 FE/t` | `7` | `1.5x` |
 
-### 8. Element Transmutation Machine (Single High-Tier)
+### 8. Extraction Separator (1 Input + 1 Output per Line)
+
+| Tier | Energy Buffer | Max Input / Discharge | Lines | Speed Mult |
+| :--- | ---: | ---: | :---: | :---: |
+| Primitive | `160,000 FE` | `5,000 FE/t` | `1` | `1.0x` |
+| Enhanced | `320,000 FE` | `10,000 FE/t` | `3` | `1.0x` |
+| Ascendant | `1,040,000 FE` | `40,000 FE/t` | `5` | `1.2x` |
+| Superior | `4,000,000 FE` | `160,000 FE/t` | `7` | `1.5x` |
+
+### 9. Element Transmutation Machine (Single High-Tier)
 
 | Property | Value |
 | :--- | ---: |

@@ -9,63 +9,26 @@
 
 package aestastel.coraconic.client.screen.machine;
 
-import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.client.screen.widget.EnergyConfigurableScreen;
+import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets;
+import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets.SlotStyle;
 import aestastel.coraconic.common.energy.EnergyFormat;
 import aestastel.coraconic.common.menu.AlloyingMachineAscendantMenu;
+import aestastel.coraconic.common.menu.VerticalMultiLineLayout;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * 合金仪 Ascendant 的客户端界面。
- *
- * <p>显示三条独立生产线、共享放电槽、能量缓存和三个独立进度条。
- *
- * <p>Client screen for Alloying Machine Ascendant. It shows three independent
- * production lines, the shared discharge slot, the energy buffer, and three
- * separate progress bars.
+ * 合金仪多线程（强化 3 线 / 跃升 5 线 / 卓越 7 线）客户端界面，采用竖直线程列布局。
  */
 public class AlloyingMachineAscendantScreen
   extends EnergyConfigurableScreen<AlloyingMachineAscendantMenu>
 {
 
-  private static final ResourceLocation ENHANCED_TEXTURE =
-    ResourceLocation.fromNamespaceAndPath(
-      CoraconicTech.MODID,
-      "textures/gui/alloying_furnace_enhanced.png"
-    );
-  private static final ResourceLocation ASCENDANT_TEXTURE =
-    ResourceLocation.fromNamespaceAndPath(
-      CoraconicTech.MODID,
-      "textures/gui/alloying_furnace_ascendant.png"
-    );
-  private static final ResourceLocation SUPERIOR_TEXTURE =
-    ResourceLocation.fromNamespaceAndPath(
-      CoraconicTech.MODID,
-      "textures/gui/alloying_furnace_superior.png"
-    );
-
-  private static final int BAR_X = 149;
-  private static final int BAR_WIDTH = 14;
-  private static final int BAR_HEIGHT = 54;
-  private static final int ENERGY_COLOR = 0x9A4FD784;
-
-  private static final ResourceLocation BURN_PROGRESS_SPRITE =
-    ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
-  private static final int PROGRESS_X = 86;
-  private static final int PROGRESS_START_Y = 19;
-  private static final int ENHANCED_LINE_SPACING = 28;
-  private static final int MULTI_COMPACT_LINE_SPACING = 23;
-  private static final int PROGRESS_WIDTH = 24;
-  private static final int PROGRESS_HEIGHT = 16;
-
-  private final ResourceLocation texture;
-  private final int barY;
-  private final int progressLineSpacing;
+  private final VerticalMultiLineLayout layout;
 
   public AlloyingMachineAscendantScreen(
     AlloyingMachineAscendantMenu menu,
@@ -73,19 +36,11 @@ public class AlloyingMachineAscendantScreen
     Component title
   ) {
     super(menu, playerInventory, title);
-    int lineCount = menu.getLineCount();
-    boolean fiveOrMore = lineCount >= 5;
-    boolean sevenOrMore = lineCount >= 7;
-    this.texture = sevenOrMore
-      ? SUPERIOR_TEXTURE
-      : (fiveOrMore ? ASCENDANT_TEXTURE : ENHANCED_TEXTURE);
-    this.barY = sevenOrMore ? 59 : (fiveOrMore ? 36 : 17);
-    this.progressLineSpacing = fiveOrMore
-      ? MULTI_COMPACT_LINE_SPACING
-      : ENHANCED_LINE_SPACING;
-    this.imageWidth = 176;
-    this.imageHeight = sevenOrMore ? 276 : (fiveOrMore ? 230 : 192);
-    this.inventoryLabelY = this.imageHeight - 94;
+    this.layout = menu.getLayout();
+    this.imageWidth = this.layout.guiWidth();
+    this.imageHeight = this.layout.guiHeight();
+    this.inventoryLabelX = this.layout.inventoryLabelX();
+    this.inventoryLabelY = this.layout.inventoryLabelY();
   }
 
   @Override
@@ -99,7 +54,16 @@ public class AlloyingMachineAscendantScreen
 
     this.renderTooltip(graphics, mouseX, mouseY);
 
-    if (isHovering(BAR_X, this.barY, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)) {
+    if (
+      isHovering(
+        this.layout.energyBarInnerX(),
+        this.layout.energyBarInnerY(),
+        VerticalMultiLineLayout.ENERGY_BAR_INNER_W,
+        VerticalMultiLineLayout.ENERGY_BAR_INNER_H,
+        mouseX,
+        mouseY
+      )
+    ) {
       graphics.renderTooltip(
         this.font,
         Component.literal(energyText()),
@@ -118,51 +82,28 @@ public class AlloyingMachineAscendantScreen
     int mouseX,
     int mouseY
   ) {
-    graphics.blit(
-      this.texture,
-      this.leftPos,
-      this.topPos,
-      0f,
-      0f,
-      this.imageWidth,
-      this.imageHeight,
+    int x = this.leftPos;
+    int y = this.topPos;
+
+    VanillaGuiWidgets.drawRoundedWindow(
+      graphics,
+      x,
+      y,
       this.imageWidth,
       this.imageHeight
     );
 
-    int energyX = this.leftPos + BAR_X;
-    int energyY = this.topPos + this.barY;
-    long capacity = menu.getCapacity();
-    double energyRatio = capacity <= 0L
-      ? 0.0D
-      : Mth.clamp(
-          (double) menu.getEnergy() / (double) capacity,
-          0.0D,
-          1.0D
+    for (int lineIndex = 0; lineIndex < this.layout.lineCount(); lineIndex++) {
+      int colX = x + this.layout.colOuterX(lineIndex);
+      for (int i = 0; i < 3; i++) {
+        VanillaGuiWidgets.drawStyledSlot(
+          graphics,
+          colX,
+          y + this.layout.inputOuterY(i),
+          SlotStyle.ITEM_INPUT
         );
-    int energyFilled = (int) Math.round(
-      (BAR_HEIGHT - 2) * energyRatio
-    );
-    if (energyFilled > 0) {
-      graphics.fill(
-        energyX,
-        energyY + BAR_HEIGHT - 2 - energyFilled,
-        energyX + BAR_WIDTH,
-        energyY + BAR_HEIGHT,
-        ENERGY_COLOR
-      );
-    }
+      }
 
-    for (
-      int lineIndex = 0;
-      lineIndex < menu.getLineCount();
-      lineIndex++
-    ) {
-      int progressX = this.leftPos + PROGRESS_X;
-      int progressY =
-        this.topPos +
-        PROGRESS_START_Y +
-        lineIndex * this.progressLineSpacing;
       int maxProgress = menu.getMaxProgress(lineIndex);
       double progressRatio = maxProgress <= 0
         ? 0.0D
@@ -171,22 +112,60 @@ public class AlloyingMachineAscendantScreen
             0.0D,
             1.0D
           );
-      int progressFilled = (int) Math.round(
-        PROGRESS_WIDTH * progressRatio
+      VanillaGuiWidgets.drawDownProgressArrow(
+        graphics,
+        x + this.layout.arrowX(lineIndex),
+        y + this.layout.arrowY(),
+        progressRatio
       );
-      if (progressFilled > 0) {
-        graphics.blitSprite(
-          BURN_PROGRESS_SPRITE,
-          PROGRESS_WIDTH,
-          PROGRESS_HEIGHT,
-          0,
-          0,
-          progressX,
-          progressY,
-          progressFilled,
-          PROGRESS_HEIGHT
+
+      VanillaGuiWidgets.drawStyledSlot(
+        graphics,
+        colX,
+        y + this.layout.outputOuterY(),
+        SlotStyle.ITEM_OUTPUT
+      );
+    }
+
+    long capacity = menu.getCapacity();
+    double energyRatio = capacity <= 0L
+      ? 0.0D
+      : Mth.clamp((double) menu.getEnergy() / (double) capacity, 0.0D, 1.0D);
+    VanillaGuiWidgets.drawVerticalEnergyBar(
+      graphics,
+      x + this.layout.energyBarOuterX(),
+      y + this.layout.energyBarOuterY(),
+      VerticalMultiLineLayout.ENERGY_BAR_OUTER_W,
+      VerticalMultiLineLayout.ENERGY_BAR_OUTER_H,
+      energyRatio,
+      true
+    );
+    VanillaGuiWidgets.drawStyledSlot(
+      graphics,
+      x + this.layout.energySlotOuterX(),
+      y + this.layout.energySlotOuterY(),
+      SlotStyle.ENERGY_INPUT
+    );
+
+    for (int row = 0; row < 3; row++) {
+      int slotY = y + this.layout.playerInventoryOuterY(row);
+      for (int col = 0; col < 9; col++) {
+        VanillaGuiWidgets.drawStyledSlot(
+          graphics,
+          x + this.layout.inventoryOuterX(col),
+          slotY,
+          SlotStyle.PLAIN
         );
       }
+    }
+    int hotbarY = y + this.layout.hotbarOuterY();
+    for (int col = 0; col < 9; col++) {
+      VanillaGuiWidgets.drawStyledSlot(
+        graphics,
+        x + this.layout.inventoryOuterX(col),
+        hotbarY,
+        SlotStyle.PLAIN
+      );
     }
   }
 

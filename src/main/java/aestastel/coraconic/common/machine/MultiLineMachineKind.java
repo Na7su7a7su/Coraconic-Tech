@@ -14,6 +14,7 @@ import aestastel.coraconic.common.machine.upgrade.MachineBatchSupport;
 import aestastel.coraconic.common.machine.upgrade.MachineUpgradeTable;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
 import aestastel.coraconic.common.recipe.CrushingRecipe;
+import aestastel.coraconic.common.recipe.ExtractionSeparationRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipe;
 import aestastel.coraconic.common.recipe.InstrumentAssemblingRecipeInput;
 import aestastel.coraconic.common.recipe.ModRecipes;
@@ -65,6 +66,34 @@ public enum MultiLineMachineKind {
         10,
         (reader, first) -> new SingleRecipeInput(reader.get(first)),
         CrushingRecipe::time,
+        (recipe, profile, progress, maxProgress, speedNum, batchSize) ->
+          recipe.energyPerTick() * batchSize,
+        (recipe, input, reg) -> recipe.assemble(input, reg),
+        (recipe, container, first) -> container.removeItem(first, 1)
+      );
+    }
+  },
+  EXTRACTION_SEPARATION(
+    1,
+    176,
+    42,
+    76,
+    118,
+    149,
+    148,
+    8,
+    "textures/gui/extraction_separator_enhanced.png",
+    "textures/gui/extraction_separator_ascendant.png",
+    "textures/gui/extraction_separator_superior.png"
+  ) {
+    @Override
+    public LineState createLineState() {
+      return new TypedLineState<>(
+        ModRecipes.EXTRACTION_SEPARATION_TYPE.get(),
+        1,
+        40,
+        (reader, first) -> new SingleRecipeInput(reader.get(first)),
+        ExtractionSeparationRecipe::time,
         (recipe, profile, progress, maxProgress, speedNum, batchSize) ->
           recipe.energyPerTick() * batchSize,
         (recipe, input, reg) -> recipe.assemble(input, reg),

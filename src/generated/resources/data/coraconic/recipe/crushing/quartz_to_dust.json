@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 20,
+  "ingredient": {
+    "tag": "c:gems/quartz"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:quartz_dust"
+  },
+  "time": 10
+}

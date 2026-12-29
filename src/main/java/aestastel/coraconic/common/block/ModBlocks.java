@@ -876,6 +876,49 @@ public class ModBlocks {
         MachineProfiles.CRUSHING_SUPERIOR
       )
     );
+  public static final DeferredBlock<Block> EXTRACTION_SEPARATOR_PRIMITIVE =
+    registerBlocks("extraction_separator_primitive", () ->
+      new ExtractionSeparatorBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.EXTRACTION_SEPARATOR_ENTITY.get(),
+        MachineProfiles.EXTRACTION_SEPARATION_PRIMITIVE
+      )
+    );
+  public static final DeferredBlock<Block> EXTRACTION_SEPARATOR_ENHANCED =
+    registerBlocks("extraction_separator_enhanced", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.EXTRACTION_SEPARATION,
+        MachineProfiles.EXTRACTION_SEPARATION_ENHANCED
+      )
+    );
+  public static final DeferredBlock<Block> EXTRACTION_SEPARATOR_ASCENDANT =
+    registerBlocks("extraction_separator_ascendant", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.EXTRACTION_SEPARATION,
+        MachineProfiles.EXTRACTION_SEPARATION_ASCENDANT
+      )
+    );
+  public static final DeferredBlock<Block> EXTRACTION_SEPARATOR_SUPERIOR =
+    registerBlocks("extraction_separator_superior", () ->
+      new MultiLineProcessingMachineBlock(
+        BlockBehaviour.Properties.of()
+          .strength(3.5F, 6.0F)
+          .sound(SoundType.METAL),
+        () -> ModBlockEntityType.MULTI_LINE_PROCESSING_MACHINE_ENTITY.get(),
+        MultiLineMachineKind.EXTRACTION_SEPARATION,
+        MachineProfiles.EXTRACTION_SEPARATION_SUPERIOR
+      )
+    );
   public static final DeferredBlock<Block> HEAT_GENERATOR_PRIMITIVE =
     registerBlocks("heat_generator_primitive", () ->
       new HeatGeneratorBlock(

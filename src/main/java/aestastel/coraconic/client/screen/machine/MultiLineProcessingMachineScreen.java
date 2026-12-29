@@ -10,43 +10,28 @@
 package aestastel.coraconic.client.screen.machine;
 
 import aestastel.coraconic.client.screen.widget.EnergyConfigurableScreen;
+import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets;
+import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets.SlotStyle;
 import aestastel.coraconic.common.energy.EnergyFormat;
-import aestastel.coraconic.common.machine.MultiLineMachineKind;
 import aestastel.coraconic.common.menu.MultiLineProcessingMachineMenu;
+import aestastel.coraconic.common.menu.VerticalMultiLineLayout;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * 通用多线程工作机器界面（支持 3 线跃升与 5 线卓越的 1/2/5 输入槽水平布局）。
+ * 通用多线程工作机器界面（3/5/7 线程竖直列布局，按线程数自动加宽并居中玩家背包）。
  *
- * <p>Generic client screen for multi-line processing machines across Ascendant
- * (3-line) and Superior (5-line) tiers.
+ * <p>Generic client screen for multi-line processing machines using vertical
+ * thread columns (inputs -> downward progress arrow -> output).
  */
 public class MultiLineProcessingMachineScreen
   extends EnergyConfigurableScreen<MultiLineProcessingMachineMenu>
 {
 
-  private static final int BAR_WIDTH = 14;
-  private static final int BAR_HEIGHT = 54;
-  private static final int ENERGY_COLOR = 0x9A4FD784;
-
-  private static final ResourceLocation BURN_PROGRESS_SPRITE =
-    ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
-  private static final int PROGRESS_START_Y = 19;
-  private static final int ENHANCED_LINE_SPACING = 28;
-  private static final int MULTI_COMPACT_LINE_SPACING = 23;
-  private static final int PROGRESS_WIDTH = 24;
-  private static final int PROGRESS_HEIGHT = 16;
-
-  private final ResourceLocation texture;
-  private final int barX;
-  private final int barY;
-  private final int progressX;
-  private final int progressLineSpacing;
+  private final VerticalMultiLineLayout layout;
 
   public MultiLineProcessingMachineScreen(
     MultiLineProcessingMachineMenu menu,
@@ -54,21 +39,11 @@ public class MultiLineProcessingMachineScreen
     Component title
   ) {
     super(menu, playerInventory, title);
-    MultiLineMachineKind kind = menu.getKind();
-    int lineCount = menu.getLineCount();
-    boolean fiveOrMore = lineCount >= 5;
-    boolean sevenOrMore = lineCount >= 7;
-    this.texture = kind.texture(lineCount);
-    this.barX = kind.energyBarX();
-    this.barY = sevenOrMore ? 59 : (fiveOrMore ? 36 : 17);
-    this.progressX = kind.arrowX();
-    this.progressLineSpacing = fiveOrMore
-      ? MULTI_COMPACT_LINE_SPACING
-      : ENHANCED_LINE_SPACING;
-    this.imageWidth = kind.guiWidth();
-    this.imageHeight = sevenOrMore ? 276 : (fiveOrMore ? 230 : 192);
-    this.inventoryLabelX = kind.inventoryStartX();
-    this.inventoryLabelY = this.imageHeight - 94;
+    this.layout = menu.getLayout();
+    this.imageWidth = this.layout.guiWidth();
+    this.imageHeight = this.layout.guiHeight();
+    this.inventoryLabelX = this.layout.inventoryLabelX();
+    this.inventoryLabelY = this.layout.inventoryLabelY();
   }
 
   @Override
@@ -83,7 +58,14 @@ public class MultiLineProcessingMachineScreen
     this.renderTooltip(graphics, mouseX, mouseY);
 
     if (
-      isHovering(this.barX, this.barY, BAR_WIDTH, BAR_HEIGHT, mouseX, mouseY)
+      isHovering(
+        this.layout.energyBarInnerX(),
+        this.layout.energyBarInnerY(),
+        VerticalMultiLineLayout.ENERGY_BAR_INNER_W,
+        VerticalMultiLineLayout.ENERGY_BAR_INNER_H,
+        mouseX,
+        mouseY
+      )
     ) {
       graphics.renderTooltip(
         this.font,
@@ -103,51 +85,29 @@ public class MultiLineProcessingMachineScreen
     int mouseX,
     int mouseY
   ) {
-    graphics.blit(
-      this.texture,
-      this.leftPos,
-      this.topPos,
-      0f,
-      0f,
-      this.imageWidth,
-      this.imageHeight,
+    int x = this.leftPos;
+    int y = this.topPos;
+
+    VanillaGuiWidgets.drawRoundedWindow(
+      graphics,
+      x,
+      y,
       this.imageWidth,
       this.imageHeight
     );
 
-    int energyX = this.leftPos + this.barX;
-    int energyY = this.topPos + this.barY;
-    long capacity = menu.getCapacity();
-    double energyRatio = capacity <= 0L
-      ? 0.0D
-      : Mth.clamp(
-          (double) menu.getEnergy() / (double) capacity,
-          0.0D,
-          1.0D
+    int inputsPerLine = this.layout.inputsPerLine();
+    for (int lineIndex = 0; lineIndex < this.layout.lineCount(); lineIndex++) {
+      int colX = x + this.layout.colOuterX(lineIndex);
+      for (int i = 0; i < inputsPerLine; i++) {
+        VanillaGuiWidgets.drawStyledSlot(
+          graphics,
+          colX,
+          y + this.layout.inputOuterY(i),
+          SlotStyle.ITEM_INPUT
         );
-    int energyFilled = (int) Math.round(
-      (BAR_HEIGHT - 2) * energyRatio
-    );
-    if (energyFilled > 0) {
-      graphics.fill(
-        energyX,
-        energyY + BAR_HEIGHT - 2 - energyFilled,
-        energyX + BAR_WIDTH,
-        energyY + BAR_HEIGHT,
-        ENERGY_COLOR
-      );
-    }
+      }
 
-    for (
-      int lineIndex = 0;
-      lineIndex < menu.getLineCount();
-      lineIndex++
-    ) {
-      int progressScreenX = this.leftPos + this.progressX;
-      int progressScreenY =
-        this.topPos +
-        PROGRESS_START_Y +
-        lineIndex * this.progressLineSpacing;
       int maxProgress = menu.getMaxProgress(lineIndex);
       double progressRatio = maxProgress <= 0
         ? 0.0D
@@ -156,22 +116,60 @@ public class MultiLineProcessingMachineScreen
             0.0D,
             1.0D
           );
-      int progressFilled = (int) Math.round(
-        PROGRESS_WIDTH * progressRatio
+      VanillaGuiWidgets.drawDownProgressArrow(
+        graphics,
+        x + this.layout.arrowX(lineIndex),
+        y + this.layout.arrowY(),
+        progressRatio
       );
-      if (progressFilled > 0) {
-        graphics.blitSprite(
-          BURN_PROGRESS_SPRITE,
-          PROGRESS_WIDTH,
-          PROGRESS_HEIGHT,
-          0,
-          0,
-          progressScreenX,
-          progressScreenY,
-          progressFilled,
-          PROGRESS_HEIGHT
+
+      VanillaGuiWidgets.drawStyledSlot(
+        graphics,
+        colX,
+        y + this.layout.outputOuterY(),
+        SlotStyle.ITEM_OUTPUT
+      );
+    }
+
+    long capacity = menu.getCapacity();
+    double energyRatio = capacity <= 0L
+      ? 0.0D
+      : Mth.clamp((double) menu.getEnergy() / (double) capacity, 0.0D, 1.0D);
+    VanillaGuiWidgets.drawVerticalEnergyBar(
+      graphics,
+      x + this.layout.energyBarOuterX(),
+      y + this.layout.energyBarOuterY(),
+      VerticalMultiLineLayout.ENERGY_BAR_OUTER_W,
+      VerticalMultiLineLayout.ENERGY_BAR_OUTER_H,
+      energyRatio,
+      true
+    );
+    VanillaGuiWidgets.drawStyledSlot(
+      graphics,
+      x + this.layout.energySlotOuterX(),
+      y + this.layout.energySlotOuterY(),
+      SlotStyle.ENERGY_INPUT
+    );
+
+    for (int row = 0; row < 3; row++) {
+      int slotY = y + this.layout.playerInventoryOuterY(row);
+      for (int col = 0; col < 9; col++) {
+        VanillaGuiWidgets.drawStyledSlot(
+          graphics,
+          x + this.layout.inventoryOuterX(col),
+          slotY,
+          SlotStyle.PLAIN
         );
       }
+    }
+    int hotbarY = y + this.layout.hotbarOuterY();
+    for (int col = 0; col < 9; col++) {
+      VanillaGuiWidgets.drawStyledSlot(
+        graphics,
+        x + this.layout.inventoryOuterX(col),
+        hotbarY,
+        SlotStyle.PLAIN
+      );
     }
   }
 

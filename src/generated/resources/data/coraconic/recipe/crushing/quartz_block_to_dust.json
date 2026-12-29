@@ -1,0 +1,26 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 40,
+  "ingredient": [
+    {
+      "item": "minecraft:quartz_block"
+    },
+    {
+      "item": "minecraft:chiseled_quartz_block"
+    },
+    {
+      "item": "minecraft:quartz_pillar"
+    },
+    {
+      "item": "minecraft:quartz_bricks"
+    },
+    {
+      "item": "minecraft:smooth_quartz"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:quartz_dust"
+  },
+  "time": 10
+}

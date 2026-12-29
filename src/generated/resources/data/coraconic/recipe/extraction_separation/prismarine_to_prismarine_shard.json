@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "item": "minecraft:prismarine"
+  },
+  "result": {
+    "count": 4,
+    "id": "minecraft:prismarine_shard"
+  },
+  "time": 40
+}

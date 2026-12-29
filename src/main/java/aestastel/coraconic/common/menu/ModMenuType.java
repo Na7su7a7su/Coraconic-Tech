@@ -195,6 +195,17 @@ public class ModMenuType {
 
   public static final DeferredHolder<
     MenuType<?>,
+    MenuType<ExtractionSeparatorMenu>
+  > EXTRACTION_SEPARATOR = MENU_TYPES.register(
+    "extraction_separator",
+    () ->
+      IMenuTypeExtension.create(
+        ExtractionSeparatorMenu::fromNetwork
+      )
+  );
+
+  public static final DeferredHolder<
+    MenuType<?>,
     MenuType<MultiLineProcessingMachineMenu>
   > MULTI_LINE_PROCESSING_MACHINE = MENU_TYPES.register(
     "multi_line_processing_machine",

@@ -44,15 +44,17 @@ public abstract class EnergyConfigurableScreen<
     ResourceLocation.withDefaultNamespace("widget/button");
   private static final ResourceLocation AUTO_BALANCE_BTN_HI_SPRITE =
     ResourceLocation.withDefaultNamespace("widget/button_highlighted");
-  private static final int AUTO_BALANCE_BTN_W = 22;
-  private static final int AUTO_BALANCE_BTN_H = 16;
-  private static final int AUTO_BALANCE_BTN_OFFSET_X = 26;
-  private static final int AUTO_BALANCE_BTN_OFFSET_Y = 40;
+  protected static final int SIDE_BTN_W = 18;
+  protected static final int SIDE_BTN_H = 18;
+  protected static final int SIDE_BTN_GAP = 3;
+  protected static final int SIDE_BTN_STEP_Y = SIDE_BTN_H + 2;
 
   private final EnergyFaceConfigPanel faceConfigPanel;
   @Nullable
   private final MachineUpgradePanel upgradePanel;
   private boolean upgradeOnTop;
+  private int autoBalanceBtnX;
+  private int autoBalanceBtnY;
 
   protected EnergyConfigurableScreen(
     T menu,
@@ -130,11 +132,47 @@ public abstract class EnergyConfigurableScreen<
     return inFace || inUpgrade;
   }
 
+  /**
+   * 动态计算侧边按钮列 X 坐标：优先贴靠主界面左侧；若主界面加宽导致左侧不足，
+   * 自动切换至右侧或贴边，避免写死偏移或出界。
+   */
+  protected int getSideButtonX() {
+    int leftCandidate = this.leftPos - SIDE_BTN_W - SIDE_BTN_GAP;
+    if (leftCandidate >= 2) {
+      return leftCandidate;
+    }
+    int rightCandidate = this.leftPos + this.imageWidth + SIDE_BTN_GAP;
+    if (rightCandidate + SIDE_BTN_W <= this.width - 2) {
+      return rightCandidate;
+    }
+    return Math.max(2, leftCandidate);
+  }
+
+  /** 动态计算侧边按钮列起始 Y 坐标，随主界面顶边变化。 */
+  protected int getSideButtonStartY() {
+    return Math.max(2, this.topPos + 4);
+  }
+
+  /** 同步所有侧边按钮（I/O、插件、均分）的动态屏幕坐标，无空隙顺次排布。 */
+  private void syncSideButtonPositions() {
+    int bx = getSideButtonX();
+    int by = getSideButtonStartY();
+    this.faceConfigPanel.setToggleButtonScreenPos(bx, by);
+    by += SIDE_BTN_STEP_Y;
+    if (this.upgradePanel != null) {
+      this.upgradePanel.setToggleButtonScreenPos(bx, by);
+      by += SIDE_BTN_STEP_Y;
+    }
+    this.autoBalanceBtnX = bx;
+    this.autoBalanceBtnY = by;
+  }
+
   protected final void renderFaceConfigPanel(
     GuiGraphics graphics,
     int mouseX,
     int mouseY
   ) {
+    syncSideButtonPositions();
     this.faceConfigPanel.renderToggleButton(
       graphics,
       this.leftPos,
@@ -260,13 +298,13 @@ public abstract class EnergyConfigurableScreen<
     if (!showAutoBalanceButton()) {
       return false;
     }
-    int bx = this.leftPos - AUTO_BALANCE_BTN_OFFSET_X;
-    int by = this.topPos + AUTO_BALANCE_BTN_OFFSET_Y;
+    int bx = this.autoBalanceBtnX;
+    int by = this.autoBalanceBtnY;
     return (
       mouseX >= bx &&
-      mouseX < bx + AUTO_BALANCE_BTN_W &&
+      mouseX < bx + SIDE_BTN_W &&
       mouseY >= by &&
-      mouseY < by + AUTO_BALANCE_BTN_H
+      mouseY < by + SIDE_BTN_H
     );
   }
 
@@ -281,36 +319,32 @@ public abstract class EnergyConfigurableScreen<
     ) {
       return;
     }
-    int bx = this.leftPos - AUTO_BALANCE_BTN_OFFSET_X;
-    int by = this.topPos + AUTO_BALANCE_BTN_OFFSET_Y;
+    int bx = this.autoBalanceBtnX;
+    int by = this.autoBalanceBtnY;
     boolean enabled = autoMenu.isAutoBalanceEnabled();
     boolean hovered = isHoveringAutoBalanceButton(mouseX, mouseY);
     graphics.blitSprite(
       hovered ? AUTO_BALANCE_BTN_HI_SPRITE : AUTO_BALANCE_BTN_SPRITE,
       bx,
       by,
-      AUTO_BALANCE_BTN_W,
-      AUTO_BALANCE_BTN_H
+      SIDE_BTN_W,
+      SIDE_BTN_H
     );
     if (enabled) {
       graphics.renderOutline(
         bx,
         by,
-        AUTO_BALANCE_BTN_W,
-        AUTO_BALANCE_BTN_H,
+        SIDE_BTN_W,
+        SIDE_BTN_H,
         0xFF54FB0D
       );
     }
-    Component label = Component.translatable("gui.coraconic.auto_balance.short");
-    int color = enabled
-      ? 0xFF54FB0D
-      : (hovered ? 0xFFFFFFA0 : 0xFFE0E0E0);
-    graphics.drawCenteredString(
-      this.font,
-      label,
-      bx + AUTO_BALANCE_BTN_W / 2,
-      by + (AUTO_BALANCE_BTN_H - 8) / 2,
-      color
+    VanillaGuiWidgets.drawAutoBalanceIcon(
+      graphics,
+      bx + (SIDE_BTN_W - 12) / 2,
+      by + (SIDE_BTN_H - 12) / 2,
+      enabled,
+      hovered
     );
   }
 
@@ -406,6 +440,7 @@ public abstract class EnergyConfigurableScreen<
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    syncSideButtonPositions();
     if (
       this.faceConfigPanel.handleToggleClick(
         mouseX,

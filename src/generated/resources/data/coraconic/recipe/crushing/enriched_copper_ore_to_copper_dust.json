@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 200,
+  "ingredient": {
+    "tag": "c:enriched_ores/copper"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:copper_dust"
+  },
+  "time": 20
+}

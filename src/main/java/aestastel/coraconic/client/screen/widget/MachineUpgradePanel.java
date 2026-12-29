@@ -55,10 +55,10 @@ public final class MachineUpgradePanel {
   private static final ResourceLocation BUTTON_DISABLED_SPRITE =
     ResourceLocation.withDefaultNamespace("widget/button_disabled");
 
-  private static final int TOGGLE_WIDTH = 22;
-  private static final int TOGGLE_HEIGHT = 16;
-  private static final int TOGGLE_OFFSET_X = 26;
-  private static final int TOGGLE_OFFSET_Y = 22;
+  private static final int TOGGLE_WIDTH = 18;
+  private static final int TOGGLE_HEIGHT = 18;
+  private static final int TOGGLE_OFFSET_X = 21;
+  private static final int TOGGLE_OFFSET_Y = 24;
 
   private static final int PANEL_WIDTH = 98;
   private static final int PANEL_HEIGHT = 148;
@@ -112,6 +112,15 @@ public final class MachineUpgradePanel {
   private boolean suppressNextRelease;
   private int listScrollOffset;
   private @Nullable MachineUpgradeType selectedType = MachineUpgradeType.SPEED;
+  private boolean hasCustomTogglePos;
+  private int customToggleX;
+  private int customToggleY;
+
+  public void setToggleButtonScreenPos(int x, int y) {
+    this.hasCustomTogglePos = true;
+    this.customToggleX = x;
+    this.customToggleY = y;
+  }
 
   public MachineUpgradePanel(MachineUpgradeMenu menu, int containerId) {
     this.menu = menu;
@@ -235,8 +244,8 @@ public final class MachineUpgradePanel {
     int mouseY,
     Font font
   ) {
-    int x = toggleButtonX(leftPos);
-    int y = topPos + TOGGLE_OFFSET_Y;
+    int x = resolveToggleX(leftPos);
+    int y = resolveToggleY(topPos);
     boolean hovered = isHovering(
       x,
       y,
@@ -252,12 +261,11 @@ public final class MachineUpgradePanel {
       TOGGLE_WIDTH,
       TOGGLE_HEIGHT
     );
-    graphics.drawCenteredString(
-      font,
-      Component.translatable("gui.coraconic.upgrade.button"),
-      x + TOGGLE_WIDTH / 2 + 1,
-      y + (TOGGLE_HEIGHT - font.lineHeight) / 2,
-      (this.open || hovered) ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
+    VanillaGuiWidgets.drawUpgradeIcon(
+      graphics,
+      x + (TOGGLE_WIDTH - 12) / 2,
+      y + (TOGGLE_HEIGHT - 12) / 2,
+      this.open || hovered
     );
   }
 
@@ -1276,19 +1284,23 @@ public final class MachineUpgradePanel {
     return SUB_LIST_Y + Math.max(1, supportedCount) * SUB_ROW_HEIGHT + 8;
   }
 
-  private static int toggleButtonX(int leftPos) {
-    return Math.max(2, leftPos - TOGGLE_OFFSET_X);
+  private int resolveToggleX(int leftPos) {
+    return this.hasCustomTogglePos ? this.customToggleX : Math.max(2, leftPos - TOGGLE_OFFSET_X);
   }
 
-  private static boolean isHoveringToggleButton(
+  private int resolveToggleY(int topPos) {
+    return this.hasCustomTogglePos ? this.customToggleY : (topPos + TOGGLE_OFFSET_Y);
+  }
+
+  private boolean isHoveringToggleButton(
     int leftPos,
     int topPos,
     double mouseX,
     double mouseY
   ) {
     return isHovering(
-      toggleButtonX(leftPos),
-      topPos + TOGGLE_OFFSET_Y,
+      resolveToggleX(leftPos),
+      resolveToggleY(topPos),
       TOGGLE_WIDTH,
       TOGGLE_HEIGHT,
       mouseX,

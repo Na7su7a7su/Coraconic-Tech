@@ -13,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.5b-2E7FA6?style=flat-square" alt="Version 0.1.5b" />
+  <img src="https://img.shields.io/badge/Version-0.1.5c-2E7FA6?style=flat-square" alt="Version 0.1.5c" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5b`, latest tag `0.1.5b_A_261228_b`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5c`, latest tag `0.1.5c_A_261229_a`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,11 +51,21 @@
 
 ## Latest Highlights
 
-**`0.1.5b`** (latest commit `0.1.5b_A_261228_b`, 2026-12-28):
+**`0.1.5c`** (latest commit `0.1.5c_A_261229_a`, 2026-12-29):
+
+- **Four-Tier Extraction Separator, Quartz Dust & Enriched Ore Multiplication Chain**:
+  - Added the 4-tier **Extraction Separator** (`1 / 3 / 5 / 7` parallel threads, 1 input + 1 output per thread, shared energy buffer & discharge slot, JEI recipe category, full crafting & Instrument Assembling upgrade tree, Machine Installer Kit support, and strictly symmetric family-matched front textures with the signature light-blue band).
+  - Added **Quartz Dust** (`coraconic:quartz_dust`, `c:dusts/quartz` / `c:dusts`) crushed from Nether Quartz / Quartz Block variants, and updated Silicon smelting/blasting to process `c:dusts/quartz` instead of raw quartz.
+  - Added **Enriched Gold / Iron / Copper / Tin / Lead / Silver Ores** (`c:enriched_ores/*` & `c:enriched_ores`, 5-cluster varied-size raw-ore/gold-ingot palettes) plus **Mekanism soft-compat Enriched Osmium & Uranium Ores** (conditionally registered only when `mekanism` is loaded, backed by optional tags and `mod_loaded` recipes): `1× Ore → 3× Enriched Ore` and `1× Raw Ore → 2× Enriched Ore` in Extraction Separator, crushing `1:1` into metal dust; also added 12 mineral/crystal extraction recipes (Redstone ×12, Diamond ×3, Emerald ×3, Lapis ×12, Nether Quartz ×12, Quartz Block ×4, Glowstone ×4, Prismarine ×4, Coal ×12, Amethyst Block ×4, Nether Gold Ore → Gold Nuggets ×16 with conflict-free `DifferenceIngredient` guard, Dusk Ore → Plume of Dusk ×2).
+- **Vertical Multi-Line Machine GUIs & Dynamic Square Icon Side Buttons**:
+  - Refactored all multi-line processing GUIs (generic 6 families + Alloying + Fluid Crystallizer `3/5/7`-line tiers) into **vertical thread columns** (inputs `[+vertical fluid tank]` → downward progress arrow → output), auto-widening 7-line screens to `200px` with centered player inventory and compact `196–246px` heights.
+  - Replaced hardcoded side-button offsets with **dynamic boundary-aware stacking** (tracks main GUI `leftPos`/`topPos`/`imageWidth` and flips/clamps automatically) and crisp `18×18` **square pixel-art icon buttons** (3×3 cube-net I/O icon, gold-pin upgrade chip icon, 1-to-3 dashed auto-balance icon); aligned all 7 languages to **886 keys**.
+
+**`0.1.5b`** (`0.1.5b_A_261228_b`, 2026-12-28):
 
 - **Enhanced / Ascendant / Superior Machine Installer Kits (In-Place Upgrade)**: Added three tier installer kits (`12×14` pale-ivory industrial PCB cartridge sprites with gold edge-connector fingers and orthogonal fine traces, in the Tools creative tab). `Shift + Right-Click` any of the **7 four-tier processing machines** to upgrade it in-place to the next tier while preserving facing, energy, remapped multi-line output/discharge slots, active recipe progress, fluid tanks, upgrades, auto-balance, and relative face I/O configs with zero item drops.
 - **Complete Processing Machine Upgrade Tree & Depleted Fuel Crushing Rebalance**: Filled all **20 missing** Instrument Assembling upgrade recipes across the 7 processing machine families (Enhanced `Steel Casing ×1`, Ascendant `Diamond ×4`, Superior `Netherite Ingot ×2`) plus the 3 installer kit recipes (slot-1 `#minecraft:planks` placeholder); updated depleted fuel rod crushing outputs to **Redstone ×8** (Coraconic), **Dragon's Breath Crystal ×8** (Aviraconic), and **Plume of Dusk ×8** (Emberaconic).
-- **Texture Overhauls & Full Localization/Test Parity**: Redrew **Coraconic / Aviraconic / Emberaconic Metal Blocks** (cold-forged brushed plate + centrally symmetric edge-connecting star bridges), **Lead / Tin / Silver Ores & Deepslate Variants** (6 textures on vanilla 1.21.1 stone/deepslate with soft top-lip rock crevices and distinct mineral silhouettes), and **Configurance Handle** (strict 45° symmetric open-jaw industrial wrench matching Installation Rod & Transfer Linker); synced all 7 languages to **870 keys** and expanded GameTests to **101/101 passing**.
+- **Texture Overhauls & Full Localization Parity**: Redrew **Coraconic / Aviraconic / Emberaconic Metal Blocks** (cold-forged brushed plate + centrally symmetric edge-connecting star bridges), **Lead / Tin / Silver Ores & Deepslate Variants** (6 textures on vanilla 1.21.1 stone/deepslate with soft top-lip rock crevices and distinct mineral silhouettes), and **Configurance Handle** (strict 45° symmetric open-jaw industrial wrench matching Installation Rod & Transfer Linker); synced all 7 languages to **870 keys**.
 
 **`0.1.5a`** (`0.1.5a_A_261227-28_a`, 2026-12-28):
 
@@ -63,7 +73,7 @@
   - Added Standard `5×5×5` (`3×3×3` interior, up to `9` fuel columns, `64M FE` buffer / `10M FE/t` output / `64B` coolant) and Advanced dynamic-cavity (`5~13 × 5~13 × 5~13` interior / `7~15` outer shell, off-center front-wall controller allowed, up to `169` fuel columns, `2 GFE` buffer / `2 GFE/t` output / `512B` coolant) Resonance Thermonuclear Reactors. Advanced reactors scale power by column height (`innerH / 3`) and cavity resonance volume (`1.00×–1.50×`), while using the Installation Rod on an Advanced controller shows full build/interface requirements and enables the hologram preview without auto-placing blocks.
   - Added **Coraconic** (`12,000 FE/t`, `24,000t`), **Aviraconic** (`35,000 FE/t`, `36,000t`), and **Emberaconic** (`80,000 FE/t`, `48,000t`) Resonance Fuel Rods with per-column depleted rods and crushing recycling recipes, 4-neighbor rod adjacency bonuses, metal/fluid interior moderators, `600–1200 K` optimal thermal efficiency, `1800 K` auto-SCRAM safety shutdown, and active coolant support (Water, Dragon's Breath, and Mekanism Heavy Water `+35%` power).
 - **Multiblock Fluid Output Port & Chunk Destroyer Bottom Backfill**: Added the orange **Multiblock Fluid Output Port** (with mutual conversion recipes); Chunk Destroyer with a Backfill Upgrade (non-End dimensions) now fills excavated blocks and air across `[minBuildHeight, minBuildHeight + 4]` with Smooth Stone.
-- **Revival Mint & Industrial Texture Standardization**: Added **Revival Mint** crystal food (Element Transmutation, 0.8s eat speed, 5s cooldown, Instant Health XII + 20s Regeneration V + 120s Absorption X / Fire Resistance / Resistance III); standardized flat `1px` `#29303B` borders and mixed steel shading across reactor, port, steel casing, and void frame textures; expanded GameTests to **100/100 passing**.
+- **Revival Mint & Industrial Texture Standardization**: Added **Revival Mint** crystal food (Element Transmutation, 0.8s eat speed, 5s cooldown, Instant Health XII + 20s Regeneration V + 120s Absorption X / Fire Resistance / Resistance III); standardized flat `1px` `#29303B` borders and mixed steel shading across reactor, port, steel casing, and void frame textures.
 
 **`0.1.4b`** (`0.1.4b_B_261226_e`, 2026-12-26):
 
@@ -75,7 +85,7 @@
 - **Cabinet Item Storage Units (4 Tiers + Creative) & Capacity Upgrade Plugin**: Added single-item deep-storage cabinets (`4,096 / 16,384 / 65,536 / 262,144` base capacity + Creative `∞`) with 6-directional placement (front faces player, including UP/DOWN), full `10×10` front screen item/count rendering, drawer-style front interactions, 6-face item I/O config, and upgrade-preserving assembly chains; added the exclusive **Capacity Upgrade Plugin** (max 8, multipliers `×2 / ×3 / ×4 / ×5 / ×8 / ×10 / ×12 / ×16` with safe anti-loss removal guard). Creative cabinets void all external items when empty and infinitely dispense any item marked via the GUI input slot.
 - **5 Vanilla Armor Trim Materials**: Added **Coraconic Metal**, **Aviraconic Metal**, **Emberaconic Metal**, **Dragon's Breath Crystal**, and **Plume of Dusk** as smithing table armor trim materials with 8×1 palettes and zero-conflict item/held overlay rendering.
 - **Transfer Relay 48m Unconditional Linking**: All Transfer Relays can now connect to any matching transfer node within 48 blocks regardless of the peer node's range limit (e.g., linking to 16m Terminals or 32m Emitters up to 48m away).
-- **Official Mod Logo, Dragon's Breath Polish & QoL**: Installed the official square orange deconstructivist dragon logo; redrew the Dragon's Breath Bucket to match vanilla bucket geometry and dragon breath palette; players (non-creative/spectator) entering Dragon's Breath fluid take `6` magic damage every `10 ticks`; moved Installation Rod to the Tools creative tab; expanded automated GameTests to **94/94 passing**.
+- **Official Mod Logo, Dragon's Breath Polish & QoL**: Installed the official square orange deconstructivist dragon logo; redrew the Dragon's Breath Bucket to match vanilla bucket geometry and dragon breath palette; players (non-creative/spectator) entering Dragon's Breath fluid take `6` magic damage every `10 ticks`; moved Installation Rod to the Tools creative tab.
 
 See [CHANGELOG_EN.md](CHANGELOG_EN.md) for the complete release history.
 
@@ -290,7 +300,7 @@ All optional integrations use runtime `mod_loaded` conditions and registry looku
 | `.\gradlew.bat runClientDebug` | Launch dev client with JDWP open on port `5005` |
 | `.\gradlew.bat runServer` | Launch headless dev server |
 | `.\gradlew.bat runData --no-daemon` | Regenerate all data-driven assets under `src/generated/resources` |
-| `.\gradlew.bat runGameTestServer --no-daemon` | Run the full automated GameTest suite (**101** tests) |
+| `.\gradlew.bat runGameTestServer --no-daemon` | Run the full automated GameTest suite (**102** tests) |
 | `.\gradlew.bat build` | Assemble release JAR into `build/libs/` |
 
 > [!TIP]
@@ -305,7 +315,7 @@ coraconic-mc1.21.1-nf/
 ├── src/main/java/aestastel/coraconic/
 │   ├── client/          # Renderers, screens, GUI widgets, JEI plugin, keybindings
 │   ├── common/          # Blocks, items, BEs, menus, networking, recipes, machines, transfer, mining, suite, enchantments, compat, datagen
-│   └── gametest/        # Automated GameTest regression suite (101 tests)
+│   └── gametest/        # Automated GameTest regression suite (102 tests)
 ├── src/main/resources/  # Hand-authored textures, models, 7 language files, metadata
 ├── src/generated/       # Datagen outputs (recipes, tags, loot tables, blockstates, models)
 ├── plan/                # Subsystem design documents

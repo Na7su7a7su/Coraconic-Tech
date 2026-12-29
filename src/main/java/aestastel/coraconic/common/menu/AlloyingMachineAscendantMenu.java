@@ -63,6 +63,7 @@ public class AlloyingMachineAscendantMenu
   private final AlloyingMachineAscendantBlockEntity blockEntity;
   private final long capacity;
   private final int lineCount;
+  private final VerticalMultiLineLayout layout;
   private final int inputSlots;
   private final int outputSlotStart;
   private final int dischargeSlot;
@@ -128,6 +129,7 @@ public class AlloyingMachineAscendantMenu
   ) {
     super(menuType, containerId);
     this.lineCount = lineCount;
+    this.layout = VerticalMultiLineLayout.compute(lineCount, 3, false);
     this.inputSlots =
       lineCount * AlloyingMachineAscendantBlockEntity.INPUTS_PER_LINE;
     this.outputSlotStart = this.inputSlots;
@@ -262,38 +264,26 @@ public class AlloyingMachineAscendantMenu
       this.data = new SimpleContainerData(this.dataCount);
     }
 
-    boolean fiveOrMore = this.lineCount >= 5;
-    boolean sevenOrMore = this.lineCount >= 7;
-    int lineSpacing = fiveOrMore ? 23 : 28;
-    int dischargeY = sevenOrMore ? 118 : (fiveOrMore ? 95 : 76);
-    int playerInventoryY = sevenOrMore
-      ? 194
-      : (fiveOrMore ? 148 : PLAYER_INVENTORY_Y);
-    int hotbarY = sevenOrMore ? 252 : (fiveOrMore ? 206 : HOTBAR_Y);
-
     for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       int inputBase = lineIndex * 3;
-      int rowY = 19 + lineIndex * lineSpacing;
-      addSlot(new Slot(container, inputBase, 22, rowY) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return true;
-        }
-      });
-      addSlot(new Slot(container, inputBase + 1, 42, rowY) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return true;
-        }
-      });
-      addSlot(new Slot(container, inputBase + 2, 62, rowY) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return true;
-        }
-      });
+      int colX = this.layout.colSlotX(lineIndex);
+      for (int i = 0; i < 3; i++) {
+        addSlot(
+          new Slot(container, inputBase + i, colX, this.layout.inputSlotY(i)) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+              return true;
+            }
+          }
+        );
+      }
       addSlot(
-        new Slot(container, this.outputSlotStart + lineIndex, 118, rowY) {
+        new Slot(
+          container,
+          this.outputSlotStart + lineIndex,
+          colX,
+          this.layout.outputSlotY()
+        ) {
           @Override
           public boolean mayPlace(ItemStack stack) {
             return false;
@@ -302,12 +292,19 @@ public class AlloyingMachineAscendantMenu
       );
     }
 
-    addSlot(new Slot(container, this.dischargeSlot, 148, dischargeY) {
-      @Override
-      public boolean mayPlace(ItemStack stack) {
-        return canDischarge(stack);
+    addSlot(
+      new Slot(
+        container,
+        this.dischargeSlot,
+        this.layout.energySlotX(),
+        this.layout.energySlotY()
+      ) {
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+          return canDischarge(stack);
+        }
       }
-    });
+    );
 
     for (int row = 0; row < 3; row++) {
       for (int column = 0; column < 9; column++) {
@@ -315,8 +312,8 @@ public class AlloyingMachineAscendantMenu
           new Slot(
             playerInventory,
             column + row * 9 + 9,
-            8 + column * 18,
-            playerInventoryY + row * 18
+            this.layout.inventorySlotX(column),
+            this.layout.playerInventorySlotY(row)
           )
         );
       }
@@ -327,8 +324,8 @@ public class AlloyingMachineAscendantMenu
         new Slot(
           playerInventory,
           column,
-          8 + column * 18,
-          hotbarY
+          this.layout.inventorySlotX(column),
+          this.layout.hotbarSlotY()
         )
       );
     }
@@ -390,6 +387,10 @@ public class AlloyingMachineAscendantMenu
 
   public int getLineCount() {
     return this.lineCount;
+  }
+
+  public VerticalMultiLineLayout getLayout() {
+    return this.layout;
   }
 
   public long getEnergy() {

@@ -88,6 +88,32 @@ public class ModItemTags {
   public static final TagKey<Item> DUSTS_EMBERACONIC = commonTag(
     "dusts/emberaconic"
   );
+  public static final TagKey<Item> DUSTS_QUARTZ = commonTag("dusts/quartz");
+  public static final TagKey<Item> ENRICHED_ORES = commonTag("enriched_ores");
+  public static final TagKey<Item> ENRICHED_ORES_GOLD = commonTag(
+    "enriched_ores/gold"
+  );
+  public static final TagKey<Item> ENRICHED_ORES_IRON = commonTag(
+    "enriched_ores/iron"
+  );
+  public static final TagKey<Item> ENRICHED_ORES_COPPER = commonTag(
+    "enriched_ores/copper"
+  );
+  public static final TagKey<Item> ENRICHED_ORES_TIN = commonTag(
+    "enriched_ores/tin"
+  );
+  public static final TagKey<Item> ENRICHED_ORES_LEAD = commonTag(
+    "enriched_ores/lead"
+  );
+  public static final TagKey<Item> ENRICHED_ORES_SILVER = commonTag(
+    "enriched_ores/silver"
+  );
+  public static final TagKey<Item> ENRICHED_ORES_OSMIUM = commonTag(
+    "enriched_ores/osmium"
+  );
+  public static final TagKey<Item> ENRICHED_ORES_URANIUM = commonTag(
+    "enriched_ores/uranium"
+  );
 
   public static final TagKey<Item> RAW_MATERIALS_TIN = commonTag(
     "raw_materials/tin"

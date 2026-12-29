@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "tag": "c:ores/iron"
+  },
+  "result": {
+    "count": 3,
+    "id": "coraconic:enriched_iron_ore"
+  },
+  "time": 40
+}

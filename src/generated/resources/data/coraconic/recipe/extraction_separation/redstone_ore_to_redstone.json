@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "tag": "c:ores/redstone"
+  },
+  "result": {
+    "count": 12,
+    "id": "minecraft:redstone"
+  },
+  "time": 40
+}

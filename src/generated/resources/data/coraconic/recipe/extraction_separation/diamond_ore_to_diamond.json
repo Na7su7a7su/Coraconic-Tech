@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "tag": "c:ores/diamond"
+  },
+  "result": {
+    "count": 3,
+    "id": "minecraft:diamond"
+  },
+  "time": 40
+}

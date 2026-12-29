@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 200,
+  "ingredient": {
+    "tag": "c:enriched_ores/silver"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:silver_dust"
+  },
+  "time": 20
+}

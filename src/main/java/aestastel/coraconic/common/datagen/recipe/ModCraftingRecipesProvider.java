@@ -276,6 +276,24 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
       .save(recipeOutput);
 
+    // 萃取分离机 初始：以钢制机壳为中心骨架，搭配炼药锅与漏斗。
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModBlocks.EXTRACTION_SEPARATOR_PRIMITIVE
+    )
+      .define('C', Items.COPPER_INGOT)
+      .define('T', ModItemTags.INGOTS_TIN)
+      .define('F', Blocks.CAULDRON)
+      .define('H', Blocks.HOPPER)
+      .define('K', ModBlocks.STEEL_CASING.get())
+      .define('O', ModItems.COMMONMETAL_CORE.get())
+      .define('E', ModItems.ENERGY_CENTER_CHIP_PRIMITIVE.get())
+      .pattern("CFC")
+      .pattern("HKH")
+      .pattern("ETO")
+      .unlockedBy("has_steel_casing", has(ModBlocks.STEEL_CASING.get()))
+      .save(recipeOutput);
+
     // 熔炼冶金炉 初始：以钢制机壳为中心骨架，搭配高炉与铁锭。
     ShapedRecipeBuilder.shaped(
       RecipeCategory.MISC,

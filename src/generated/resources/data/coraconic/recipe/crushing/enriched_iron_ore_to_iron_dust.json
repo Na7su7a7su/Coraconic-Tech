@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 200,
+  "ingredient": {
+    "tag": "c:enriched_ores/iron"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:iron_dust"
+  },
+  "time": 20
+}

@@ -12336,9 +12336,16 @@ public final class MachineTierGameTests {
       "instrument_assembling/energy_consumption_upgrade_plugin",
       "instrument_assembling/batch_upgrade_plugin",
       "instrument_assembling/installation_rod",
-      "silicon_from_smelting_quartz",
-      "silicon_from_blasting_quartz",
+      "crushing/quartz_to_dust",
+      "crushing/quartz_block_to_dust",
+      "silicon_from_smelting_quartz_dust",
+      "silicon_from_blasting_quartz_dust",
     };
+    helper.assertTrue(
+      ModItems.QUARTZ_DUST.get().builtInRegistryHolder().is(aestastel.coraconic.common.tag.ModItemTags.DUSTS_QUARTZ) &&
+        ModItems.QUARTZ_DUST.get().builtInRegistryHolder().is(net.neoforged.neoforge.common.Tags.Items.DUSTS),
+      "Quartz Dust must carry c:dusts/quartz and c:dusts tags"
+    );
     for (String path : requiredRecipes) {
       var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
         CoraconicTech.MODID,
@@ -14934,5 +14941,95 @@ public final class MachineTierGameTests {
     );
 
     helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE, timeoutTicks = 120)
+  public void extractionSeparatorProcessesRedstoneOreAcrossTiers(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    var rm = level.getRecipeManager();
+    String[] required = {
+      "extraction_separation/redstone_ore_to_redstone",
+      "extraction_separation/diamond_ore_to_diamond",
+      "extraction_separation/emerald_ore_to_emerald",
+      "extraction_separation/lapis_ore_to_lapis_lazuli",
+      "extraction_separation/nether_quartz_ore_to_quartz",
+      "extraction_separation/quartz_block_to_quartz",
+      "extraction_separation/glowstone_to_glowstone_dust",
+      "extraction_separation/prismarine_to_prismarine_shard",
+      "extraction_separation/coal_ore_to_coal",
+      "extraction_separation/amethyst_block_to_amethyst_shard",
+      "extraction_separation/nether_gold_ore_to_gold_nugget",
+      "extraction_separation/dusk_ore_to_plume_of_dusk",
+      "extraction_separation/gold_ore_to_enriched_gold_ore",
+      "extraction_separation/raw_gold_to_enriched_gold_ore",
+      "crushing/enriched_gold_ore_to_gold_dust",
+      "extraction_separator_primitive",
+      "instrument_assembling/extraction_separator_enhanced",
+      "instrument_assembling/extraction_separator_ascendant",
+      "instrument_assembling/extraction_separator_superior",
+    };
+    helper.assertTrue(
+      ModItems.ENRICHED_GOLD_ORE.get().builtInRegistryHolder().is(
+        aestastel.coraconic.common.tag.ModItemTags.ENRICHED_ORES_GOLD
+      ) &&
+        ModItems.ENRICHED_GOLD_ORE.get().builtInRegistryHolder().is(
+          aestastel.coraconic.common.tag.ModItemTags.ENRICHED_ORES
+        ),
+      "Enriched Gold Ore must carry c:enriched_ores/gold and c:enriched_ores tags"
+    );
+    for (String path : required) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
+    }
+
+    // 1. 初始萃取分离机：1× 红石矿石 -> 16× 红石（40 tick，总耗能 800 FE）
+    BlockPos primRel = new BlockPos(1, 0, 1);
+    helper.setBlock(primRel, ModBlocks.EXTRACTION_SEPARATOR_PRIMITIVE.get());
+    var primBe =
+      (aestastel.coraconic.common.blockentity.ExtractionSeparatorBlockEntity) helper.getBlockEntity(
+        primRel
+      );
+    primBe.setEnergyStored(10_000L);
+    primBe.setItem(0, new ItemStack(Items.REDSTONE_ORE, 1));
+
+    // 2. 强化萃取分离机（3 线并行）：3 路同时处理红石矿石与深层红石矿石（c:ores/redstone）
+    BlockPos enhRel = new BlockPos(3, 0, 1);
+    helper.setBlock(enhRel, ModBlocks.EXTRACTION_SEPARATOR_ENHANCED.get());
+    var enhBe =
+      (aestastel.coraconic.common.blockentity.MultiLineProcessingMachineBlockEntity) helper.getBlockEntity(
+        enhRel
+      );
+    enhBe.setEnergyStored(20_000L);
+    enhBe.setItem(0, new ItemStack(Items.REDSTONE_ORE, 1));
+    enhBe.setItem(1, new ItemStack(Items.DEEPSLATE_REDSTONE_ORE, 1));
+    enhBe.setItem(2, new ItemStack(Items.REDSTONE_ORE, 1));
+
+    helper.runAfterDelay(45, () -> {
+      helper.assertTrue(
+        primBe.getItem(0).isEmpty() &&
+          primBe.getItem(1).is(Items.REDSTONE) &&
+          primBe.getItem(1).getCount() == 12 &&
+          primBe.getEnergyStoredLong() == 9_200L,
+        "Primitive Extraction Separator must extract 1 redstone ore into 12 redstone consuming 800 FE"
+      );
+      helper.assertTrue(
+        enhBe.getItem(0).isEmpty() &&
+          enhBe.getItem(1).isEmpty() &&
+          enhBe.getItem(2).isEmpty() &&
+          enhBe.getItem(3).is(Items.REDSTONE) &&
+          enhBe.getItem(3).getCount() == 12 &&
+          enhBe.getItem(4).is(Items.REDSTONE) &&
+          enhBe.getItem(4).getCount() == 12 &&
+          enhBe.getItem(5).is(Items.REDSTONE) &&
+          enhBe.getItem(5).getCount() == 12,
+        "Enhanced Extraction Separator must process 3 parallel redstone/deepslate redstone ore lines into 12 redstone each"
+      );
+      helper.succeed();
+    });
   }
 }

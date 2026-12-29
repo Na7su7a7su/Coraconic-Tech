@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_quartz": {
+    "has_quartz_dust": {
       "conditions": {
         "items": [
           {
-            "items": "#c:gems/quartz"
+            "items": "#c:dusts/quartz"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "coraconic:silicon_from_blasting_quartz"
+        "recipe": "coraconic:silicon_from_blasting_quartz_dust"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_quartz"
+      "has_quartz_dust"
     ]
   ],
   "rewards": {
     "recipes": [
-      "coraconic:silicon_from_blasting_quartz"
+      "coraconic:silicon_from_blasting_quartz_dust"
     ]
   }
 }

@@ -337,6 +337,22 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
       createBlockEntityDataDrop(ModBlocks.CRUSHING_MACHINE_SUPERIOR.get())
     );
     add(
+      ModBlocks.EXTRACTION_SEPARATOR_PRIMITIVE.get(),
+      createBlockEntityDataDrop(ModBlocks.EXTRACTION_SEPARATOR_PRIMITIVE.get())
+    );
+    add(
+      ModBlocks.EXTRACTION_SEPARATOR_ENHANCED.get(),
+      createBlockEntityDataDrop(ModBlocks.EXTRACTION_SEPARATOR_ENHANCED.get())
+    );
+    add(
+      ModBlocks.EXTRACTION_SEPARATOR_ASCENDANT.get(),
+      createBlockEntityDataDrop(ModBlocks.EXTRACTION_SEPARATOR_ASCENDANT.get())
+    );
+    add(
+      ModBlocks.EXTRACTION_SEPARATOR_SUPERIOR.get(),
+      createBlockEntityDataDrop(ModBlocks.EXTRACTION_SEPARATOR_SUPERIOR.get())
+    );
+    add(
       ModBlocks.HEAT_GENERATOR_PRIMITIVE.get(),
       createBlockEntityDataDrop(ModBlocks.HEAT_GENERATOR_PRIMITIVE.get())
     );

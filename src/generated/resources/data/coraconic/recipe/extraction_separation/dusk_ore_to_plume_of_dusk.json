@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "tag": "c:ores/dusk"
+  },
+  "result": {
+    "count": 2,
+    "id": "coraconic:plume_of_dusk"
+  },
+  "time": 40
+}

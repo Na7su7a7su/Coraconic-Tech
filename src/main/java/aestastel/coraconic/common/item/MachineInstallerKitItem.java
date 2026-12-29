@@ -151,6 +151,15 @@ public class MachineInstallerKitItem extends Item {
       ModBlocks.CRUSHING_MACHINE_SUPERIOR,
       1
     );
+    registerChain(
+      map,
+      maxSet,
+      ModBlocks.EXTRACTION_SEPARATOR_PRIMITIVE,
+      ModBlocks.EXTRACTION_SEPARATOR_ENHANCED,
+      ModBlocks.EXTRACTION_SEPARATOR_ASCENDANT,
+      ModBlocks.EXTRACTION_SEPARATOR_SUPERIOR,
+      1
+    );
 
     upgradeMap = Map.copyOf(map);
     maxTierMachines = Set.copyOf(maxSet);

@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "tag": "c:ores/coal"
+  },
+  "result": {
+    "count": 12,
+    "id": "minecraft:coal"
+  },
+  "time": 40
+}

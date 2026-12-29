@@ -1,0 +1,12 @@
+{
+  "type": "coraconic:crushing",
+  "energy": 200,
+  "ingredient": {
+    "tag": "c:enriched_ores/tin"
+  },
+  "result": {
+    "count": 1,
+    "id": "coraconic:tin_dust"
+  },
+  "time": 20
+}

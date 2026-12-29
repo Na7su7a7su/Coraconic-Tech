@@ -11,8 +11,11 @@ package aestastel.coraconic.client.screen.machine;
 
 import aestastel.coraconic.CoraconicTech;
 import aestastel.coraconic.client.screen.widget.EnergyConfigurableScreen;
+import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets;
+import aestastel.coraconic.client.screen.widget.VanillaGuiWidgets.SlotStyle;
 import aestastel.coraconic.common.energy.EnergyFormat;
 import aestastel.coraconic.common.menu.FluidCrystallizingMachineMenu;
+import aestastel.coraconic.common.menu.VerticalMultiLineLayout;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.text.NumberFormat;
 import java.util.List;
@@ -28,12 +31,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * 流体结晶器 客户端界面（按线程数 1 / 3 / 5 / 7 动态绘制标准风格凹槽、流体槽与进度指示）。
- *
- * <p>Client screen for the Fluid Crystallizer with dynamic 1/3/5/7 thread layout
- * matching the mod's beveled gray GUI style.
+ * 流体结晶器 客户端界面（初始 1 线保留水平贴图；强化/跃升/卓越 3/5/7 线采用竖直列布局）。
  */
 public class FluidCrystallizingMachineScreen
   extends EnergyConfigurableScreen<FluidCrystallizingMachineMenu>
@@ -44,21 +45,6 @@ public class FluidCrystallizingMachineScreen
       CoraconicTech.MODID,
       "textures/gui/fluid_crystallizing_machine_primitive.png"
     );
-  private static final ResourceLocation TEXTURE_ENHANCED =
-    ResourceLocation.fromNamespaceAndPath(
-      CoraconicTech.MODID,
-      "textures/gui/fluid_crystallizing_machine_enhanced.png"
-    );
-  private static final ResourceLocation TEXTURE_ASCENDANT =
-    ResourceLocation.fromNamespaceAndPath(
-      CoraconicTech.MODID,
-      "textures/gui/fluid_crystallizing_machine_ascendant.png"
-    );
-  private static final ResourceLocation TEXTURE_SUPERIOR =
-    ResourceLocation.fromNamespaceAndPath(
-      CoraconicTech.MODID,
-      "textures/gui/fluid_crystallizing_machine_superior.png"
-    );
 
   private static final ResourceLocation BURN_PROGRESS_SPRITE =
     ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
@@ -66,17 +52,28 @@ public class FluidCrystallizingMachineScreen
   private static final int PROGRESS_HEIGHT = 16;
   private static final int ENERGY_COLOR = 0x9A4FD784;
 
+  @Nullable
+  private final VerticalMultiLineLayout verticalLayout;
+
   public FluidCrystallizingMachineScreen(
     FluidCrystallizingMachineMenu menu,
     Inventory playerInventory,
     Component title
   ) {
     super(menu, playerInventory, title);
-    this.imageWidth = FluidCrystallizingMachineMenu.IMAGE_WIDTH;
-    this.imageHeight = FluidCrystallizingMachineMenu.getImageHeight(
-      menu.getThreadCount()
-    );
-    this.inventoryLabelY = this.imageHeight - 94;
+    this.verticalLayout = menu.getVerticalLayout();
+    if (this.verticalLayout != null) {
+      this.imageWidth = this.verticalLayout.guiWidth();
+      this.imageHeight = this.verticalLayout.guiHeight();
+      this.inventoryLabelX = this.verticalLayout.inventoryLabelX();
+      this.inventoryLabelY = this.verticalLayout.inventoryLabelY();
+    } else {
+      this.imageWidth = FluidCrystallizingMachineMenu.IMAGE_WIDTH;
+      this.imageHeight = FluidCrystallizingMachineMenu.getImageHeight(
+        menu.getThreadCount()
+      );
+      this.inventoryLabelY = this.imageHeight - 94;
+    }
   }
 
   @Override
@@ -90,69 +87,97 @@ public class FluidCrystallizingMachineScreen
     this.renderTooltip(graphics, mouseX, mouseY);
 
     int threads = this.menu.getThreadCount();
-    int energyBarY = FluidCrystallizingMachineMenu.getEnergyBarY(threads);
-
-    // Energy bar tooltip
-    if (
-      isHovering(
-        FluidCrystallizingMachineMenu.ENERGY_BAR_X,
-        energyBarY,
-        FluidCrystallizingMachineMenu.ENERGY_BAR_W,
-        FluidCrystallizingMachineMenu.ENERGY_BAR_H,
-        mouseX,
-        mouseY
-      )
-    ) {
-      graphics.renderTooltip(
-        this.font,
-        Component.literal(energyText()),
-        mouseX,
-        mouseY
-      );
-    }
-
-    // Per-thread horizontal fluid tank tooltips
-    for (int i = 0; i < threads; i++) {
-      int rowY = FluidCrystallizingMachineMenu.getRowY(threads, i);
+    if (this.verticalLayout != null) {
       if (
         isHovering(
-          FluidCrystallizingMachineMenu.TANK_X,
-          rowY,
-          FluidCrystallizingMachineMenu.TANK_W,
-          FluidCrystallizingMachineMenu.TANK_H,
+          this.verticalLayout.energyBarInnerX(),
+          this.verticalLayout.energyBarInnerY(),
+          VerticalMultiLineLayout.ENERGY_BAR_INNER_W,
+          VerticalMultiLineLayout.ENERGY_BAR_INNER_H,
           mouseX,
           mouseY
         )
       ) {
-        FluidStack fluid = this.menu.getFluidInLine(i);
-        Component name = fluid.isEmpty()
-          ? Component.translatable("gui.coraconic.fluid_storage_unit.empty")
-          : fluid.getHoverName();
-        Component amt = Component.translatable(
-          "gui.coraconic.fluid_storage_unit.amount",
-          formatFull(fluid.getAmount()),
-          formatFull(this.menu.getTankCapacity())
-        );
-        graphics.renderComponentTooltip(
+        graphics.renderTooltip(
           this.font,
-          List.of(name, amt),
+          Component.literal(energyText()),
           mouseX,
           mouseY
         );
-        break;
+      }
+
+      for (int i = 0; i < threads; i++) {
+        int tankInnerX = this.verticalLayout.colOuterX(i) + 1;
+        int tankInnerY = this.verticalLayout.fluidTankOuterY() + 1;
+        int tankInnerW = VerticalMultiLineLayout.FLUID_TANK_OUTER_W - 2;
+        int tankInnerH = this.verticalLayout.fluidTankOuterH() - 2;
+        if (isHovering(tankInnerX, tankInnerY, tankInnerW, tankInnerH, mouseX, mouseY)) {
+          renderFluidTooltip(graphics, i, mouseX, mouseY);
+          break;
+        }
+      }
+    } else {
+      int energyBarY = FluidCrystallizingMachineMenu.getEnergyBarY(threads);
+      if (
+        isHovering(
+          FluidCrystallizingMachineMenu.ENERGY_BAR_X,
+          energyBarY,
+          FluidCrystallizingMachineMenu.ENERGY_BAR_W,
+          FluidCrystallizingMachineMenu.ENERGY_BAR_H,
+          mouseX,
+          mouseY
+        )
+      ) {
+        graphics.renderTooltip(
+          this.font,
+          Component.literal(energyText()),
+          mouseX,
+          mouseY
+        );
+      }
+
+      for (int i = 0; i < threads; i++) {
+        int rowY = FluidCrystallizingMachineMenu.getRowY(threads, i);
+        if (
+          isHovering(
+            FluidCrystallizingMachineMenu.TANK_X,
+            rowY,
+            FluidCrystallizingMachineMenu.TANK_W,
+            FluidCrystallizingMachineMenu.TANK_H,
+            mouseX,
+            mouseY
+          )
+        ) {
+          renderFluidTooltip(graphics, i, mouseX, mouseY);
+          break;
+        }
       }
     }
 
     renderFaceConfigPanel(graphics, mouseX, mouseY);
   }
 
-  private ResourceLocation resolveTexture(int threads) {
-    return switch (threads) {
-      case 3 -> TEXTURE_ENHANCED;
-      case 5 -> TEXTURE_ASCENDANT;
-      case 7 -> TEXTURE_SUPERIOR;
-      default -> TEXTURE_PRIMITIVE;
-    };
+  private void renderFluidTooltip(
+    GuiGraphics graphics,
+    int lineIndex,
+    int mouseX,
+    int mouseY
+  ) {
+    FluidStack fluid = this.menu.getFluidInLine(lineIndex);
+    Component name = fluid.isEmpty()
+      ? Component.translatable("gui.coraconic.fluid_storage_unit.empty")
+      : fluid.getHoverName();
+    Component amt = Component.translatable(
+      "gui.coraconic.fluid_storage_unit.amount",
+      formatFull(fluid.getAmount()),
+      formatFull(this.menu.getTankCapacity())
+    );
+    graphics.renderComponentTooltip(
+      this.font,
+      List.of(name, amt),
+      mouseX,
+      mouseY
+    );
   }
 
   @Override
@@ -165,9 +190,114 @@ public class FluidCrystallizingMachineScreen
     int x = this.leftPos;
     int y = this.topPos;
     int threads = this.menu.getThreadCount();
+    int capacity = this.menu.getTankCapacity();
 
+    if (this.verticalLayout != null) {
+      VanillaGuiWidgets.drawRoundedWindow(
+        graphics,
+        x,
+        y,
+        this.imageWidth,
+        this.imageHeight
+      );
+
+      int tankOuterW = VerticalMultiLineLayout.FLUID_TANK_OUTER_W;
+      int tankOuterH = this.verticalLayout.fluidTankOuterH();
+      for (int i = 0; i < threads; i++) {
+        int colX = x + this.verticalLayout.colOuterX(i);
+
+        // 流体容器输入槽（紫色分类标志边）
+        VanillaGuiWidgets.drawStyledSlot(
+          graphics,
+          colX,
+          y + this.verticalLayout.inputOuterY(0),
+          SlotStyle.FLUID_INPUT
+        );
+
+        // 竖直内凹流体液槽（18x28）
+        int tankY = y + this.verticalLayout.fluidTankOuterY();
+        drawVerticalFluidTankFrame(graphics, colX, tankY, tankOuterW, tankOuterH);
+        renderFluidTankVertical(
+          graphics,
+          colX + 1,
+          tankY + 1,
+          tankOuterW - 2,
+          tankOuterH - 2,
+          this.menu.getFluidInLine(i),
+          capacity
+        );
+
+        // 向下进度箭头
+        int maxProg = this.menu.getLineMaxProgress(i);
+        double ratio = maxProg <= 0
+          ? 0.0D
+          : Mth.clamp(
+              (double) this.menu.getLineProgress(i) / (double) maxProg,
+              0.0D,
+              1.0D
+            );
+        VanillaGuiWidgets.drawDownProgressArrow(
+          graphics,
+          x + this.verticalLayout.arrowX(i),
+          y + this.verticalLayout.arrowY(),
+          ratio
+        );
+
+        // 物品输出槽（金色分类标志边）
+        VanillaGuiWidgets.drawStyledSlot(
+          graphics,
+          colX,
+          y + this.verticalLayout.outputOuterY(),
+          SlotStyle.ITEM_OUTPUT
+        );
+      }
+
+      long eCap = this.menu.getCapacity();
+      double eRatio = eCap <= 0L
+        ? 0.0D
+        : Mth.clamp((double) this.menu.getEnergy() / (double) eCap, 0.0D, 1.0D);
+      VanillaGuiWidgets.drawVerticalEnergyBar(
+        graphics,
+        x + this.verticalLayout.energyBarOuterX(),
+        y + this.verticalLayout.energyBarOuterY(),
+        VerticalMultiLineLayout.ENERGY_BAR_OUTER_W,
+        VerticalMultiLineLayout.ENERGY_BAR_OUTER_H,
+        eRatio,
+        true
+      );
+      VanillaGuiWidgets.drawStyledSlot(
+        graphics,
+        x + this.verticalLayout.energySlotOuterX(),
+        y + this.verticalLayout.energySlotOuterY(),
+        SlotStyle.ENERGY_INPUT
+      );
+
+      for (int row = 0; row < 3; row++) {
+        int slotY = y + this.verticalLayout.playerInventoryOuterY(row);
+        for (int col = 0; col < 9; col++) {
+          VanillaGuiWidgets.drawStyledSlot(
+            graphics,
+            x + this.verticalLayout.inventoryOuterX(col),
+            slotY,
+            SlotStyle.PLAIN
+          );
+        }
+      }
+      int hotbarY = y + this.verticalLayout.hotbarOuterY();
+      for (int col = 0; col < 9; col++) {
+        VanillaGuiWidgets.drawStyledSlot(
+          graphics,
+          x + this.verticalLayout.inventoryOuterX(col),
+          hotbarY,
+          SlotStyle.PLAIN
+        );
+      }
+      return;
+    }
+
+    // 初始 1 线：沿用原版水平贴图与渲染
     graphics.blit(
-      resolveTexture(threads),
+      TEXTURE_PRIMITIVE,
       x,
       y,
       0f,
@@ -178,8 +308,6 @@ public class FluidCrystallizingMachineScreen
       this.imageHeight
     );
 
-    // Per-thread horizontal rows: fluid tanks (left-to-right fill) & standard furnace arrows
-    int capacity = this.menu.getTankCapacity();
     for (int i = 0; i < threads; i++) {
       int rowY = y + FluidCrystallizingMachineMenu.getRowY(threads, i);
 
@@ -217,7 +345,6 @@ public class FluidCrystallizingMachineScreen
       }
     }
 
-    // Dynamic energy bar fill (fixed 54px tall, vertically centered, semi-transparent over tick marks)
     int bx = x + FluidCrystallizingMachineMenu.ENERGY_BAR_X;
     int by = y + FluidCrystallizingMachineMenu.getEnergyBarY(threads);
     long eCap = this.menu.getCapacity();
@@ -235,6 +362,76 @@ public class FluidCrystallizingMachineScreen
         by + FluidCrystallizingMachineMenu.ENERGY_BAR_H,
         ENERGY_COLOR
       );
+    }
+  }
+
+  private void drawVerticalFluidTankFrame(
+    GuiGraphics graphics,
+    int x,
+    int y,
+    int w,
+    int h
+  ) {
+    graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF8B8B8B);
+    graphics.fill(x, y, x + w - 1, y + 1, 0xFF373737);
+    graphics.fill(x, y + 1, x + 1, y + h - 1, 0xFF373737);
+    graphics.fill(x, y + h - 1, x + w, y + h, 0xFFFFFFFF);
+    graphics.fill(x + w - 1, y, x + w, y + h - 1, 0xFFFFFFFF);
+    graphics.fill(x + w - 1, y, x + w, y + 1, 0xFF8B8B8B);
+    graphics.fill(x, y + h - 1, x + 1, y + h, 0xFF8B8B8B);
+  }
+
+  private void renderFluidTankVertical(
+    GuiGraphics graphics,
+    int x,
+    int y,
+    int width,
+    int height,
+    FluidStack fluid,
+    int capacity
+  ) {
+    if (!fluid.isEmpty() && capacity > 0) {
+      double ratio = Mth.clamp(
+        (double) fluid.getAmount() / (double) capacity,
+        0.0D,
+        1.0D
+      );
+      int filledH = Math.max(1, (int) Math.round(height * ratio));
+      IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(
+        fluid.getFluid()
+      );
+      ResourceLocation still = ext.getStillTexture(fluid);
+      if (still != null) {
+        TextureAtlasSprite sprite = Minecraft.getInstance()
+          .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+          .apply(still);
+        int tint = ext.getTintColor(fluid);
+        float a = ((tint >>> 24) & 0xFF) / 255.0F;
+        float r = ((tint >>> 16) & 0xFF) / 255.0F;
+        float g = ((tint >>> 8) & 0xFF) / 255.0F;
+        float b = (tint & 0xFF) / 255.0F;
+        if (a <= 0.0F) {
+          a = 1.0F;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(r, g, b, a);
+        int yTop = y + height - filledH;
+        int drawY = y + height;
+        while (drawY > yTop) {
+          int drawH = Math.min(16, drawY - yTop);
+          drawY -= drawH;
+          graphics.blit(x, drawY, 0, width, drawH, sprite);
+        }
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableBlend();
+      }
+    }
+    // 3 条轻量刻度线，便于观察液位
+    for (int i = 1; i <= 3; i++) {
+      int ty = y + Math.round(height * i / 4.0F);
+      int len = i == 2 ? 4 : 2;
+      graphics.fill(x, ty, x + len, ty + 1, 0xFF373737);
     }
   }
 

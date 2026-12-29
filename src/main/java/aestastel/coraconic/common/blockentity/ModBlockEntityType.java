@@ -15,6 +15,7 @@ import aestastel.coraconic.common.block.AlloyingMachineEnhancedBlock;
 import aestastel.coraconic.common.block.CabinetItemStorageUnitBlock;
 import aestastel.coraconic.common.block.CircuitEtchingMachineBlock;
 import aestastel.coraconic.common.block.CrushingMachineBlock;
+import aestastel.coraconic.common.block.ExtractionSeparatorBlock;
 import aestastel.coraconic.common.block.ElementTransmutationMachineBlock;
 import aestastel.coraconic.common.block.EnergyStorageUnitBlock;
 import aestastel.coraconic.common.block.FluidCrystallizingMachineBlock;
@@ -532,6 +533,23 @@ public class ModBlockEntityType {
   );
 
   /**
+   * 萃取分离机（初始 1 线）。
+   *
+   * <p>Extraction Separator (Primitive 1-line).
+   */
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<ExtractionSeparatorBlockEntity>
+  > EXTRACTION_SEPARATOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "extraction_separator_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        ModBlockEntityType::createExtractionSeparatorBlockEntity,
+        ModBlocks.EXTRACTION_SEPARATOR_PRIMITIVE.get()
+      ).build(null)
+  );
+
+  /**
    * 多线程工作机器（各家族强化 3 线 / 跃升 5 线 / 卓越 7 线）。
    *
    * <p>Generic multi-line processing machine block entity (Enhanced 3-line /
@@ -559,7 +577,10 @@ public class ModBlockEntityType {
         ModBlocks.CIRCUIT_ETCHING_MACHINE_SUPERIOR.get(),
         ModBlocks.CRUSHING_MACHINE_ENHANCED.get(),
         ModBlocks.CRUSHING_MACHINE_ASCENDANT.get(),
-        ModBlocks.CRUSHING_MACHINE_SUPERIOR.get()
+        ModBlocks.CRUSHING_MACHINE_SUPERIOR.get(),
+        ModBlocks.EXTRACTION_SEPARATOR_ENHANCED.get(),
+        ModBlocks.EXTRACTION_SEPARATOR_ASCENDANT.get(),
+        ModBlocks.EXTRACTION_SEPARATOR_SUPERIOR.get()
       ).build(null)
   );
 
@@ -1288,6 +1309,28 @@ public class ModBlockEntityType {
     }
     throw new IllegalStateException(
       "Unexpected block for crushing machine block entity: " + state
+    );
+  }
+
+  /**
+   * 萃取分离机方块实体工厂。
+   *
+   * <p>Extraction separator block entity factory.
+   */
+  private static ExtractionSeparatorBlockEntity createExtractionSeparatorBlockEntity(
+    BlockPos pos,
+    BlockState state
+  ) {
+    if (state.getBlock() instanceof ExtractionSeparatorBlock machineBlock) {
+      return new ExtractionSeparatorBlockEntity(
+        machineBlock.getBlockEntityType(),
+        pos,
+        state,
+        machineBlock.machineProfile()
+      );
+    }
+    throw new IllegalStateException(
+      "Unexpected block for extraction separator block entity: " + state
     );
   }
 

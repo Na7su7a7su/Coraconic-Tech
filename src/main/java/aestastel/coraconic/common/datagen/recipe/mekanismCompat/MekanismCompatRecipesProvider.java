@@ -14,9 +14,12 @@ import aestastel.coraconic.common.recipe.AlloyingIngredient;
 import aestastel.coraconic.common.recipe.AlloyingRecipe;
 import aestastel.coraconic.common.recipe.CircuitEtchingIngredient;
 import aestastel.coraconic.common.recipe.CircuitEtchingRecipe;
+import aestastel.coraconic.common.recipe.CrushingRecipe;
+import aestastel.coraconic.common.recipe.ExtractionSeparationRecipe;
 import aestastel.coraconic.common.recipe.FluidCrystallizingRecipe;
 import aestastel.coraconic.common.recipe.ItemStackReference;
 import aestastel.coraconic.common.recipe.ResourceLocationIngredient;
+import aestastel.coraconic.common.tag.ModItemTags;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -295,6 +298,79 @@ public class MekanismCompatRecipesProvider extends RecipeProvider {
         ),
         3_200,
         40
+      ),
+      null
+    );
+
+    // 浓缩锇矿 / 浓缩铀矿：萃取分离（1 矿石 -> 3 浓缩矿，1 粗矿 -> 2 浓缩矿）与粉碎（1 浓缩矿 -> 1 对应金属粉）
+    registerEnrichedMekOreChain(
+      compatOutput,
+      "osmium",
+      ModItemTags.ENRICHED_ORES_OSMIUM
+    );
+    registerEnrichedMekOreChain(
+      compatOutput,
+      "uranium",
+      ModItemTags.ENRICHED_ORES_URANIUM
+    );
+  }
+
+  private static void registerEnrichedMekOreChain(
+    RecipeOutput compatOutput,
+    String material,
+    net.minecraft.tags.TagKey<net.minecraft.world.item.Item> enrichedOreTag
+  ) {
+    net.minecraft.tags.TagKey<net.minecraft.world.item.Item> oreTag =
+      net.minecraft.tags.ItemTags.create(
+        ResourceLocation.fromNamespaceAndPath("c", "ores/" + material)
+      );
+    net.minecraft.tags.TagKey<net.minecraft.world.item.Item> rawTag =
+      net.minecraft.tags.ItemTags.create(
+        ResourceLocation.fromNamespaceAndPath("c", "raw_materials/" + material)
+      );
+    ResourceLocation enrichedId = ResourceLocation.fromNamespaceAndPath(
+      CoraconicTech.MODID,
+      "enriched_" + material + "_ore"
+    );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/extraction_separation_" + material + "_ore_to_enriched"
+      ),
+      new ExtractionSeparationRecipe(
+        Ingredient.of(oreTag),
+        new ItemStackReference(enrichedId, 3),
+        800,
+        40
+      ),
+      null
+    );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/extraction_separation_raw_" + material + "_to_enriched"
+      ),
+      new ExtractionSeparationRecipe(
+        Ingredient.of(rawTag),
+        new ItemStackReference(enrichedId, 2),
+        800,
+        40
+      ),
+      null
+    );
+    compatOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "mekanism_compat/crushing_enriched_" + material + "_ore_to_dust"
+      ),
+      new CrushingRecipe(
+        Ingredient.of(enrichedOreTag),
+        new ItemStackReference(
+          ResourceLocation.fromNamespaceAndPath("mekanism", "dust_" + material),
+          1
+        ),
+        200,
+        20
       ),
       null
     );

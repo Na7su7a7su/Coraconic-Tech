@@ -74,6 +74,48 @@ public class ModCrushingRecipesProvider extends RecipeProvider {
     registerIngotToDust(recipeOutput, "aviraconic", ModItemTags.INGOTS_AVIRACONIC, ModItems.AVIRACONIC_METAL_DUST.get());
     registerIngotToDust(recipeOutput, "emberaconic", ModItemTags.INGOTS_EMBERACONIC, ModItems.EMBERACONIC_METAL_DUST.get());
 
+    // 石英粉碎：1× 下界石英（c:gems/quartz）-> 1× 石英粉；1× 石英块变体 -> 4× 石英粉
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "crushing/quartz_to_dust"
+      ),
+      new CrushingRecipe(
+        Ingredient.of(Tags.Items.GEMS_QUARTZ),
+        new ItemStack(ModItems.QUARTZ_DUST.get(), 1),
+        20,
+        10
+      ),
+      null
+    );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "crushing/quartz_block_to_dust"
+      ),
+      new CrushingRecipe(
+        Ingredient.of(
+          Items.QUARTZ_BLOCK,
+          Items.CHISELED_QUARTZ_BLOCK,
+          Items.QUARTZ_PILLAR,
+          Items.QUARTZ_BRICKS,
+          Items.SMOOTH_QUARTZ
+        ),
+        new ItemStack(ModItems.QUARTZ_DUST.get(), 4),
+        40,
+        10
+      ),
+      null
+    );
+
+    // 浓缩矿粉碎：1× 浓缩矿（c:enriched_ores/*）-> 1× 对应金属粉（20 tick，10 FE/t，共 200 FE）
+    registerEnrichedOreToDust(recipeOutput, "gold", ModItemTags.ENRICHED_ORES_GOLD, ModItems.GOLD_DUST.get());
+    registerEnrichedOreToDust(recipeOutput, "iron", ModItemTags.ENRICHED_ORES_IRON, ModItems.IRON_DUST.get());
+    registerEnrichedOreToDust(recipeOutput, "copper", ModItemTags.ENRICHED_ORES_COPPER, ModItems.COPPER_DUST.get());
+    registerEnrichedOreToDust(recipeOutput, "tin", ModItemTags.ENRICHED_ORES_TIN, ModItems.TIN_DUST.get());
+    registerEnrichedOreToDust(recipeOutput, "lead", ModItemTags.ENRICHED_ORES_LEAD, ModItems.LEAD_DUST.get());
+    registerEnrichedOreToDust(recipeOutput, "silver", ModItemTags.ENRICHED_ORES_SILVER, ModItems.SILVER_DUST.get());
+
     // 乏核龙燃料棒粉碎回收：1× 乏核龙燃料棒 -> 8× 红石
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(
@@ -141,6 +183,27 @@ public class ModCrushingRecipesProvider extends RecipeProvider {
         new ItemStack(dust),
         20,
         10
+      ),
+      null
+    );
+  }
+
+  private void registerEnrichedOreToDust(
+    RecipeOutput recipeOutput,
+    String material,
+    TagKey<Item> enrichedOreTag,
+    Item dust
+  ) {
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "crushing/enriched_" + material + "_ore_to_" + material + "_dust"
+      ),
+      new CrushingRecipe(
+        Ingredient.of(enrichedOreTag),
+        new ItemStack(dust, 1),
+        200,
+        20
       ),
       null
     );

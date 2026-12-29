@@ -50,6 +50,7 @@ public class MultiLineProcessingMachineMenu
   private final long capacity;
   private final MultiLineMachineKind kind;
   private final int lineCount;
+  private final VerticalMultiLineLayout layout;
   private final int inputSlots;
   private final int outputSlotStart;
   private final int dischargeSlot;
@@ -98,6 +99,11 @@ public class MultiLineProcessingMachineMenu
     super(ModMenuType.MULTI_LINE_PROCESSING_MACHINE.get(), containerId);
     this.kind = kind;
     this.lineCount = lineCount;
+    this.layout = VerticalMultiLineLayout.compute(
+      lineCount,
+      kind.inputsPerLine(),
+      false
+    );
     this.inputSlots = lineCount * kind.inputsPerLine();
     this.outputSlotStart = this.inputSlots;
     this.dischargeSlot = this.outputSlotStart + lineCount;
@@ -231,24 +237,14 @@ public class MultiLineProcessingMachineMenu
       this.data = new SimpleContainerData(this.dataCount);
     }
 
-    boolean fiveOrMore = this.lineCount >= 5;
-    boolean sevenOrMore = this.lineCount >= 7;
-    int lineSpacing = fiveOrMore ? 23 : 28;
-    int dischargeY = sevenOrMore ? 118 : (fiveOrMore ? 95 : 76);
-    int playerInventoryY = sevenOrMore ? 194 : (fiveOrMore ? 148 : 110);
-    int hotbarY = sevenOrMore ? 252 : (fiveOrMore ? 206 : 168);
     int inputsPerLine = kind.inputsPerLine();
-    int inputStartX = kind.inputStartX();
-    int outputX = kind.outputX();
-    int dischargeX = kind.dischargeSlotX();
-    int invStartX = kind.inventoryStartX();
 
     for (int lineIndex = 0; lineIndex < this.lineCount; lineIndex++) {
       int inputBase = lineIndex * inputsPerLine;
-      int rowY = 19 + lineIndex * lineSpacing;
+      int colX = this.layout.colSlotX(lineIndex);
       for (int i = 0; i < inputsPerLine; i++) {
         addSlot(
-          new Slot(container, inputBase + i, inputStartX + i * 20, rowY) {
+          new Slot(container, inputBase + i, colX, this.layout.inputSlotY(i)) {
             @Override
             public boolean mayPlace(ItemStack stack) {
               return true;
@@ -257,7 +253,12 @@ public class MultiLineProcessingMachineMenu
         );
       }
       addSlot(
-        new Slot(container, this.outputSlotStart + lineIndex, outputX, rowY) {
+        new Slot(
+          container,
+          this.outputSlotStart + lineIndex,
+          colX,
+          this.layout.outputSlotY()
+        ) {
           @Override
           public boolean mayPlace(ItemStack stack) {
             return false;
@@ -266,12 +267,19 @@ public class MultiLineProcessingMachineMenu
       );
     }
 
-    addSlot(new Slot(container, this.dischargeSlot, dischargeX, dischargeY) {
-      @Override
-      public boolean mayPlace(ItemStack stack) {
-        return canDischarge(stack);
+    addSlot(
+      new Slot(
+        container,
+        this.dischargeSlot,
+        this.layout.energySlotX(),
+        this.layout.energySlotY()
+      ) {
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+          return canDischarge(stack);
+        }
       }
-    });
+    );
 
     for (int row = 0; row < 3; row++) {
       for (int column = 0; column < 9; column++) {
@@ -279,8 +287,8 @@ public class MultiLineProcessingMachineMenu
           new Slot(
             playerInventory,
             column + row * 9 + 9,
-            invStartX + column * 18,
-            playerInventoryY + row * 18
+            this.layout.inventorySlotX(column),
+            this.layout.playerInventorySlotY(row)
           )
         );
       }
@@ -291,14 +299,18 @@ public class MultiLineProcessingMachineMenu
         new Slot(
           playerInventory,
           column,
-          invStartX + column * 18,
-          hotbarY
+          this.layout.inventorySlotX(column),
+          this.layout.hotbarSlotY()
         )
       );
     }
 
     this.upgradeMenuHelper.addSlots(this::addSlot);
     addDataSlots(this.data);
+  }
+
+  public VerticalMultiLineLayout getLayout() {
+    return this.layout;
   }
 
   public static MultiLineProcessingMachineMenu fromNetwork(

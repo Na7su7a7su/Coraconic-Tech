@@ -114,6 +114,7 @@ public class FluidCrystallizingMachineMenu
 
   private final FluidCrystallizingMachineBlockEntity blockEntity;
   private final int threadCount;
+  private final VerticalMultiLineLayout verticalLayout;
   private final int tankCapacity;
   private final int machineSlots;
   private final int energySlot;
@@ -157,6 +158,9 @@ public class FluidCrystallizingMachineMenu
     super(ModMenuType.FLUID_CRYSTALLIZING_MACHINE.get(), containerId);
     this.blockEntity = blockEntity;
     this.threadCount = Math.max(1, threadCount);
+    this.verticalLayout = this.threadCount >= 3
+      ? VerticalMultiLineLayout.compute(this.threadCount, 1, true)
+      : null;
     this.tankCapacity = tankCapacity;
     this.energySlot = this.threadCount * 2;
     this.machineSlots = this.threadCount * 2 + 1;
@@ -296,62 +300,139 @@ public class FluidCrystallizingMachineMenu
       this.data = new SimpleContainerData(dataCount);
     }
 
-    // Per-thread horizontal rows: container input slots (0..N-1) and output slots (N..2N-1)
-    for (int i = 0; i < this.threadCount; i++) {
-      int rowY = getRowY(this.threadCount, i);
-      addSlot(new Slot(container, i, INPUT_SLOT_X, rowY) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return FluidUtil.getFluidHandler(stack).isPresent();
-        }
-      });
-    }
-    for (int i = 0; i < this.threadCount; i++) {
-      int rowY = getRowY(this.threadCount, i);
-      addSlot(new Slot(container, this.threadCount + i, OUTPUT_SLOT_X, rowY) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return false;
-        }
-      });
-    }
+    if (this.verticalLayout != null) {
+      // 多线程（3/5/7 线）采用竖直列布局：流体容器输入槽 -> 竖直液槽 -> 向下箭头 -> 物品输出槽
+      for (int i = 0; i < this.threadCount; i++) {
+        addSlot(
+          new Slot(
+            container,
+            i,
+            this.verticalLayout.colSlotX(i),
+            this.verticalLayout.inputSlotY(0)
+          ) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+              return FluidUtil.getFluidHandler(stack).isPresent();
+            }
+          }
+        );
+      }
+      for (int i = 0; i < this.threadCount; i++) {
+        addSlot(
+          new Slot(
+            container,
+            this.threadCount + i,
+            this.verticalLayout.colSlotX(i),
+            this.verticalLayout.outputSlotY()
+          ) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+              return false;
+            }
+          }
+        );
+      }
 
-    // Shared energy discharge slot (2*N), vertically centered with energy bar
-    addSlot(
-      new Slot(
-        container,
-        this.energySlot,
-        ENERGY_SLOT_X,
-        getEnergySlotY(this.threadCount)
-      ) {
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-          return canDischarge(stack);
+      addSlot(
+        new Slot(
+          container,
+          this.energySlot,
+          this.verticalLayout.energySlotX(),
+          this.verticalLayout.energySlotY()
+        ) {
+          @Override
+          public boolean mayPlace(ItemStack stack) {
+            return canDischarge(stack);
+          }
+        }
+      );
+
+      for (int row = 0; row < 3; row++) {
+        for (int column = 0; column < 9; column++) {
+          addSlot(
+            new Slot(
+              playerInventory,
+              column + row * 9 + 9,
+              this.verticalLayout.inventorySlotX(column),
+              this.verticalLayout.playerInventorySlotY(row)
+            )
+          );
         }
       }
-    );
-
-    // Player inventory
-    int playerInvY = getPlayerInventoryY(this.threadCount);
-    int hotbarY = getHotbarY(this.threadCount);
-    for (int row = 0; row < 3; row++) {
       for (int column = 0; column < 9; column++) {
         addSlot(
           new Slot(
             playerInventory,
-            column + row * 9 + 9,
-            8 + column * 18,
-            playerInvY + row * 18
+            column,
+            this.verticalLayout.inventorySlotX(column),
+            this.verticalLayout.hotbarSlotY()
           )
         );
       }
-    }
-    for (int column = 0; column < 9; column++) {
-      addSlot(new Slot(playerInventory, column, 8 + column * 18, hotbarY));
+    } else {
+      // 初始 1 线保留经典水平布局
+      for (int i = 0; i < this.threadCount; i++) {
+        int rowY = getRowY(this.threadCount, i);
+        addSlot(new Slot(container, i, INPUT_SLOT_X, rowY) {
+          @Override
+          public boolean mayPlace(ItemStack stack) {
+            return FluidUtil.getFluidHandler(stack).isPresent();
+          }
+        });
+      }
+      for (int i = 0; i < this.threadCount; i++) {
+        int rowY = getRowY(this.threadCount, i);
+        addSlot(
+          new Slot(container, this.threadCount + i, OUTPUT_SLOT_X, rowY) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+              return false;
+            }
+          }
+        );
+      }
+
+      addSlot(
+        new Slot(
+          container,
+          this.energySlot,
+          ENERGY_SLOT_X,
+          getEnergySlotY(this.threadCount)
+        ) {
+          @Override
+          public boolean mayPlace(ItemStack stack) {
+            return canDischarge(stack);
+          }
+        }
+      );
+
+      int playerInvY = getPlayerInventoryY(this.threadCount);
+      int hotbarY = getHotbarY(this.threadCount);
+      for (int row = 0; row < 3; row++) {
+        for (int column = 0; column < 9; column++) {
+          addSlot(
+            new Slot(
+              playerInventory,
+              column + row * 9 + 9,
+              8 + column * 18,
+              playerInvY + row * 18
+            )
+          );
+        }
+      }
+      for (int column = 0; column < 9; column++) {
+        addSlot(
+          new Slot(playerInventory, column, 8 + column * 18, hotbarY)
+        );
+      }
     }
 
     this.upgradeMenuHelper.addSlots(this::addSlot);
     addDataSlots(this.data);
+  }
+
+  public VerticalMultiLineLayout getVerticalLayout() {
+    return this.verticalLayout;
   }
 
   public static FluidCrystallizingMachineMenu fromNetwork(

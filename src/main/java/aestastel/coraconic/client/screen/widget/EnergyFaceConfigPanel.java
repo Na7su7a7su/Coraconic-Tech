@@ -46,9 +46,9 @@ public final class EnergyFaceConfigPanel {
   private static final ResourceLocation BUTTON_HIGHLIGHTED_SPRITE =
     ResourceLocation.withDefaultNamespace("widget/button_highlighted");
 
-  private static final int TOGGLE_WIDTH = 22;
-  private static final int TOGGLE_HEIGHT = 16;
-  private static final int TOGGLE_OFFSET_X = 26;
+  private static final int TOGGLE_WIDTH = 18;
+  private static final int TOGGLE_HEIGHT = 18;
+  private static final int TOGGLE_OFFSET_X = 21;
   private static final int TOGGLE_OFFSET_Y = 4;
 
   private static final int PANEL_WIDTH = 94;
@@ -105,6 +105,15 @@ public final class EnergyFaceConfigPanel {
   private double dragGrabY;
   private boolean suppressNextRelease;
   private int selectedTabIndex;
+  private boolean hasCustomTogglePos;
+  private int customToggleX;
+  private int customToggleY;
+
+  public void setToggleButtonScreenPos(int x, int y) {
+    this.hasCustomTogglePos = true;
+    this.customToggleX = x;
+    this.customToggleY = y;
+  }
 
   public EnergyFaceConfigPanel(EnergyFaceMenu menu, int containerId) {
     this.menu = menu;
@@ -168,8 +177,8 @@ public final class EnergyFaceConfigPanel {
     int mouseY,
     Font font
   ) {
-    int x = toggleButtonX(leftPos);
-    int y = topPos + TOGGLE_OFFSET_Y;
+    int x = resolveToggleX(leftPos);
+    int y = resolveToggleY(topPos);
     boolean hovered = isHovering(
       x,
       y,
@@ -186,12 +195,11 @@ public final class EnergyFaceConfigPanel {
       TOGGLE_WIDTH,
       TOGGLE_HEIGHT
     );
-    graphics.drawCenteredString(
-      font,
-      Component.translatable("gui.coraconic.face_config.button"),
-      x + TOGGLE_WIDTH / 2 + 1,
-      y + (TOGGLE_HEIGHT - font.lineHeight) / 2,
-      (this.open || hovered) ? BUTTON_HOVER_TEXT_COLOR : BUTTON_TEXT_COLOR
+    VanillaGuiWidgets.drawFaceConfigIcon(
+      graphics,
+      x + (TOGGLE_WIDTH - 12) / 2,
+      y + (TOGGLE_HEIGHT - 12) / 2,
+      this.open || hovered
     );
   }
 
@@ -755,23 +763,27 @@ public final class EnergyFaceConfigPanel {
     );
   }
 
-  private static int toggleButtonX(int leftPos) {
-    return Math.max(2, leftPos - TOGGLE_OFFSET_X);
+  private int resolveToggleX(int leftPos) {
+    return this.hasCustomTogglePos ? this.customToggleX : Math.max(2, leftPos - TOGGLE_OFFSET_X);
+  }
+
+  private int resolveToggleY(int topPos) {
+    return this.hasCustomTogglePos ? this.customToggleY : (topPos + TOGGLE_OFFSET_Y);
   }
 
   private static int tabX(int panelX, int tabIndex) {
     return panelX + TAB_START_X + tabIndex * (TAB_WIDTH + TAB_GAP);
   }
 
-  private static boolean isHoveringToggleButton(
+  private boolean isHoveringToggleButton(
     int leftPos,
     int topPos,
     double mouseX,
     double mouseY
   ) {
     return isHovering(
-      toggleButtonX(leftPos),
-      topPos + TOGGLE_OFFSET_Y,
+      resolveToggleX(leftPos),
+      resolveToggleY(topPos),
       TOGGLE_WIDTH,
       TOGGLE_HEIGHT,
       mouseX,

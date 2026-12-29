@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "coraconic:extraction_separation",
+  "energy": 800,
+  "ingredient": {
+    "tag": "c:raw_materials/uranium"
+  },
+  "result": {
+    "count": 2,
+    "id": "coraconic:enriched_uranium_ore"
+  },
+  "time": 40
+}

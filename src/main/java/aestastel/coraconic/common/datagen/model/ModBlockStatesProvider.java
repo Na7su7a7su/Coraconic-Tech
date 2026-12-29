@@ -784,6 +784,9 @@ public class ModBlockStatesProvider extends BlockStateProvider {
     if (path.startsWith("crushing_machine_")) {
       return modLoc("block/" + tierPrefix + "_crushing_machine_front");
     }
+    if (path.startsWith("extraction_separator_")) {
+      return modLoc("block/" + tierPrefix + "_extraction_separator_front");
+    }
     if (path.startsWith("heat_generator_")) {
       return modLoc("block/" + tierPrefix + "_heat_generator_front");
     }

@@ -211,6 +211,28 @@ public final class ModRecipes {
     CrushingRecipeSerializer::new
   );
 
+  public static final DeferredHolder<
+    RecipeType<?>,
+    RecipeType<ExtractionSeparationRecipe>
+  > EXTRACTION_SEPARATION_TYPE = RECIPE_TYPES.register(
+    "extraction_separation",
+    () ->
+      RecipeType.simple(
+        ResourceLocation.fromNamespaceAndPath(
+          CoraconicTech.MODID,
+          "extraction_separation"
+        )
+      )
+  );
+
+  public static final DeferredHolder<
+    RecipeSerializer<?>,
+    RecipeSerializer<ExtractionSeparationRecipe>
+  > EXTRACTION_SEPARATION_SERIALIZER = RECIPE_SERIALIZERS.register(
+    "extraction_separation",
+    ExtractionSeparationRecipeSerializer::new
+  );
+
   private ModRecipes() {}
 
   public static void register(IEventBus eventBus) {

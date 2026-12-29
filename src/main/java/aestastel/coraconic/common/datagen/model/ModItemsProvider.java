@@ -81,5 +81,19 @@ public class ModItemsProvider extends ItemModelProvider {
         basicItem(item);
       }
     }
+
+    // Mekanism 条件注册物品：数据生成阶段无条件生成模型文件，运行时仅在加载 Mekanism 时注册物品。
+    singleTexture(
+      "enriched_osmium_ore",
+      mcLoc("item/generated"),
+      "layer0",
+      modLoc("item/enriched_osmium_ore")
+    );
+    singleTexture(
+      "enriched_uranium_ore",
+      mcLoc("item/generated"),
+      "layer0",
+      modLoc("item/enriched_uranium_ore")
+    );
   }
 }

@@ -192,6 +192,14 @@ public class ModInstrumentAssemblingRecipesProvider extends RecipeProvider {
       ModBlocks.CRUSHING_MACHINE_ASCENDANT,
       ModBlocks.CRUSHING_MACHINE_SUPERIOR
     );
+    registerProcessingMachineUpgradeChain(
+      recipeOutput,
+      "extraction_separator",
+      ModBlocks.EXTRACTION_SEPARATOR_PRIMITIVE,
+      ModBlocks.EXTRACTION_SEPARATOR_ENHANCED,
+      ModBlocks.EXTRACTION_SEPARATOR_ASCENDANT,
+      ModBlocks.EXTRACTION_SEPARATOR_SUPERIOR
+    );
 
     // 强化 / 跃升 / 卓越器械安装套件（以木板作槽 1 占位，与 7 类加工机器升阶原料完全对应）
     recipeOutput.accept(
