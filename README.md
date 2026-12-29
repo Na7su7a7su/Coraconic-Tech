@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="src/main/resources/logo.png" width="160" alt="核龙科技 / Coraconic Tech Logo" />
+  <img src="src/main/resources/logo.png" width="160" alt="Coraconic Tech Logo" />
 </p>
 
-<h1 align="center">核龙科技 / Coraconic Tech</h1>
+<h1 align="center">Coraconic Tech / 核龙科技</h1>
 
 <p align="center">
-  <strong>面向 Minecraft 1.21.1 (NeoForge) 的现代多阶科技模组</strong><br />
-  多线加工 · 无线跨维转运 · 多方块自动采矿 · 模块化装备升级套件 · 多模组零依赖联动
+  <strong>A modern multi-tier tech mod for Minecraft 1.21.1 (NeoForge)</strong><br />
+  Multi-Line Processing · Cross-Dimension Wireless Transfer · Multiblock Mining · Modular Equipment Suites · Zero-Dependency Mod Compat
 </p>
 
 <p align="center">
@@ -18,317 +18,317 @@
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> ·
-  <a href="README_EN.md">English</a> ·
-  <a href="CHANGELOG.md">更新日志 (Changelog)</a> ·
-  <a href="VALUE_LIST.md">数值参考 (Value List)</a>
+  <strong>English</strong> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="VALUE_LIST.md">Stats Reference</a>
 </p>
 
 ---
 
 > [!WARNING]
-> **早期开发声明**：当前处于积极开发阶段（版本 `0.1.5c`，最新标签 `0.1.5c_A_261229_a`），部分方块/物品注册名、配方与数值仍会持续调整，**不保证兼容旧版本存档**。
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.5c`, latest tag `0.1.5c_B_261229_b`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
-## 目录
+## Table of Contents
 
-- [最新版本亮点](#最新版本亮点)
-- [科技路线与系统总览](#科技路线与系统总览)
-- [核心内容详解](#核心内容详解)
-  - [1. 材料体系与基础工具](#1-材料体系与基础工具)
-  - [2. 四阶机器体系与升级插件](#2-四阶机器体系与升级插件)
-  - [3. 加工机器、功能机械与发电](#3-加工机器功能机械与发电)
-  - [4. 存储单元体系](#4-存储单元体系)
-  - [5. 无线转运网络](#5-无线转运网络)
-  - [6. 多方块采矿体系](#6-多方块采矿体系)
-  - [7. 装备升级套件系统与附魔](#7-装备升级套件系统与附魔)
-- [模组联动与本地化](#模组联动与本地化)
-- [快捷键与交互速查](#快捷键与交互速查)
-- [开发、构建与测试指南](#开发构建与测试指南)
-- [项目结构与文档导航](#项目结构与文档导航)
-- [许可协议](#许可协议)
-
----
-
-## 最新版本亮点
-
-**`0.1.5c`**（最新提交 `0.1.5c_A_261229_a`，2026-12-29）主要更新：
-
-- **四阶萃取分离机（Extraction Separator）与全套矿产萃取增殖链**：
-  - 新增四阶 **萃取分离机**（初始 1 线 / 强化 3 线 / 跃升 5 线 / 卓越 7 线，每线程 1 输入 + 1 输出 + 共享能量缓存与放电槽，支持 JEI 配方分类、四阶升级链与器械安装套件原地升阶；采用与原版工作机器家族一致的对称凹槽 + 淡蓝中带正面贴图）。
-  - 新增 **石英粉**（`coraconic:quartz_dust`，`c:dusts/quartz` / `c:dusts`）：支持下界石英/石英块粉碎制粉，并将硅冶炼调整为仅由石英粉经熔炉/熔炼冶金仪/高炉产出。
-  - 新增 **浓缩金/铁/铜/锡/铅/银矿**（`c:enriched_ores/*` 及 `c:enriched_ores`，5 簇大小不一粗矿/金锭换色贴图）与 **Mekanism 软适配浓缩锇矿/浓缩铀矿**（仅在检测到 `mekanism` 已加载时通过独立注册器动态注册，零报错可选标签与 `mod_loaded` 配方）：萃取分离机支持 `1× 矿石 → 3× 浓缩矿`、`1× 粗矿 → 2× 浓缩矿`，粉碎仪支持 `1× 浓缩矿 → 1× 对应金属粉`；同步补充红石/钻石/绿宝石/青金石/下界石英/石英块/荧石/海晶石/煤/紫水晶块/下界金矿（与浓缩金矿自动互斥）/黄昏矿石共 **12 条**萃取分离配方。
-- **多线程竖直列 GUI 重构与正方形图标侧边按钮**：
-  - 全部多线程加工机器（通用 6 类 + 合金炉 + 流体结晶器 3/5/7 线）改为 **竖直线程列布局**（输入槽 `[+竖直液槽]` → 向下进度箭头 → 输出槽），7 线自动加宽至 `200px` 并将玩家背包居中，总高大幅压缩至 `196–246px`。
-  - 侧边功能按钮改为 **随主界面边界动态定位**（左侧不足自动切右侧/贴边、无空隙顺次排布），并升级为 `18×18` **正方形像素图标按钮**（3×3 六面正方体展开图 I/O 图标、金手指芯片插件图标、1 对 3 虚线分流均分图标）；全 7 套语言对齐至 **886 键**。
-
-**`0.1.5b`**（`0.1.5b_A_261228_b`，2026-12-28）主要更新：
-
-- **强化 / 跃升 / 卓越器械安装套件（原地无损升阶）**：新增三种器械安装套件（`12×14` 淡米白工业硬件插卡贴图 + 金手指插槽 + 正交对称细走线），在「核龙科技 工具」栏提供；对全部 **7 类四阶加工机器** `Shift + 右键` 即可原地升阶，完整保留朝向、能量、槽位物品（自动重映射多产线输出槽与放电槽）、进行中配方进度、流体槽、升级插件、自动均分开关与相对面 I/O 配置，且地面零掉落不复制。
-- **加工机器配方树闭环与乏燃料回收重调**：补齐全部 7 类加工机器缺失的 **20 条**器械组装机升阶配方（强化 `钢制机壳 ×1` / 跃升 `钻石 ×4` / 卓越 `下界合金锭 ×2`）及 3 套器械安装套件配方（槽 1 木板占位）；将三种乏共振燃料棒的粉碎回收产物调整为 **红石 ×8 / 龙息结晶 ×8 / 黄昏羽毛 ×8**。
-- **多组方块与工具美术重绘**：重绘 **核龙/腾龙/烬龙金属块**（精密冷锻拉丝板 + 中心对称跨块连接星芒几何）、**铅/锡/银矿石及深板岩变种** 共 6 张贴图（原版 1.21.1 底图 + 上缘三阶嵌岩暗缝 + 同矿同纹三矿分化）以及 **配置手柄**（严格 45° 轴对称开口工业精密扳手，与安装杆/转运绑定器统一家族配色）；全 7 套语言对齐至 **870 键**。
-
-**`0.1.5a`**（`0.1.5a_A_261227-28_a`，2026-12-28）主要更新：
-
-- **共振热核反应堆（标准 `5×5×5` + 高级 `5~13³` 动态内腔）与三阶共振燃料棒**：
-  - 新增标准 `5×5×5`（`3×3×3` 内腔，至多 `9` 根燃料柱，`64M FE` 缓存 / `10M FE/t` 输出 / `64B` 冷却液）与高级动态内腔（任意 `5~13 × 5~13 × 5~13` 内腔 / `7~15` 外框，主核可置于前壁偏心位置，至多 `169` 根燃料柱，`2 GFE` 缓存 / `2 GFE/t` 输出 / `512B` 冷却液）共振热核反应堆；高级反应堆发电按高度倍率（`innerH / 3`）与容积共振倍率（`1.00×–1.50×`）缩放，对高级主核使用安装杆仅开启全息预览并提示建造与接口需求（不自动搭设方块）。
-  - 实装**核龙**（`12,000 FE/t` / `24,000t`）、**腾龙**（`35,000 FE/t` / `36,000t`）、**烬龙**（`80,000 FE/t` / `48,000t`）三阶共振燃料棒及乏燃料棒、碎矿回收配方，支持四向邻接增益、内腔金属块/流体慢化倍率、`600–1200 K` 最佳温区、`1800 K` 自动 SCRAM 停机，以及水 / 龙息 / Mekanism 重水（`+35%` 发电、`2.7/mB` 散热）主动冷却。
-- **多方块流体输出仓与区块破坏器底层回填**：新增橙框**多方块流体输出仓**（支持与流体输入仓互转合成）；区块破坏器安装回填升级后（非末地）对世界底层 `[minBuildHeight, minBuildHeight + 4]` 区间（含空气）统一使用平滑石回填。
-- **复活薄荷与工业贴图规范化**：新增薄荷绿晶体食物**复活薄荷**（元素嬗变合成，0.8s 快食，5s 冷却，瞬间治疗 XII + 20s 生命恢复 V + 120s 伤害吸收 X/抗火/抗性提升 III）；建立工业方块平直 `1px` 边界与钢板混色美术规范并重绘外壳、控制顶盖、多方块端口与虚空框架贴图。
-
-**`0.1.4b`**（`0.1.4b_B_261226_e`，2026-12-26）主要更新：
-
-- **多语言本地化扩充至 7 套并全量对齐**：新增**日语**（`ja_jp`，采用现代新字体汉字 `核竜テック` / `初期·強化·躍昇·卓越` 并对齐原版日文术语）、**英语（英国）**（`en_gb`，遵循标准英式 `-our` / `-re` / `-ise` 拼写并修正 `Common-Metal Core` 拼写笔误）与**文言（華夏）**（`lzh`，遵循宋代格物雅言与 Minecraft 官方 `lzh` 术语规范），并补齐 `zh_hk` 缺失的 125 条无线转运网络词条，全 7 套语言 805 条键 100% 完整对齐。
-- **文言满级模块彩色字体适配**：扩展 `SuiteTooltipEvents.applyMaxLevelRainbow` 满级标记匹配规则，使文言版升级套件 Tooltip 中的满级标记（如 `16級`、`8級`）与单槽标记（`單槽`）与 `Lv.16` / `Single` 一样呈现平滑循环动态彩色字体。
-
-**`0.1.4a`**（`0.1.4a_A_261226_c`，2026-12-26）主要更新：
-
-- **物品箱柜式存储单元（四阶 + 创造）与独占扩容升级**：新增单物品种大容量箱柜存储单元（初始 `4,096` / 强化 `16,384` / 跃升 `65,536` / 卓越 `262,144` / 创造 `∞`），支持全 6 向朝向放置（正面面向玩家，含朝上/朝下）、铺满 `10×10` 正面物品/数量实时渲染、正面抽屉式快捷存取、6 面相对物品 I/O 配置与升阶数据继承；新增独占**扩容升级插件**（最多 8 个，倍率 `×2 / ×3 / ×4 / ×5 / ×8 / ×10 / ×12 / ×16`，拆插件超容防吞）；创造级空态不打开 GUI 直接销毁输入物品，打开 GUI 放入输入槽即可标记并无限提供该物品。
-- **原版盔甲纹饰新材料（5 种）**：接入**核龙金属**、**腾龙金属**、**烬龙金属**、**龙息结晶**与**黄昏羽毛**原版锻造台盔甲纹饰材料（含零冲突客户端物品栏/手持叠层渲染与 8×1 调色板）。
-- **无线转运中继子范围解放**：所有中继子均可在 `48` 格内连接任意转运单位，不再受对端距离上限（如 16m 端子 / 32m 发信子）限制。
-- **模组官方徽标、龙息细节与体验打磨**：换装解构主义橙色中国龙官方正方形徽标；按原版水桶与龙息色板重绘龙息桶贴图；玩家（非创造/旁观）进入龙息流体每 `10 tick` 受到 `6` 点魔法伤害；将安装杆移至「核龙科技 工具」创造物品栏。
-
-完整版本演进记录请参阅 [CHANGELOG.md](CHANGELOG.md)。
+- [Latest Highlights](#latest-highlights)
+- [Progression & Architecture Overview](#progression--architecture-overview)
+- [Core Systems](#core-systems)
+  - [1. Materials & Utility Tools](#1-materials--utility-tools)
+  - [2. Four-Tier Scaling & Upgrade Plugins](#2-four-tier-scaling--upgrade-plugins)
+  - [3. Processing Machines, Utility Devices & Generators](#3-processing-machines-utility-devices--generators)
+  - [4. Storage Units](#4-storage-units)
+  - [5. Wireless Transfer Network](#5-wireless-transfer-network)
+  - [6. Multiblock Mining](#6-multiblock-mining)
+  - [7. Equipment Upgrade Suite & Enchantment](#7-equipment-upgrade-suite--enchantment)
+- [Mod Compatibility & Localizations](#mod-compatibility--localizations)
+- [Controls & Quick Reference](#controls--quick-reference)
+- [Development, Building & Testing](#development-building--testing)
+- [Repository Layout & Docs](#repository-layout--docs)
+- [License](#license)
 
 ---
 
-## 科技路线与系统总览
+## Latest Highlights
+
+**`0.1.5c`** (latest commit `0.1.5c_B_261229_b`, 2026-12-29):
+
+- **Four-Tier Extraction Separator, Quartz Dust & Enriched Ore Multiplication Chain**:
+  - Added the 4-tier **Extraction Separator** (`1 / 3 / 5 / 7` parallel threads, 1 input + 1 output per thread, shared energy buffer & discharge slot, JEI recipe category, full crafting & Instrument Assembling upgrade tree, Machine Installer Kit support, and strictly symmetric family-matched front textures with the signature light-blue band).
+  - Added **Quartz Dust** (`coraconic:quartz_dust`, `c:dusts/quartz` / `c:dusts`) crushed from Nether Quartz / Quartz Block variants, and updated Silicon smelting/blasting to process `c:dusts/quartz` instead of raw quartz.
+  - Added **Enriched Gold / Iron / Copper / Tin / Lead / Silver Ores** (`c:enriched_ores/*` & `c:enriched_ores`, 5-cluster varied-size raw-ore/gold-ingot palettes) plus **Mekanism soft-compat Enriched Osmium & Uranium Ores** (conditionally registered only when `mekanism` is loaded, backed by optional tags and `mod_loaded` recipes): `1× Ore → 3× Enriched Ore` and `1× Raw Ore → 2× Enriched Ore` in Extraction Separator, crushing `1:1` into metal dust; also added 12 mineral/crystal extraction recipes (Redstone ×12, Diamond ×3, Emerald ×3, Lapis ×12, Nether Quartz ×12, Quartz Block ×4, Glowstone ×4, Prismarine ×4, Coal ×12, Amethyst Block ×4, Nether Gold Ore → Gold Nuggets ×16 with conflict-free `DifferenceIngredient` guard, Dusk Ore → Plume of Dusk ×2).
+- **Vertical Multi-Line Machine GUIs & Dynamic Square Icon Side Buttons**:
+  - Refactored all multi-line processing GUIs (generic 6 families + Alloying + Fluid Crystallizer `3/5/7`-line tiers) into **vertical thread columns** (inputs `[+vertical fluid tank]` → downward progress arrow → output), auto-widening 7-line screens to `200px` with centered player inventory and compact `196–246px` heights.
+  - Replaced hardcoded side-button offsets with **dynamic boundary-aware stacking** (tracks main GUI `leftPos`/`topPos`/`imageWidth` and flips/clamps automatically) and crisp `18×18` **square pixel-art icon buttons** (3×3 cube-net I/O icon, gold-pin upgrade chip icon, 1-to-3 dashed auto-balance icon); aligned all 7 languages to **886 keys**.
+
+**`0.1.5b`** (`0.1.5b_A_261228_b`, 2026-12-28):
+
+- **Enhanced / Ascendant / Superior Machine Installer Kits (In-Place Upgrade)**: Added three tier installer kits (`12×14` pale-ivory industrial PCB cartridge sprites with gold edge-connector fingers and orthogonal fine traces, in the Tools creative tab). `Shift + Right-Click` any of the **7 four-tier processing machines** to upgrade it in-place to the next tier while preserving facing, energy, remapped multi-line output/discharge slots, active recipe progress, fluid tanks, upgrades, auto-balance, and relative face I/O configs with zero item drops.
+- **Complete Processing Machine Upgrade Tree & Depleted Fuel Crushing Rebalance**: Filled all **20 missing** Instrument Assembling upgrade recipes across the 7 processing machine families (Enhanced `Steel Casing ×1`, Ascendant `Diamond ×4`, Superior `Netherite Ingot ×2`) plus the 3 installer kit recipes (slot-1 `#minecraft:planks` placeholder); updated depleted fuel rod crushing outputs to **Redstone ×8** (Coraconic), **Dragon's Breath Crystal ×8** (Aviraconic), and **Plume of Dusk ×8** (Emberaconic).
+- **Texture Overhauls & Full Localization Parity**: Redrew **Coraconic / Aviraconic / Emberaconic Metal Blocks** (cold-forged brushed plate + centrally symmetric edge-connecting star bridges), **Lead / Tin / Silver Ores & Deepslate Variants** (6 textures on vanilla 1.21.1 stone/deepslate with soft top-lip rock crevices and distinct mineral silhouettes), and **Configurance Handle** (strict 45° symmetric open-jaw industrial wrench matching Installation Rod & Transfer Linker); synced all 7 languages to **870 keys**.
+
+**`0.1.5a`** (`0.1.5a_A_261227-28_a`, 2026-12-28):
+
+- **Resonance Thermonuclear Reactors (Standard `5×5×5` + Advanced `5~13³` Interior) & 3-Tier Fuel Rods**:
+  - Added Standard `5×5×5` (`3×3×3` interior, up to `9` fuel columns, `64M FE` buffer / `10M FE/t` output / `64B` coolant) and Advanced dynamic-cavity (`5~13 × 5~13 × 5~13` interior / `7~15` outer shell, off-center front-wall controller allowed, up to `169` fuel columns, `2 GFE` buffer / `2 GFE/t` output / `512B` coolant) Resonance Thermonuclear Reactors. Advanced reactors scale power by column height (`innerH / 3`) and cavity resonance volume (`1.00×–1.50×`), while using the Installation Rod on an Advanced controller shows full build/interface requirements and enables the hologram preview without auto-placing blocks.
+  - Added **Coraconic** (`12,000 FE/t`, `24,000t`), **Aviraconic** (`35,000 FE/t`, `36,000t`), and **Emberaconic** (`80,000 FE/t`, `48,000t`) Resonance Fuel Rods with per-column depleted rods and crushing recycling recipes, 4-neighbor rod adjacency bonuses, metal/fluid interior moderators, `600–1200 K` optimal thermal efficiency, `1800 K` auto-SCRAM safety shutdown, and active coolant support (Water, Dragon's Breath, and Mekanism Heavy Water `+35%` power).
+- **Multiblock Fluid Output Port & Chunk Destroyer Bottom Backfill**: Added the orange **Multiblock Fluid Output Port** (with mutual conversion recipes); Chunk Destroyer with a Backfill Upgrade (non-End dimensions) now fills excavated blocks and air across `[minBuildHeight, minBuildHeight + 4]` with Smooth Stone.
+- **Revival Mint & Industrial Texture Standardization**: Added **Revival Mint** crystal food (Element Transmutation, 0.8s eat speed, 5s cooldown, Instant Health XII + 20s Regeneration V + 120s Absorption X / Fire Resistance / Resistance III); standardized flat `1px` `#29303B` borders and mixed steel shading across reactor, port, steel casing, and void frame textures.
+
+**`0.1.4b`** (`0.1.4b_B_261226_e`, 2026-12-26):
+
+- **Expanded Built-in Localizations (4 → 7 Languages, 100% Parity)**: Added full 805-key localizations for **Japanese** (`ja_jp`, using modern shinjitai kanji `核竜テック` & vanilla MC `ja_jp` terminology), **British English** (`en_gb`, standard UK `-our` / `-re` / `-ise` spelling plus typo fix for `Common-Metal Core` in both `en_us` and `en_gb`), and **Classical Chinese** (`lzh`, Song-dynasty technical prose aligned with vanilla MC `lzh` conventions), and backfilled 125 missing wireless transfer keys in `zh_hk` so all 7 languages share exact 805-key parity.
+- **Localized Max-Level Rainbow Tooltip Support**: Extended `SuiteTooltipEvents.applyMaxLevelRainbow` so max-level (`16級`, `8級`, etc.) and single-slot (`單槽`) augment labels in Classical Chinese tooltips render with the same animated rainbow color cycling as `Lv.16` and `Single`.
+
+**`0.1.4a`** (`0.1.4a_A_261226_c`, 2026-12-26):
+
+- **Cabinet Item Storage Units (4 Tiers + Creative) & Capacity Upgrade Plugin**: Added single-item deep-storage cabinets (`4,096 / 16,384 / 65,536 / 262,144` base capacity + Creative `∞`) with 6-directional placement (front faces player, including UP/DOWN), full `10×10` front screen item/count rendering, drawer-style front interactions, 6-face item I/O config, and upgrade-preserving assembly chains; added the exclusive **Capacity Upgrade Plugin** (max 8, multipliers `×2 / ×3 / ×4 / ×5 / ×8 / ×10 / ×12 / ×16` with safe anti-loss removal guard). Creative cabinets void all external items when empty and infinitely dispense any item marked via the GUI input slot.
+- **5 Vanilla Armor Trim Materials**: Added **Coraconic Metal**, **Aviraconic Metal**, **Emberaconic Metal**, **Dragon's Breath Crystal**, and **Plume of Dusk** as smithing table armor trim materials with 8×1 palettes and zero-conflict item/held overlay rendering.
+- **Transfer Relay 48m Unconditional Linking**: All Transfer Relays can now connect to any matching transfer node within 48 blocks regardless of the peer node's range limit (e.g., linking to 16m Terminals or 32m Emitters up to 48m away).
+- **Official Mod Logo, Dragon's Breath Polish & QoL**: Installed the official square orange deconstructivist dragon logo; redrew the Dragon's Breath Bucket to match vanilla bucket geometry and dragon breath palette; players (non-creative/spectator) entering Dragon's Breath fluid take `6` magic damage every `10 ticks`; moved Installation Rod to the Tools creative tab.
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete release history.
+
+---
+
+## Progression & Architecture Overview
 
 ```mermaid
 flowchart LR
-    A["世界探索与基础资源<br/>锡 / 铅 / 银 / 黄昏矿石 / 黄昏花"] --> B["常规工业起步<br/>钢 / 青铜 / 硅 / 合金炉 / 粉碎仪 / 熔炼冶金炉"]
-    B --> C["基础能源与自动化<br/>热力 · 太阳能 · 地磁发电<br/>流体提取泵 · 时间/气象转换器"]
-    B --> D["电路与多线扩展<br/>晶圆 · 4阶计算电路 · 电路蚀刻仪 · 器械组合仪<br/>1 / 3 / 5 / 7 线加工与自动均分"]
-    D --> E["龙系高阶材料链<br/>流体结晶器 · 龙息结晶 · 元素嬗变仪<br/>核龙 → 腾龙 → 烬龙"]
-    E --> F["无线跨维转运网络<br/>48 种节点 · 单方块 6 面混装 · 跨维度转发"]
-    E --> G["多方块自动采矿体系<br/>主动采矿机 · 区块破坏器 · 虚空提矿机"]
-    E --> H["装备升级套件系统<br/>系统安装器 · 4/8/12 槽核心 · 14 类增强模块"]
+    A["World Exploration & Ores<br/>Tin / Lead / Silver / Dusk Ores / Dusk Flower"] --> B["Early Industrial Processing<br/>Steel / Bronze / Silicon / Alloying / Crushing / Metallurgy"]
+    B --> C["Power & World Utilities<br/>Heat · Solar · Geomagnetic Generators<br/>Fluid Pump · Time & Weather Converters"]
+    B --> D["Circuits & Parallel Lines<br/>Wafers · 4-Tier Circuits · Etching · Assembling<br/>1 / 3 / 5 / 7 Parallel Lines + Auto-Balance"]
+    D --> E["Dragon-Tier Materials<br/>Fluid Crystallizer · Dragon's Breath Crystal · Transmutation<br/>Coraconic → Aviraconic → Emberaconic"]
+    E --> F["Wireless Transfer Network<br/>48 Nodes · 6-Face Shared Terminals · Cross-Dimension"]
+    E --> G["Multiblock Mining<br/>Active Miner · Chunk Destroyer · Void Ore Extractor"]
+    E --> H["Equipment Upgrade Suite<br/>System Installer · 4/8/12-Slot Cores · 14 Module Families"]
 ```
 
 ---
 
-## 核心内容详解
+## Core Systems
 
-### 1. 材料体系与基础工具
+### 1. Materials & Utility Tools
 
-- **基础金属与合金**：锡、铅、银、钢、青铜、玫瑰金、琥珀金及对应的原矿、粗矿（块）、矿粉、金属锭与金属块；石英经熔炉/高炉冶炼可获得**硅**，支撑晶圆与四阶计算电路（初始 / 高级 / 精英 / 终极）产线。
-- **龙系高阶材料**：
-  - **核龙（Coraconic）**：中阶主力材料，通过元素嬗变与合金/晶化产线获取。
-  - **腾龙（Aviraconic）**：高阶材料，结合流体结晶器产出的**龙息结晶**晋升。
-  - **烬龙（Emberaconic）**：终局耐火材料，结合下界/末地**黄昏矿石**与**黄昏之羽**晋升。
-- **实用工具**：核龙/腾龙系列基础工具、**配置手柄**（用于辅助配置机器/接口）、**安装杆**（多方块一键组装）与**转运绑定器**（无线链路连接与解绑）。
-- **创造模式标签页**：内置 5 个分类清晰的创造栏——「核龙科技」「核龙科技 机器」「核龙科技 存储单元」「核龙科技 工具」「核龙科技 升级系统」。
+- **Base Metals & Alloys**: Tin, lead, silver, steel, bronze, rose gold, and amber gold across ores, raw metals/blocks, dusts, ingots, and storage blocks. Smelting or blasting quartz produces **Silicon**, feeding wafers and four tiers of Computation Circuits (Primitive / Advanced / Elite / Ultimate).
+- **Dragon-Tier Progression**:
+  - **Coraconic**: Mid-tier flagship alloy/crystal material produced through transmutation, alloying, and crystallization.
+  - **Aviraconic**: High-tier material refined using **Dragon's Breath Crystals** from the Fluid Crystallizer.
+  - **Emberaconic**: Endgame fire-resistant tier crafted with **Dusk Ores** and **Plumes of Dusk**.
+- **Utility Tools**: Coraconic/Aviraconic basic tools, **Configurance Handle**, **Installation Rod** (one-click multiblock assembly), and **Transfer Linker** (wireless network pairing).
+- **Creative Mode Tabs**: Five dedicated tabs — *Coraconic Tech*, *Machines*, *Storage Units*, *Tools*, and *Upgrade Suite*.
 
 ---
 
-### 2. 四阶机器体系与升级插件
+### 2. Four-Tier Scaling & Upgrade Plugins
 
-本模组大部分加工设备、发电机、存储单元与转运节点遵循统一的四阶成长体系：
+Most processing machines, generators, storage units, and transfer nodes scale across four tiers:
 
-| 阶层 | 英文 | 加工产线数 | 特点定位 |
-| :--- | :--- | :---: | :--- |
-| **初始** | Primitive | 1 线 | 起步工业设备，低门槛接入 |
-| **强化** | Enhanced | 3 线 | 中前期主力，容量与并行度显著提升 |
-| **跃升** | Ascendant | 5 线 | 龙系工业节点，高速并发与高能量吞吐 |
-| **卓越** | Superior | 7 线 | 终局超大规模加工与存储 |
+| Tier | Parallel Lines | Role |
+| :--- | :---: | :--- |
+| **Primitive** | 1 | Entry-level industrial machinery |
+| **Enhanced** | 3 | Mid-early expansion with higher buffer and concurrency |
+| **Ascendant** | 5 | Dragon-tier high-speed industrial backbone |
+| **Superior** | 7 | Endgame high-throughput processing and storage |
 
-**通用机器特性：**
-- **相对面 I/O 配置**：所有机器与发电机支持基于机器朝向的六面独立输入/输出/阻断配置（物品、能量、流体分别管理）。
-- **多线程「自动均分」开关**：多线加工机器 GUI 内置自动均分开关（默认关闭），开启后自动将输入原料沿垂直同列均匀分配至各产线。
-- **统一 GUI 视觉与快捷交互**：所有界面采用统一的功能槽位分类标志色与圆角能量缓存槽；打开插件面板时支持 **Shift+左键** 直接将背包内兼容插件装入机器。
+**Shared Machine Mechanics:**
+- **Relative-Face I/O Config**: Six-side independent Input / Output / Disabled settings relative to machine facing for items, energy, and fluids.
+- **Auto-Balance Toggle**: Multi-line machines include an optional Auto-Balance toggle (off by default) that distributes input items evenly down each vertical column.
+- **Unified GUI & Quick Install**: Consistent 6-type color-coded functional slots and rounded energy capsules across GUIs; **Shift+left-click** installs compatible plugins directly from your inventory while the upgrade panel is open.
 
-**全模组升级插件一览（共 10 类）：**
+**Upgrade Plugins (10 Types):**
 
-| 升级插件 | 单机上限 | 适用范围 | 核心效果 |
+| Plugin | Max / Machine | Supported Targets | Effect |
 | :--- | :---: | :--- | :--- |
-| **运行速度插件** | 8 | 加工机器、系统安装器、采矿机、泵等 | 缩短配方耗时或提升工作频率 |
-| **能量存储插件** | 8 | 加工机器、系统安装器、时间/气象转换器、采矿机等 | 大幅提升内部 FE 缓存上限 |
-| **能量消耗插件** | 8 | 加工机器、系统安装器、时间/气象转换器、采矿机等 | 降低每次加工/触发的能量消耗 |
-| **批处理插件** | 8 | 多线加工机器 | 单条产线单次并发处理多份配方 |
-| **回填升级** | 1 | 主动采矿机、区块破坏器 | 主动采矿机挖掘矿石后按维度回填围岩；区块破坏器在底层 `minY~minY+4`（含空气、非末地）回填平滑石 |
-| **凝固升级** | 1 | 主动采矿机、区块破坏器 | 固化范围水源/熔岩源为浮冰/黑曜石，清除流动流体 |
-| **边界升级** | 1 | 主动采矿机、区块破坏器 | 在范围外 1 格流体处生成「范围边界」方块封堵漏液，含水方块排干保数据 |
-| **除水升级** | 1 | 主动采矿机、区块破坏器 | 静默清除范围水体并防无限水回补，保留含水方块数据（与凝固共存时优先除水） |
-| **过滤升级（Mekanism 联动）** | 1 | 流体提取泵 | 直接安装 `mekanism:upgrade_filter`，抽水时改为输出重水 `mekanism:heavy_water` |
-| **扩容升级** | 8 | 物品箱柜式存储单元 | 箱柜独占插件，按 `×2/×3/×4/×5/×8/×10/×12/×16` 扩展抽屉容量（超容时禁止拆下防吞） |
+| **Speed Upgrade** | 8 | Processing machines, System Installer, miners, pump | Reduces recipe duration or boosts cycle rate |
+| **Energy Storage Upgrade** | 8 | Processing machines, System Installer, converters, miners | Expands internal FE buffer capacity |
+| **Energy Consumption Upgrade** | 8 | Processing machines, System Installer, converters, miners | Lowers FE consumed per operation |
+| **Batch Upgrade** | 8 | Multi-line processing machines | Processes multiple recipe batches per line simultaneously |
+| **Backfill Upgrade** | 1 | Active Miner, Chunk Destroyer | Active Miner replaces mined ores with host stone; Chunk Destroyer backfills `[minBuildHeight, minBuildHeight + 4]` (incl. air, non-End) with Smooth Stone |
+| **Solidification Upgrade** | 1 | Active Miner, Chunk Destroyer | Turns source water/lava into packed ice/obsidian and clears flowing fluids |
+| **Boundary Upgrade** | 1 | Active Miner, Chunk Destroyer | Places instabreak, blast-resistant Range Boundary blocks on fluids 1m outside bounds; drains waterlogged blocks preserving data |
+| **Dewatering Upgrade** | 1 | Active Miner, Chunk Destroyer | Silently clears water with anti-refill suppression, harvests kelp/seagrass, preserves waterlogged block data (overrides Solidification on water) |
+| **Filter Upgrade (Mekanism Compat)** | 1 | Fluid Extraction Pump | Accepts `mekanism:upgrade_filter` directly to pump `mekanism:heavy_water` from water sources |
+| **Capacity Upgrade** | 8 | Cabinet Item Storage Units | Cabinet-exclusive upgrade multiplying capacity `×2/×3/×4/×5/×8/×10/×12/×16` (safe anti-loss removal guard) |
 
 ---
 
-### 3. 加工机器、功能机械与发电
+### 3. Processing Machines, Utility Devices & Generators
 
-#### 加工机器（8 类）
+#### Processing Machines (8 Families)
 
-| 机器 | 阶层 | 核心用途 |
+| Machine | Tiers | Purpose |
 | :--- | :--- | :--- |
-| **合金炉** | 初始 – 卓越 | 多原料高温合金冶炼（含钢、青铜、玫瑰金、琥珀金、龙系金属及 Mekanism 合金） |
-| **共振晶化仪** | 初始 – 卓越 | 晶体合成与增殖（龙系晶石、AE2 赛特斯石英等） |
-| **熔炼冶金炉** | 初始 – 卓越 | 纯电力高速执行全部原版熔炉配方（免燃料，多线并行） |
-| **器械组合仪** | 初始 – 卓越 | 高能精密组装机（最多 5 槽原料，用于合成高级机器、升级插件、多方块与套件模块） |
-| **电路蚀刻仪** | 初始 – 卓越 | 晶圆与计算电路蚀刻（兼容 AE2 处理器与 Mekanism 控制电路产线） |
-| **粉碎仪** | 初始 – 卓越 | 矿石与金属粉碎增产 |
-| **流体结晶器** | 初始 – 卓越 | 将流体结晶为固体产物（水→冰、熔岩→黑曜石、龙息→龙息结晶、锂→锂粉、盐水→盐） |
-| **元素嬗变仪** | 单阶高能机 | 消耗高额 FE 将常规物质嬗变为核龙/腾龙/烬龙元素、黄昏之羽与稀有原版材料（下界之星、潜影壳、回响碎片、海洋之心等） |
+| **Alloying Furnace** | Primitive – Superior | Multi-input alloy smelting (steel, bronze, rose/amber gold, dragon metals, Mekanism alloys) |
+| **Resonance Crystallizing Machine** | Primitive – Superior | Crystal synthesis and multiplication (dragon crystals, AE2 Certus Quartz) |
+| **Smelting Metallurgy Furnace** | Primitive – Superior | Electric parallel execution of all vanilla smelting recipes (no fuel required) |
+| **Instrument Assembling Machine** | Primitive – Superior | High-energy 5-slot precision assembler for machines, plugins, multiblocks, and suite modules |
+| **Circuit Etching Machine** | Primitive – Superior | Wafer and circuit etching (with AE2 processor and Mekanism circuit recipes) |
+| **Crushing Machine** | Primitive – Superior | Ore and metal pulverization |
+| **Fluid Crystallizing Machine** | Primitive – Superior | Solidifies fluids into items (water → ice, lava → obsidian, dragon's breath → crystal, lithium → dust, brine → salt) |
+| **Element Transmutation Machine** | Single High-Tier | Converts common matter and high FE into Coraconic/Aviraconic/Emberaconic elements, Plumes of Dusk, and rare vanilla items (Nether Star, Shulker Shell, Echo Shard, Heart of the Sea) |
 
-#### 专用功能机械（3 类）
+#### Utility Devices (3 Machines)
 
-| 机器 | 核心参数与功能 |
+| Machine | Specifications & Behavior |
 | :--- | :--- |
-| **流体提取泵** | `12×12×16` 对称工业模型，邻接水平方块自动伸出固定支架；抽取正下方 `16×16×16` 区域流体（水不消耗水源方块），内置 `96B` 缓存与每固定间隔稳定收集，顶面流体输出、四面能量输入，支持 Mekanism 过滤升级抽重水 |
-| **时间转换器** | 内置 `1,000,000 FE` 基础缓存（储能插件最高 `10M FE`），支持 `0–24000` 任意前向时间切换、5 项预设（日出 / 正午 / 黄昏 / 夜晚 / 子夜）与「跳过一天」按钮、天色渐变滑块，支持红石边沿触发与能量存储/消耗插件 |
-| **气象转换器** | 内置 `1,000,000 FE` 基础缓存，按原版自然持续时长自由切换晴朗 / 降雨 / 雷暴，支持红石边沿触发与能量存储/消耗插件 |
+| **Fluid Extraction Pump** | `12×12×16` symmetrical model with automatic horizontal neighbor struts; extracts fluids from the `16×16×16` volume below (non-destructive on water), `96B` internal buffer with steady interval collection, top fluid output, 4-side energy input, and Mekanism Filter Upgrade compat for Heavy Water |
+| **Time Converter** | `1,000,000 FE` base buffer (up to `10M FE` with storage upgrades); forward shifts time anywhere across `0–24000`, includes 5 presets (Day / Noon / Evening / Night / Midnight), Skip Day, sky-gradient timeline slider, edge-triggered redstone control, and Energy Storage/Consumption upgrades |
+| **Weather Converter** | `1,000,000 FE` base buffer; switches Clear / Rain / Thunder using vanilla natural durations, with edge-triggered redstone control and Energy Storage/Consumption upgrades |
 
-#### 发电设备（4 类）
+#### Generators (4 Families)
 
-| 发电机 | 阶层 | 发电机制 |
+| Generator | Tiers | Generation Mode |
 | :--- | :--- | :--- |
-| **热力发电机** | 初始 – 卓越 | 支持固体燃料与可燃流体容器，同时检测相邻熔岩；按 `混合 (Mix) > 主动 > 被动 > 空闲` 模式运行 |
-| **太阳能发电机** | 初始 – 卓越 | 依赖光照与天空可见度发电，高阶支持辐射增效模式与高倍率输出 |
-| **地磁发电机** | 初始 – 卓越 | 基于地磁与位置特性持续稳定输出电力 |
-| **共振热核反应堆** | 标准 (`5×5×5`) · 高级 (`5~13³` 内腔) | 多方块裂变共振发电：支持核龙/腾龙/烬龙三阶燃料棒、四向邻接与内腔慢化倍率、主动流体冷却、`1800 K` 自动 SCRAM 保护与高度/容积动态缩放 |
+| **Heat Generator** | Primitive – Superior | Burns solid fuels and flammable fluid containers while also harvesting heat from adjacent lava (`Mix > Active > Passive > Idle`) |
+| **Solar Generator** | Primitive – Superior | Generates FE from sunlight and sky visibility, with radiation-boosted output at higher tiers |
+| **Geomagnetic Generator** | Primitive – Superior | Steady geomagnetic power generation |
+| **Resonance Thermonuclear Reactor** | Standard (`5×5×5`) · Advanced (`5~13³` Cavity) | Multiblock fission-resonance reactor featuring 3 tiers of Dragon fuel rods, 4-way adjacency & interior moderator multipliers, active fluid cooling, `1800 K` auto-SCRAM protection, and dynamic height/volume scaling |
 
-> 各机器/发电机的详细能量缓存、单面速率与配方倍率，请参阅 [VALUE_LIST.md](VALUE_LIST.md)。
-
----
-
-### 4. 存储单元体系
-
-提供**物品存储单元**、**物品箱柜式存储单元**（单物品种深层存储，全 6 向正面 `10×10` 实时显示、抽屉式快捷存取、6 面 I/O 与独占扩容升级，含创造级无限供给/空态销毁版）、**能量存储单元**、**流体存储单元**四大系列，均覆盖 `初始 → 强化 → 跃升 → 卓越` 四阶（卓越物品存储单元内置多页大容量视图），并配备创造模式能源/流体/箱柜存储单元便于创造搭建与测试。
+> For detailed per-tier buffers, transfer caps, and curve tables, refer to [VALUE_LIST.md](VALUE_LIST.md).
 
 ---
 
-### 5. 无线转运网络
+### 4. Storage Units
 
-构建无需实体线缆的物流与能源网络，共包含 **3 类型（能量 / 流体 / 物品）× 4 角色（端子 / 中继子 / 无线发信子 / 远程转发子）× 4 阶层 = 48 种节点**：
+Four full storage families — **Item Storage Units**, **Cabinet Item Storage Units** (single-item deep storage with 6-way placement, full `10×10` front screen, drawer interactions, 6-face item I/O, exclusive Capacity Upgrades, and a Creative void/infinite-supply variant), **Energy Storage Units**, and **Fluid Storage Units** — across `Primitive → Enhanced → Ascendant → Superior`, plus Creative Energy, Fluid, and Cabinet units for creative builds and testing.
 
-- **单方块多面共存**：同一个方块格内最多可自由安装 **6 个不同类型、不同阶层**的独立转运端子，每面独立拥有能力隔离、缓存、工作模式、GUI 与无线链路，并在单面精准交互、中键取块或单独拆除时互不干扰。
-- **发光激光视觉与跨维路由**：使用**转运绑定器**即可建立点对点或经中继子/发信子扩展的无线连接，通过远程转发子实现跨维度传输；链路以发光细圆柱激光脉冲直观指示传输方向。
+---
 
-| 节点阶层 | 最大连接数 | 能量速率 / 端子缓存 | 流体速率 / 端子缓存 | 物品泵速 / 端子槽位 |
+### 5. Wireless Transfer Network
+
+A cable-free logistics and energy network spanning **3 types (Energy / Fluid / Item) × 4 roles (Terminal / Relay / Wireless Emitter / Remote Forwarder) × 4 tiers = 48 nodes**:
+
+- **Up to 6 Terminals in One Block**: Mix any types and tiers on up to 6 faces of a single block space — each face maintains isolated capabilities, buffer, mode, GUI, wireless links, and independent hit-tested interaction, pick-block, and breaking.
+- **Glowing Laser Beams & Cross-Dimension Forwarding**: Pair nodes with the **Transfer Linker**; directional additive laser cylinders visualize live links, and Remote Forwarders bridge dimensions seamlessly.
+
+| Tier | Max Links | Energy Rate / Terminal Buffer | Fluid Rate / Terminal Buffer | Item Rate / Terminal Slots |
 | :--- | :---: | :---: | :---: | :---: |
-| **初始** | 4 | `32,000 FE/t` / `128k FE` | `500 mB/t` / `4 B` | `16 物品/s` / `8 槽` |
-| **强化** | 8 | `128,000 FE/t` / `720k FE` | `4,000 mB/t` / `16 B` | `64 物品/s` / `48 槽` |
-| **跃升** | 16 | `2,048,000 FE/t` / `16M FE` | `16,000 mB/t` / `64 B` | `144 物品/s` / `96 槽` |
-| **卓越** | 32 | `16,384,000 FE/t` / `96M FE` | `80,000 mB/t` / `256 B` | `512 物品/s` / `128 槽` |
+| **Primitive** | 4 | `32,000 FE/t` / `128k FE` | `500 mB/t` / `4 B` | `16 items/s` / `8 slots` |
+| **Enhanced** | 8 | `128,000 FE/t` / `720k FE` | `4,000 mB/t` / `16 B` | `64 items/s` / `48 slots` |
+| **Ascendant** | 16 | `2,048,000 FE/t` / `16M FE` | `16,000 mB/t` / `64 B` | `144 items/s` / `96 slots` |
+| **Superior** | 32 | `16,384,000 FE/t` / `96M FE` | `80,000 mB/t` / `256 B` | `512 items/s` / `128 slots` |
 
 ---
 
-### 6. 多方块采矿体系
+### 6. Multiblock Mining
 
-配套通用多方块输入/输出仓、无接口占位部件、世界内**全息蓝图预览**与**安装杆**一键组装：
+Supported by shared multiblock input/output ports, blank port fillers, in-world **hologram blueprints**, and one-click **Installation Rod** assembly:
 
-| 多方块机器 | 定位 | 核心特性 |
+| Multiblock | Focus | Highlights |
 | :--- | :--- | :--- |
-| **主动采矿机** | 精准筛选采矿 | 可调节三维采矿范围与方块过滤规则，支持回填、凝固、边界、除水及通用插件；工作期间强制加载目标区块并高速跳过空区块段 |
-| **区块破坏器** | 整区块高速清理 | `3×2×3` 单实体多方块，以自身所在区块为中心调整 `-X / +X / -Z / +Z` 整区块全高度范围；基础速度 `32 格/t`（单 tick 上限 `768 格/t`），严格跳过带方块实体的方块，支持销毁产出开关、3D 区块网格预览及边界/除水/凝固/底层平滑石回填升级 |
-| **虚空提矿机** | 维度虚空采矿 | 极简拱顶结构，按维度权重池从虚空持续产出原版与已安装模组矿石（含 Mekanism 等模组矿石识别，可在 JEI 查看矿池概率） |
+| **Active Miner** | Filtered Quarry | Configurable 3D bounds and block filters; supports Backfill, Solidification, Boundary, Dewatering, and generic plugins; force-loads active chunks and skips empty chunk sections |
+| **Chunk Destroyer** | Full-Chunk Clearing | `3×2×3` single-entity multiblock adjusting `-X / +X / -Z / +Z` full-height chunk bounds around itself; `32 blocks/t` base speed (`768 blocks/t` cap), strictly skips BlockEntities, includes Void Output toggle, 3D chunk-grid wireframe preview, and full miner upgrade compatibility (incl. bottom Smooth Stone backfill) |
+| **Void Ore Extractor** | Void Mining | Minimalist arch structure generating vanilla and modded ores (including Mekanism ores) by dimension-weighted pools viewable in JEI |
 
 ---
 
-### 7. 装备升级套件系统与附魔
+### 7. Equipment Upgrade Suite & Enchantment
 
-#### 套件核心与安装器
-- **系统安装器**：用于为武器、工具与四部位护甲安装主系统与模块，支持加装运行速度、能量存储与能量消耗插件。
-- **三阶主系统核心**：**核龙套件（4 槽）**、**腾龙套件（8 槽）**、**烬龙套件（12 槽）**，高阶核心向下兼容并保留已装模块。
-- **升级套件配置界面（默认 `N` 键）**：随时开关身上已装套件装备的单个或全部模块（关闭后不生效并在 Tooltip 标灰/标注），并支持自定义装备名称色彩（纯色、整体循环彩色、逐字滚动彩色）。
+#### Suite Cores & Installer
+- **System Installer**: Installs suite cores and modules onto weapons, tools, and all four armor slots; supports Speed, Energy Storage, and Energy Consumption plugins.
+- **Three Core Tiers**: **Coraconic (4 slots)**, **Aviraconic (8 slots)**, and **Emberaconic (12 slots)** — upgrading preserves installed modules.
+- **Upgrade Suite Configuration Screen (default `N`)**: Toggle individual modules or all modules on equipped suite gear on the fly, and customize item display name colors (solid color, unified cycling rainbow, or per-character wave rainbow).
 
-#### 14 类装备增强模块
+#### 14 Equipment Module Families
 
-| 模块类别 | 型别 | 单槽上限 | 适用装备 | 核心效果 |
+| Module Family | Variants | Max / Slot | Target Gear | Core Effect |
 | :--- | :---: | :---: | :--- | :--- |
-| **伤害提升** | 一 / 二 / 三型 | 多级叠加 | 武器 / 工具 | 提升基础攻击伤害（兼容动态属性模组武器） |
-| **伤害倍增** | 一 / 二 / 三型 | 多级叠加 | 武器 / 工具 | 按倍率放大最终攻击伤害 |
-| **攻击速度提升** | 一 / 二 / 三型 | 多级叠加 | 武器 / 工具 | 提高攻击速度，缩短挥击冷却 |
-| **挖掘加速** | 一 / 二 / 三型 | 多级叠加 | 工具 / 武器 | 显著提升方块破坏速度 |
-| **统速挖掘** | 单类（`#BA76F9`） | 8 | 工具 / 武器 | 开启时覆盖挖掘加速，将所有可挖掘标签方块的破坏耗时按指数统一压缩至 `1.2s–0.3s` |
-| **时运抢夺** | 一 / 二 / 三型 | 多级叠加 | 武器 / 工具 | 同时提供挖掘时运与击杀抢夺加成 |
-| **精准采集** | 单类（`#00AE29`） | 1 (`Single`) | 武器 / 工具 | 标准精准采集（不占原版附魔位）；可与时运抢夺共存，双开时优先生效 |
-| **反适应** | 单类（`#BA76F9`） | 1 (`Single`) | 武器 / 工具 | 反制 Boss 锁伤上限与生物伤害适应性（后置差值补扣 + 保底真伤穿透，尊重真无敌期并保持正常击杀掉落） |
-| **触及距离** | 一 / 二 / 三型 | 4 | 武器 / 工具 | 同时延长方块交互距离与实体交互距离 |
-| **击退抗性** | 一 / 二 / 三型 | 8 | 仅护腿 | 指数提升击退抗性，满级最高 `-60% / -80% / -100%` |
-| **伤害反射** | 一 / 二 / 三型 | 多级叠加 | 护甲 | 受击时反射伤害（兼容 MekaSuit 等取消受击事件的防具） |
-| **效果过滤** | 一 / 二 / 三型 | 1 (`Single`) | 护甲 | 自动过滤并清除负面状态效果 |
-| **能效增长（耐久）** | 一 / 二 / 三型 | 8 | 全装备 | 降低物品耐久损耗，并支持降低电动物品耗电 |
-| **生命提升** | 一 / 二 / 三型 | 10 | 护甲 | 提升穿戴者最大生命值 |
+| **Damage Boost** | Mk.I–III | Multi-stack | Weapons / Tools | Flat attack damage increase (compatible with dynamic-attribute modded weapons) |
+| **Damage Multiplier** | Mk.I–III | Multi-stack | Weapons / Tools | Multiplicative attack damage scaling |
+| **Attack Speed Boost** | Mk.I–III | Multi-stack | Weapons / Tools | Increases attack speed and shortens swing cooldown |
+| **Mining Speed** | Mk.I–III | Multi-stack | Tools / Weapons | Boosts block breaking speed |
+| **Uniform Mining** | Single (`#BA76F9`) | 8 | Tools / Weapons | Overrides Mining Speed when enabled; exponentially unifies break time of all mineable-tagged blocks to `1.2s–0.3s` |
+| **Fortune & Looting** | Mk.I–III | Multi-stack | Weapons / Tools | Grants both Fortune and Looting bonuses |
+| **Silk Touch** | Single (`#00AE29`) | 1 (`Single`) | Weapons / Tools | Native Silk Touch without enchantment conflict; coexists with Fortune & Looting and takes priority when both are on |
+| **Anti-Adaptation** | Single (`#BA76F9`) | 1 (`Single`) | Weapons / Tools | Counters modded per-hit damage caps and mob adaptation via post-hit floor backfill while respecting true invulnerability and normal player kill drops |
+| **Reach Extension** | Mk.I–III | 4 | Weapons / Tools | Extends both block and entity interaction range |
+| **Knockback Resistance** | Mk.I–III | 8 | Leggings only | Exponential knockback resistance up to `-60% / -80% / -100%` |
+| **Damage Reflection** | Mk.I–III | Multi-stack | Armor | Reflects incoming damage (works even with hit-canceling armor like MekaSuit) |
+| **Effect Filter** | Mk.I–III | 1 (`Single`) | Armor | Automatically purges harmful status effects |
+| **Energy Efficiency (Durability)** | Mk.I–III | 8 | All gear | Reduces durability wear and electric item energy drain |
+| **Health Boost** | Mk.I–III | 10 | Armor | Increases wearer's maximum health |
 
-#### 新增附魔
-- **衰朽诅咒（`coraconic:decayed` / Decayed）**：最高 **3 级**，`#minecraft:curse` 诅咒标签，与「耐久」「经验修补」互斥；每次耐久消耗有 `20% / 30% / 50%` 概率额外触发 `1× / 1× / 2×` 耐久损耗。可通过战利品箱、村民交易与钓鱼获得，满级附魔书已加入原版工具/战斗及本模组创造栏。
-
----
-
-## 模组联动与本地化
-
-所有跨模组联动均通过运行时 `mod_loaded` 条件与反射/注册表查找实现，**无硬性前置依赖**：
-
-| 模组 | 联动内容 |
-| :--- | :--- |
-| **JEI** | 完整集成 9 个配方/产出分类：合金、共振晶化、器械组合、元素嬗变、流体结晶、电路蚀刻、粉碎、熔炼冶金、虚空提矿权重池 |
-| **Mekanism（通用机械）** | 合金炉支持灌注/强化/原子合金；电路蚀刻仪支持四阶控制电路；流体结晶器支持 `100mB 液态锂 → 锂粉`、`15mB 盐水 → 盐`；流体提取泵支持安装 `mekanism:upgrade_filter` 将抽水产物转为重水 `mekanism:heavy_water`；虚空提矿机自动识别模组矿石 |
-| **Applied Energistics 2** | 电路蚀刻仪支持逻辑/运算/工程处理器直接蚀刻；共振晶化仪支持赛特斯石英晶体与石英块高效增殖 |
-| **Draconic Evolution（龙之进化）** | 检测到 `draconicevolution` 加载时，自动允许双足飞龙/神龙/混沌胸甲安装全部四种护甲部位专用模块（含护腿专属击退抗性等） |
-
-**内置本地化（7 套）：** `zh_cn`（简体中文）、`zh_tw`（繁體中文·台灣）、`zh_hk`（繁體中文·香港，精准采集译为「絲綢之觸」）、`lzh`（文言·華夏，宋代格物雅言风格）、`en_us`（English - US）、`en_gb`（English - UK）、`ja_jp`（日本語）。
+#### Enchantment
+- **Curse of Decay (`coraconic:decayed`)**: Max **Level 3**, tagged `#minecraft:curse`, mutually exclusive with Unbreaking and Mending. Each durability use has a `20% / 30% / 50%` chance to inflict `+1× / +1× / +2×` extra durability damage. Obtainable via loot chests, villager trades, and fishing; max-level enchanted books appear in vanilla Tools/Combat and Coraconic Tech creative tabs.
 
 ---
 
-## 快捷键与交互速查
+## Mod Compatibility & Localizations
 
-| 操作 / 按键 | 作用 |
+All optional integrations use runtime `mod_loaded` conditions and registry lookups — **no hard mod dependencies required**:
+
+| Mod | Integration |
 | :--- | :--- |
-| `N`（可在按键设置中修改） | 打开**升级套件配置界面**（配置全身已装套件装备的模块开关与名称色彩） |
-| 打开插件窗口时 `Shift + 左键` | 将背包中的兼容升级插件直接安装至当前机器 |
-| 手持**器械安装套件** `Shift + 右键` 加工机器 | 将初始 / 强化 / 跃升 7 类加工机器原地升级至下一阶层，完整保留内部数据与配置 |
-| 手持**安装杆**右键多方块核心 | 自动检索背包材料并一键搭建对应多方块结构（高级反应堆主核仅显示建造需求与全息预览） |
-| 手持**转运绑定器**右键节点 | 选择源/目标转运节点以建立或解除无线连接 |
-| 准星对准多面转运端子方块 | 按具体附着面精准打开对应端子 GUI、绑定链路、中键取块或单独拆除单面端子 |
+| **JEI** | 9 custom categories: Alloying, Resonance Crystallizing, Instrument Assembling, Element Transmutation, Fluid Crystallizing, Circuit Etching, Crushing, Smelting Metallurgy, and Void Mining Pools |
+| **Mekanism** | Infused/Reinforced/Atomic alloys in Alloying Furnace; 4-tier Control Circuits in Circuit Etching Machine; `100mB Lithium → Lithium Dust` and `15mB Brine → Salt` in Fluid Crystallizer; `mekanism:upgrade_filter` inside Fluid Extraction Pump outputs `mekanism:heavy_water`; modded ore detection in Void Ore Extractor |
+| **Applied Energistics 2** | Direct Logic/Calculation/Engineering Processor etching in Circuit Etching Machine; Certus Quartz crystal & block multiplication in Resonance Crystallizer |
+| **Draconic Evolution** | Marks Wyvern, Draconic, and Chaotic Chestpieces as accepting all four armor-slot module categories when `draconicevolution` is loaded |
+
+**Included Languages (7):** `en_us` (English - US), `en_gb` (English - UK), `zh_cn` (Simplified Chinese), `zh_tw` (Traditional Chinese - TW), `zh_hk` (Traditional Chinese - HK), `lzh` (Classical Chinese - Song style), `ja_jp` (Japanese).
 
 ---
 
-## 开发、构建与测试指南
+## Controls & Quick Reference
 
-### 环境要求
-
-- **JDK**：Java 21（推荐 21 LTS）
-- **Minecraft / NeoForge**：`1.21.1` / `21.1.268+`（ModDevGradle `2.0.148`）
-- **构建工具**：仓库自带 Gradle Wrapper（`.\gradlew.bat` / `./gradlew`）
-
-### 常用 Gradle 命令
-
-| 命令 | 说明 |
+| Action / Key | Behavior |
 | :--- | :--- |
-| `.\gradlew.bat compileJava` | 编译模组源码，快速检查语法与类型 |
-| `.\gradlew.bat runClient` | 启动开发环境客户端（自动挂载本地 JEI 运行时） |
-| `.\gradlew.bat runClientAuth` | 启动正版登录客户端（首次启动按控制台提示完成 Microsoft OAuth） |
-| `.\gradlew.bat runClientDebug` | 启动调试客户端并开放 `5005` JDWP 端口供 IDE 附加 |
-| `.\gradlew.bat runServer` | 启动无界面开发环境服务端 |
-| `.\gradlew.bat runData --no-daemon` | 运行全部数据生成器，刷新 `src/generated/resources` 下的方块状态、模型、配方、标签、战利品表与世界生成 |
-| `.\gradlew.bat runGameTestServer --no-daemon` | 运行全部自动化 GameTest 服务器测试套件（当前 **102** 项） |
-| `.\gradlew.bat build` | 打包发布用 JAR 至 `build/libs/` |
+| `N` (rebindable) | Open the **Upgrade Suite Configuration** screen for equipped gear |
+| `Shift + Left-Click` (upgrade panel open) | Directly install compatible upgrade plugins from inventory into the machine |
+| `Shift + Right-Click` processing machine with **Machine Installer Kit** | Upgrade any of the 7 processing machines in-place to the next tier preserving all internal data & configs |
+| Right-click multiblock core with **Installation Rod** | Auto-assemble multiblock structure from inventory materials (Advanced Reactor controller shows build/interface requirements & hologram only) |
+| Right-click nodes with **Transfer Linker** | Pair or unpair wireless transfer links |
+| Aim at a multi-face Transfer Terminal face | Open GUI, link, middle-click pick, or break that specific face independently |
+
+---
+
+## Development, Building & Testing
+
+### Requirements
+
+- **JDK**: Java 21 (LTS recommended)
+- **Minecraft / NeoForge**: `1.21.1` / `21.1.268+` (ModDevGradle `2.0.148`)
+- **Build System**: Included Gradle Wrapper (`./gradlew` / `.\gradlew.bat`)
+
+### Common Gradle Tasks
+
+| Command | Purpose |
+| :--- | :--- |
+| `.\gradlew.bat compileJava` | Compile sources for fast syntax/type checks |
+| `.\gradlew.bat runClient` | Launch dev client (includes JEI via `localRuntime`) |
+| `.\gradlew.bat runClientAuth` | Launch authenticated dev client via Microsoft OAuth |
+| `.\gradlew.bat runClientDebug` | Launch dev client with JDWP open on port `5005` |
+| `.\gradlew.bat runServer` | Launch headless dev server |
+| `.\gradlew.bat runData --no-daemon` | Regenerate all data-driven assets under `src/generated/resources` |
+| `.\gradlew.bat runGameTestServer --no-daemon` | Run the full automated GameTest suite (**102** tests) |
+| `.\gradlew.bat build` | Assemble release JAR into `build/libs/` |
 
 > [!TIP]
-> 修改数据生成器后，请**先单独执行 `runData`，再单独执行 `runGameTestServer`**，不要将两个任务合并在同一条命令行中，以避免 `:processResources` 先于 `:runData` 执行而读取旧生成资源。
+> After modifying data providers, run `runData` and `runGameTestServer` in **separate invocations** so `:processResources` always packages the freshly generated files.
 
 ---
 
-## 项目结构与文档导航
+## Repository Layout & Docs
 
 ```text
 coraconic-mc1.21.1-nf/
 ├── src/main/java/aestastel/coraconic/
-│   ├── client/          # 客户端渲染、屏幕 GUI、组件、JEI 插件、快捷键
-│   ├── common/          # 方块、物品、方块实体、菜单、网络包、配方、机器、转运、多方块采矿、装备套件、附魔、联动、数据生成
-│   └── gametest/        # 自动化 GameTest 回归测试套件（102 项）
-├── src/main/resources/  # 手工贴图、模型、7 套语言文件与资源元数据
-├── src/generated/       # Datagen 自动生成的配方、标签、战利品表、模型与方块状态
-├── plan/                # 各子系统设计草案与架构记录
-├── CHANGELOG.md         # 完整版本变更历史（中文）
-├── CHANGELOG_EN.md      # 完整版本变更历史（English）
-├── VALUE_LIST.md        # 完整数值参考表（中文）
-├── VALUE_LIST_EN.md     # 完整数值参考表（English）
-├── README.md            # 中文主文档（本文件）
-└── README_EN.md         # English Documentation
+│   ├── client/          # Renderers, screens, GUI widgets, JEI plugin, keybindings
+│   ├── common/          # Blocks, items, BEs, menus, networking, recipes, machines, transfer, mining, suite, enchantments, compat, datagen
+│   └── gametest/        # Automated GameTest regression suite (102 tests)
+├── src/main/resources/  # Hand-authored textures, models, 7 language files, metadata
+├── src/generated/       # Datagen outputs (recipes, tags, loot tables, blockstates, models)
+├── plan/                # Subsystem design documents
+├── CHANGELOG.md         # Full release history (EN)
+├── CHANGELOG.zh-CN.md   # Full release history (简体中文)
+├── VALUE_LIST.md        # Detailed numerical reference (EN)
+├── VALUE_LIST.zh-CN.md  # Detailed numerical reference (简体中文)
+├── README.md            # English Documentation (this file)
+└── README.zh-CN.md      # 简体中文文档
 ```
 
 ---
 
-## 许可协议
+## License
 
-本项目基于 [MIT License](LICENSE) 开源 · Copyright (c) 2026 Aestastel
+Released under the [MIT License](LICENSE) · Copyright (c) 2026 Aestastel

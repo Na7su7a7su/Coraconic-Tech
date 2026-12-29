@@ -51,8 +51,9 @@ public final class TransferTerminalBakedModel
     Direction facing,
     BakedModel unwrappedModel
   ) {
-    PART_MODELS.computeIfAbsent(block, b -> new EnumMap<>(Direction.class))
-      .putIfAbsent(facing, unwrappedModel);
+    PART_MODELS.computeIfAbsent(block, b ->
+      new EnumMap<>(Direction.class)
+    ).putIfAbsent(facing, unwrappedModel);
   }
 
   @Override
@@ -67,7 +68,13 @@ public final class TransferTerminalBakedModel
       TransferTerminalBlockEntity.PARTS_MODEL_PROPERTY
     );
     if (parts == null || parts.isEmpty()) {
-      return this.originalModel.getQuads(state, side, rand, extraData, renderType);
+      return this.originalModel.getQuads(
+        state,
+        side,
+        rand,
+        extraData,
+        renderType
+      );
     }
 
     List<BakedQuad> result = new ArrayList<>();

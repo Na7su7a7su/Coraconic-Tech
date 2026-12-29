@@ -169,8 +169,7 @@ public class InstrumentAssemblingMachineBlockEntity
   private void processRecipe() {
     InstrumentAssemblingRecipeInput input = createInput();
     if (
-      !this.processState.hasRecipe() &&
-      this.processState.getRecipeId() != null
+      !this.processState.hasRecipe() && this.processState.getRecipeId() != null
     ) {
       this.processState.restore(
         this.level,
@@ -221,9 +220,10 @@ public class InstrumentAssemblingMachineBlockEntity
       int maxBatch = MachineUpgradeTable.batchSize(
         this.upgrades.getCount(MachineUpgradeType.BATCH)
       );
-      int inputBatches = maxBatch <= 1
-        ? 1
-        : availableInputBatches(matched, Math.min(maxBatch, outCap));
+      int inputBatches =
+        maxBatch <= 1
+          ? 1
+          : availableInputBatches(matched, Math.min(maxBatch, outCap));
       if (inputBatches <= 0) {
         resetProgressOnly();
         return;
@@ -268,10 +268,7 @@ public class InstrumentAssemblingMachineBlockEntity
     this.processState.addProgress(1);
     setChanged();
 
-    if (
-      this.processState.getProgress() >=
-      this.processState.getMaxProgress()
-    ) {
+    if (this.processState.getProgress() >= this.processState.getMaxProgress()) {
       finishRecipe(input);
     }
   }
@@ -333,10 +330,7 @@ public class InstrumentAssemblingMachineBlockEntity
     if (recipe == null || this.level == null) {
       return;
     }
-    ItemStack result = recipe.assemble(
-      input,
-      this.level.registryAccess()
-    );
+    ItemStack result = recipe.assemble(input, this.level.registryAccess());
     MachineBatchSupport.insertBatchOutput(
       this.inventory,
       OUTPUT_SLOT,
@@ -388,8 +382,7 @@ public class InstrumentAssemblingMachineBlockEntity
     }
 
     long space =
-      this.profile.energyCapacity() -
-      this.energyStorage.getEnergyStoredLong();
+      this.profile.energyCapacity() - this.energyStorage.getEnergyStoredLong();
     if (space <= 0L) {
       return;
     }
@@ -591,10 +584,7 @@ public class InstrumentAssemblingMachineBlockEntity
     saveAdditional(tag, this.level.registryAccess());
     if (!tag.isEmpty()) {
       BlockEntity.addEntityType(tag, this.getType());
-      components.set(
-        DataComponents.BLOCK_ENTITY_DATA,
-        CustomData.of(tag)
-      );
+      components.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
     }
   }
 

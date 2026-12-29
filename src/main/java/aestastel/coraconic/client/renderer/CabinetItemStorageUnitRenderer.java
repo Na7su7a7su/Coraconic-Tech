@@ -83,7 +83,8 @@ public class CabinetItemStorageUnitRenderer
     poseStack.translate(0.5D, 0.5D, 0.5D);
     switch (facing) {
       case NORTH -> poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-      case SOUTH -> {}
+      case SOUTH -> {
+      }
       case WEST -> poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
       case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
       case UP -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
@@ -113,12 +114,16 @@ public class CabinetItemStorageUnitRenderer
     poseStack.translate(0.0D, -0.165D, 0.386D);
     float textScale = be.isCreative()
       ? 0.0160F
-      : (countText.length() >= 6 ? 0.0120F : 0.0140F);
+      : countText.length() >= 6
+        ? 0.0120F
+        : 0.0140F;
     poseStack.scale(textScale, -textScale, textScale);
     int textWidth = this.font.width(countText);
     int textColor = be.isCreative()
       ? 0xFFB9E3B4
-      : (count == 0 ? 0xFFB8B8B8 : 0xFFFFFFFF);
+      : count == 0
+        ? 0xFFB8B8B8
+        : 0xFFFFFFFF;
     this.font.drawInBatch(
       countText,
       -textWidth / 2.0F,
