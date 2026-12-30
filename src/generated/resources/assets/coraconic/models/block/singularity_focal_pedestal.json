@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "coraconic:block/singularity_focal_pedestal"
+  }
+}

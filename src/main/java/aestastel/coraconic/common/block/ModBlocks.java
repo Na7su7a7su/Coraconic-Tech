@@ -192,6 +192,17 @@ public class ModBlocks {
         ),
       (block, properties) -> new BlockItem(block, properties.fireResistant())
     );
+  public static final DeferredBlock<Block> ASTRACONIC_METAL_BLOCK =
+    registerBlocks(
+      "astraconic_metal_block",
+      () ->
+        new Block(
+          BlockBehaviour.Properties.of()
+            .strength(1.5F, 6.0F)
+            .requiresCorrectToolForDrops()
+        ),
+      (block, properties) -> new BlockItem(block, properties.fireResistant())
+    );
   public static final DeferredBlock<Block> ROSE_GOLD_BLOCK = registerBlocks(
     "rose_gold_block",
     () ->
@@ -1421,6 +1432,43 @@ public class ModBlocks {
       new MultiblockPortBlock(
         MultiblockPortType.FLUID_OUTPUT,
         BlockBehaviour.Properties.of().strength(4.5F, 10.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> MULTIBLOCK_HIGH_FLUX_ENERGY_PORT =
+    registerBlocks("multiblock_high_flux_energy_port", () ->
+      new MultiblockPortBlock(
+        MultiblockPortType.HIGH_FLUX_ENERGY,
+        BlockBehaviour.Properties.of().strength(5.0F, 14.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> SINGULARITY_REACTOR_CONTROLLER =
+    registerBlocks("singularity_reactor_controller", () ->
+      new aestastel.coraconic.common.block.fusion.SingularityReactorControllerBlock(
+        BlockBehaviour.Properties.of().strength(6.0F, 18.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> MAGNETIC_CONTAINMENT_RING =
+    registerBlocks("magnetic_containment_ring", () ->
+      new aestastel.coraconic.common.block.fusion.SingularityReactorPartBlock(
+        BlockBehaviour.Properties.of().strength(5.5F, 16.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> SUPERCONDUCTING_FUSION_COIL =
+    registerBlocks("superconducting_fusion_coil", () ->
+      new aestastel.coraconic.common.block.fusion.SingularityReactorPartBlock(
+        BlockBehaviour.Properties.of().strength(5.5F, 16.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> FUSION_PHASE_INJECTOR =
+    registerBlocks("fusion_phase_injector", () ->
+      new aestastel.coraconic.common.block.fusion.SingularityReactorPartBlock(
+        BlockBehaviour.Properties.of().strength(5.5F, 16.0F).sound(SoundType.METAL)
+      )
+    );
+  public static final DeferredBlock<Block> SINGULARITY_FOCAL_PEDESTAL =
+    registerBlocks("singularity_focal_pedestal", () ->
+      new aestastel.coraconic.common.block.fusion.SingularityReactorPartBlock(
+        BlockBehaviour.Properties.of().strength(6.0F, 18.0F).sound(SoundType.METAL)
       )
     );
   public static final DeferredBlock<Block> MULTIBLOCK_BLANK_PORT =

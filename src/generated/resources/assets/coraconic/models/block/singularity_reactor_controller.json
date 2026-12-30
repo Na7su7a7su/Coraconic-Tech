@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "coraconic:block/magnetic_containment_ring",
+    "east": "coraconic:block/magnetic_containment_ring",
+    "north": "coraconic:block/singularity_reactor_controller_front",
+    "particle": "coraconic:block/singularity_reactor_controller_front",
+    "south": "coraconic:block/magnetic_containment_ring",
+    "up": "coraconic:block/magnetic_containment_ring",
+    "west": "coraconic:block/magnetic_containment_ring"
+  }
+}

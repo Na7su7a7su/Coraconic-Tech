@@ -128,6 +128,10 @@ public class ModItems {
     ITEMS.register("emberaconic_metal_ingot", () ->
       new Item(new Item.Properties().fireResistant())
     );
+  public static final DeferredItem<Item> ASTRACONIC_METAL_INGOT =
+    ITEMS.register("astraconic_metal_ingot", () ->
+      new Item(new Item.Properties().fireResistant())
+    );
   public static final DeferredItem<Item> ROSE_GOLD_INGOT = ITEMS.register(
     "rose_gold_ingot",
     () -> new Item(new Item.Properties())
@@ -166,6 +170,10 @@ public class ModItems {
   );
   public static final DeferredItem<Item> EMBERACONIC_METAL_NUGGET =
     ITEMS.register("emberaconic_metal_nugget", () ->
+      new Item(new Item.Properties().fireResistant())
+    );
+  public static final DeferredItem<Item> ASTRACONIC_METAL_NUGGET =
+    ITEMS.register("astraconic_metal_nugget", () ->
       new Item(new Item.Properties().fireResistant())
     );
   public static final DeferredItem<Item> ROSE_GOLD_NUGGET = ITEMS.register(
@@ -304,6 +312,10 @@ public class ModItems {
     "emberaconic_element",
     () -> new Item(new Item.Properties().fireResistant())
   );
+  public static final DeferredItem<Item> ASTRACONIC_ELEMENT = ITEMS.register(
+    "astraconic_element",
+    () -> new Item(new Item.Properties().fireResistant())
+  );
   public static final DeferredItem<Item> CORACONIC_DIAMOND_STRUCTURED_CRYSTAL =
     ITEMS.register("coraconic_diamond-structured_crystal", () ->
       new Item(new Item.Properties())
@@ -314,6 +326,10 @@ public class ModItems {
     );
   public static final DeferredItem<Item> EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL =
     ITEMS.register("emberaconic_diamond-structured_crystal", () ->
+      new Item(new Item.Properties().fireResistant())
+    );
+  public static final DeferredItem<Item> ASTRACONIC_DIAMOND_STRUCTURED_CRYSTAL =
+    ITEMS.register("astraconic_diamond-structured_crystal", () ->
       new Item(new Item.Properties().fireResistant())
     );
   public static final DeferredItem<Item> TIN_SWORD = ITEMS.register(

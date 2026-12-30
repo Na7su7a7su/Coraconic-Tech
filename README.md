@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6a`, latest tag `0.1.6a_A_261229_d`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6a`, latest tag `0.1.6a_B_261230_a`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,17 @@
 
 ## Latest Highlights
 
-**`0.1.6a`** (latest commit `0.1.6a_A_261229_d`, 2026-12-29):
+**`0.1.6a`** (latest commit `0.1.6a_B_261230_a`, 2026-12-30):
+
+- **`11×11×11` High-Energy Neutrino Singularity Fusion Reactor & `ILongEnergyStorage`**:
+  - Added the 82-block 3-axis octagonal **Neutrino Singularity Fusion Reactor** (`singularity_reactor_controller`, `magnetic_containment_ring`, `superconducting_fusion_coil`, `fusion_phase_injector`, `singularity_focal_pedestal`) and **Multiblock High-Flux Energy Port** (`multiblock_high_flux_energy_port`) backed by the new `ILongEnergyStorage` capability (`coraconic:long_energy`) to break the 32-bit `Integer.MAX_VALUE` transfer ceiling; all 52 ring positions across the equatorial and both vertical arches accept ports, with Installation Rod hologram preview & one-click assembly.
+  - Features `100 GFE` internal buffer, `10 GFE` ignition pulse, `R ∈ [0.25, 4.00]` resonance tuning, mandatory active coolant thermal regulation (`Water < Dragon's Breath < Dusk < Mekanism Heavy Water`), energy-maintained magnetic shield stability, 3 right-side telemetry vertical bars (Temperature / Shield Stability / Energy Buffer), and server config `coraconic.allowFusionMeltdown` (default `true`: irreversible 2-minute emergency shield evacuation leading to a 48-block shockwave; `false`: 60s safe emergency quench).
+  - Features a textured UV-scrolling 3D renderer with straight pulsing phase injector beams, dual-layer radial pedestal cone, central boiling plasma singularity rendered cleanly above all beams, 4 nested counter-rotating containment rings, hexagonal force field / crimson emergency dome, and slow outward-radiating micro-lightning arcs (high-frequency during emergency shield).
+- **Fourth-Tier Astraconic Material Set & Complete Recipe Tree**:
+  - Added fire-resistant **Astraconic Element**, **Astraconic Ingot**, **Astraconic Diamond-Structured Crystal**, **Astraconic Metal Block**, and **Astraconic Nugget** with lime (`#A8F532`) tier name coloring, lime + cyan-blue (`#05E1FF`) pixel textures, full `c:*` tags, and Element Transmutation / Resonance Crystallizing / Alloying / 9↔1 crafting recipes.
+  - Completed Instrument Assembling recipes for all 5 high-tier functional cores (`effect_amplification_core`, `spatial_scaling_core`, `phase_synchronization_core`, `mass_energy_compensation_core`, `central_computation_core`) and all 6 fusion reactor blocks; synced all 7 languages to **958 keys**.
+
+**`0.1.6a`** (`0.1.6a_A_261229_d`, 2026-12-29):
 
 - **Four-Tier Solid Liquefier**: Added `solid_liquefier_{primitive,enhanced,ascendant,superior}` (`1 / 3 / 5 / 7` parallel threads, `100B / 200B / 400B / 800B` per-line fluid tanks, item input + fluid container output per line, active fluid face output, JEI category, vertical multi-line GUI, full upgrade tree & Machine Installer Kit support) with recipes for Ice/Packed Ice/Blue Ice `→` Water, Obsidian `→` Lava, Dragon's Breath Crystal `→` Dragon's Breath, Plume of Dusk `→` Dusk, Neutrino Aerogel `→` Neutrino, and High-Energy Neutrino Cluster `→` High-Energy Neutrino Fuel.
 - **Dusk Fluid, Dusk Bottle & 4-Level Fluid Cauldrons**: Added twilight-azure **Dusk** fluid (`#c:dusk`, 8-block spread, 2× water speed, Glowing to all living entities, `1` magic damage/s to Undead, Regeneration I to non-undead) with bidirectional `1× Plume of Dusk ↔ 250 mB Dusk` recipes (upgraded Plume of Dusk to Rare), drinkable **Dusk Bottle** (`250 mB` fluid item), and 4-level translucent **Dusk / Dragon's Breath Cauldrons** (`250 mB`/level, lossless bucket ↔ 4 bottles).

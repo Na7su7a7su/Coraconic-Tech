@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 262144,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:resonance_reactor_casing"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:high_energy_matter_cluster"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:magnetic_containment_ring"
+  },
+  "time": 140
+}

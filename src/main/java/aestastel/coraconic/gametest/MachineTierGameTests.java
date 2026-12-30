@@ -15862,4 +15862,287 @@ public final class MachineTierGameTests {
       helper.succeed();
     });
   }
+
+  @GameTest(
+    templateNamespace = TEMPLATE_NAMESPACE,
+    template = TEMPLATE,
+    timeoutTicks = 100
+  )
+  public void singularityFusionReactorFullLifecycleAndSafetyBranches(
+    GameTestHelper helper
+  ) {
+    var level = helper.getLevel();
+    var rm = level.getRecipeManager();
+    String[] requiredRecipes = {
+      "instrument_assembling/effect_amplification_core",
+      "instrument_assembling/spatial_scaling_core",
+      "instrument_assembling/phase_synchronization_core",
+      "instrument_assembling/mass_energy_compensation_core",
+      "instrument_assembling/central_computation_core",
+      "instrument_assembling/multiblock_high_flux_energy_port",
+      "instrument_assembling/magnetic_containment_ring",
+      "instrument_assembling/superconducting_fusion_coil",
+      "instrument_assembling/fusion_phase_injector",
+      "instrument_assembling/singularity_focal_pedestal",
+      "instrument_assembling/singularity_reactor_controller",
+    };
+    for (String path : requiredRecipes) {
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        path
+      );
+      helper.assertTrue(rm.byKey(id).isPresent(), "Missing recipe: " + id);
+    }
+
+    var ctrlStack = new ItemStack(ModBlocks.SINGULARITY_REACTOR_CONTROLLER.get());
+    var ctrlColor = ctrlStack.getHoverName().getStyle().getColor();
+    helper.assertTrue(
+      ctrlColor != null && ctrlColor.getValue() == 0xE05C4F,
+      "Singularity Reactor Controller must use Superior tier color 0xE05C4F"
+    );
+
+    BlockPos baseAbs = helper.absolutePos(new BlockPos(2, 0, 2));
+    BlockPos ctrlPos = new BlockPos(baseAbs.getX(), 200, baseAbs.getZ());
+    Direction facing = Direction.NORTH;
+    java.util.List<BlockPos> placedPositions = new java.util.ArrayList<>();
+
+    try {
+      BlockPos highFluxPos = null;
+      BlockPos fluidPortPos = null;
+      BlockPos itemPortPos = null;
+
+      for (var slot : aestastel.coraconic.common.fusion.SingularityReactorStructure.slots()) {
+        BlockPos wp = slot.toWorld(ctrlPos, facing);
+        placedPositions.add(wp);
+        net.minecraft.world.level.block.state.BlockState st;
+        if (
+          slot.kind() ==
+          aestastel.coraconic.common.fusion.SingularityReactorStructure.SlotKind.CONTROLLER
+        ) {
+          st = ModBlocks.SINGULARITY_REACTOR_CONTROLLER.get()
+            .defaultBlockState()
+            .setValue(
+              aestastel.coraconic.common.block.fusion.SingularityReactorControllerBlock.FACING,
+              facing
+            );
+        } else if (
+          slot.kind() ==
+            aestastel.coraconic.common.fusion.SingularityReactorStructure.SlotKind.RING_OR_PORT &&
+          highFluxPos == null
+        ) {
+          highFluxPos = wp;
+          st = ModBlocks.MULTIBLOCK_HIGH_FLUX_ENERGY_PORT.get()
+            .defaultBlockState();
+        } else if (
+          slot.kind() ==
+            aestastel.coraconic.common.fusion.SingularityReactorStructure.SlotKind.RING_OR_PORT &&
+          fluidPortPos == null
+        ) {
+          fluidPortPos = wp;
+          st = ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get().defaultBlockState();
+        } else if (
+          slot.kind() ==
+            aestastel.coraconic.common.fusion.SingularityReactorStructure.SlotKind.RING_OR_PORT &&
+          itemPortPos == null
+        ) {
+          itemPortPos = wp;
+          st = ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get().defaultBlockState();
+        } else {
+          st = aestastel.coraconic.common.fusion.SingularityReactorStructure.defaultBlockFor(
+            slot.kind()
+          ).defaultBlockState();
+        }
+        level.setBlock(wp, st, 3);
+      }
+
+      var be =
+        (aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity) level.getBlockEntity(
+          ctrlPos
+        );
+      helper.assertTrue(be != null, "Missing SingularityReactorBlockEntity");
+      be.revalidateStructure();
+      helper.assertTrue(
+        be.isStructureFormed() && be.getHighFluxPortCount() == 1,
+        "11x11x11 Singularity Fusion Reactor must form cleanly with bound ports (err=" +
+          be.getValidationErrorKey() +
+          ")"
+      );
+
+      // 1. 校验 ILongEnergyStorage 突破 Integer.MAX_VALUE：单次注入 10 GFE 点火能量
+      var longCap = level.getCapability(
+        aestastel.coraconic.common.energy.ILongEnergyStorage.BLOCK_CAPABILITY,
+        highFluxPos,
+        Direction.UP
+      );
+      helper.assertTrue(
+        longCap != null,
+        "High-Flux Energy Port must expose ILongEnergyStorage capability"
+      );
+      long injected = longCap.receiveLong(10_000_000_000L, false);
+      helper.assertTrue(
+        injected == 10_000_000_000L &&
+          be.getEnergyStoredLong() == 10_000_000_000L,
+        "High-Flux Energy Port must accept 10 GFE (> Integer.MAX_VALUE) in one call"
+      );
+
+      // 2. 通过流体输入仓注入高能中微子燃料与黄昏冷却液（1.25x）
+      var fluidCap = level.getCapability(
+        net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+        fluidPortPos,
+        Direction.UP
+      );
+      helper.assertTrue(fluidCap != null, "Fluid input port capability missing");
+      fluidCap.fill(
+        new net.neoforged.neoforge.fluids.FluidStack(
+          aestastel.coraconic.common.fluid.ModFluids.HIGH_ENERGY_NEUTRINO_FUEL.get(),
+          10_000
+        ),
+        net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+      );
+      fluidCap.fill(
+        new net.neoforged.neoforge.fluids.FluidStack(
+          aestastel.coraconic.common.fluid.ModFluids.DUSK.get(),
+          10_000
+        ),
+        net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+      );
+
+      // 3. 点火 → 1 tick 吸收 10 GFE 完成点火进入 ACTIVE，下 1 tick 校验纯流体标准态净输出（200M * 1.25 - 20M = 230M FE/t）
+      be.requestIgnition();
+      be.tick();
+      helper.assertTrue(
+        be.getState() ==
+          aestastel.coraconic.common.fusion.SingularityReactorState.ACTIVE,
+        "Reactor must enter ACTIVE once 10 GFE ignition energy is absorbed"
+      );
+      be.tick();
+      helper.assertTrue(
+        be.getLastNetOutput() == 230_000_000L,
+        "Standard mode with Dusk coolant (1.25x) at R=1.0 must net 230M FE/t, got " +
+          be.getLastNetOutput()
+      );
+
+      // 4. 通过物品输入仓注入高能中微子团簇 → 团簇共振态净输出（600M * 1.25 - 20M = 730M FE/t）
+      var itemCap = level.getCapability(
+        net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+        itemPortPos,
+        Direction.UP
+      );
+      helper.assertTrue(itemCap != null, "Item input port capability missing");
+      itemCap.insertItem(
+        0,
+        new ItemStack(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get(), 2),
+        false
+      );
+      be.tick();
+      helper.assertTrue(
+        be.getLastNetOutput() == 730_000_000L &&
+          be.getTemperature() ==
+            aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity.AMBIENT_TEMP,
+        "Cluster Resonance mode with Dusk coolant (1.25x) at R=1.0 must net 730M FE/t and keep temperature cool, got net=" +
+          be.getLastNetOutput() +
+          ", temp=" +
+          be.getTemperature()
+      );
+
+      // 4b. 校验无冷却液运行：温度迅速飙升超过 10,000 K 并侵蚀护盾稳定度进入 UNSTABLE
+      be.getCoolantTank().setFluid(net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+      be.setTemperatureForTest(9_990.0D);
+      double stabBeforeHeat = be.getStability();
+      be.tick();
+      helper.assertTrue(
+        be.getTemperature() >
+          aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity.SAFE_TEMP_MAX &&
+          be.getStability() < stabBeforeHeat &&
+          be.getState() ==
+            aestastel.coraconic.common.fusion.SingularityReactorState.UNSTABLE,
+        "Running without coolant must overheat past SAFE_TEMP_MAX and erode shield stability (temp=" +
+          be.getTemperature() +
+          ", stab=" +
+          be.getStability() +
+          ")"
+      );
+
+      // 5. 校验默认配置（coraconic.allowFusionMeltdown = true）：稳定性归零进入 2 分钟不可逆紧急护盾疏散期，且无法停机中止
+      aestastel.coraconic.common.config.CoraconicServerConfig.setTestMeltdownOverride(
+        Boolean.TRUE
+      );
+      be.getFuelTank().setFluid(net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+      be.setStabilityForTest(0.1D);
+      be.tick();
+      helper.assertTrue(
+        be.getState() ==
+          aestastel.coraconic.common.fusion.SingularityReactorState.MELTDOWN_EVACUATION &&
+          be.getEvacuationTicksRemaining() ==
+            aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity.EVACUATION_TICKS,
+        "Zero stability with allowFusionMeltdown=true must enter irreversible 2-min MELTDOWN_EVACUATION"
+      );
+      be.requestShutdown();
+      helper.assertTrue(
+        be.getState() ==
+          aestastel.coraconic.common.fusion.SingularityReactorState.MELTDOWN_EVACUATION,
+        "requestShutdown() must NOT abort irreversible MELTDOWN_EVACUATION"
+      );
+
+      // 6. 校验安全开关（coraconic.allowFusionMeltdown = false）：稳定性归零触发 60s 安全磁泄能冷却
+      aestastel.coraconic.common.config.CoraconicServerConfig.setTestMeltdownOverride(
+        Boolean.FALSE
+      );
+      be.unbindAllPorts();
+      level.setBlock(
+        ctrlPos,
+        net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+        3
+      );
+      level.setBlock(
+        ctrlPos,
+        ModBlocks.SINGULARITY_REACTOR_CONTROLLER.get()
+          .defaultBlockState()
+          .setValue(
+            aestastel.coraconic.common.block.fusion.SingularityReactorControllerBlock.FACING,
+            facing
+          ),
+        3
+      );
+      var safeBe =
+        (aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity) level.getBlockEntity(
+          ctrlPos
+        );
+      safeBe.revalidateStructure();
+      safeBe.setEnergyStoredLong(10_000_000_000L);
+      safeBe
+        .getFuelTank()
+        .fill(
+          new net.neoforged.neoforge.fluids.FluidStack(
+            aestastel.coraconic.common.fluid.ModFluids.HIGH_ENERGY_NEUTRINO_FUEL.get(),
+            100
+          ),
+          net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE
+        );
+      safeBe.requestIgnition();
+      safeBe.tick();
+      safeBe.getFuelTank().setFluid(net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+      safeBe.setStabilityForTest(0.1D);
+      safeBe.tick();
+      helper.assertTrue(
+        safeBe.getState() ==
+          aestastel.coraconic.common.fusion.SingularityReactorState.QUENCH_COOLDOWN &&
+          safeBe.getQuenchTicksRemaining() ==
+            aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity.QUENCH_COOLDOWN_TICKS,
+        "Zero stability with allowFusionMeltdown=false must trigger safe 60s QUENCH_COOLDOWN"
+      );
+    } finally {
+      aestastel.coraconic.common.config.CoraconicServerConfig.setTestMeltdownOverride(
+        null
+      );
+      for (BlockPos wp : placedPositions) {
+        level.setBlock(
+          wp,
+          net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+          3
+        );
+      }
+    }
+    helper.succeed();
+  }
 }

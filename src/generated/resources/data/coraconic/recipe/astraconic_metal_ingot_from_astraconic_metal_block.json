@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "coraconic:astraconic_metal_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "coraconic:astraconic_metal_ingot"
+  }
+}

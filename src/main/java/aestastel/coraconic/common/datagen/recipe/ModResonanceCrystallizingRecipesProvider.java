@@ -115,6 +115,28 @@ public class ModResonanceCrystallizingRecipesProvider extends RecipeProvider {
       ),
       null
     );
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "resonance_crystallizing/astradiamond"
+      ),
+      new ResonanceCrystallizingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            Ingredient.of(ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL.get()),
+            1
+          ),
+          new AlloyingIngredient(
+            Ingredient.of(ModItemTags.ELEMENTS_ASTRACONIC),
+            1
+          )
+        ),
+        new ItemStack(ModItems.ASTRACONIC_DIAMOND_STRUCTURED_CRYSTAL.get(), 1),
+        4_000_000,
+        600
+      ),
+      null
+    );
 
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(

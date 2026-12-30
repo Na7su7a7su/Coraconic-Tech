@@ -133,6 +133,7 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get());
           output.accept(ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get());
           output.accept(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get());
+          output.accept(ModBlocks.MULTIBLOCK_HIGH_FLUX_ENERGY_PORT.get());
           output.accept(ModBlocks.MULTIBLOCK_BLANK_PORT.get());
 
           // 5×5×5 共振热核反应堆系统 / Resonance Thermonuclear Reactor
@@ -142,6 +143,13 @@ public final class CoraconicTechMachineCreativeTab {
           output.accept(ModBlocks.RESONANCE_REACTOR_GLASS.get());
           output.accept(ModBlocks.REACTOR_FUEL_ROD.get());
           output.accept(ModBlocks.REACTOR_CONTROL_ROD.get());
+
+          // 11×11×11 高能中微子奇点聚变堆 / Neutrino Singularity Fusion Reactor
+          output.accept(ModBlocks.SINGULARITY_REACTOR_CONTROLLER.get());
+          output.accept(ModBlocks.MAGNETIC_CONTAINMENT_RING.get());
+          output.accept(ModBlocks.SUPERCONDUCTING_FUSION_COIL.get());
+          output.accept(ModBlocks.FUSION_PHASE_INJECTOR.get());
+          output.accept(ModBlocks.SINGULARITY_FOCAL_PEDESTAL.get());
           output.accept(ModItems.CORACONIC_RESONANCE_FUEL_ROD.get());
           output.accept(ModItems.DEPLETED_CORACONIC_FUEL_ROD.get());
           output.accept(ModItems.AVIRACONIC_RESONANCE_FUEL_ROD.get());

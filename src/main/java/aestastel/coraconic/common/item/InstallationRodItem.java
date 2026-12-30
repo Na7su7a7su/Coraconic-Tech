@@ -72,7 +72,10 @@ public class InstallationRodItem extends Item {
     boolean isVoidCore = clickedState.getBlock() instanceof VoidExtractorCoreBlock;
     boolean isReactorCore =
       clickedState.getBlock() instanceof ResonanceReactorControllerBlock;
-    if (!isVoidCore && !isReactorCore) {
+    boolean isFusionCore =
+      clickedState.getBlock()
+        instanceof aestastel.coraconic.common.block.fusion.SingularityReactorControllerBlock;
+    if (!isVoidCore && !isReactorCore && !isFusionCore) {
       return InteractionResult.PASS;
     }
     if (!level.mayInteract(player, pos)) {
@@ -83,7 +86,30 @@ public class InstallationRodItem extends Item {
     }
 
     InstallResult result;
-    if (isReactorCore) {
+    if (isFusionCore) {
+      Direction facing = clickedState.getValue(
+        aestastel.coraconic.common.block.fusion.SingularityReactorControllerBlock.FACING
+      );
+      result = installSingularityReactorParts(level, pos, facing, player);
+      if (
+        level.getBlockEntity(pos)
+          instanceof aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity fusion
+      ) {
+        fusion.revalidateStructure();
+        if (!fusion.isStructureFormed()) {
+          fusion.setHologramEnabled(true);
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+          PacketDistributor.sendToPlayer(
+            serverPlayer,
+            aestastel.coraconic.common.network.S2CSingularityReactorSyncPayload.fromServer(
+              -1,
+              fusion
+            )
+          );
+        }
+      }
+    } else if (isReactorCore) {
       ResonanceReactorControllerBlock ctrlBlock =
         (ResonanceReactorControllerBlock) clickedState.getBlock();
       if (ctrlBlock.getTier().isAdvanced()) {
@@ -272,6 +298,65 @@ public class InstallationRodItem extends Item {
   /**
    * 为 5×5×5 共振热核反应堆补齐全部外框棱边与底面屏蔽壳体（侧面与顶面中心留空以便自由装配端口、玻璃与控制棒）。
    */
+  public static InstallResult installSingularityReactorParts(
+    Level level,
+    BlockPos controllerPos,
+    Direction facing,
+    Player player
+  ) {
+    int placed = 0;
+    int missing = 0;
+    int blocked = 0;
+    boolean creative = player.getAbilities().instabuild;
+
+    for (aestastel.coraconic.common.fusion.SingularityReactorStructure.StructureSlot slot : aestastel.coraconic.common.fusion.SingularityReactorStructure.slots()) {
+      if (
+        slot.kind() ==
+        aestastel.coraconic.common.fusion.SingularityReactorStructure.SlotKind.CONTROLLER
+      ) {
+        continue;
+      }
+      BlockPos targetPos = slot.toWorld(controllerPos, facing);
+      BlockState current = level.getBlockState(targetPos);
+      if (
+        aestastel.coraconic.common.fusion.SingularityReactorStructure.matchesSlot(
+          slot.kind(),
+          current
+        )
+      ) {
+        continue;
+      }
+      if (!current.canBeReplaced()) {
+        blocked++;
+        continue;
+      }
+      net.minecraft.world.level.block.Block neededBlock =
+        aestastel.coraconic.common.fusion.SingularityReactorStructure.defaultBlockFor(
+          slot.kind()
+        );
+      if (!creative && !consumeOneItem(player, neededBlock.asItem())) {
+        missing++;
+        continue;
+      }
+      level.setBlock(targetPos, neededBlock.defaultBlockState(), 3);
+      placed++;
+    }
+    return new InstallResult(placed, missing, blocked);
+  }
+
+  private static boolean consumeOneItem(Player player, Item item) {
+    Inventory inv = player.getInventory();
+    for (int i = 0; i < inv.getContainerSize(); i++) {
+      ItemStack stack = inv.getItem(i);
+      if (!stack.isEmpty() && stack.is(item)) {
+        stack.shrink(1);
+        inv.setChanged();
+        return true;
+      }
+    }
+    return false;
+  }
+
   public static InstallResult installReactorCasings(
     Level level,
     BlockPos controllerPos,

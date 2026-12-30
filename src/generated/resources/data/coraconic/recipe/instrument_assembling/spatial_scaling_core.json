@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 524288,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:shulker_shell"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "minecraft:ender_eye"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:neutrino_aerogel"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:spatial_scaling_core"
+  },
+  "time": 160
+}

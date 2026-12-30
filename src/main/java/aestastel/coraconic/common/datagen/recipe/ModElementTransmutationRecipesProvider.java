@@ -116,6 +116,29 @@ public class ModElementTransmutationRecipesProvider extends RecipeProvider {
       100
     );
 
+    // 4b. 穹龙元素 ×16（16×烬龙元素 + 4×高能中微子团簇 + 2×高能物质团）
+    register(
+      recipeOutput,
+      "astraconic_element",
+      List.of(
+        new ElementTransmutationIngredient(
+          Ingredient.of(ModItems.EMBERACONIC_ELEMENT.get()),
+          16
+        ),
+        new ElementTransmutationIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
+          4
+        ),
+        new ElementTransmutationIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()),
+          2
+        )
+      ),
+      new ItemStack(ModItems.ASTRACONIC_ELEMENT.get(), 16),
+      5_120_000,
+      160
+    );
+
     // 5. 烬龙钻石结构晶体 ×1
     register(
       recipeOutput,

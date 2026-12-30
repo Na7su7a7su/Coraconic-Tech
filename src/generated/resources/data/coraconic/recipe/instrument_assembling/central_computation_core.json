@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 2097152,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:effect_amplification_core"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:spatial_scaling_core"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:phase_synchronization_core"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:mass_energy_compensation_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:superior_computation_circuit"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:central_computation_core"
+  },
+  "time": 240
+}

@@ -61,6 +61,9 @@ public class ModBlockTags {
   public static final TagKey<Block> STORAGE_BLOCKS_EMBERACONIC = commonTag(
     "storage_blocks/emberaconic"
   );
+  public static final TagKey<Block> STORAGE_BLOCKS_ASTRACONIC = commonTag(
+    "storage_blocks/astraconic"
+  );
   public static final TagKey<Block> STORAGE_BLOCKS_ROSE_GOLD = commonTag(
     "storage_blocks/rose_gold"
   );

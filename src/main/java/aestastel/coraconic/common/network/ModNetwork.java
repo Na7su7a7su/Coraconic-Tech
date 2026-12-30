@@ -117,5 +117,15 @@ public final class ModNetwork {
       S2CResonanceReactorSyncPayload.STREAM_CODEC,
       S2CResonanceReactorSyncPayload::handle
     );
+    registrar.playToServer(
+      C2SSingularityReactorActionPayload.TYPE,
+      C2SSingularityReactorActionPayload.STREAM_CODEC,
+      C2SSingularityReactorActionPayload::handle
+    );
+    registrar.playToClient(
+      S2CSingularityReactorSyncPayload.TYPE,
+      S2CSingularityReactorSyncPayload.STREAM_CODEC,
+      S2CSingularityReactorSyncPayload::handle
+    );
   }
 }

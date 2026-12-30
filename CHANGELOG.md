@@ -8,6 +8,21 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.6a` — `0.1.6a_B_261230_a` (2026-12-30)
+- **Long-Energy Infrastructure & Server Config**:
+  - Added `ILongEnergyStorage` (`coraconic:long_energy` block capability) and **Multiblock High-Flux Energy Port** (`coraconic:multiblock_high_flux_energy_port`, bidirectional, supporting both `long` direct transfer and clamped standard `IEnergyStorage` compatibility).
+  - Added `coraconic-server.toml` (`CoraconicServerConfig`) with `coraconic.allowFusionMeltdown` (default `true`) and `coraconic.fusionOutputMultiplier` (default `1.0`).
+- **`11×11×11` High-Energy Neutrino Singularity Fusion Reactor**:
+  - Added `singularity_reactor_controller` (Superior tier name color `0xE05C4F`), `magnetic_containment_ring`, `superconducting_fusion_coil`, `fusion_phase_injector`, and `singularity_focal_pedestal` forming an 82-block 3-axis octagonal containment cage where all 52 ring positions across the equatorial and both vertical arches accept ports, with Installation Rod hologram preview and one-click placement.
+  - Implemented `100 GFE` internal buffer, `10 GFE` ignition pulse, `R ∈ [0.25, 4.00]` resonance tuning, `64B` fuel (`#c:high_energy_neutrino_fuel`) & `64B` coolant tanks, optional catalyst slot (`high_energy_neutrino_cluster` boosting base power `200M → 600M FE/t`), mandatory active coolant thermal regulation (`Water < Dragon's Breath < Dusk < Mekanism Heavy Water`), energy-maintained magnetic shield stability, 3 right-side vertical telemetry bars (Temperature / Shield Stability / Energy Buffer), and irreversible 2-minute emergency shield meltdown evacuation (or 60s safe quench when `allowFusionMeltdown = false`).
+  - Added textured UV-scrolling 3D renderer (`entityTranslucentEmissive`) featuring straight pulsing phase injector beams, dual-layer radial conical pedestal beam + rising rings, central boiling plasma singularity rendered cleanly above all beams, 4 counter-rotating gyroscopic containment rings, hexagonal force field / crimson emergency shield dome, and slow outward-radiating micro-lightning arcs (high-frequency during emergency shield).
+- **Complete Fusion & Functional Core Recipe Tree**:
+  - Added Instrument Assembling recipes for all 5 high-tier functional cores (`effect_amplification_core`, `spatial_scaling_core`, `phase_synchronization_core`, `mass_energy_compensation_core`, `central_computation_core`) and all 6 fusion reactor blocks.
+- **Fourth-Tier Astraconic Material Suite**:
+  - Added fire-resistant **Astraconic Element**, **Astraconic Ingot**, **Astraconic Diamond-Structured Crystal**, **Astraconic Metal Block**, and **Astraconic Nugget** with lime (`#A8F532`) tier name coloring, lime + cyan-blue (`#05E1FF`) textures, full `c:*` item/block/beacon/pickaxe tags, and complete recipes (Element Transmutation for Element, Resonance Crystallizing for Crystal, Alloying for Ingot, and 9↔1 crafting for Block/Ingot/Nugget).
+- **Endgame Plan & Localization**:
+  - Realigned `plan/endgame-system.md` (Draft v2.0) to the `0.1.6a` fuel chain, coolant order, meltdown default, and Astraconic `#A8F532` / `#05E1FF` palette; synced all 7 language files to **958/958 keys**.
+
 ### `0.1.6a` — `0.1.6a_A_261229_d` (2026-12-29)
 - **Four-Tier Solid Liquefier**:
   - Added `solid_liquefier_{primitive,enhanced,ascendant,superior}` (`1 / 3 / 5 / 7` parallel lines, `100B / 200B / 400B / 800B` per-line fluid tanks, 1 item input + 1 fluid output container slot per line, `320k / 640k / 2.08M / 8M FE` energy buffer & `5k / 10k / 40k / 160k FE/t` max input) with `SolidLiquefyingRecipe`, active output-only fluid face pushing, vertical multi-line GUI, JEI category, full crafting & Instrument Assembling upgrade chain, Machine Installer Kit in-place upgrades, and symmetric family-matched front textures.

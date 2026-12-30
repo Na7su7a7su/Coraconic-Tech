@@ -1,0 +1,23 @@
+{
+  "type": "coraconic:resonance_crystallizing",
+  "energy": 4000000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_diamond-structured_crystal"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:elements/astraconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:astraconic_diamond-structured_crystal"
+  },
+  "time": 600
+}

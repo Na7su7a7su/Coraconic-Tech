@@ -69,6 +69,9 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.INGOTS_EMBERACONIC).add(
       ModItems.EMBERACONIC_METAL_INGOT.get()
     );
+    tag(ModItemTags.INGOTS_ASTRACONIC).add(
+      ModItems.ASTRACONIC_METAL_INGOT.get()
+    );
     tag(ModItemTags.INGOTS_ROSE_GOLD).add(ModItems.ROSE_GOLD_INGOT.get());
     tag(ModItemTags.INGOTS_AMBER_GOLD).add(ModItems.AMBER_GOLD_INGOT.get());
     tag(Tags.Items.INGOTS)
@@ -80,6 +83,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.INGOTS_CORACONIC)
       .addTag(ModItemTags.INGOTS_AVIRACONIC)
       .addTag(ModItemTags.INGOTS_EMBERACONIC)
+      .addTag(ModItemTags.INGOTS_ASTRACONIC)
       .addTag(ModItemTags.INGOTS_ROSE_GOLD)
       .addTag(ModItemTags.INGOTS_AMBER_GOLD);
 
@@ -94,6 +98,9 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.NUGGETS_AVIRACONIC).add(ModItems.AVIRACONIC_NUGGET.get());
     tag(ModItemTags.NUGGETS_EMBERACONIC).add(
       ModItems.EMBERACONIC_METAL_NUGGET.get()
+    );
+    tag(ModItemTags.NUGGETS_ASTRACONIC).add(
+      ModItems.ASTRACONIC_METAL_NUGGET.get()
     );
     tag(ModItemTags.NUGGETS_ROSE_GOLD).add(
       ModItems.ROSE_GOLD_NUGGET.get()
@@ -110,6 +117,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.NUGGETS_CORACONIC)
       .addTag(ModItemTags.NUGGETS_AVIRACONIC)
       .addTag(ModItemTags.NUGGETS_EMBERACONIC)
+      .addTag(ModItemTags.NUGGETS_ASTRACONIC)
       .addTag(ModItemTags.NUGGETS_ROSE_GOLD)
       .addTag(ModItemTags.NUGGETS_AMBER_GOLD);
 
@@ -238,6 +246,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       ModItemTags.STORAGE_BLOCKS_EMBERACONIC
     );
     copy(
+      ModBlockTags.STORAGE_BLOCKS_ASTRACONIC,
+      ModItemTags.STORAGE_BLOCKS_ASTRACONIC
+    );
+    copy(
       ModBlockTags.STORAGE_BLOCKS_ROSE_GOLD,
       ModItemTags.STORAGE_BLOCKS_ROSE_GOLD
     );
@@ -266,6 +278,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .addTag(ModItemTags.STORAGE_BLOCKS_CORACONIC)
       .addTag(ModItemTags.STORAGE_BLOCKS_AVIRACONIC)
       .addTag(ModItemTags.STORAGE_BLOCKS_EMBERACONIC)
+      .addTag(ModItemTags.STORAGE_BLOCKS_ASTRACONIC)
       .addTag(ModItemTags.STORAGE_BLOCKS_ROSE_GOLD)
       .addTag(ModItemTags.STORAGE_BLOCKS_AMBER_GOLD)
       .addTag(ModItemTags.STORAGE_BLOCKS_RAW_TIN)
@@ -291,6 +304,9 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.ELEMENTS_EMBERACONIC).add(
       ModItems.EMBERACONIC_ELEMENT.get()
     );
+    tag(ModItemTags.ELEMENTS_ASTRACONIC).add(
+      ModItems.ASTRACONIC_ELEMENT.get()
+    );
 
     // 晶体：注册核龙晶体与腾龙晶体的通用宝石标签，并挂到 c:gems 父标签。
     // Gems: register common gem tags for the coraconic and aviraconic crystals, and attach them to c:gems.
@@ -303,10 +319,14 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.GEMS_EMBERACONIC_DS).add(
       ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL.get()
     );
+    tag(ModItemTags.GEMS_ASTRACONIC_DS).add(
+      ModItems.ASTRACONIC_DIAMOND_STRUCTURED_CRYSTAL.get()
+    );
     tag(Tags.Items.GEMS)
       .addTag(ModItemTags.GEMS_CORACONIC_DS)
       .addTag(ModItemTags.GEMS_AVIRACONIC_DS)
-      .addTag(ModItemTags.GEMS_EMBERACONIC_DS);
+      .addTag(ModItemTags.GEMS_EMBERACONIC_DS)
+      .addTag(ModItemTags.GEMS_ASTRACONIC_DS);
 
     // 电路板：注册总标签、等级别名标签与兼容标签。
     // Circuits: register the parent tag, tier aliases, and compatibility tags.

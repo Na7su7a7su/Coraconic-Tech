@@ -37,6 +37,9 @@ public class ModItemTags {
   public static final TagKey<Item> INGOTS_EMBERACONIC = commonTag(
     "ingots/emberaconic"
   );
+  public static final TagKey<Item> INGOTS_ASTRACONIC = commonTag(
+    "ingots/astraconic"
+  );
   public static final TagKey<Item> INGOTS_ROSE_GOLD = commonTag(
     "ingots/rose_gold"
   );
@@ -57,6 +60,9 @@ public class ModItemTags {
   );
   public static final TagKey<Item> NUGGETS_EMBERACONIC = commonTag(
     "nuggets/emberaconic"
+  );
+  public static final TagKey<Item> NUGGETS_ASTRACONIC = commonTag(
+    "nuggets/astraconic"
   );
   public static final TagKey<Item> NUGGETS_ROSE_GOLD = commonTag(
     "nuggets/rose_gold"
@@ -154,6 +160,9 @@ public class ModItemTags {
   public static final TagKey<Item> STORAGE_BLOCKS_EMBERACONIC = commonTag(
     "storage_blocks/emberaconic"
   );
+  public static final TagKey<Item> STORAGE_BLOCKS_ASTRACONIC = commonTag(
+    "storage_blocks/astraconic"
+  );
   public static final TagKey<Item> STORAGE_BLOCKS_ROSE_GOLD = commonTag(
     "storage_blocks/rose_gold"
   );
@@ -184,6 +193,9 @@ public class ModItemTags {
   public static final TagKey<Item> ELEMENTS_EMBERACONIC = commonTag(
     "elements/emberaconic"
   );
+  public static final TagKey<Item> ELEMENTS_ASTRACONIC = commonTag(
+    "elements/astraconic"
+  );
 
   public static final TagKey<Item> GEMS_CORACONIC_DS = commonTag(
     "gems/coraconic-diamond-structured"
@@ -193,6 +205,9 @@ public class ModItemTags {
   );
   public static final TagKey<Item> GEMS_EMBERACONIC_DS = commonTag(
     "gems/emberaconic-diamond-structured"
+  );
+  public static final TagKey<Item> GEMS_ASTRACONIC_DS = commonTag(
+    "gems/astraconic-diamond-structured"
   );
 
   public static final TagKey<Item> CIRCUITS = commonTag("circuits");

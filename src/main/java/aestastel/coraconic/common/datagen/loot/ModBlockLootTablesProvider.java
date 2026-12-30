@@ -72,6 +72,7 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     dropSelf(ModBlocks.CORACONIC_METAL_BLOCK.get());
     dropSelf(ModBlocks.AVIRACONIC_METAL_BLOCK.get());
     dropSelf(ModBlocks.EMBERACONIC_METAL_BLOCK.get());
+    dropSelf(ModBlocks.ASTRACONIC_METAL_BLOCK.get());
     dropSelf(ModBlocks.ROSE_GOLD_BLOCK.get());
     dropSelf(ModBlocks.AMBER_GOLD_BLOCK.get());
     dropSelf(ModBlocks.RAW_TIN_BLOCK.get());
@@ -457,6 +458,12 @@ public class ModBlockLootTablesProvider extends BlockLootSubProvider {
     dropSelf(ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get());
     dropSelf(ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get());
     dropSelf(ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get());
+    dropSelf(ModBlocks.MULTIBLOCK_HIGH_FLUX_ENERGY_PORT.get());
+    dropSelf(ModBlocks.SINGULARITY_REACTOR_CONTROLLER.get());
+    dropSelf(ModBlocks.MAGNETIC_CONTAINMENT_RING.get());
+    dropSelf(ModBlocks.SUPERCONDUCTING_FUSION_COIL.get());
+    dropSelf(ModBlocks.FUSION_PHASE_INJECTOR.get());
+    dropSelf(ModBlocks.SINGULARITY_FOCAL_PEDESTAL.get());
     dropSelf(ModBlocks.MULTIBLOCK_BLANK_PORT.get());
     dropSelf(ModBlocks.RESONANCE_REACTOR_CONTROLLER.get());
     dropSelf(ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get());

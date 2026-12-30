@@ -936,7 +936,27 @@ public class ModBlockEntityType {
         ModBlocks.MULTIBLOCK_ITEM_INPUT_PORT.get(),
         ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get(),
         ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get(),
-        ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get()
+        ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get(),
+        ModBlocks.MULTIBLOCK_HIGH_FLUX_ENERGY_PORT.get()
+      ).build(null)
+  );
+
+  public static final DeferredHolder<
+    BlockEntityType<?>,
+    BlockEntityType<
+      aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity
+    >
+  > SINGULARITY_REACTOR_ENTITY = BLOCK_ENTITY_TYPES.register(
+    "singularity_reactor_entity",
+    () ->
+      BlockEntityType.Builder.of(
+        (pos, state) ->
+          new aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity(
+            ModBlockEntityType.SINGULARITY_REACTOR_ENTITY.get(),
+            pos,
+            state
+          ),
+        ModBlocks.SINGULARITY_REACTOR_CONTROLLER.get()
       ).build(null)
   );
 

@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 1048576,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:superconducting_fusion_coil"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:high_energy_neutrino_cluster"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:phase_synchronization_core"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:superior_computation_circuit"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:fusion_phase_injector"
+  },
+  "time": 200
+}

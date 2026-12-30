@@ -313,6 +313,39 @@ public class ModFormulaCraftingRecipesProvider extends RecipeProvider {
     packingRecipe(
       recipeOutput,
       RecipeCategory.BUILDING_BLOCKS,
+      ModBlocks.ASTRACONIC_METAL_BLOCK.get(),
+      ModItems.ASTRACONIC_METAL_INGOT.get(),
+      "astraconic_metal_block",
+      "has_astraconic_metal_ingot"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.ASTRACONIC_METAL_INGOT.get(),
+      ModBlocks.ASTRACONIC_METAL_BLOCK.get(),
+      "astraconic_metal_ingot_from_astraconic_metal_block",
+      "has_astraconic_metal_block"
+    );
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.ASTRACONIC_METAL_INGOT.get(),
+      ModItems.ASTRACONIC_METAL_NUGGET.get(),
+      "astraconic_metal_ingot_from_astraconic_metal_nuggets",
+      "has_astraconic_metal_nugget"
+    );
+    unpackingRecipe(
+      recipeOutput,
+      RecipeCategory.MISC,
+      ModItems.ASTRACONIC_METAL_NUGGET.get(),
+      ModItems.ASTRACONIC_METAL_INGOT.get(),
+      "astraconic_metal_nugget_from_astraconic_metal_ingot",
+      "has_astraconic_metal_ingot"
+    );
+
+    packingRecipe(
+      recipeOutput,
+      RecipeCategory.BUILDING_BLOCKS,
       ModBlocks.ROSE_GOLD_BLOCK.get(),
       ModItems.ROSE_GOLD_INGOT.get(),
       "rose_gold_block",

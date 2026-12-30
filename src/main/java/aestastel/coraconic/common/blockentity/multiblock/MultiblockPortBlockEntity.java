@@ -11,6 +11,7 @@ package aestastel.coraconic.common.blockentity.multiblock;
 
 import aestastel.coraconic.common.block.multiblock.MultiblockPortBlock;
 import aestastel.coraconic.common.blockentity.reactor.ResonanceReactorBlockEntity;
+import aestastel.coraconic.common.energy.ILongEnergyStorage;
 import aestastel.coraconic.common.multiblock.MultiblockPortHost;
 import aestastel.coraconic.common.multiblock.MultiblockPortType;
 import net.minecraft.core.BlockPos;
@@ -94,9 +95,23 @@ public class MultiblockPortBlockEntity extends BlockEntity {
     if (host == null) {
       return null;
     }
+    if (type.isHighFluxEnergy()) {
+      return host.getPortHighFluxEnergy();
+    }
     return type.isInput()
       ? host.getPortEnergyInput()
       : host.getPortEnergyOutput();
+  }
+
+  public @Nullable ILongEnergyStorage getForwardedLongEnergy() {
+    if (!(getBlockState().getBlock() instanceof MultiblockPortBlock portBlock)) {
+      return null;
+    }
+    if (!portBlock.getPortType().isHighFluxEnergy()) {
+      return null;
+    }
+    MultiblockPortHost host = getMasterHost();
+    return host != null ? host.getPortLongEnergy() : null;
   }
 
   public @Nullable IItemHandler getForwardedItems() {
@@ -134,6 +149,10 @@ public class MultiblockPortBlockEntity extends BlockEntity {
    */
   public static void notifyNearbyHosts(Level level, BlockPos changedPos) {
     ResonanceReactorBlockEntity.notifyNearbyReactors(level, changedPos);
+    aestastel.coraconic.common.blockentity.fusion.SingularityReactorBlockEntity.notifyNearbyReactors(
+      level,
+      changedPos
+    );
     BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     for (int dx = -NOTIFY_HORIZONTAL_RADIUS; dx <= NOTIFY_HORIZONTAL_RADIUS; dx++) {
       for (int dz = -NOTIFY_HORIZONTAL_RADIUS; dz <= NOTIFY_HORIZONTAL_RADIUS; dz++) {

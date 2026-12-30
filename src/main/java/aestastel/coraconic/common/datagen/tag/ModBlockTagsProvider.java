@@ -120,6 +120,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(ModBlockTags.STORAGE_BLOCKS_EMBERACONIC).add(
       ModBlocks.EMBERACONIC_METAL_BLOCK.get()
     );
+    tag(ModBlockTags.STORAGE_BLOCKS_ASTRACONIC).add(
+      ModBlocks.ASTRACONIC_METAL_BLOCK.get()
+    );
     tag(ModBlockTags.STORAGE_BLOCKS_ROSE_GOLD).add(
       ModBlocks.ROSE_GOLD_BLOCK.get()
     );
@@ -144,6 +147,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       .addTag(ModBlockTags.STORAGE_BLOCKS_CORACONIC)
       .addTag(ModBlockTags.STORAGE_BLOCKS_AVIRACONIC)
       .addTag(ModBlockTags.STORAGE_BLOCKS_EMBERACONIC)
+      .addTag(ModBlockTags.STORAGE_BLOCKS_ASTRACONIC)
       .addTag(ModBlockTags.STORAGE_BLOCKS_ROSE_GOLD)
       .addTag(ModBlockTags.STORAGE_BLOCKS_AMBER_GOLD)
       .addTag(ModBlockTags.STORAGE_BLOCKS_RAW_TIN)
@@ -158,6 +162,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.STEEL_BLOCK.get(),
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
       ModBlocks.AVIRACONIC_METAL_BLOCK.get(),
+      ModBlocks.EMBERACONIC_METAL_BLOCK.get(),
+      ModBlocks.ASTRACONIC_METAL_BLOCK.get(),
       ModBlocks.BRONZE_BLOCK.get()
     );
 
@@ -173,6 +179,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
       ModBlocks.AVIRACONIC_METAL_BLOCK.get(),
       ModBlocks.EMBERACONIC_METAL_BLOCK.get(),
+      ModBlocks.ASTRACONIC_METAL_BLOCK.get(),
       ModBlocks.ROSE_GOLD_BLOCK.get(),
       ModBlocks.AMBER_GOLD_BLOCK.get(),
       ModBlocks.RAW_TIN_BLOCK.get(),
@@ -228,7 +235,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     tag(BlockTags.NEEDS_DIAMOND_TOOL).add(
       ModBlocks.CORACONIC_METAL_BLOCK.get(),
       ModBlocks.AVIRACONIC_METAL_BLOCK.get(),
-      ModBlocks.EMBERACONIC_METAL_BLOCK.get()
+      ModBlocks.EMBERACONIC_METAL_BLOCK.get(),
+      ModBlocks.ASTRACONIC_METAL_BLOCK.get()
     );
 
     // 黄昏花及花盆变体接入原版小型花朵与花盆标签。
@@ -280,6 +288,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
       ModBlocks.MULTIBLOCK_ITEM_OUTPUT_PORT.get(),
       ModBlocks.MULTIBLOCK_FLUID_INPUT_PORT.get(),
       ModBlocks.MULTIBLOCK_FLUID_OUTPUT_PORT.get(),
+      ModBlocks.MULTIBLOCK_HIGH_FLUX_ENERGY_PORT.get(),
+      ModBlocks.SINGULARITY_REACTOR_CONTROLLER.get(),
+      ModBlocks.MAGNETIC_CONTAINMENT_RING.get(),
+      ModBlocks.SUPERCONDUCTING_FUSION_COIL.get(),
+      ModBlocks.FUSION_PHASE_INJECTOR.get(),
+      ModBlocks.SINGULARITY_FOCAL_PEDESTAL.get(),
       ModBlocks.MULTIBLOCK_BLANK_PORT.get(),
       ModBlocks.RESONANCE_REACTOR_CONTROLLER.get(),
       ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get(),

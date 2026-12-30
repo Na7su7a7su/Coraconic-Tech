@@ -597,6 +597,29 @@ public class ModBlockStatesProvider extends BlockStateProvider {
         continue;
       }
 
+      if (
+        blockObject
+          instanceof aestastel.coraconic.common.block.fusion.SingularityReactorControllerBlock
+      ) {
+        ResourceLocation sideTex = modLoc("block/magnetic_containment_ring");
+        ResourceLocation frontTex = modLoc(
+          "block/singularity_reactor_controller_front"
+        );
+        ModelFile ctrlModel = models()
+          .cube(path, sideTex, sideTex, frontTex, sideTex, sideTex, sideTex)
+          .texture("particle", frontTex);
+        getVariantBuilder(blockObject).forAllStates(state -> {
+          Direction facing = state.getValue(
+            aestastel.coraconic.common.block.fusion.SingularityReactorControllerBlock.FACING
+          );
+          return ConfiguredModel.builder()
+            .modelFile(ctrlModel)
+            .rotationY(((int) facing.toYRot() + 180) % 360)
+            .build();
+        });
+        continue;
+      }
+
       if (blockObject instanceof ResonanceReactorControllerBlock controller) {
         String frontBase = controller.getTier().isAdvanced()
           ? "block/advanced_resonance_reactor_controller_front"

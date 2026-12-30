@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 524288,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:aviraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:high_energy_matter_cluster"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:neutrino_aerogel"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:echo_shard"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:phase_synchronization_core"
+  },
+  "time": 160
+}

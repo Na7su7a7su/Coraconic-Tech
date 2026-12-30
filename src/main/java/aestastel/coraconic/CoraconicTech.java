@@ -11,6 +11,7 @@ package aestastel.coraconic;
 
 import aestastel.coraconic.common.blockentity.ModBlockEntityType;
 import aestastel.coraconic.common.block.ModBlocks;
+import aestastel.coraconic.common.config.CoraconicServerConfig;
 import aestastel.coraconic.common.creativetab.ModCreativeModeTabs;
 import aestastel.coraconic.common.fluid.ModFluids;
 import aestastel.coraconic.common.item.ModDataComponents;
@@ -33,7 +34,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -61,7 +64,8 @@ public class CoraconicTech {
   /** 模组共享日志器。 */
   public static final Logger LOGGER = LogUtils.getLogger();
 
-  public CoraconicTech(IEventBus modEventBus) {
+  public CoraconicTech(IEventBus modEventBus, ModContainer modContainer) {
+    modContainer.registerConfig(ModConfig.Type.SERVER, CoraconicServerConfig.SPEC);
     ModDataComponents.register(modEventBus);
     ModFluids.register(modEventBus);
     ModItems.register(modEventBus);

@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 524288,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:dragon_breath_crystal"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:plume_of_dusk"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:nether_star"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/elite"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:effect_amplification_core"
+  },
+  "time": 160
+}

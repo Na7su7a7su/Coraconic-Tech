@@ -15,6 +15,11 @@ package aestastel.coraconic.common.multiblock;
 public enum MultiblockPortType {
   ENERGY_INPUT("energy_input", ResourceKind.ENERGY, DirectionKind.INPUT),
   ENERGY_OUTPUT("energy_output", ResourceKind.ENERGY, DirectionKind.OUTPUT),
+  HIGH_FLUX_ENERGY(
+    "high_flux_energy",
+    ResourceKind.ENERGY,
+    DirectionKind.BIDIRECTIONAL
+  ),
   ITEM_INPUT("item_input", ResourceKind.ITEM, DirectionKind.INPUT),
   ITEM_OUTPUT("item_output", ResourceKind.ITEM, DirectionKind.OUTPUT),
   FLUID_INPUT("fluid_input", ResourceKind.FLUID, DirectionKind.INPUT),
@@ -28,7 +33,8 @@ public enum MultiblockPortType {
 
   public enum DirectionKind {
     INPUT,
-    OUTPUT
+    OUTPUT,
+    BIDIRECTIONAL
   }
 
   private final String id;
@@ -75,5 +81,13 @@ public enum MultiblockPortType {
 
   public boolean isOutput() {
     return this.directionKind == DirectionKind.OUTPUT;
+  }
+
+  public boolean isBidirectional() {
+    return this.directionKind == DirectionKind.BIDIRECTIONAL;
+  }
+
+  public boolean isHighFluxEnergy() {
+    return this == HIGH_FLUX_ENERGY;
   }
 }

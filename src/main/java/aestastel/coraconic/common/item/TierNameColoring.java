@@ -36,12 +36,14 @@ public final class TierNameColoring {
     "enhanced", 0xECAA4D,
     "ascendant", 0x54D2CA,
     "superior", 0xE05C4F,
+    "astraconic", 0xA8F532,
     "creative", 0x4F8A4A
   );
 
   private static final Map<String, Integer> EXPLICIT_ITEM_COLORS = Map.of(
     "element_transmutation_machine", 0xE05C4F,
-    "neutrino_capturer", 0xE05C4F
+    "neutrino_capturer", 0xE05C4F,
+    "singularity_reactor_controller", 0xE05C4F
   );
 
   private TierNameColoring() {}

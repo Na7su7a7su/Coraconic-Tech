@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 1048576,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:high_energy_matter_cluster"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:high_energy_neutrino_cluster"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:energy_center_chip_superior"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:superior_computation_circuit"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:mass_energy_compensation_core"
+  },
+  "time": 200
+}

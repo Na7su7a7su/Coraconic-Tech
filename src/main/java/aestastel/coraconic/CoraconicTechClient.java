@@ -146,6 +146,10 @@ public class CoraconicTechClient {
       ModBlockEntityType.CABINET_ITEM_STORAGE_UNIT_CREATIVE_ENTITY.get(),
       CabinetItemStorageUnitRenderer::new
     );
+    event.registerBlockEntityRenderer(
+      ModBlockEntityType.SINGULARITY_REACTOR_ENTITY.get(),
+      aestastel.coraconic.client.renderer.fusion.SingularityReactorRenderer::new
+    );
   }
 
   private static List<Supplier<Item>> fluidStorageUnitItems() {
@@ -561,6 +565,10 @@ public class CoraconicTechClient {
     event.register(
       ModMenuType.RESONANCE_REACTOR.get(),
       ResonanceReactorScreen::new
+    );
+    event.register(
+      ModMenuType.SINGULARITY_REACTOR.get(),
+      aestastel.coraconic.client.screen.fusion.SingularityReactorScreen::new
     );
   }
 }

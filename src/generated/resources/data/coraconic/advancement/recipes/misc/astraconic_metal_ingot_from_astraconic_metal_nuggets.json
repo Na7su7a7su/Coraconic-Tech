@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_astraconic_metal_nugget": {
+      "conditions": {
+        "items": [
+          {
+            "items": "coraconic:astraconic_metal_nugget"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "coraconic:astraconic_metal_ingot_from_astraconic_metal_nuggets"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_astraconic_metal_nugget"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "coraconic:astraconic_metal_ingot_from_astraconic_metal_nuggets"
+    ]
+  }
+}

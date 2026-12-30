@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 2097152,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:advanced_resonance_reactor_controller"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:central_computation_core"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_core"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:high_energy_neutrino_cluster"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:superior_computation_circuit"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:singularity_reactor_controller"
+  },
+  "time": 240
+}

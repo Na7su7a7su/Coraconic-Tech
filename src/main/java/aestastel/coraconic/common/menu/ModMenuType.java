@@ -311,6 +311,14 @@ public class ModMenuType {
     () -> IMenuTypeExtension.create(ResonanceReactorMenu::fromNetwork)
   );
 
+  public static final DeferredHolder<
+    MenuType<?>,
+    MenuType<SingularityReactorMenu>
+  > SINGULARITY_REACTOR = MENU_TYPES.register(
+    "singularity_reactor",
+    () -> IMenuTypeExtension.create(SingularityReactorMenu::new)
+  );
+
   /**
    * 将菜单类型注册器挂到模组事件总线。
    *

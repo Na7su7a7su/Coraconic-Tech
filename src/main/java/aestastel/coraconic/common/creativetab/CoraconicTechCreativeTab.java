@@ -53,6 +53,7 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.CORACONIC_METAL_INGOT);
           output.accept(ModItems.AVIRACONIC_METAL_INGOT);
           output.accept(ModItems.EMBERACONIC_METAL_INGOT);
+          output.accept(ModItems.ASTRACONIC_METAL_INGOT);
           output.accept(ModItems.ROSE_GOLD_INGOT);
           output.accept(ModItems.AMBER_GOLD_INGOT);
           output.accept(ModItems.STEEL_INGOT);
@@ -65,6 +66,7 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.CORACONIC_NUGGET);
           output.accept(ModItems.AVIRACONIC_NUGGET);
           output.accept(ModItems.EMBERACONIC_METAL_NUGGET);
+          output.accept(ModItems.ASTRACONIC_METAL_NUGGET);
           output.accept(ModItems.ROSE_GOLD_NUGGET);
           output.accept(ModItems.AMBER_GOLD_NUGGET);
           output.accept(ModItems.TIN_DUST);
@@ -114,12 +116,14 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.CORACONIC_ELEMENT);
           output.accept(ModItems.AVIRACONIC_ELEMENT);
           output.accept(ModItems.EMBERACONIC_ELEMENT);
+          output.accept(ModItems.ASTRACONIC_ELEMENT);
           output.accept(ModItems.SILICON);
           output.accept(ModItems.WAFER);
           output.accept(ModItems.CLEAR_WAFER);
           output.accept(ModItems.CORACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.AVIRACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.EMBERACONIC_DIAMOND_STRUCTURED_CRYSTAL);
+          output.accept(ModItems.ASTRACONIC_DIAMOND_STRUCTURED_CRYSTAL);
           output.accept(ModItems.PLUME_OF_DUSK);
           output.accept(ModItems.DUSK_BOTTLE);
           output.accept(ModItems.DUSK_BUCKET);
@@ -143,6 +147,7 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModBlocks.CORACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.AVIRACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.EMBERACONIC_METAL_BLOCK.get());
+          output.accept(ModBlocks.ASTRACONIC_METAL_BLOCK.get());
           output.accept(ModBlocks.ROSE_GOLD_BLOCK.get());
           output.accept(ModBlocks.AMBER_GOLD_BLOCK.get());
           output.accept(ModBlocks.RAW_TIN_BLOCK.get());

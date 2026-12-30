@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "coraconic:block/singularity_reactor_controller",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coraconic:block/singularity_reactor_controller"
+    },
+    "facing=south": {
+      "model": "coraconic:block/singularity_reactor_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coraconic:block/singularity_reactor_controller",
+      "y": 270
+    }
+  }
+}

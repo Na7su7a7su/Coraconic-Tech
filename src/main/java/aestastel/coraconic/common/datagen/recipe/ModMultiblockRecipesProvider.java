@@ -860,6 +860,324 @@ public class ModMultiblockRecipesProvider extends RecipeProvider {
       327_680,
       200
     );
+
+    // ---- 高阶功能核心配方树（支撑终盘聚变堆及后续终局多方块）----
+    // 1. 效应放大核心 ×1
+    registerAssembling(
+      recipeOutput,
+      "effect_amplification_core",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.DRAGON_BREATH_CRYSTAL.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.PLUME_OF_DUSK.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(net.minecraft.world.item.Items.NETHER_STAR),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+          2
+        )
+      ),
+      new ItemStack(ModItems.EFFECT_AMPLIFICATION_CORE.get(), 1),
+      524_288,
+      160
+    );
+
+    // 2. 空间放缩核心 ×1
+    registerAssembling(
+      recipeOutput,
+      "spatial_scaling_core",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(net.minecraft.world.item.Items.SHULKER_SHELL),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(net.minecraft.world.item.Items.ENDER_EYE),
+          8
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.NEUTRINO_AEROGEL.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+          2
+        )
+      ),
+      new ItemStack(ModItems.SPATIAL_SCALING_CORE.get(), 1),
+      524_288,
+      160
+    );
+
+    // 3. 相位同步核心 ×1
+    registerAssembling(
+      recipeOutput,
+      "phase_synchronization_core",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.AVIRACONIC_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.NEUTRINO_AEROGEL.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(net.minecraft.world.item.Items.ECHO_SHARD),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.CIRCUITS_ELITE),
+          2
+        )
+      ),
+      new ItemStack(ModItems.PHASE_SYNCHRONIZATION_CORE.get(), 1),
+      524_288,
+      160
+    );
+
+    // 4. 质能补偿核心 ×1
+    registerAssembling(
+      recipeOutput,
+      "mass_energy_compensation_core",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get()),
+          1
+        )
+      ),
+      new ItemStack(ModItems.MASS_ENERGY_COMPENSATION_CORE.get(), 1),
+      1_048_576,
+      200
+    );
+
+    // 5. 中枢计算核心 ×1（汇聚四大高阶功能核心 + 卓越运算电路）
+    registerAssembling(
+      recipeOutput,
+      "central_computation_core",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.EFFECT_AMPLIFICATION_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.SPATIAL_SCALING_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.PHASE_SYNCHRONIZATION_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.MASS_ENERGY_COMPENSATION_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get()),
+          4
+        )
+      ),
+      new ItemStack(ModItems.CENTRAL_COMPUTATION_CORE.get(), 1),
+      2_097_152,
+      240
+    );
+
+    // 多方块高通量能量仓 ×1
+    registerAssembling(
+      recipeOutput,
+      "multiblock_high_flux_energy_port",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.MULTIBLOCK_ENERGY_OUTPUT_PORT.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+          2
+        )
+      ),
+      new ItemStack(ModBlocks.MULTIBLOCK_HIGH_FLUX_ENERGY_PORT.get(), 1),
+      327_680,
+      160
+    );
+
+    // 磁约束环体 ×4
+    registerAssembling(
+      recipeOutput,
+      "magnetic_containment_ring",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.RESONANCE_REACTOR_CASING.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_MATTER_CLUSTER.get()),
+          1
+        )
+      ),
+      new ItemStack(ModBlocks.MAGNETIC_CONTAINMENT_RING.get(), 4),
+      262_144,
+      140
+    );
+
+    // 超导聚变线圈 ×2
+    registerAssembling(
+      recipeOutput,
+      "superconducting_fusion_coil",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.MAGNETIC_CONTAINMENT_RING.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.NEUTRINO_AEROGEL.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItemTags.INGOTS_AVIRACONIC),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.PHASE_SYNCHRONIZATION_CORE.get()),
+          1
+        )
+      ),
+      new ItemStack(ModBlocks.SUPERCONDUCTING_FUSION_COIL.get(), 2),
+      524_288,
+      180
+    );
+
+    // 相位注入炮 ×1
+    registerAssembling(
+      recipeOutput,
+      "fusion_phase_injector",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.SUPERCONDUCTING_FUSION_COIL.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
+          2
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.PHASE_SYNCHRONIZATION_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get()),
+          1
+        )
+      ),
+      new ItemStack(ModBlocks.FUSION_PHASE_INJECTOR.get(), 1),
+      1_048_576,
+      200
+    );
+
+    // 奇点聚焦底座 ×1
+    registerAssembling(
+      recipeOutput,
+      "singularity_focal_pedestal",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.MAGNETIC_CONTAINMENT_RING.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.SPATIAL_SCALING_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.MASS_ENERGY_COMPENSATION_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
+          4
+        )
+      ),
+      new ItemStack(ModBlocks.SINGULARITY_FOCAL_PEDESTAL.get(), 1),
+      1_048_576,
+      200
+    );
+
+    // 高能中微子奇点聚变堆主控台 ×1
+    registerAssembling(
+      recipeOutput,
+      "singularity_reactor_controller",
+      List.of(
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModBlocks.ADVANCED_RESONANCE_REACTOR_CONTROLLER.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.CENTRAL_COMPUTATION_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.EMBERACONIC_CORE.get()),
+          1
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
+          4
+        ),
+        new InstrumentAssemblingIngredient(
+          Ingredient.of(ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get()),
+          2
+        )
+      ),
+      new ItemStack(ModBlocks.SINGULARITY_REACTOR_CONTROLLER.get(), 1),
+      2_097_152,
+      240
+    );
   }
 
   private static void registerAssembling(

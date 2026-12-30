@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:alloying",
+  "energy": 4096000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/emberaconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:high_energy_neutrino_cluster"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:elements/astraconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:astraconic_metal_ingot"
+  },
+  "time": 80
+}

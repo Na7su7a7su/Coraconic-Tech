@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:element_transmutation",
+  "energy": 5120000,
+  "ingredients": [
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "coraconic:emberaconic_element"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:high_energy_neutrino_cluster"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:high_energy_matter_cluster"
+      }
+    }
+  ],
+  "result": {
+    "count": 16,
+    "id": "coraconic:astraconic_element"
+  },
+  "time": 160
+}

@@ -1,0 +1,35 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 524288,
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:magnetic_containment_ring"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:neutrino_aerogel"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/aviraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:phase_synchronization_core"
+      }
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "coraconic:superconducting_fusion_coil"
+  },
+  "time": 180
+}

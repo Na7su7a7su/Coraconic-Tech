@@ -463,6 +463,11 @@ public final class ModCapabilities {
       ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
       (port, side) -> port.getForwardedFluids()
     );
+    event.registerBlockEntity(
+      aestastel.coraconic.common.energy.ILongEnergyStorage.BLOCK_CAPABILITY,
+      ModBlockEntityType.MULTIBLOCK_PORT_ENTITY.get(),
+      (port, side) -> port.getForwardedLongEnergy()
+    );
 
     // 系统安装器相对面能量输入能力
     event.registerBlockEntity(

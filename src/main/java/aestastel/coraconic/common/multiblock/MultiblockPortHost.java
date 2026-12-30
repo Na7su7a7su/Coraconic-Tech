@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.common.multiblock;
 
+import aestastel.coraconic.common.energy.ILongEnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -31,6 +32,14 @@ public interface MultiblockPortHost {
   }
 
   default @Nullable IEnergyStorage getPortEnergyOutput() {
+    return null;
+  }
+
+  default @Nullable IEnergyStorage getPortHighFluxEnergy() {
+    return getPortEnergyOutput();
+  }
+
+  default @Nullable ILongEnergyStorage getPortLongEnergy() {
     return null;
   }
 

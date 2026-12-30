@@ -129,6 +129,33 @@ public class ModAlloyingRecipesProvider extends RecipeProvider {
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(
         CoraconicTech.MODID,
+        "alloying/astraconic_metal_ingot"
+      ),
+      new AlloyingRecipe(
+        List.of(
+          new AlloyingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_EMBERACONIC),
+            1
+          ),
+          new AlloyingIngredient(
+            Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
+            1
+          ),
+          new AlloyingIngredient(
+            Ingredient.of(ModItemTags.ELEMENTS_ASTRACONIC),
+            1
+          )
+        ),
+        new ItemStack(ModItems.ASTRACONIC_METAL_INGOT.get()),
+        4096000,
+        80
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
         "alloying/rose_gold_ingot"
       ),
       new AlloyingRecipe(

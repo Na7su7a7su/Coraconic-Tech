@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    {
+      "item": "coraconic:astraconic_metal_ingot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:astraconic_metal_block"
+  }
+}
