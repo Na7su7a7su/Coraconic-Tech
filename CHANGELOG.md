@@ -8,6 +8,15 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.6a` — `0.1.6a_C_261230_b` (2026-12-30)
+- **Singularity Fusion Reactor VFX Polish**:
+  - Upgraded all 4 outer containment rings from fixed-plane spins to continuous multi-axis 3D gyroscopic rotation.
+  - Enlarged the central singularity sphere across all states (`0.85` idle, `1.22` igniting, `1.38–2.00` running, `1.78` unstable, `2.05` meltdown) and proportionally scaled the 4 rotating rings, pulsing phase beams, pedestal radial cone, and emergency shield dome (`4.15` radius).
+  - Extended outward-radiating micro-lightning reach (`≥4.60` running, `≥5.80` unstable, `≥7.20` emergency shield) with 8-segment jagged arcs and expanded render bounding box (`inflate(11.0D)`).
+- **Enhanced Meltdown Detonation & Neutrino Residue**:
+  - Expanded meltdown shockwave radius (`48 → 64` blocks) and peak damage (`200 → 400`), added a `15`-block spherical core vaporization pass (preserving unbreakable blocks) ahead of a 9-point concentric `36F / 22F / 18F` explosion cluster, and scattered random **Neutrino** fluid source blocks across the blasted crater floor.
+- **Localization**: Updated the emergency shield GUI status string (`gui.coraconic.singularity_reactor.state.meltdown_evacuation`) across all 7 languages (`EMERGENCY SHIELD ACTIVE` / `紧急护盾已启用`).
+
 ### `0.1.6a` — `0.1.6a_B_261230_a` (2026-12-30)
 - **Long-Energy Infrastructure & Server Config**:
   - Added `ILongEnergyStorage` (`coraconic:long_energy` block capability) and **Multiblock High-Flux Energy Port** (`coraconic:multiblock_high_flux_energy_port`, bidirectional, supporting both `long` direct transfer and clamped standard `IEnergyStorage` compatibility).

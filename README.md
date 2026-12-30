@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6a`, latest tag `0.1.6a_B_261230_a`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6a`, latest tag `0.1.6a_C_261230_b`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,13 @@
 
 ## Latest Highlights
 
-**`0.1.6a`** (latest commit `0.1.6a_B_261230_a`, 2026-12-30):
+**`0.1.6a`** (latest commit `0.1.6a_C_261230_b`, 2026-12-30):
+
+- **Singularity Fusion Reactor VFX & Meltdown Overhaul**:
+  - Upgraded all 4 outer containment rings to continuous multi-axis 3D gyroscopic rotation, enlarged the central singularity sphere (`1.38–2.00` running radius) with proportionally scaled rings, pulsing phase beams, pedestal cone, and emergency dome, and extended outward-radiating micro-lightning reach (`4.6–7.2+` blocks) with expanded render culling bounds.
+  - Increased meltdown detonation power (`64`-block shockwave, `15`-block core vaporization sphere, 9-point concentric `36F / 22F / 18F` blast cluster) with random post-blast **Neutrino** fluid pools left across the crater floor, and updated the emergency shield GUI state text across all 7 languages (`EMERGENCY SHIELD ACTIVE` / `紧急护盾已启用`).
+
+**`0.1.6a`** (`0.1.6a_B_261230_a`, 2026-12-30):
 
 - **`11×11×11` High-Energy Neutrino Singularity Fusion Reactor & `ILongEnergyStorage`**:
   - Added the 82-block 3-axis octagonal **Neutrino Singularity Fusion Reactor** (`singularity_reactor_controller`, `magnetic_containment_ring`, `superconducting_fusion_coil`, `fusion_phase_injector`, `singularity_focal_pedestal`) and **Multiblock High-Flux Energy Port** (`multiblock_high_flux_energy_port`) backed by the new `ILongEnergyStorage` capability (`coraconic:long_energy`) to break the 32-bit `Integer.MAX_VALUE` transfer ceiling; all 52 ring positions across the equatorial and both vertical arches accept ports, with Installation Rod hologram preview & one-click assembly.

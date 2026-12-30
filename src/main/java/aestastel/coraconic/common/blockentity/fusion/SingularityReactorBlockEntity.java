@@ -9,6 +9,7 @@
 
 package aestastel.coraconic.common.blockentity.fusion;
 
+import aestastel.coraconic.common.block.ModBlocks;
 import aestastel.coraconic.common.block.fusion.SingularityReactorControllerBlock;
 import aestastel.coraconic.common.block.multiblock.MultiblockPortBlock;
 import aestastel.coraconic.common.blockentity.multiblock.MultiblockPortBlockEntity;
@@ -39,6 +40,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
@@ -98,7 +100,7 @@ public class SingularityReactorBlockEntity
 
   public static final int EVACUATION_TICKS = 2_400; // 2 分钟不可逆紧急护盾疏散期
   public static final int QUENCH_COOLDOWN_TICKS = 1_200; // 60 秒安全磁泄能冷却
-  public static final double MELTDOWN_SHOCKWAVE_RADIUS = 48.0D;
+  public static final double MELTDOWN_SHOCKWAVE_RADIUS = 64.0D;
 
   private static final int STRUCTURE_RECHECK_INTERVAL = 40;
   private static final int NOTIFY_RADIUS = 11;
@@ -868,7 +870,7 @@ public class SingularityReactorBlockEntity
       ).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
     );
 
-    // 1. 48 格半径奇点冲击波实体伤害
+    // 1. 64 格半径奇点冲击波实体伤害
     AABB area = new AABB(center).inflate(MELTDOWN_SHOCKWAVE_RADIUS);
     for (LivingEntity entity : serverLevel.getEntitiesOfClass(
       LivingEntity.class,
@@ -880,7 +882,7 @@ public class SingularityReactorBlockEntity
           0.15D,
           1.0D - (dist / MELTDOWN_SHOCKWAVE_RADIUS)
         );
-        entity.hurt(serverLevel.damageSources().magic(), 200.0F * factor);
+        entity.hurt(serverLevel.damageSources().magic(), 400.0F * factor);
       }
     }
 
@@ -893,28 +895,94 @@ public class SingularityReactorBlockEntity
       Block.UPDATE_ALL
     );
 
-    // 3. 多点同心高能爆炸冲击波
+    // 3. 奇点核心气化空腔（半径 15 格，跳过基岩等不可破坏方块，确保高抗爆外壳彻底汽化）
+    final int coreRadius = 15;
+    final int coreRadiusSq = coreRadius * coreRadius;
+    BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+    for (int dx = -coreRadius; dx <= coreRadius; dx++) {
+      for (int dy = -coreRadius; dy <= coreRadius; dy++) {
+        for (int dz = -coreRadius; dz <= coreRadius; dz++) {
+          if (dx * dx + dy * dy + dz * dz > coreRadiusSq) {
+            continue;
+          }
+          cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+          if (!serverLevel.isInWorldBounds(cursor)) {
+            continue;
+          }
+          BlockState existing = serverLevel.getBlockState(cursor);
+          if (
+            !existing.isAir() && existing.getDestroySpeed(serverLevel, cursor) >= 0.0F
+          ) {
+            serverLevel.setBlock(cursor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+          }
+        }
+      }
+    }
+
+    // 4. 多点同心超高能爆炸冲击波（中心 + 对角 + 四向扩环）
     serverLevel.explode(
       null,
       centerVec.x,
       centerVec.y,
       centerVec.z,
-      24.0F,
+      36.0F,
       true,
       Level.ExplosionInteraction.BLOCK
     );
-    int[] offsets = { -12, 12 };
-    for (int ox : offsets) {
-      for (int oz : offsets) {
+    int[] diagOffsets = { -14, 14 };
+    for (int ox : diagOffsets) {
+      for (int oz : diagOffsets) {
         serverLevel.explode(
           null,
           centerVec.x + ox,
-          centerVec.y,
+          centerVec.y - 3.0D,
           centerVec.z + oz,
-          14.0F,
+          22.0F,
           true,
           Level.ExplosionInteraction.BLOCK
         );
+      }
+    }
+    int[][] cardinalOffsets = { { 20, 0 }, { -20, 0 }, { 0, 20 }, { 0, -20 } };
+    for (int[] off : cardinalOffsets) {
+      serverLevel.explode(
+        null,
+        centerVec.x + off[0],
+        centerVec.y,
+        centerVec.z + off[1],
+        18.0F,
+        true,
+        Level.ExplosionInteraction.BLOCK
+      );
+    }
+
+    // 5. 爆炸残余：在弹坑范围内随机残留中微子流体源方块
+    RandomSource rand = serverLevel.getRandom();
+    BlockState neutrinoState = ModBlocks.NEUTRINO_BLOCK.get().defaultBlockState();
+    final int fluidRadius = 24;
+    final int targetPools = 56;
+    int placed = 0;
+    for (int attempt = 0; attempt < 320 && placed < targetPools; attempt++) {
+      double angle = rand.nextDouble() * Math.PI * 2.0D;
+      double r = Math.sqrt(rand.nextDouble()) * fluidRadius;
+      int fx = center.getX() + (int) Math.round(Math.cos(angle) * r);
+      int fz = center.getZ() + (int) Math.round(Math.sin(angle) * r);
+      int topY = Math.min(serverLevel.getMaxBuildHeight() - 2, center.getY() + 10);
+      int minY = Math.max(serverLevel.getMinBuildHeight() + 1, center.getY() - 22);
+      for (int fy = topY; fy >= minY; fy--) {
+        cursor.set(fx, fy, fz);
+        BlockState here = serverLevel.getBlockState(cursor);
+        if (!here.isAir()) {
+          // 找到弹坑地表固体层：在其上方一格放置中微子流体源
+          if (here.getFluidState().isEmpty() && fy + 1 < serverLevel.getMaxBuildHeight()) {
+            cursor.set(fx, fy + 1, fz);
+            if (serverLevel.getBlockState(cursor).isAir()) {
+              serverLevel.setBlock(cursor, neutrinoState, Block.UPDATE_ALL);
+              placed++;
+            }
+          }
+          break;
+        }
       }
     }
   }

@@ -89,7 +89,7 @@ public class SingularityReactorRenderer
   @Override
   public AABB getRenderBoundingBox(SingularityReactorBlockEntity be) {
     BlockPos center = be.getCenterPos();
-    return new AABB(center).inflate(7.0D);
+    return new AABB(center).inflate(11.0D);
   }
 
   @Override
@@ -140,7 +140,7 @@ public class SingularityReactorRenderer
       accentR = 1.0F;
       accentG = 0.42F;
       accentB = 0.12F;
-      radius = 1.48F + 0.36F * flash;
+      radius = 2.05F + 0.32F * flash;
       spinSpeed = 6.8F;
     } else if (st == SingularityReactorState.UNSTABLE) {
       float jitter = 0.5F + 0.5F * Mth.sin(time * 0.48F);
@@ -150,7 +150,7 @@ public class SingularityReactorRenderer
       accentR = 1.0F;
       accentG = 0.78F;
       accentB = 0.22F;
-      radius = 1.24F + 0.16F * jitter;
+      radius = 1.78F + 0.18F * jitter;
       spinSpeed = 4.4F;
     } else if (st == SingularityReactorState.IGNITING) {
       float pulse = 0.5F + 0.5F * Mth.sin(time * 0.32F);
@@ -160,11 +160,11 @@ public class SingularityReactorRenderer
       accentR = 0.65F;
       accentG = 1.0F;
       accentB = 0.38F;
-      radius = 0.82F + 0.14F * pulse;
+      radius = 1.22F + 0.16F * pulse;
       spinSpeed = 2.8F;
     } else if (st.isRunning()) {
       float tuneNorm = Mth.clamp(be.getTuningPercent() / 400.0F, 0.06F, 1.0F);
-      float breathe = Mth.sin(time * 0.22F) * 0.07F;
+      float breathe = Mth.sin(time * 0.22F) * 0.09F;
       float baseR = be.getActiveCatalystTier() >= 1 ? 0.76F : 0.62F;
       float baseG = 1.0F;
       float baseB = be.getActiveCatalystTier() >= 1 ? 0.24F : 0.16F;
@@ -174,7 +174,7 @@ public class SingularityReactorRenderer
       accentR = 0.36F;
       accentG = 0.95F;
       accentB = 0.88F;
-      radius = 0.92F + tuneNorm * 0.58F + breathe;
+      radius = 1.38F + tuneNorm * 0.62F + breathe;
       spinSpeed = 2.2F + tuneNorm * 3.2F;
     } else {
       rCol = 0.95F;
@@ -183,7 +183,7 @@ public class SingularityReactorRenderer
       accentR = 0.35F;
       accentG = 0.82F;
       accentB = 0.82F;
-      radius = 0.52F + 0.04F * Mth.sin(time * 0.12F);
+      radius = 0.85F + 0.06F * Mth.sin(time * 0.12F);
       spinSpeed = 0.75F;
     }
 
@@ -202,7 +202,7 @@ public class SingularityReactorRenderer
       );
       float beamScroll = -time * 0.095F;
       int[][] injectors = { { 3, 3 }, { -3, 3 }, { 3, -3 }, { -3, -3 } };
-      float baseBeamW = st.isRunning() ? 0.24F : 0.15F;
+      float baseBeamW = st.isRunning() ? 0.34F : 0.22F;
       float stopDist = radius * 0.68F;
 
       for (int idx = 0; idx < injectors.length; idx++) {
@@ -265,7 +265,7 @@ public class SingularityReactorRenderer
       VertexConsumer coneVc = bufferSource.getBuffer(
         RenderType.entityTranslucentEmissive(TEX_CONE)
       );
-      // 外层半透明放射锥（底座 0.30 → 球体处 1.22*radius 呈放射状散射）
+      // 外层半透明放射锥（底座 0.38 → 球体处 1.24*radius 呈放射状散射）
       drawTexturedCone(
         poseStack,
         coneVc,
@@ -273,8 +273,8 @@ public class SingularityReactorRenderer
         by,
         bz,
         coneTopY,
-        0.30F,
-        radius * 1.22F,
+        0.38F,
+        radius * 1.24F,
         time * 0.015F,
         -time * 0.055F,
         accentR,
@@ -282,7 +282,7 @@ public class SingularityReactorRenderer
         accentB,
         0.58F
       );
-      // 内层高亮聚焦核心锥（底座 0.16 → 球体处 0.62*radius）
+      // 内层高亮聚焦核心锥（底座 0.22 → 球体处 0.66*radius）
       drawTexturedCone(
         poseStack,
         coneVc,
@@ -290,8 +290,8 @@ public class SingularityReactorRenderer
         by,
         bz,
         coneTopY,
-        0.16F,
-        radius * 0.62F,
+        0.22F,
+        radius * 0.66F,
         -time * 0.022F,
         -time * 0.085F,
         rCol,
@@ -307,14 +307,14 @@ public class SingularityReactorRenderer
       for (int p = 0; p < 3; p++) {
         float frac = ((time * 0.032F + p * 0.333F) % 1.0F);
         float ry = Mth.lerp(frac, by + 0.15F, coneTopY);
-        float ringR = Mth.lerp(frac, 0.32F, radius * 1.15F);
+        float ringR = Mth.lerp(frac, 0.40F, radius * 1.18F);
         poseStack.pushPose();
         poseStack.translate(bx, ry, bz);
         drawTexturedRing(
           poseStack,
           pedestalRingVc,
           ringR,
-          0.09F,
+          0.13F,
           ringScroll * 1.4F,
           rCol,
           gCol,
@@ -325,22 +325,23 @@ public class SingularityReactorRenderer
       }
     }
 
-    // ---- 2. 四重分段纹理陀螺光环（TEX_RING，沿圆周 UV 滚动）----
+    // ---- 2. 四重分段纹理陀螺光环（TEX_RING，多轴 3D 陀螺仪实转 + 沿圆周 UV 滚动）----
     VertexConsumer ringVc = bufferSource.getBuffer(
       RenderType.entityTranslucentEmissive(TEX_RING)
     );
     poseStack.pushPose();
     poseStack.translate(cx, cy, cz);
 
-    // 环 1：赤道高速等离子内环
+    // 环 1：内层高速三轴陀螺等离子环
     poseStack.pushPose();
-    poseStack.mulPose(Axis.XP.rotationDegrees(18.0F * Mth.sin(time * 0.04F)));
-    poseStack.mulPose(Axis.YP.rotationDegrees(time * spinSpeed * 1.6F));
+    poseStack.mulPose(Axis.YP.rotationDegrees(time * spinSpeed * 1.15F));
+    poseStack.mulPose(Axis.XP.rotationDegrees(22.0F + time * spinSpeed * 0.95F));
+    poseStack.mulPose(Axis.ZP.rotationDegrees(time * spinSpeed * 0.55F));
     drawTexturedRing(
       poseStack,
       ringVc,
-      radius * 1.48F,
-      0.20F,
+      radius * 1.32F,
+      0.26F,
       ringScroll,
       rCol,
       gCol,
@@ -349,16 +350,16 @@ public class SingularityReactorRenderer
     );
     poseStack.popPose();
 
-    // 环 2：核龙琥珀正旋倾斜环
+    // 环 2：核龙琥珀反向三轴进动环
     poseStack.pushPose();
-    poseStack.mulPose(Axis.XP.rotationDegrees(42.0F));
-    poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
-    poseStack.mulPose(Axis.YP.rotationDegrees(-time * spinSpeed * 1.3F));
+    poseStack.mulPose(Axis.YP.rotationDegrees(-time * spinSpeed * 0.85F));
+    poseStack.mulPose(Axis.XP.rotationDegrees(42.0F - time * spinSpeed * 0.72F));
+    poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F + time * spinSpeed * 0.64F));
     drawTexturedRing(
       poseStack,
       ringVc,
-      radius * 1.84F,
-      0.17F,
+      radius * 1.56F,
+      0.23F,
       -ringScroll * 0.85F,
       0.96F,
       0.70F,
@@ -367,16 +368,16 @@ public class SingularityReactorRenderer
     );
     poseStack.popPose();
 
-    // 环 3：中微子青反倾斜环
+    // 环 3：中微子青正交翻转陀螺环
     poseStack.pushPose();
-    poseStack.mulPose(Axis.XP.rotationDegrees(-46.0F));
-    poseStack.mulPose(Axis.ZP.rotationDegrees(-24.0F));
-    poseStack.mulPose(Axis.YP.rotationDegrees(time * spinSpeed * 1.1F));
+    poseStack.mulPose(Axis.ZP.rotationDegrees(-24.0F + time * spinSpeed * 0.78F));
+    poseStack.mulPose(Axis.XP.rotationDegrees(-46.0F + time * spinSpeed * 0.58F));
+    poseStack.mulPose(Axis.YP.rotationDegrees(time * spinSpeed * 0.92F));
     drawTexturedRing(
       poseStack,
       ringVc,
-      radius * 2.12F,
-      0.15F,
+      radius * 1.80F,
+      0.20F,
       ringScroll * 0.70F,
       accentR,
       accentG,
@@ -385,18 +386,17 @@ public class SingularityReactorRenderer
     );
     poseStack.popPose();
 
-    // 环 4：外层慢速进动大光环
+    // 环 4：外层大光环连续进动公转
     if (st != SingularityReactorState.OFFLINE) {
       poseStack.pushPose();
-      poseStack.mulPose(
-        Axis.ZP.rotationDegrees(68.0F + 12.0F * Mth.cos(time * 0.05F))
-      );
-      poseStack.mulPose(Axis.YP.rotationDegrees(-time * spinSpeed * 0.65F));
+      poseStack.mulPose(Axis.YP.rotationDegrees(-time * spinSpeed * 0.52F));
+      poseStack.mulPose(Axis.ZP.rotationDegrees(68.0F - time * spinSpeed * 0.44F));
+      poseStack.mulPose(Axis.XP.rotationDegrees(time * spinSpeed * 0.36F));
       drawTexturedRing(
         poseStack,
         ringVc,
-        radius * 2.48F,
-        0.14F,
+        radius * 2.04F,
+        0.18F,
         -ringScroll * 0.55F,
         rCol,
         gCol,
@@ -479,7 +479,7 @@ public class SingularityReactorRenderer
       drawTexturedSphere(
         poseStack,
         shieldVc,
-        3.55F + 0.14F * shieldPulse,
+        4.15F + 0.16F * shieldPulse,
         time * 0.010F,
         time * 0.007F,
         1.0F,
@@ -529,8 +529,12 @@ public class SingularityReactorRenderer
     int slotCount = meltdown ? 14 : (unstable ? 7 : 4);
     float baseCycle = meltdown ? 18.0F : (unstable ? 32.0F : 56.0F);
     float activeTicks = meltdown ? 15.0F : (unstable ? 20.0F : 22.0F);
-    float maxReach = meltdown ? 3.50F : (unstable ? 2.45F : 1.95F);
-    float boltWidth = meltdown ? 0.068F : 0.048F;
+    float maxReach = meltdown
+      ? Math.max(7.20F, sphereRadius * 3.60F)
+      : (unstable
+          ? Math.max(5.80F, sphereRadius * 3.10F)
+          : Math.max(4.60F, sphereRadius * 2.65F));
+    float boltWidth = meltdown ? 0.085F : 0.062F;
 
     float boltR = meltdown ? 1.0F : Mth.lerp(0.45F, rCol, 1.0F);
     float boltG = meltdown ? 0.28F : Mth.lerp(0.45F, gCol, 1.0F);
@@ -588,8 +592,8 @@ public class SingularityReactorRenderer
       float vz = dx * uy - dy * ux;
 
       float startR = sphereRadius * 0.94F;
-      float totalLen = (maxReach * (0.72F + 0.35F * hashUnit(seed ^ 0x2F11))) * growFrac;
-      int segs = 6;
+      float totalLen = (maxReach * (0.76F + 0.34F * hashUnit(seed ^ 0x2F11))) * growFrac;
+      int segs = 8;
 
       float prevX = dx * startR;
       float prevY = dy * startR;
@@ -604,7 +608,7 @@ public class SingularityReactorRenderer
       for (int k = 1; k <= segs; k++) {
         float frac = (float) k / segs;
         float dist = startR + totalLen * frac;
-        float jitterAmp = (k == segs ? 0.16F : 0.28F) * (meltdown ? 1.25F : 1.0F);
+        float jitterAmp = (k == segs ? 0.22F : 0.36F) * (meltdown ? 1.25F : 1.0F);
         int kSeed = seed ^ (k * 83492791) ^ (jitterStep * 2654435);
         float ju = (hashUnit(kSeed) * 2.0F - 1.0F) * jitterAmp;
         float jv = (hashUnit(kSeed ^ 0x9E3779B9) * 2.0F - 1.0F) * jitterAmp;
@@ -631,7 +635,7 @@ public class SingularityReactorRenderer
           alpha
         );
 
-        if (k == 3) {
+        if (k == 4) {
           branchOriginX = nx;
           branchOriginY = ny;
           branchOriginZ = nz;
