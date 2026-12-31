@@ -6,6 +6,7 @@
     "EnchantmentHelperDurabilityMixin",
     "LivingEntityHealthAccessor",
     "PlayerAntiAdaptationMixin",
+    "PlayerSweepingMixin",
     "ItemStackNameColorMixin"
   ],
   "injectors": {

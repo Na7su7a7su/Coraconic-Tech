@@ -117,6 +117,27 @@ public class ModCraftingRecipesProvider extends RecipeProvider {
       )
       .save(recipeOutput);
 
+    // 穹龙金属核心：穹龙金属锭、穹龙金刚晶体、中微子气凝胶与下界之星合成两个。
+    // Astraconic core: two cores from astraconic ingots, astraconic diamond-structured crystals,
+    // neutrino aerogel, and a nether star.
+    ShapedRecipeBuilder.shaped(
+      RecipeCategory.MISC,
+      ModItems.ASTRACONIC_CORE.get(),
+      2
+    )
+      .define('C', ModItems.ASTRACONIC_METAL_INGOT.get())
+      .define('G', ModItems.ASTRACONIC_DIAMOND_STRUCTURED_CRYSTAL.get())
+      .define('O', ModItems.NEUTRINO_AEROGEL.get())
+      .define('#', Items.NETHER_STAR)
+      .pattern("CGO")
+      .pattern("G#G")
+      .pattern("OGC")
+      .unlockedBy(
+        "has_astraconic_metal_ingot",
+        has(ModItems.ASTRACONIC_METAL_INGOT.get())
+      )
+      .save(recipeOutput);
+
     // 常金属核心：铅锭、铁锭、红石、金锭与锡锭合成两个。
     // Common metal core: two cores from lead, iron, redstone, gold, and tin.
     ShapedRecipeBuilder.shaped(

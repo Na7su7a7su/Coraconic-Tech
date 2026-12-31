@@ -97,6 +97,7 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.CORACONIC_CORE);
           output.accept(ModItems.AVIRACONIC_CORE);
           output.accept(ModItems.EMBERACONIC_CORE);
+          output.accept(ModItems.ASTRACONIC_CORE);
           output.accept(ModItems.EFFECT_AMPLIFICATION_CORE);
           output.accept(ModItems.SPATIAL_SCALING_CORE);
           output.accept(ModItems.PHASE_SYNCHRONIZATION_CORE);

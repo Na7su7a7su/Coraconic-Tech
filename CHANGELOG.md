@@ -8,6 +8,20 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.6b` — `0.1.6b_A_261231_a` (2026-12-31)
+- **Sweeping Boost Suite Modules (Mk.I / Mk.II / Mk.III)**:
+  - Added `sweeping_boost_module_{1,2,3}` (Weapons & Tools, max 8 per slot, conflict group `sweeping_boost`, Mk.III fire-resistant) with exponential curves reaching **`80%` (`8..80%`) / `90%` (`9..90%`) / `100%` (`10..100%`)** via `Attributes.SWEEPING_DAMAGE_RATIO`.
+  - Added `PlayerSweepingMixin` granting `ItemAbilities.SWORD_SWEEP` during `Player#attack` to any weapon or tool with an enabled Sweeping Boost module (enabling sweeping attacks on axes, pickaxes, maces, and modded weapons), plus 3 Instrument Assembling recipes.
+- **Astraconic Core & Animated Textures for All 5 Metal Cores**:
+  - Added fire-resistant **Astraconic Core** (`coraconic:astraconic_core`, `#A8F532` name coloring, 3×3 symmetric crafting recipe `CGO / G#G / OGC` yielding 2 cores from Astraconic Ingots, Astraconic Diamond-Structured Crystals, Neutrino Aerogel, and a Nether Star).
+  - Upgraded all 5 metal cores (`commonmetal_core`, `coraconic_core`, `aviraconic_core`, `emberaconic_core`, `astraconic_core`) to 8-frame (`16×128`) interpolated animated glow/wave textures with `.png.mcmeta`.
+- **Astraconic Upgrade Suite Kit (12 Slots, 4× Numeric Module Amplification)**:
+  - Added `SuiteMaterialTier.ASTRACONIC` (`12` slots, `640,000 FE / 200t` install, `#A8F532` title) and fire-resistant **Astraconic Suite Kit** (`coraconic:astraconic_suite_kit`, Instrument Assembling recipe).
+  - Amplifies 7 numeric suite modules (**Damage Boost**, **Damage Multiplier**, **Attack Speed Boost**, **Mining Speed**, **Reach Extension**, **Damage Reflection**, and **Health Boost**) to **`4×`** in both actual gameplay effects and live tooltip / `SuiteConfigScreen` readouts (capped/boolean modules and Fortune & Looting remain unchanged).
+- **Astraconic Armor Trim Material**:
+  - Added **Astraconic Metal Material** (`coraconic:astraconic`) using `astraconic_metal_ingot` (`#minecraft:trim_materials`), an `8×1` `#05E1FF → #A8F532 → #164224` color palette, and `armor_trims` / `blocks` atlas permutations.
+- **Localization & Version**: Synced all 7 language files to **968/968 keys** and bumped version to `0.1.6b`.
+
 ### `0.1.6a` — `0.1.6a_C_261230_b` (2026-12-30)
 - **Singularity Fusion Reactor VFX Polish**:
   - Upgraded all 4 outer containment rings from fixed-plane spins to continuous multi-axis 3D gyroscopic rotation.

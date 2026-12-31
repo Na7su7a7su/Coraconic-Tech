@@ -42,6 +42,9 @@ public final class ModTrimMaterials {
   public static final String ASSET_EMBERACONIC = "emberaconic";
   public static final int COLOR_EMBERACONIC = 0xE05C4F;
 
+  public static final String ASSET_ASTRACONIC = "astraconic";
+  public static final int COLOR_ASTRACONIC = 0xA8F532;
+
   public static final String ASSET_DRAGON_BREATH_CRYSTAL =
     "dragon_breath_crystal";
   public static final int COLOR_DRAGON_BREATH_CRYSTAL = 0xD44CF0;
@@ -57,6 +60,9 @@ public final class ModTrimMaterials {
   );
   public static final ResourceKey<TrimMaterial> EMBERACONIC = registryKey(
     ASSET_EMBERACONIC
+  );
+  public static final ResourceKey<TrimMaterial> ASTRACONIC = registryKey(
+    ASSET_ASTRACONIC
   );
   public static final ResourceKey<TrimMaterial> DRAGON_BREATH_CRYSTAL =
     registryKey(ASSET_DRAGON_BREATH_CRYSTAL);
@@ -87,6 +93,13 @@ public final class ModTrimMaterials {
       ModItems.EMBERACONIC_METAL_INGOT.get(),
       Style.EMPTY.withColor(COLOR_EMBERACONIC),
       0.4F
+    );
+    register(
+      context,
+      ASTRACONIC,
+      ModItems.ASTRACONIC_METAL_INGOT.get(),
+      Style.EMPTY.withColor(COLOR_ASTRACONIC),
+      0.7F
     );
     register(
       context,

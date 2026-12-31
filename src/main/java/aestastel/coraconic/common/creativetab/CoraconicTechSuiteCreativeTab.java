@@ -46,6 +46,7 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.CORACONIC_SUITE_KIT.get());
           output.accept(ModItems.AVIRACONIC_SUITE_KIT.get());
           output.accept(ModItems.EMBERACONIC_SUITE_KIT.get());
+          output.accept(ModItems.ASTRACONIC_SUITE_KIT.get());
 
           output.accept(ModItems.DAMAGE_BOOST_MODULE_1.get());
           output.accept(ModItems.DAMAGE_BOOST_MODULE_2.get());
@@ -94,6 +95,9 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.KNOCKBACK_RESISTANCE_MODULE_1.get());
           output.accept(ModItems.KNOCKBACK_RESISTANCE_MODULE_2.get());
           output.accept(ModItems.KNOCKBACK_RESISTANCE_MODULE_3.get());
+          output.accept(ModItems.SWEEPING_BOOST_MODULE_1.get());
+          output.accept(ModItems.SWEEPING_BOOST_MODULE_2.get());
+          output.accept(ModItems.SWEEPING_BOOST_MODULE_3.get());
         })
         .build()
     );

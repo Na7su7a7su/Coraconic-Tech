@@ -60,5 +60,13 @@ public class SuiteCoreKitItem extends Item {
         String.format(java.util.Locale.ROOT, "%.1f", this.tier.installTicks() / 20.0D)
       ).withColor(0xFFFFFF)
     );
+    if (this.tier.augmentAmplifier() > 1) {
+      tooltipComponents.add(
+        Component.translatable(
+          "tooltip.coraconic.suite_kit.amplify",
+          this.tier.augmentAmplifier()
+        ).withColor(0x05E1FF)
+      );
+    }
   }
 }

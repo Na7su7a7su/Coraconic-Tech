@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 655360,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:emberaconic_suite_kit"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:astraconic_core"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:storage_blocks/astraconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/ultimate"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "coraconic:high_energy_neutrino_cluster"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:astraconic_suite_kit"
+  },
+  "time": 200
+}

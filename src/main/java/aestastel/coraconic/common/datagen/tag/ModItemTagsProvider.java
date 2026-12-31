@@ -484,6 +484,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .add(ModItems.CORACONIC_METAL_INGOT.get())
       .add(ModItems.AVIRACONIC_METAL_INGOT.get())
       .add(ModItems.EMBERACONIC_METAL_INGOT.get())
+      .add(ModItems.ASTRACONIC_METAL_INGOT.get())
       .add(ModItems.DRAGON_BREATH_CRYSTAL.get())
       .add(ModItems.PLUME_OF_DUSK.get());
   }

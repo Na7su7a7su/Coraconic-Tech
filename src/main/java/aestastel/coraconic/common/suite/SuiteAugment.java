@@ -59,6 +59,13 @@ public interface SuiteAugment {
     return displayName();
   }
 
+  default Component formatInstalledEntry(
+    InstalledAugmentEntry entry,
+    SuiteMaterialTier coreTier
+  ) {
+    return formatInstalledEntry(entry);
+  }
+
   default void onEquipTick(
     ServerPlayer player,
     ItemStack stack,

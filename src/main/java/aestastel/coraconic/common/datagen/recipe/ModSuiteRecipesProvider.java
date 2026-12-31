@@ -128,6 +128,24 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       160
     );
 
+    acceptAssembling(
+      recipeOutput,
+      "astraconic_suite_kit",
+      List.of(
+        ingredient(Ingredient.of(ModItems.EMBERACONIC_SUITE_KIT.get()), 1),
+        ingredient(Ingredient.of(ModItems.ASTRACONIC_CORE.get()), 2),
+        ingredient(Ingredient.of(ModItemTags.STORAGE_BLOCKS_ASTRACONIC), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE), 2),
+        ingredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
+          4
+        )
+      ),
+      new ItemStack(ModItems.ASTRACONIC_SUITE_KIT.get(), 1),
+      655_360,
+      200
+    );
+
     // 3. 武器 / 工具专属模块（7 类 / 19 个）
 
     // ① 伤害提升模块 一/二/三型
@@ -370,6 +388,19 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       ingredient(Ingredient.of(ModItemTags.INGOTS_LEAD), 2),
       ingredient(Ingredient.of(Blocks.CRYING_OBSIDIAN), 2),
       ingredient(Ingredient.of(Items.NETHERITE_SCRAP), 2)
+    );
+
+    // ⑪b 横扫增强模块 一/二/三型（武器与工具通用）
+    registerStandardThreeTierModule(
+      recipeOutput,
+      "sweeping_boost_module",
+      ModItems.SWEEPING_BOOST_MODULE_1.get(),
+      ModItems.SWEEPING_BOOST_MODULE_2.get(),
+      ModItems.SWEEPING_BOOST_MODULE_3.get(),
+      ingredient(Ingredient.of(Items.IRON_SWORD), 1),
+      ingredient(Ingredient.of(Items.FEATHER), 4),
+      ingredient(Ingredient.of(Items.DIAMOND_SWORD), 1),
+      ingredient(Ingredient.of(Items.NETHERITE_SWORD), 1)
     );
 
     // 5. 全装备通用模块（1 类 / 3 个）

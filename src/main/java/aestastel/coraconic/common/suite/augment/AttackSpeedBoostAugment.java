@@ -128,8 +128,17 @@ public final class AttackSpeedBoostAugment implements SuiteAugment {
 
   @Override
   public Component formatInstalledEntry(InstalledAugmentEntry entry) {
+    return formatInstalledEntry(entry, SuiteMaterialTier.CORACONIC);
+  }
+
+  @Override
+  public Component formatInstalledEntry(
+    InstalledAugmentEntry entry,
+    SuiteMaterialTier coreTier
+  ) {
     int count = clampCount(entry.count());
-    int totalBonus = count * this.speedPerModule;
+    int amp = coreTier == null ? 1 : coreTier.augmentAmplifier();
+    int totalBonus = count * this.speedPerModule * amp;
     return Component.translatable(
       "tooltip.coraconic.suite.augment.attack_speed_boost_entry",
       Component.translatable(
@@ -147,7 +156,8 @@ public final class AttackSpeedBoostAugment implements SuiteAugment {
     InstalledAugmentEntry entry
   ) {
     int count = clampCount(entry.count());
-    double totalBonus = (double) count * this.speedPerModule;
+    int amp = SuiteMaterialTier.augmentAmplifierOf(stack);
+    double totalBonus = (double) count * this.speedPerModule * amp;
     if (totalBonus <= 0.0D) {
       return;
     }

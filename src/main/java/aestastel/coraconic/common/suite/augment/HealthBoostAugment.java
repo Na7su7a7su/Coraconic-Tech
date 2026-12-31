@@ -150,16 +150,42 @@ public final class HealthBoostAugment implements SuiteAugment {
     return CONFLICT_GROUP;
   }
 
+  private static String formatScaledBonus(double value) {
+    if (Math.abs(value - Math.rint(value)) < 1.0e-6D) {
+      return Long.toString(Math.round(value));
+    }
+    String s = String.format(java.util.Locale.ROOT, "%.2f", value);
+    while (s.endsWith("0")) {
+      s = s.substring(0, s.length() - 1);
+    }
+    if (s.endsWith(".")) {
+      s = s.substring(0, s.length() - 1);
+    }
+    return s;
+  }
+
   @Override
   public Component formatInstalledEntry(InstalledAugmentEntry entry) {
+    return formatInstalledEntry(entry, SuiteMaterialTier.CORACONIC);
+  }
+
+  @Override
+  public Component formatInstalledEntry(
+    InstalledAugmentEntry entry,
+    SuiteMaterialTier coreTier
+  ) {
     int count = clampCount(entry.count());
+    int amp = coreTier == null ? 1 : coreTier.augmentAmplifier();
+    String label = amp <= 1
+      ? formatBonusForCount(count)
+      : formatScaledBonus(healthBonusForCount(count) * amp);
     return Component.translatable(
       "tooltip.coraconic.suite.augment.health_boost_entry",
       Component.translatable(
         "tooltip.coraconic.suite.augment.damage_boost.mark." + this.markIndex
       ),
       count,
-      formatBonusForCount(count)
+      label
     );
   }
 
@@ -169,7 +195,8 @@ public final class HealthBoostAugment implements SuiteAugment {
     ItemStack stack,
     InstalledAugmentEntry entry
   ) {
-    double bonus = healthBonusForCount(entry.count());
+    int amp = SuiteMaterialTier.augmentAmplifierOf(stack);
+    double bonus = healthBonusForCount(entry.count()) * amp;
     if (bonus <= 0.0D) {
       return;
     }

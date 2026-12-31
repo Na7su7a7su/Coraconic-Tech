@@ -118,8 +118,17 @@ public final class DamageBoostAugment implements SuiteAugment {
 
   @Override
   public Component formatInstalledEntry(InstalledAugmentEntry entry) {
+    return formatInstalledEntry(entry, SuiteMaterialTier.CORACONIC);
+  }
+
+  @Override
+  public Component formatInstalledEntry(
+    InstalledAugmentEntry entry,
+    SuiteMaterialTier coreTier
+  ) {
     int count = Math.max(1, Math.min(entry.count(), MAX_PER_SLOT));
-    int totalBonus = count * this.damagePerModule;
+    int amp = coreTier == null ? 1 : coreTier.augmentAmplifier();
+    int totalBonus = count * this.damagePerModule * amp;
     return Component.translatable(
       "tooltip.coraconic.suite.augment.damage_boost_entry",
       Component.translatable(
@@ -137,7 +146,8 @@ public final class DamageBoostAugment implements SuiteAugment {
     InstalledAugmentEntry entry
   ) {
     int count = Math.max(1, Math.min(entry.count(), MAX_PER_SLOT));
-    double totalBonus = (double) count * this.damagePerModule;
+    int amp = SuiteMaterialTier.augmentAmplifierOf(stack);
+    double totalBonus = (double) count * this.damagePerModule * amp;
     if (totalBonus <= 0.0D) {
       return;
     }

@@ -279,7 +279,7 @@ public class SuiteConfigScreen extends Screen {
       Component label = !icon.isEmpty()
         ? icon.getHoverName()
         : (augment != null
-          ? augment.formatInstalledEntry(entry)
+          ? augment.formatInstalledEntry(entry, data.coreTier())
           : Component.literal(entry.augmentId().toString()));
       rows.add(new ModuleRow(i, entry, augment, icon, label));
     }

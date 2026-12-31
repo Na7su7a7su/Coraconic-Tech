@@ -12398,6 +12398,14 @@ public final class MachineTierGameTests {
     assertDragonTrimMaterial(
       helper,
       level,
+      aestastel.coraconic.common.trim.ModTrimMaterials.ASTRACONIC,
+      aestastel.coraconic.common.trim.ModTrimMaterials.ASSET_ASTRACONIC,
+      aestastel.coraconic.common.trim.ModTrimMaterials.COLOR_ASTRACONIC,
+      ModItems.ASTRACONIC_METAL_INGOT.get()
+    );
+    assertDragonTrimMaterial(
+      helper,
+      level,
       aestastel.coraconic.common.trim.ModTrimMaterials.DRAGON_BREATH_CRYSTAL,
       aestastel.coraconic.common.trim.ModTrimMaterials.ASSET_DRAGON_BREATH_CRYSTAL,
       aestastel.coraconic.common.trim.ModTrimMaterials.COLOR_DRAGON_BREATH_CRYSTAL,
@@ -16143,6 +16151,297 @@ public final class MachineTierGameTests {
         );
       }
     }
+    helper.succeed();
+  }
+
+  /**
+   * 校验横扫增强模块一/二/三型的指数曲线（80%/90%/100%，单槽最多 8 个）、
+   * 对非横扫武器（钻石斧）的横扫能力授予、属性修饰符生效以及三型仪器装配配方存在性。
+   */
+  @GameTest(template = "empty", timeoutTicks = 40)
+  public static void sweepingBoostModuleCurveSweepGrantAndRecipes(
+    GameTestHelper helper
+  ) {
+    aestastel.coraconic.common.suite.augment.SweepingBoostAugment mk1 =
+      aestastel.coraconic.common.suite.augment.SweepingBoostAugment.MK1;
+    aestastel.coraconic.common.suite.augment.SweepingBoostAugment mk2 =
+      aestastel.coraconic.common.suite.augment.SweepingBoostAugment.MK2;
+    aestastel.coraconic.common.suite.augment.SweepingBoostAugment mk3 =
+      aestastel.coraconic.common.suite.augment.SweepingBoostAugment.MK3;
+
+    // 1. 校验三型指数曲线与上限
+    helper.assertTrue(
+      mk1.sweepingPercentForCount(1) == 8 &&
+        mk1.sweepingPercentForCount(8) == 80 &&
+        mk2.sweepingPercentForCount(1) == 9 &&
+        mk2.sweepingPercentForCount(8) == 90 &&
+        mk3.sweepingPercentForCount(1) == 10 &&
+        mk3.sweepingPercentForCount(8) == 100,
+      "Sweeping Boost Mk.I/II/III must scale exponentially to 80%/90%/100% at count 8"
+    );
+    for (int i = 2; i <= 8; i++) {
+      helper.assertTrue(
+        mk1.sweepingPercentForCount(i) > mk1.sweepingPercentForCount(i - 1) &&
+          mk2.sweepingPercentForCount(i) > mk2.sweepingPercentForCount(i - 1) &&
+          mk3.sweepingPercentForCount(i) > mk3.sweepingPercentForCount(i - 1),
+        "Sweeping Boost curves must be strictly increasing"
+      );
+    }
+
+    // 2. 校验对原本不支持横扫的武器（钻石斧）安装并启用后授予横扫标记与 100% SWEEPING_DAMAGE_RATIO 属性
+    ItemStack axe = new ItemStack(Items.DIAMOND_AXE);
+    helper.assertTrue(
+      !aestastel.coraconic.common.suite.augment.SweepingBoostAugment.hasEnabledSweepingModule(
+        axe
+      ),
+      "Unmodified diamond axe must not report enabled sweeping module"
+    );
+    aestastel.coraconic.common.suite.EquipmentSuiteData suiteData =
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC)
+        .withSlot(
+          0,
+          new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+            mk3.id(),
+            8,
+            true
+          )
+        );
+    axe.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suiteData
+    );
+    helper.assertTrue(
+      aestastel.coraconic.common.suite.augment.SweepingBoostAugment.hasEnabledSweepingModule(
+        axe
+      ),
+      "Diamond axe with enabled Sweeping Boost Mk.III must report enabled sweeping module"
+    );
+
+    final double[] sweepSum = { 0.0D };
+    axe.forEachModifier(
+      net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+      (attr, mod) -> {
+        if (
+          attr.equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.SWEEPING_DAMAGE_RATIO
+          )
+        ) {
+          sweepSum[0] += mod.amount();
+        }
+      }
+    );
+    helper.assertTrue(
+      Math.abs(sweepSum[0] - 1.0D) < 1.0e-6D,
+      "Sweeping Boost Mk.III x8 must grant 1.0 SWEEPING_DAMAGE_RATIO, got " +
+      sweepSum[0]
+    );
+
+    // 关闭模块后不再启用横扫能力
+    axe.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      suiteData.withSlot(
+        0,
+        new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+          mk3.id(),
+          8,
+          false
+        )
+      )
+    );
+    helper.assertTrue(
+      !aestastel.coraconic.common.suite.augment.SweepingBoostAugment.hasEnabledSweepingModule(
+        axe
+      ),
+      "Disabled sweeping module must not grant sweep capability"
+    );
+
+    // 3. 校验三型仪器装配配方存在
+    net.minecraft.world.item.crafting.RecipeManager rm = helper
+      .getLevel()
+      .getRecipeManager();
+    for (int m = 1; m <= 3; m++) {
+      net.minecraft.resources.ResourceLocation id =
+        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+          aestastel.coraconic.CoraconicTech.MODID,
+          "instrument_assembling/sweeping_boost_module_" + m
+        );
+      helper.assertTrue(
+        rm.byKey(id).isPresent(),
+        "Missing sweeping boost recipe: " + id
+      );
+    }
+    helper.succeed();
+  }
+
+  /**
+   * 校验穹龙系统套件（12 槽位、部分数值模块 4× 增幅、封顶类模块不增幅以及仪器装配配方存在性）。
+   */
+  @GameTest(template = "empty", timeoutTicks = 40)
+  public static void astraconicSuiteKitTwelveSlotsAndFourXAmplification(
+    GameTestHelper helper
+  ) {
+    aestastel.coraconic.common.suite.SuiteMaterialTier astra =
+      aestastel.coraconic.common.suite.SuiteMaterialTier.ASTRACONIC;
+    helper.assertTrue(
+      astra.slotCount() == 12 &&
+        astra.augmentAmplifier() == 4 &&
+        astra.isHigherThan(
+          aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC
+        ) &&
+        astra.kitItem() == ModItems.ASTRACONIC_SUITE_KIT.get(),
+      "ASTRACONIC tier must have 12 slots, 4x amplifier, rank above EMBERACONIC, and map to ASTRACONIC_SUITE_KIT"
+    );
+
+    // 1. 武器：伤害提升 + 触及距离放大至 4 倍，横扫增强（封顶类）保持原值
+    ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+    double[] baseDmg = { 0.0D };
+    sword.forEachModifier(
+      net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+      (attr, mod) -> {
+        if (
+          attr.equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE
+          )
+        ) {
+          baseDmg[0] += mod.amount();
+        }
+      }
+    );
+
+    aestastel.coraconic.common.suite.EquipmentSuiteData weaponData =
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(astra)
+        .withSlot(
+          0,
+          new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+            aestastel.coraconic.common.suite.augment.DamageBoostAugment.MK1.id(),
+            1,
+            true
+          )
+        )
+        .withSlot(
+          1,
+          new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+            aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK1.id(),
+            1,
+            true
+          )
+        )
+        .withSlot(
+          2,
+          new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+            aestastel.coraconic.common.suite.augment.SweepingBoostAugment.MK1.id(),
+            1,
+            true
+          )
+        );
+    sword.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      weaponData
+    );
+
+    double[] astraDmg = { 0.0D };
+    double[] astraReach = { 0.0D };
+    double[] astraSweep = { 0.0D };
+    sword.forEachModifier(
+      net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+      (attr, mod) -> {
+        if (
+          attr.equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE
+          )
+        ) {
+          astraDmg[0] += mod.amount();
+        } else if (
+          attr.equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE
+          )
+        ) {
+          astraReach[0] += mod.amount();
+        } else if (
+          attr.equals(
+            net.minecraft.world.entity.ai.attributes.Attributes.SWEEPING_DAMAGE_RATIO
+          )
+        ) {
+          astraSweep[0] += mod.amount();
+        }
+      }
+    );
+    double expectedDmgDelta =
+      aestastel.coraconic.common.suite.augment.DamageBoostAugment.MK1.damagePerModule() *
+      4.0D;
+    double expectedReach =
+      aestastel.coraconic.common.suite.augment.ReachExtensionAugment.MK1.reachBonusForCount(
+        1
+      ) *
+      4.0D;
+    helper.assertTrue(
+      Math.abs((astraDmg[0] - baseDmg[0]) - expectedDmgDelta) < 1.0e-5D,
+      "DamageBoost on ASTRACONIC must be amplified 4x, expected +" +
+      expectedDmgDelta +
+      ", got +" +
+      (astraDmg[0] - baseDmg[0])
+    );
+    helper.assertTrue(
+      Math.abs(astraReach[0] - expectedReach) < 1.0e-5D,
+      "ReachExtension on ASTRACONIC must be amplified 4x, expected " +
+      expectedReach +
+      ", got " +
+      astraReach[0]
+    );
+    helper.assertTrue(
+      Math.abs(astraSweep[0] - 0.08D) < 1.0e-5D,
+      "SweepingBoost (capped module) must NOT be amplified on ASTRACONIC, got " +
+      astraSweep[0]
+    );
+
+    // 2. 护甲：伤害反射与生命提升放大至 4 倍
+    ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE);
+    aestastel.coraconic.common.suite.InstalledAugmentEntry reflectEntry =
+      new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+        aestastel.coraconic.common.suite.augment.DamageReflectionAugment.MK1.id(),
+        1,
+        true
+      );
+    aestastel.coraconic.common.suite.InstalledAugmentEntry healthEntry =
+      new aestastel.coraconic.common.suite.InstalledAugmentEntry(
+        aestastel.coraconic.common.suite.augment.HealthBoostAugment.MK1.id(),
+        1,
+        true
+      );
+    chest.set(
+      aestastel.coraconic.common.item.ModDataComponents.EQUIPMENT_SUITE.get(),
+      aestastel.coraconic.common.suite.EquipmentSuiteData
+        .empty(astra)
+        .withSlot(0, reflectEntry)
+        .withSlot(1, healthEntry)
+    );
+    float reflectRatio =
+      aestastel.coraconic.common.suite.augment.DamageReflectionAugment.MK1.damageReflectionRatio(
+        chest,
+        reflectEntry
+      );
+    float expectedReflect =
+      aestastel.coraconic.common.suite.augment.DamageReflectionAugment.MK1.reflectRatioForCount(
+        1
+      ) *
+      4.0F;
+    helper.assertTrue(
+      Math.abs(reflectRatio - expectedReflect) < 1.0e-5F,
+      "DamageReflection on ASTRACONIC must be amplified 4x"
+    );
+
+    // 3. 配方存在性
+    net.minecraft.resources.ResourceLocation recipeId =
+      net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        aestastel.coraconic.CoraconicTech.MODID,
+        "instrument_assembling/astraconic_suite_kit"
+      );
+    helper.assertTrue(
+      helper.getLevel().getRecipeManager().byKey(recipeId).isPresent(),
+      "Missing astraconic_suite_kit recipe: " + recipeId
+    );
     helper.succeed();
   }
 }

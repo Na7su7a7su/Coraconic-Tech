@@ -13,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.6a-2E7FA6?style=flat-square" alt="Version 0.1.6a" />
+  <img src="https://img.shields.io/badge/Version-0.1.6b-2E7FA6?style=flat-square" alt="Version 0.1.6b" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6a`, latest tag `0.1.6a_C_261230_b`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6b`, latest tag `0.1.6b_A_261231_a`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,16 @@
 
 ## Latest Highlights
 
-**`0.1.6a`** (latest commit `0.1.6a_C_261230_b`, 2026-12-30):
+**`0.1.6b`** (latest commit `0.1.6b_A_261231_a`, 2026-12-31):
+
+- **Astraconic Upgrade Suite, Astraconic Core & Armor Trim**:
+  - Added the 4th-tier **Astraconic Suite Kit** (`coraconic:astraconic_suite_kit`, 12 slots, `640k FE / 200t` install, Instrument Assembling recipe): amplifies **7 numeric suite modules** (Damage Boost, Damage Multiplier, Attack Speed Boost, Mining Speed, Reach Extension, Damage Reflection, and Health Boost) to **`4×`** with live amplified readouts in tooltips and the configuration screen.
+  - Added fire-resistant **Astraconic Core** (`coraconic:astraconic_core`, 3×3 symmetric crafting recipe yielding 2 cores) and upgraded all **5 metal cores** (`Common-Metal`, `Coraconic`, `Aviraconic`, `Emberaconic`, `Astraconic`) to 8-frame interpolated animated glow/wave textures.
+  - Added **Astraconic Metal Material** (`coraconic:astraconic`) as the 6th custom vanilla Smithing Armor Trim material (`astraconic_metal_ingot`, `#05E1FF → #A8F532` 8×1 palette, full armor & item icon atlas support).
+- **Sweeping Boost Suite Modules (Mk.I–III)**:
+  - Added 3-tier **Sweeping Boost Modules** (`sweeping_boost_module_{1,2,3}`, Weapons & Tools, max 8 per slot, exponential curves scaling to **`80% / 90% / 100%`** sweeping damage ratio) that also grant `ItemAbilities.SWORD_SWEEP` to non-sweeping weapons and tools (axes, pickaxes, maces, modded weapons) when enabled; aligned all 7 languages to **968 keys**.
+
+**`0.1.6a`** (`0.1.6a_C_261230_b`, 2026-12-30):
 
 - **Singularity Fusion Reactor VFX & Meltdown Overhaul**:
   - Upgraded all 4 outer containment rings to continuous multi-axis 3D gyroscopic rotation, enlarged the central singularity sphere (`1.38–2.00` running radius) with proportionally scaled rings, pulsing phase beams, pedestal cone, and emergency dome, and extended outward-radiating micro-lightning reach (`4.6–7.2+` blocks) with expanded render culling bounds.

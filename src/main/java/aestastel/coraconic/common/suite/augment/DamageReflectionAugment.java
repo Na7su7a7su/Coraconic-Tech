@@ -138,13 +138,23 @@ public final class DamageReflectionAugment implements SuiteAugment {
     ItemStack armorStack,
     InstalledAugmentEntry entry
   ) {
-    return reflectRatioForCount(entry.count());
+    int amp = SuiteMaterialTier.augmentAmplifierOf(armorStack);
+    return reflectRatioForCount(entry.count()) * amp;
   }
 
   @Override
   public Component formatInstalledEntry(InstalledAugmentEntry entry) {
+    return formatInstalledEntry(entry, SuiteMaterialTier.CORACONIC);
+  }
+
+  @Override
+  public Component formatInstalledEntry(
+    InstalledAugmentEntry entry,
+    SuiteMaterialTier coreTier
+  ) {
     int count = clampCount(entry.count());
-    int pct = this.reflectPercents[count - 1];
+    int amp = coreTier == null ? 1 : coreTier.augmentAmplifier();
+    int pct = this.reflectPercents[count - 1] * amp;
     return Component.translatable(
       "tooltip.coraconic.suite.augment.damage_reflection_entry",
       Component.translatable(

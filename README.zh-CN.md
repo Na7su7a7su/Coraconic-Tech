@@ -13,7 +13,7 @@
   <a href="https://www.minecraft.net/"><img src="https://img.shields.io/badge/Minecraft-1.21.1-52A535?style=flat-square" alt="Minecraft 1.21.1" /></a>
   <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/NeoForge-21.1.268%2B-E06C2F?style=flat-square" alt="NeoForge 21.1.268+" /></a>
   <img src="https://img.shields.io/badge/Java-21-007396?style=flat-square" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Version-0.1.6a-2E7FA6?style=flat-square" alt="Version 0.1.6a" />
+  <img src="https://img.shields.io/badge/Version-0.1.6b-2E7FA6?style=flat-square" alt="Version 0.1.6b" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4C8BF5?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **早期开发声明**：当前处于积极开发阶段（版本 `0.1.6a`，最新标签 `0.1.6a_C_261230_b`），部分方块/物品注册名、配方与数值仍会持续调整，**不保证兼容旧版本存档**。
+> **早期开发声明**：当前处于积极开发阶段（版本 `0.1.6b`，最新标签 `0.1.6b_A_261231_a`），部分方块/物品注册名、配方与数值仍会持续调整，**不保证兼容旧版本存档**。
 
 ## 目录
 
@@ -51,7 +51,16 @@
 
 ## 最新版本亮点
 
-**`0.1.6a`**（最新提交 `0.1.6a_C_261230_b`，2026-12-30）主要更新：
+**`0.1.6b`**（最新提交 `0.1.6b_A_261231_a`，2026-12-31）主要更新：
+
+- **穹龙升级套件、穹龙金属核心与穹龙盔甲纹饰**：
+  - 新增第四阶 **穹龙系统套件**（`coraconic:astraconic_suite_kit`，12 槽位、安装耗能 `640k FE / 200t`，仪器装配配方）：可将 **7 类数值属性模块**（伤害提升、伤害倍率、攻击速度、挖掘速度、触及距离、伤害反射、生命提升）效果放大至 **`4×`**，并在装备 Tooltip 与配置界面实时展示增幅后的数值。
+  - 新增防火 **穹龙金属核心**（`coraconic:astraconic_core`，工作台 `3×3` 对称配方产出 2 个），并为全部 **5 种金属核心**（常金属 / 核龙 / 腾龙 / 烬龙 / 穹龙）升级 8 帧平滑插值动态光波贴图。
+  - 新增第 6 种原版锻造台盔甲纹饰材料 **穹龙金属材料**（`coraconic:astraconic`，消耗穹龙金属锭，`#05E1FF → #A8F532` 8×1 色带，完整支持穿戴与物品图标叠层渲染）。
+- **横扫增强模块（一/二/三型）**：
+  - 新增三型 **横扫增强模块**（`sweeping_boost_module_{1,2,3}`，武器与工具通用，单槽最多 8 个，满级横扫伤害指数上升至原伤害的 **`80% / 90% / 100%`**），若武器/工具原本不支持横扫（如斧、镐、重锤及模组武器），安装启用后将同步赋予完整横扫攻击能力；全 7 套语言对齐至 **968 键**。
+
+**`0.1.6a`**（`0.1.6a_C_261230_b`，2026-12-30）主要更新：
 
 - **高能中微子奇点聚变堆特效与熔毁威力升级**：
   - 将四重外围光环改为多轴 3D 陀螺仪连续旋转；整体放大中心奇点圆球（运行半径 `1.38–2.00` 格）并等比扩大光环、脉冲注入光束、底部放射锥与紧急护盾穹罩；大幅拉长外放射小闪电延伸距离（`4.6–7.2+` 格）并扩充渲染视锥包围盒。

@@ -1,0 +1,9 @@
+{
+  "asset_name": "astraconic",
+  "description": {
+    "color": "#A8F532",
+    "translate": "trim_material.coraconic.astraconic"
+  },
+  "ingredient": "coraconic:astraconic_metal_ingot",
+  "item_model_index": 0.7
+}

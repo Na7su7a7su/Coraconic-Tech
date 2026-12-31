@@ -26,6 +26,7 @@ import aestastel.coraconic.common.item.suite.EffectFilterModuleItem;
 import aestastel.coraconic.common.item.suite.FortuneLootingModuleItem;
 import aestastel.coraconic.common.item.suite.HealthBoostModuleItem;
 import aestastel.coraconic.common.item.suite.KnockbackResistanceModuleItem;
+import aestastel.coraconic.common.item.suite.SweepingBoostModuleItem;
 import aestastel.coraconic.common.item.suite.MiningSpeedModuleItem;
 import aestastel.coraconic.common.item.suite.ReachExtensionModuleItem;
 import aestastel.coraconic.common.item.suite.SilkTouchModuleItem;
@@ -42,6 +43,7 @@ import aestastel.coraconic.common.suite.augment.EffectFilterAugment;
 import aestastel.coraconic.common.suite.augment.FortuneLootingAugment;
 import aestastel.coraconic.common.suite.augment.HealthBoostAugment;
 import aestastel.coraconic.common.suite.augment.KnockbackResistanceAugment;
+import aestastel.coraconic.common.suite.augment.SweepingBoostAugment;
 import aestastel.coraconic.common.suite.augment.MiningSpeedAugment;
 import aestastel.coraconic.common.suite.augment.ReachExtensionAugment;
 import net.minecraft.world.item.AxeItem;
@@ -286,6 +288,10 @@ public class ModItems {
   );
   public static final DeferredItem<Item> EMBERACONIC_CORE = ITEMS.register(
     "emberaconic_core",
+    () -> new Item(new Item.Properties().fireResistant())
+  );
+  public static final DeferredItem<Item> ASTRACONIC_CORE = ITEMS.register(
+    "astraconic_core",
     () -> new Item(new Item.Properties().fireResistant())
   );
   public static final DeferredItem<Item> RAW_TIN = ITEMS.register(
@@ -920,6 +926,13 @@ public class ModItems {
         new Item.Properties().fireResistant()
       )
     );
+  public static final DeferredItem<SuiteCoreKitItem> ASTRACONIC_SUITE_KIT =
+    ITEMS.register("astraconic_suite_kit", () ->
+      new SuiteCoreKitItem(
+        SuiteMaterialTier.ASTRACONIC,
+        new Item.Properties().fireResistant()
+      )
+    );
 
   // 套件增强模块：伤害提升模块 一/二/三型
   public static final DeferredItem<DamageBoostModuleItem> DAMAGE_BOOST_MODULE_1 =
@@ -1140,6 +1153,29 @@ public class ModItems {
     ITEMS.register("knockback_resistance_module_3", () ->
       new KnockbackResistanceModuleItem(
         KnockbackResistanceAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+
+  // 套件增强模块：横扫增强模块 一/二/三型（武器与工具通用，单槽上限 8 个）
+  public static final DeferredItem<SweepingBoostModuleItem> SWEEPING_BOOST_MODULE_1 =
+    ITEMS.register("sweeping_boost_module_1", () ->
+      new SweepingBoostModuleItem(
+        SweepingBoostAugment.MK1,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<SweepingBoostModuleItem> SWEEPING_BOOST_MODULE_2 =
+    ITEMS.register("sweeping_boost_module_2", () ->
+      new SweepingBoostModuleItem(
+        SweepingBoostAugment.MK2,
+        new Item.Properties()
+      )
+    );
+  public static final DeferredItem<SweepingBoostModuleItem> SWEEPING_BOOST_MODULE_3 =
+    ITEMS.register("sweeping_boost_module_3", () ->
+      new SweepingBoostModuleItem(
+        SweepingBoostAugment.MK3,
         new Item.Properties().fireResistant()
       )
     );

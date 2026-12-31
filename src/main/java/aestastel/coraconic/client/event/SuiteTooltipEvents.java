@@ -125,7 +125,7 @@ public final class SuiteTooltipEvents {
         entry.augmentId()
       );
       Component name = augOpt.isPresent()
-        ? augOpt.get().formatInstalledEntry(entry)
+        ? augOpt.get().formatInstalledEntry(entry, data.coreTier())
         : Component.literal(entry.augmentId().toString());
       if (entry.enabled()) {
         Component styledName = augOpt.isPresent()

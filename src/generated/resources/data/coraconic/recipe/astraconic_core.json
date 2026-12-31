@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "minecraft:nether_star"
+    },
+    "C": {
+      "item": "coraconic:astraconic_metal_ingot"
+    },
+    "G": {
+      "item": "coraconic:astraconic_diamond-structured_crystal"
+    },
+    "O": {
+      "item": "coraconic:neutrino_aerogel"
+    }
+  },
+  "pattern": [
+    "CGO",
+    "G#G",
+    "OGC"
+  ],
+  "result": {
+    "count": 2,
+    "id": "coraconic:astraconic_core"
+  }
+}
