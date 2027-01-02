@@ -135,7 +135,7 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
         ingredient(Ingredient.of(ModItems.EMBERACONIC_SUITE_KIT.get()), 1),
         ingredient(Ingredient.of(ModItems.ASTRACONIC_CORE.get()), 2),
         ingredient(Ingredient.of(ModItemTags.STORAGE_BLOCKS_ASTRACONIC), 2),
-        ingredient(Ingredient.of(ModItemTags.CIRCUITS_ULTIMATE), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_BEYOND), 2),
         ingredient(
           Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
           4
@@ -148,7 +148,7 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
 
     // 3. 武器 / 工具专属模块（7 类 / 19 个）
 
-    // ① 伤害提升模块 一/二/三型
+    // ① 伤害提升模块 一/二/三/四型
     registerStandardThreeTierModule(
       recipeOutput,
       "damage_boost_module",
@@ -159,6 +159,23 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       ingredient(Ingredient.of(Items.BLAZE_POWDER), 2),
       ingredient(Ingredient.of(Items.BLAZE_ROD), 2),
       ingredient(Ingredient.of(Items.NETHERITE_SCRAP), 2)
+    );
+    acceptAssembling(
+      recipeOutput,
+      "damage_boost_module_4",
+      List.of(
+        ingredient(Ingredient.of(ModItems.DAMAGE_BOOST_MODULE_3.get()), 1),
+        ingredient(Ingredient.of(ModItems.RESONANCE_MODULE_COUPLER.get()), 2),
+        ingredient(Ingredient.of(ModItemTags.INGOTS_ASTRACONIC), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_BEYOND), 2),
+        ingredient(
+          Ingredient.of(ModItems.HIGH_ENERGY_NEUTRINO_CLUSTER.get()),
+          2
+        )
+      ),
+      new ItemStack(ModItems.DAMAGE_BOOST_MODULE_4.get(), 1),
+      512_000,
+      160
     );
 
     // ② 伤害倍增模块 一/二/三型（高强档）
@@ -204,6 +221,20 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       256_000,
       160
     );
+    acceptAssembling(
+      recipeOutput,
+      "damage_multiplier_module_4",
+      List.of(
+        ingredient(Ingredient.of(ModItems.DAMAGE_MULTIPLIER_MODULE_3.get()), 1),
+        ingredient(Ingredient.of(ModItems.RESONANCE_MODULE_COUPLER.get()), 2),
+        ingredient(Ingredient.of(ModItemTags.INGOTS_ASTRACONIC), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_BEYOND), 2),
+        ingredient(Ingredient.of(ModItemTags.GEMS_ASTRACONIC_DS), 2)
+      ),
+      new ItemStack(ModItems.DAMAGE_MULTIPLIER_MODULE_4.get(), 1),
+      1_024_000,
+      200
+    );
 
     // ③ 挖掘加速模块 一/二/三型
     registerStandardThreeTierModule(
@@ -231,7 +262,7 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       ingredient(Ingredient.of(ModItems.PLUME_OF_DUSK.get()), 1)
     );
 
-    // ⑤ 时运抢夺模块 一/二/三型
+    // ⑤ 时运抢夺模块 一/二/三/四型
     registerStandardThreeTierModule(
       recipeOutput,
       "fortune_looting_module",
@@ -243,8 +274,22 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       ingredient(Ingredient.of(Blocks.EMERALD_BLOCK), 1),
       ingredient(Ingredient.of(Items.ECHO_SHARD), 2)
     );
+    acceptAssembling(
+      recipeOutput,
+      "fortune_looting_module_4",
+      List.of(
+        ingredient(Ingredient.of(ModItems.FORTUNE_LOOTING_MODULE_3.get()), 1),
+        ingredient(Ingredient.of(ModItems.RESONANCE_MODULE_COUPLER.get()), 2),
+        ingredient(Ingredient.of(ModItemTags.INGOTS_ASTRACONIC), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_BEYOND), 2),
+        ingredient(Ingredient.of(ModItemTags.GEMS_ASTRACONIC_DS), 2)
+      ),
+      new ItemStack(ModItems.FORTUNE_LOOTING_MODULE_4.get(), 1),
+      512_000,
+      160
+    );
 
-    // ⑥ 触及距离模块 一/二/三型
+    // ⑥ 触及距离模块 一/二/三/四型
     registerStandardThreeTierModule(
       recipeOutput,
       "reach_extension_module",
@@ -255,6 +300,20 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       ingredient(Ingredient.of(Blocks.PISTON), 2),
       ingredient(Ingredient.of(Items.ENDER_EYE), 2),
       ingredient(Ingredient.of(Items.SHULKER_SHELL), 2)
+    );
+    acceptAssembling(
+      recipeOutput,
+      "reach_extension_module_4",
+      List.of(
+        ingredient(Ingredient.of(ModItems.REACH_EXTENSION_MODULE_3.get()), 1),
+        ingredient(Ingredient.of(ModItems.RESONANCE_MODULE_COUPLER.get()), 2),
+        ingredient(Ingredient.of(ModItemTags.INGOTS_ASTRACONIC), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_BEYOND), 2),
+        ingredient(Ingredient.of(ModItems.SPATIAL_SCALING_CORE.get()), 1)
+      ),
+      new ItemStack(ModItems.REACH_EXTENSION_MODULE_4.get(), 1),
+      512_000,
+      160
     );
 
     // ⑦ 精准采集模块（单类别，高强档）
@@ -364,7 +423,7 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       160
     );
 
-    // ⑩ 生命提升模块 一/二/三型
+    // ⑩ 生命提升模块 一/二/三/四型
     registerStandardThreeTierModule(
       recipeOutput,
       "health_boost_module",
@@ -375,6 +434,20 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
       ingredient(Ingredient.of(Items.REDSTONE), 4),
       ingredient(Ingredient.of(Items.GOLDEN_APPLE), 2),
       ingredient(Ingredient.of(Items.GHAST_TEAR), 4)
+    );
+    acceptAssembling(
+      recipeOutput,
+      "health_boost_module_4",
+      List.of(
+        ingredient(Ingredient.of(ModItems.HEALTH_BOOST_MODULE_3.get()), 1),
+        ingredient(Ingredient.of(ModItems.RESONANCE_MODULE_COUPLER.get()), 2),
+        ingredient(Ingredient.of(ModItemTags.INGOTS_ASTRACONIC), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_BEYOND), 2),
+        ingredient(Ingredient.of(ModItems.REVIVAL_MINT.get()), 2)
+      ),
+      new ItemStack(ModItems.HEALTH_BOOST_MODULE_4.get(), 1),
+      512_000,
+      160
     );
 
     // ⑪ 击退抗性模块 一/二/三型（仅护腿）
@@ -405,7 +478,7 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
 
     // 5. 全装备通用模块（1 类 / 3 个）
 
-    // ⑫ 能效增长模块 一/二/三型
+    // ⑫ 能效增长模块 一/二/三/四型
     registerStandardThreeTierModule(
       recipeOutput,
       "durability_module",
@@ -425,6 +498,23 @@ public class ModSuiteRecipesProvider extends RecipeProvider {
         Ingredient.of(ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get()),
         1
       )
+    );
+    acceptAssembling(
+      recipeOutput,
+      "durability_module_4",
+      List.of(
+        ingredient(Ingredient.of(ModItems.DURABILITY_MODULE_3.get()), 1),
+        ingredient(Ingredient.of(ModItems.RESONANCE_MODULE_COUPLER.get()), 2),
+        ingredient(Ingredient.of(ModItemTags.INGOTS_ASTRACONIC), 2),
+        ingredient(Ingredient.of(ModItemTags.CIRCUITS_BEYOND), 2),
+        ingredient(
+          Ingredient.of(ModItems.ENERGY_CENTER_CHIP_BEYOND.get()),
+          1
+        )
+      ),
+      new ItemStack(ModItems.DURABILITY_MODULE_4.get(), 1),
+      512_000,
+      160
     );
   }
 

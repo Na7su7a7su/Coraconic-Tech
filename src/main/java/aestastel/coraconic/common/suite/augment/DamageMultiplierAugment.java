@@ -26,13 +26,14 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
 /**
- * 伤害倍增增强模块（一/二/三型）：
+ * 伤害倍增增强模块（一/二/三/四型）：
  * <ul>
  *   <li>一型（核龙）：单槽最多 4 个，指数上升至最高 2×（1.19× / 1.41× / 1.68× / 2×）；</li>
  *   <li>二型（腾龙）：单槽最多 4 个，指数上升至最高 4×（1.41× / 2× / 2.83× / 4×）；</li>
- *   <li>三型（烬龙）：单槽最多 4 个，指数上升至最高 8×（1.68× / 2.83× / 4.76× / 8×）。</li>
+ *   <li>三型（烬龙）：单槽最多 4 个，指数上升至最高 8×（1.68× / 2.83× / 4.76× / 8×）；</li>
+ *   <li>四型（穹龙，烬龙及以上套件均可安装）：单槽最多 4 个，指数上升至最高 12×（1.86× / 3.46× / 6.45× / 12×，穹龙套件 4× 增幅后最高 48×）。</li>
  * </ul>
- * 可与伤害提升模块共存，且保证“先加后乘”并合并写入原版绿色“攻击伤害”一栏；三型号之间互斥。
+ * 可与伤害提升模块共存，且保证“先加后乘”并合并写入原版绿色“攻击伤害”一栏；各型号之间互斥。
  */
 public final class DamageMultiplierAugment implements SuiteAugment {
 
@@ -50,21 +51,32 @@ public final class DamageMultiplierAugment implements SuiteAugment {
     2,
     new double[] { 1.19D, 1.41D, 1.68D, 2.0D },
     new String[] { "1.19", "1.41", "1.68", "2" },
-    SuiteMaterialTier.CORACONIC
+    SuiteMaterialTier.CORACONIC,
+    SuiteMaterialTier.CORACONIC.colorRgb()
   );
   public static final DamageMultiplierAugment MK2 = new DamageMultiplierAugment(
     2,
     4,
     new double[] { 1.41D, 2.0D, 2.83D, 4.0D },
     new String[] { "1.41", "2", "2.83", "4" },
-    SuiteMaterialTier.AVIRACONIC
+    SuiteMaterialTier.AVIRACONIC,
+    SuiteMaterialTier.AVIRACONIC.colorRgb()
   );
   public static final DamageMultiplierAugment MK3 = new DamageMultiplierAugment(
     3,
     8,
     new double[] { 1.68D, 2.83D, 4.76D, 8.0D },
     new String[] { "1.68", "2.83", "4.76", "8" },
-    SuiteMaterialTier.EMBERACONIC
+    SuiteMaterialTier.EMBERACONIC,
+    SuiteMaterialTier.EMBERACONIC.colorRgb()
+  );
+  public static final DamageMultiplierAugment MK4 = new DamageMultiplierAugment(
+    4,
+    12,
+    new double[] { 1.86D, 3.46D, 6.45D, 12.0D },
+    new String[] { "1.86", "3.46", "6.45", "12" },
+    SuiteMaterialTier.EMBERACONIC,
+    SuiteMaterialTier.ASTRACONIC.colorRgb()
   );
 
   private final int markIndex;
@@ -72,6 +84,7 @@ public final class DamageMultiplierAugment implements SuiteAugment {
   private final double[] multipliers;
   private final String[] multiplierLabels;
   private final SuiteMaterialTier minCoreTier;
+  private final int displayColorRgb;
   private final ResourceLocation id;
 
   private DamageMultiplierAugment(
@@ -79,17 +92,23 @@ public final class DamageMultiplierAugment implements SuiteAugment {
     int maxMultiplierInt,
     double[] multipliers,
     String[] multiplierLabels,
-    SuiteMaterialTier minCoreTier
+    SuiteMaterialTier minCoreTier,
+    int displayColorRgb
   ) {
     this.markIndex = markIndex;
     this.maxMultiplierInt = maxMultiplierInt;
     this.multipliers = multipliers;
     this.multiplierLabels = multiplierLabels;
     this.minCoreTier = minCoreTier;
+    this.displayColorRgb = displayColorRgb;
     this.id = ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
       "damage_multiplier_module_" + markIndex
     );
+  }
+
+  public int displayColorRgb() {
+    return this.displayColorRgb;
   }
 
   private static int clampCount(int count) {

@@ -51,10 +51,12 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.DAMAGE_BOOST_MODULE_1.get());
           output.accept(ModItems.DAMAGE_BOOST_MODULE_2.get());
           output.accept(ModItems.DAMAGE_BOOST_MODULE_3.get());
+          output.accept(ModItems.DAMAGE_BOOST_MODULE_4.get());
 
           output.accept(ModItems.DAMAGE_MULTIPLIER_MODULE_1.get());
           output.accept(ModItems.DAMAGE_MULTIPLIER_MODULE_2.get());
           output.accept(ModItems.DAMAGE_MULTIPLIER_MODULE_3.get());
+          output.accept(ModItems.DAMAGE_MULTIPLIER_MODULE_4.get());
 
           output.accept(ModItems.MINING_SPEED_MODULE_1.get());
           output.accept(ModItems.MINING_SPEED_MODULE_2.get());
@@ -68,6 +70,7 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.FORTUNE_LOOTING_MODULE_1.get());
           output.accept(ModItems.FORTUNE_LOOTING_MODULE_2.get());
           output.accept(ModItems.FORTUNE_LOOTING_MODULE_3.get());
+          output.accept(ModItems.FORTUNE_LOOTING_MODULE_4.get());
 
           output.accept(ModItems.SILK_TOUCH_MODULE.get());
           output.accept(ModItems.ANTI_ADAPTATION_MODULE.get());
@@ -75,6 +78,7 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.REACH_EXTENSION_MODULE_1.get());
           output.accept(ModItems.REACH_EXTENSION_MODULE_2.get());
           output.accept(ModItems.REACH_EXTENSION_MODULE_3.get());
+          output.accept(ModItems.REACH_EXTENSION_MODULE_4.get());
 
           output.accept(ModItems.DAMAGE_REFLECTION_MODULE_1.get());
           output.accept(ModItems.DAMAGE_REFLECTION_MODULE_2.get());
@@ -87,10 +91,12 @@ public final class CoraconicTechSuiteCreativeTab {
           output.accept(ModItems.DURABILITY_MODULE_1.get());
           output.accept(ModItems.DURABILITY_MODULE_2.get());
           output.accept(ModItems.DURABILITY_MODULE_3.get());
+          output.accept(ModItems.DURABILITY_MODULE_4.get());
 
           output.accept(ModItems.HEALTH_BOOST_MODULE_1.get());
           output.accept(ModItems.HEALTH_BOOST_MODULE_2.get());
           output.accept(ModItems.HEALTH_BOOST_MODULE_3.get());
+          output.accept(ModItems.HEALTH_BOOST_MODULE_4.get());
 
           output.accept(ModItems.KNOCKBACK_RESISTANCE_MODULE_1.get());
           output.accept(ModItems.KNOCKBACK_RESISTANCE_MODULE_2.get());

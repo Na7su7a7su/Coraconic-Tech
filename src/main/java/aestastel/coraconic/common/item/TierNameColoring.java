@@ -36,6 +36,7 @@ public final class TierNameColoring {
     "enhanced", 0xECAA4D,
     "ascendant", 0x54D2CA,
     "superior", 0xE05C4F,
+    "beyond", 0xA8F532,
     "astraconic", 0xA8F532,
     "creative", 0x4F8A4A
   );

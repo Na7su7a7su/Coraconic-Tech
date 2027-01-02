@@ -1,0 +1,29 @@
+{
+  "type": "coraconic:circuit_etching",
+  "energy": 81920,
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:circuits/superior"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:ingots/astraconic"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "tag": "c:elements/astraconic"
+      }
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "coraconic:beyond_computation_circuit"
+  },
+  "time": 140
+}

@@ -35,7 +35,7 @@ public class HealthBoostModuleItem extends AbstractSuiteAugmentItem {
     return super.getName(stack)
       .copy()
       .withStyle(style ->
-        style.withColor(this.healthAugment.minCoreTier().colorRgb())
+        style.withColor(this.healthAugment.displayColorRgb())
       );
   }
 

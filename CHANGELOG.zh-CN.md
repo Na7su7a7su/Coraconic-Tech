@@ -8,6 +8,18 @@
 
 ## `0.1.x` 系列 — 功能机械、多方块采矿强化与系统定型
 
+### `0.1.6b` — `0.1.6b_A_270102_a` (2027-01-02)
+- **超越运算电路与超越能量中枢芯片**：
+  - 新增防火 **超越运算电路**（`coraconic:beyond_computation_circuit`，`#c:circuits/beyond` → `#c:circuits`，`32×32` 贴图）与 **超越能量中枢芯片**（`coraconic:energy_center_chip_beyond`，`16×16` 贴图），接入 `TierNameColoring`（`"beyond" -> 0xA8F532`）与电路蚀刻配方，并升级 `astraconic_suite_kit` 及四型模块采用 `#c:circuits/beyond`。
+- **六款穹龙级四型增强模块（烬龙及以上套件均可安装）**：
+  - 新增防火 `damage_boost_module_4`（每个 `+7`，上限 16）、`damage_multiplier_module_4`（指数 `12^(n/4)` 最高 `12×`，上限 4）、`fortune_looting_module_4`（上限 12，等级表 `1, 3, 5, 6, 8, 11, 15, 18, 21, 25, 30, 32`）、`reach_extension_module_4`（每个 `+2` 格，上限 4）、`durability_module_4`（损耗概率指数递减至 `0.01%`，上限 8）与 `health_boost_module_4`（每个 `+4` 最大生命值，上限 10），配套仪器装配配方、标签与 `#A8F532` 名称着色。
+- **升级套件动态重绘与全系列模块辅助色回归**：
+  - 重绘全部 4 种升级套件为对称工业模块扩展基座（4 / 6 / 8 / 12 槽位阶梯结构）并加入 8 帧平滑插值动态光效（`.png.mcmeta`）。
+  - 为前三阶套件、全部 36 张前三阶分级模块及 3 张单阶专属模块补回对应龙阶辅助色（核龙 `#FCF044`、腾龙 `#4EB6DF`、烬龙 `#EF9047`），与穹龙 `#A8F532` + `#05E1FF` 双色标准统一。
+- **机械动力（Create）零依赖适配**：
+  - 新增 `CreateCompatRecipesProvider`（`mod_loaded: "create"`）与 `#c:ingots/zinc` / `#c:ingots/brass` 标签常量，添加标签驱动的黄铜合金配方（`1× #c:ingots/copper + 1× #c:ingots/zinc → 2× create:brass_ingot`，`3200 FE / 40t`）。
+- **本地化**：全 7 套语言文件同步对齐至 **977/977 键**。
+
 ### `0.1.6b` — `0.1.6b_A_261231_a` (2026-12-31)
 - **横扫增强模块（一 / 二 / 三型）**：
   - 新增 `sweeping_boost_module_{1,2,3}`（武器与工具通用，单槽上限 `8` 个，同装备互斥，三型防火），通过 `Attributes.SWEEPING_DAMAGE_RATIO` 按指数曲线分别提升至满级 **`80%`（`8..80%`）/ `90%`（`9..90%`）/ `100%`（`10..100%`）** 横扫伤害。

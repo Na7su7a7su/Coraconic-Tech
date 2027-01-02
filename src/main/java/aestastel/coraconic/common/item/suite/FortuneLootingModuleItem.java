@@ -35,7 +35,7 @@ public class FortuneLootingModuleItem extends AbstractSuiteAugmentItem {
     return super.getName(stack)
       .copy()
       .withStyle(style ->
-        style.withColor(this.fortuneAugment.minCoreTier().colorRgb())
+        style.withColor(this.fortuneAugment.displayColorRgb())
       );
   }
 

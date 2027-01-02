@@ -28,6 +28,8 @@ public class ModItemTags {
   public static final TagKey<Item> INGOTS_SILVER = commonTag("ingots/silver");
   public static final TagKey<Item> INGOTS_STEEL = commonTag("ingots/steel");
   public static final TagKey<Item> INGOTS_BRONZE = commonTag("ingots/bronze");
+  public static final TagKey<Item> INGOTS_ZINC = commonTag("ingots/zinc");
+  public static final TagKey<Item> INGOTS_BRASS = commonTag("ingots/brass");
   public static final TagKey<Item> INGOTS_CORACONIC = commonTag(
     "ingots/coraconic"
   );
@@ -234,6 +236,9 @@ public class ModItemTags {
   );
   public static final TagKey<Item> CIRCUITS_SUPERIOR = commonTag(
     "circuits/superior"
+  );
+  public static final TagKey<Item> CIRCUITS_BEYOND = commonTag(
+    "circuits/beyond"
   );
 
   // 套件系统装备分类与兼容黑名单标签

@@ -175,6 +175,33 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
     recipeOutput.accept(
       ResourceLocation.fromNamespaceAndPath(
         CoraconicTech.MODID,
+        "circuit_etching/beyond_computation_circuit"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.CIRCUITS_SUPERIOR),
+            4
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_ASTRACONIC),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.ELEMENTS_ASTRACONIC),
+            1
+          )
+        ),
+        new ItemStack(ModItems.BEYOND_COMPUTATION_CIRCUIT.get(), 4),
+        81_920,
+        140
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
         "circuit_etching/primitive_energy_center_chip"
       ),
       new CircuitEtchingRecipe(
@@ -280,6 +307,34 @@ public class ModCircuitEtchingRecipesProvider extends RecipeProvider {
         new ItemStack(ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get(), 4),
         20_480,
         100
+      ),
+      null
+    );
+
+    recipeOutput.accept(
+      ResourceLocation.fromNamespaceAndPath(
+        CoraconicTech.MODID,
+        "circuit_etching/beyond_energy_center_chip"
+      ),
+      new CircuitEtchingRecipe(
+        List.of(
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItems.ENERGY_CENTER_CHIP_SUPERIOR.get()),
+            4
+          ),
+          new CircuitEtchingIngredient(Ingredient.of(Items.REDSTONE), 1),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItemTags.INGOTS_ASTRACONIC),
+            1
+          ),
+          new CircuitEtchingIngredient(
+            Ingredient.of(ModItems.NEUTRINO_AEROGEL.get()),
+            1
+          )
+        ),
+        new ItemStack(ModItems.ENERGY_CENTER_CHIP_BEYOND.get(), 4),
+        81_920,
+        140
       ),
       null
     );

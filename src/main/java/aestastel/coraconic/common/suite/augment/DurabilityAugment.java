@@ -32,11 +32,12 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * 耐久增强模块（一/二/三型，全装备通用，单槽上限 8 个）：
+ * 耐久增强模块（一/二/三/四型，全装备通用，单槽上限 8 个）：
  * <ul>
  *   <li>一型（核龙）：掉耐久概率指数下降至满级 20%（5× 等效耐久）；</li>
  *   <li>二型（腾龙）：掉耐久概率指数下降至满级 2%（50× 等效耐久）；</li>
- *   <li>三型（烬龙）：掉耐久概率指数下降至满级 0.2%（500× 等效耐久）。</li>
+ *   <li>三型（烬龙）：掉耐久概率指数下降至满级 0.2%（500× 等效耐久）；</li>
+ *   <li>四型（穹龙，烬龙及以上套件均可安装）：掉耐久概率指数下降至满级 0.01%（10,000× 等效耐久）。</li>
  * </ul>
  * 仅在耐久扣除结算阶段生效，不向装备写入真实附魔。
  */
@@ -72,7 +73,8 @@ public final class DurabilityAugment implements SuiteAugment {
       "24.5%",
       "20%",
     },
-    SuiteMaterialTier.CORACONIC
+    SuiteMaterialTier.CORACONIC,
+    SuiteMaterialTier.CORACONIC.colorRgb()
   );
   public static final DurabilityAugment MK2 = new DurabilityAugment(
     2,
@@ -96,7 +98,8 @@ public final class DurabilityAugment implements SuiteAugment {
       "3.3%",
       "2%",
     },
-    SuiteMaterialTier.AVIRACONIC
+    SuiteMaterialTier.AVIRACONIC,
+    SuiteMaterialTier.AVIRACONIC.colorRgb()
   );
   public static final DurabilityAugment MK3 = new DurabilityAugment(
     3,
@@ -120,29 +123,62 @@ public final class DurabilityAugment implements SuiteAugment {
       "0.4%",
       "0.2%",
     },
-    SuiteMaterialTier.EMBERACONIC
+    SuiteMaterialTier.EMBERACONIC,
+    SuiteMaterialTier.EMBERACONIC.colorRgb()
+  );
+  public static final DurabilityAugment MK4 = new DurabilityAugment(
+    4,
+    new float[] {
+      0.3162F,
+      0.1000F,
+      0.0316F,
+      0.0100F,
+      0.0032F,
+      0.0010F,
+      0.0003F,
+      0.0001F,
+    },
+    new String[] {
+      "31.6%",
+      "10.0%",
+      "3.16%",
+      "1.00%",
+      "0.32%",
+      "0.10%",
+      "0.03%",
+      "0.01%",
+    },
+    SuiteMaterialTier.EMBERACONIC,
+    SuiteMaterialTier.ASTRACONIC.colorRgb()
   );
 
   private final int markIndex;
   private final float[] wearChances;
   private final String[] wearLabels;
   private final SuiteMaterialTier minCoreTier;
+  private final int displayColorRgb;
   private final ResourceLocation id;
 
   private DurabilityAugment(
     int markIndex,
     float[] wearChances,
     String[] wearLabels,
-    SuiteMaterialTier minCoreTier
+    SuiteMaterialTier minCoreTier,
+    int displayColorRgb
   ) {
     this.markIndex = markIndex;
     this.wearChances = wearChances;
     this.wearLabels = wearLabels;
     this.minCoreTier = minCoreTier;
+    this.displayColorRgb = displayColorRgb;
     this.id = ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
       "durability_module_" + markIndex
     );
+  }
+
+  public int displayColorRgb() {
+    return this.displayColorRgb;
   }
 
   private static int clampCount(int count) {

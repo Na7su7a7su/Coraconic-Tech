@@ -26,11 +26,12 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
 /**
- * 触及距离增强模块（一/二/三型，武器/工具专属，单槽上限 4 个）：
+ * 触及距离增强模块（一/二/三/四型，武器/工具专属，单槽上限 4 个）：
  * <ul>
  *   <li>一型（核龙）：每个 +0.5 格触及距离（上限 +2）；</li>
  *   <li>二型（腾龙）：每个 +0.75 格触及距离（上限 +3）；</li>
- *   <li>三型（烬龙）：每个 +1.5 格触及距离（上限 +6）。</li>
+ *   <li>三型（烬龙）：每个 +1.5 格触及距离（上限 +6）；</li>
+ *   <li>四型（穹龙，烬龙及以上套件均可安装）：每个 +2 格触及距离（上限 +8，穹龙套件 4× 增幅后 +32）。</li>
  * </ul>
  * 同时加成方块交互距离（{@link Attributes#BLOCK_INTERACTION_RANGE}）与实体攻击距离（{@link Attributes#ENTITY_INTERACTION_RANGE}）。
  */
@@ -57,41 +58,58 @@ public final class ReachExtensionAugment implements SuiteAugment {
     1,
     2, // 0.50
     "0.5",
-    SuiteMaterialTier.CORACONIC
+    SuiteMaterialTier.CORACONIC,
+    SuiteMaterialTier.CORACONIC.colorRgb()
   );
   public static final ReachExtensionAugment MK2 = new ReachExtensionAugment(
     2,
     3, // 0.75
     "0.75",
-    SuiteMaterialTier.AVIRACONIC
+    SuiteMaterialTier.AVIRACONIC,
+    SuiteMaterialTier.AVIRACONIC.colorRgb()
   );
   public static final ReachExtensionAugment MK3 = new ReachExtensionAugment(
     3,
     6, // 1.50
     "1.5",
-    SuiteMaterialTier.EMBERACONIC
+    SuiteMaterialTier.EMBERACONIC,
+    SuiteMaterialTier.EMBERACONIC.colorRgb()
+  );
+  public static final ReachExtensionAugment MK4 = new ReachExtensionAugment(
+    4,
+    8, // 2.00
+    "2",
+    SuiteMaterialTier.EMBERACONIC,
+    SuiteMaterialTier.ASTRACONIC.colorRgb()
   );
 
   private final int markIndex;
   private final int quarterBlocksPerModule;
   private final String perModuleLabel;
   private final SuiteMaterialTier minCoreTier;
+  private final int displayColorRgb;
   private final ResourceLocation id;
 
   private ReachExtensionAugment(
     int markIndex,
     int quarterBlocksPerModule,
     String perModuleLabel,
-    SuiteMaterialTier minCoreTier
+    SuiteMaterialTier minCoreTier,
+    int displayColorRgb
   ) {
     this.markIndex = markIndex;
     this.quarterBlocksPerModule = quarterBlocksPerModule;
     this.perModuleLabel = perModuleLabel;
     this.minCoreTier = minCoreTier;
+    this.displayColorRgb = displayColorRgb;
     this.id = ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
       "reach_extension_module_" + markIndex
     );
+  }
+
+  public int displayColorRgb() {
+    return this.displayColorRgb;
   }
 
   private static int clampCount(int count) {
@@ -116,7 +134,12 @@ public final class ReachExtensionAugment implements SuiteAugment {
         continue;
       }
       ResourceLocation id = entry.augmentId();
-      if (MK1.id.equals(id) || MK2.id.equals(id) || MK3.id.equals(id)) {
+      if (
+        MK1.id.equals(id) ||
+        MK2.id.equals(id) ||
+        MK3.id.equals(id) ||
+        MK4.id.equals(id)
+      ) {
         return true;
       }
     }

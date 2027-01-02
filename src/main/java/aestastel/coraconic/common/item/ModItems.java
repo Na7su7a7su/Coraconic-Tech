@@ -606,6 +606,10 @@ public class ModItems {
     ITEMS.register("energy_center_chip_superior", () ->
       new Item(new Item.Properties())
     );
+  public static final DeferredItem<Item> ENERGY_CENTER_CHIP_BEYOND =
+    ITEMS.register("energy_center_chip_beyond", () ->
+      new Item(new Item.Properties().fireResistant())
+    );
 
   public static final DeferredItem<Item> PRIMITIVE_COMPUTATION_CIRCUIT =
     ITEMS.register("primitive_computation_circuit", () ->
@@ -622,6 +626,10 @@ public class ModItems {
   public static final DeferredItem<Item> SUPERIOR_COMPUTATION_CIRCUIT =
     ITEMS.register("superior_computation_circuit", () ->
       new Item(new Item.Properties())
+    );
+  public static final DeferredItem<Item> BEYOND_COMPUTATION_CIRCUIT =
+    ITEMS.register("beyond_computation_circuit", () ->
+      new Item(new Item.Properties().fireResistant())
     );
   public static final DeferredItem<Item> PLUME_OF_DUSK = ITEMS.register(
     "plume_of_dusk",
@@ -950,6 +958,13 @@ public class ModItems {
         new Item.Properties().fireResistant()
       )
     );
+  public static final DeferredItem<DamageBoostModuleItem> DAMAGE_BOOST_MODULE_4 =
+    ITEMS.register("damage_boost_module_4", () ->
+      new DamageBoostModuleItem(
+        DamageBoostAugment.MK4,
+        new Item.Properties().fireResistant()
+      )
+    );
 
   // 套件增强模块：伤害倍增模块 一/二/三型
   public static final DeferredItem<DamageMultiplierModuleItem> DAMAGE_MULTIPLIER_MODULE_1 =
@@ -970,6 +985,13 @@ public class ModItems {
     ITEMS.register("damage_multiplier_module_3", () ->
       new DamageMultiplierModuleItem(
         DamageMultiplierAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+  public static final DeferredItem<DamageMultiplierModuleItem> DAMAGE_MULTIPLIER_MODULE_4 =
+    ITEMS.register("damage_multiplier_module_4", () ->
+      new DamageMultiplierModuleItem(
+        DamageMultiplierAugment.MK4,
         new Item.Properties().fireResistant()
       )
     );
@@ -1036,6 +1058,13 @@ public class ModItems {
         new Item.Properties().fireResistant()
       )
     );
+  public static final DeferredItem<FortuneLootingModuleItem> FORTUNE_LOOTING_MODULE_4 =
+    ITEMS.register("fortune_looting_module_4", () ->
+      new FortuneLootingModuleItem(
+        FortuneLootingAugment.MK4,
+        new Item.Properties().fireResistant()
+      )
+    );
 
   // 套件增强模块：伤害反射模块 一/二/三型（护甲专属）
   public static final DeferredItem<DamageReflectionModuleItem> DAMAGE_REFLECTION_MODULE_1 =
@@ -1093,6 +1122,13 @@ public class ModItems {
         new Item.Properties().fireResistant()
       )
     );
+  public static final DeferredItem<DurabilityModuleItem> DURABILITY_MODULE_4 =
+    ITEMS.register("durability_module_4", () ->
+      new DurabilityModuleItem(
+        DurabilityAugment.MK4,
+        new Item.Properties().fireResistant()
+      )
+    );
 
   // 套件增强模块：生命提升模块 一/二/三型（护甲专属，单槽上限 10 个）
   public static final DeferredItem<HealthBoostModuleItem> HEALTH_BOOST_MODULE_1 =
@@ -1107,6 +1143,13 @@ public class ModItems {
     ITEMS.register("health_boost_module_3", () ->
       new HealthBoostModuleItem(
         HealthBoostAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+  public static final DeferredItem<HealthBoostModuleItem> HEALTH_BOOST_MODULE_4 =
+    ITEMS.register("health_boost_module_4", () ->
+      new HealthBoostModuleItem(
+        HealthBoostAugment.MK4,
         new Item.Properties().fireResistant()
       )
     );
@@ -1130,6 +1173,13 @@ public class ModItems {
     ITEMS.register("reach_extension_module_3", () ->
       new ReachExtensionModuleItem(
         ReachExtensionAugment.MK3,
+        new Item.Properties().fireResistant()
+      )
+    );
+  public static final DeferredItem<ReachExtensionModuleItem> REACH_EXTENSION_MODULE_4 =
+    ITEMS.register("reach_extension_module_4", () ->
+      new ReachExtensionModuleItem(
+        ReachExtensionAugment.MK4,
         new Item.Properties().fireResistant()
       )
     );

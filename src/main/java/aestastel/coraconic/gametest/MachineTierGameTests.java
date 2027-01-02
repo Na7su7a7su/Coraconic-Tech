@@ -16432,15 +16432,46 @@ public final class MachineTierGameTests {
       "DamageReflection on ASTRACONIC must be amplified 4x"
     );
 
-    // 3. 配方存在性
+    // 3. 配方存在性 + 伤害提升四型（+7）与伤害倍增四型（最高 12×），烬龙套件均可安装
+    aestastel.coraconic.common.suite.augment.DamageBoostAugment dmgMk4 =
+      aestastel.coraconic.common.suite.augment.DamageBoostAugment.MK4;
+    aestastel.coraconic.common.suite.augment.DamageMultiplierAugment mulMk4 =
+      aestastel.coraconic.common.suite.augment.DamageMultiplierAugment.MK4;
+    helper.assertTrue(
+      dmgMk4.damagePerModule() == 7 &&
+        dmgMk4.minCoreTier() ==
+          aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC &&
+        dmgMk4.displayColorRgb() == astra.colorRgb() &&
+        mulMk4.maxMultiplierInt() == 12 &&
+        Math.abs(mulMk4.multiplierForCount(4) - 12.0D) < 1.0e-6D &&
+        mulMk4.minCoreTier() ==
+          aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC &&
+        mulMk4.displayColorRgb() == astra.colorRgb() &&
+        aestastel.coraconic.common.suite.SuiteMaterialTier.EMBERACONIC.meetsRequirement(
+          mulMk4.minCoreTier()
+        ),
+      "DamageBoost MK4 (+7) and DamageMultiplier MK4 (12x) must be accepted by EMBERACONIC and display ASTRACONIC color"
+    );
     net.minecraft.resources.ResourceLocation recipeId =
       net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
         aestastel.coraconic.CoraconicTech.MODID,
         "instrument_assembling/astraconic_suite_kit"
       );
+    net.minecraft.resources.ResourceLocation mk4RecipeId =
+      net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        aestastel.coraconic.CoraconicTech.MODID,
+        "instrument_assembling/damage_boost_module_4"
+      );
+    net.minecraft.resources.ResourceLocation mulMk4RecipeId =
+      net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+        aestastel.coraconic.CoraconicTech.MODID,
+        "instrument_assembling/damage_multiplier_module_4"
+      );
     helper.assertTrue(
-      helper.getLevel().getRecipeManager().byKey(recipeId).isPresent(),
-      "Missing astraconic_suite_kit recipe: " + recipeId
+      helper.getLevel().getRecipeManager().byKey(recipeId).isPresent() &&
+        helper.getLevel().getRecipeManager().byKey(mk4RecipeId).isPresent() &&
+        helper.getLevel().getRecipeManager().byKey(mulMk4RecipeId).isPresent(),
+      "Missing astraconic_suite_kit, damage_boost_module_4, or damage_multiplier_module_4 recipe"
     );
     helper.succeed();
   }

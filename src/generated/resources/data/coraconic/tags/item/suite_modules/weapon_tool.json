@@ -3,9 +3,11 @@
     "coraconic:damage_boost_module_1",
     "coraconic:damage_boost_module_2",
     "coraconic:damage_boost_module_3",
+    "coraconic:damage_boost_module_4",
     "coraconic:damage_multiplier_module_1",
     "coraconic:damage_multiplier_module_2",
     "coraconic:damage_multiplier_module_3",
+    "coraconic:damage_multiplier_module_4",
     "coraconic:mining_speed_module_1",
     "coraconic:mining_speed_module_2",
     "coraconic:mining_speed_module_3",
@@ -15,11 +17,16 @@
     "coraconic:fortune_looting_module_1",
     "coraconic:fortune_looting_module_2",
     "coraconic:fortune_looting_module_3",
+    "coraconic:fortune_looting_module_4",
     "coraconic:reach_extension_module_1",
     "coraconic:reach_extension_module_2",
     "coraconic:reach_extension_module_3",
+    "coraconic:reach_extension_module_4",
     "coraconic:silk_touch_module",
     "coraconic:anti_adaptation_module",
-    "coraconic:uniform_mining_module"
+    "coraconic:uniform_mining_module",
+    "coraconic:sweeping_boost_module_1",
+    "coraconic:sweeping_boost_module_2",
+    "coraconic:sweeping_boost_module_3"
   ]
 }

@@ -8,6 +8,18 @@ This document records the release history of **Coraconic Tech** from its earlies
 
 ## `0.1.x` Series — Utility Machines, Multiblock Mining & System Consolidation
 
+### `0.1.6b` — `0.1.6b_A_270102_a` (2027-01-02)
+- **Beyond Computation Circuit & Beyond Energy Center Chip**:
+  - Added fire-resistant **Beyond Computation Circuit** (`coraconic:beyond_computation_circuit`, `#c:circuits/beyond` → `#c:circuits`, `32×32` sprite) and **Beyond Energy Center Chip** (`coraconic:energy_center_chip_beyond`, `16×16` sprite), added `"beyond" -> 0xA8F532` in `TierNameColoring`, added Circuit Etching recipes, and updated `astraconic_suite_kit` plus Mk.IV modules to use `#c:circuits/beyond`.
+- **Six Astraconic-Tier Mk.IV Suite Modules (Installable in Emberaconic+ Kits)**:
+  - Added fire-resistant `damage_boost_module_4` (`+7`/module, max 16), `damage_multiplier_module_4` (exponential `12^(n/4)` up to `12×`, max 4), `fortune_looting_module_4` (max 12, `{1, 3, 5, 6, 8, 11, 15, 18, 21, 25, 30, 32}`), `reach_extension_module_4` (`+2` blocks/module, max 4), `durability_module_4` (exponential wear chance down to `0.01%`, max 8), and `health_boost_module_4` (`+4` max health/module, max 10), complete with Instrument Assembling recipes, armor/weapon tags, and `#A8F532` display coloring.
+- **Suite Kit Redesign & Dual-Accent Module Textures**:
+  - Redesigned all 4 **Suite Kits** into symmetric industrial modular dock bases (4 / 6 / 8 / 12 slot progressions) with 8-frame interpolated `.png.mcmeta` glow animations.
+  - Restored tier secondary accent colors across the 3 lower-tier suite kits, all 36 lower-tier numbered modules, and 3 standalone modules (Coraconic `#FCF044`, Aviraconic `#4EB6DF`, Emberaconic `#EF9047`) aligned with Astraconic's `#A8F532` + `#05E1FF` standard.
+- **Create Mod Compatibility**:
+  - Added `CreateCompatRecipesProvider` (`mod_loaded: "create"`) and `#c:ingots/zinc` / `#c:ingots/brass` tag constants with tag-based Brass alloying (`1× #c:ingots/copper + 1× #c:ingots/zinc → 2× create:brass_ingot`, `3200 FE / 40t`).
+- **Localization**: Synced all 7 language files to **977/977 keys**.
+
 ### `0.1.6b` — `0.1.6b_A_261231_a` (2026-12-31)
 - **Sweeping Boost Suite Modules (Mk.I / Mk.II / Mk.III)**:
   - Added `sweeping_boost_module_{1,2,3}` (Weapons & Tools, max 8 per slot, conflict group `sweeping_boost`, Mk.III fire-resistant) with exponential curves reaching **`80%` (`8..80%`) / `90%` (`9..90%`) / `100%` (`10..100%`)** via `Attributes.SWEEPING_DAMAGE_RATIO`.

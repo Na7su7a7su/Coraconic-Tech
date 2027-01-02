@@ -35,7 +35,7 @@ public class DamageBoostModuleItem extends AbstractSuiteAugmentItem {
     return super.getName(stack)
       .copy()
       .withStyle(style ->
-        style.withColor(this.damageAugment.minCoreTier().colorRgb())
+        style.withColor(this.damageAugment.displayColorRgb())
       );
   }
 

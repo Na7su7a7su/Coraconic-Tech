@@ -22,11 +22,12 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
 
 /**
- * 时运抢夺增强模块（一/二/三型）：
+ * 时运抢夺增强模块（一/二/三/四型）：
  * <ul>
  *   <li>一型（核龙）：单槽最多 3 个，等效时运/抢夺等级 {1, 2, 3}；</li>
  *   <li>二型（腾龙）：单槽最多 7 个，等效时运/抢夺等级 {1, 2, 3, 4, 5, 7, 9}；</li>
- *   <li>三型（烬龙）：单槽最多 8 个，等效时运/抢夺等级 {1, 2, 3, 4, 6, 9, 13, 18}。</li>
+ *   <li>三型（烬龙）：单槽最多 8 个，等效时运/抢夺等级 {1, 2, 3, 4, 6, 9, 13, 18}；</li>
+ *   <li>四型（穹龙，烬龙及以上套件均可安装）：单槽最多 12 个，等效时运/抢夺等级 {1, 3, 5, 6, 8, 11, 15, 18, 21, 25, 30, 32}。</li>
  * </ul>
  * 仅在结算阶段通过 {@link GetEnchantmentLevelEvent} 叠加等效时运与抢夺等级，不向装备写入真实附魔。
  */
@@ -41,36 +42,52 @@ public final class FortuneLootingAugment implements SuiteAugment {
   public static final FortuneLootingAugment MK1 = new FortuneLootingAugment(
     1,
     new int[] { 1, 2, 3 },
-    SuiteMaterialTier.CORACONIC
+    SuiteMaterialTier.CORACONIC,
+    SuiteMaterialTier.CORACONIC.colorRgb()
   );
   public static final FortuneLootingAugment MK2 = new FortuneLootingAugment(
     2,
     new int[] { 1, 2, 3, 4, 5, 7, 9 },
-    SuiteMaterialTier.AVIRACONIC
+    SuiteMaterialTier.AVIRACONIC,
+    SuiteMaterialTier.AVIRACONIC.colorRgb()
   );
   public static final FortuneLootingAugment MK3 = new FortuneLootingAugment(
     3,
     new int[] { 1, 2, 3, 4, 6, 9, 13, 18 },
-    SuiteMaterialTier.EMBERACONIC
+    SuiteMaterialTier.EMBERACONIC,
+    SuiteMaterialTier.EMBERACONIC.colorRgb()
+  );
+  public static final FortuneLootingAugment MK4 = new FortuneLootingAugment(
+    4,
+    new int[] { 1, 3, 5, 6, 8, 11, 15, 18, 21, 25, 30, 32 },
+    SuiteMaterialTier.EMBERACONIC,
+    SuiteMaterialTier.ASTRACONIC.colorRgb()
   );
 
   private final int markIndex;
   private final int[] bonusLevels;
   private final SuiteMaterialTier minCoreTier;
+  private final int displayColorRgb;
   private final ResourceLocation id;
 
   private FortuneLootingAugment(
     int markIndex,
     int[] bonusLevels,
-    SuiteMaterialTier minCoreTier
+    SuiteMaterialTier minCoreTier,
+    int displayColorRgb
   ) {
     this.markIndex = markIndex;
     this.bonusLevels = bonusLevels;
     this.minCoreTier = minCoreTier;
+    this.displayColorRgb = displayColorRgb;
     this.id = ResourceLocation.fromNamespaceAndPath(
       CoraconicTech.MODID,
       "fortune_looting_module_" + markIndex
     );
+  }
+
+  public int displayColorRgb() {
+    return this.displayColorRgb;
   }
 
   private int clampCount(int count) {

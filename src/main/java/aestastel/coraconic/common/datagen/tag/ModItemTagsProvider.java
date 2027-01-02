@@ -354,11 +354,15 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     tag(ModItemTags.CIRCUITS_SUPERIOR).add(
       ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get()
     );
+    tag(ModItemTags.CIRCUITS_BEYOND).add(
+      ModItems.BEYOND_COMPUTATION_CIRCUIT.get()
+    );
     tag(ModItemTags.CIRCUITS)
       .add(ModItems.PRIMITIVE_COMPUTATION_CIRCUIT.get())
       .add(ModItems.ENHANCED_COMPUTATION_CIRCUIT.get())
       .add(ModItems.ASCENDANT_COMPUTATION_CIRCUIT.get())
-      .add(ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get());
+      .add(ModItems.SUPERIOR_COMPUTATION_CIRCUIT.get())
+      .add(ModItems.BEYOND_COMPUTATION_CIRCUIT.get());
 
     // 工具：将锡、铅、核龙金属与腾龙金属四套工具挂到原版工具标签。
     // Tools: attach the tin, lead, coraconic, and aviraconic tool sets to vanilla tool tags.
@@ -424,9 +428,11 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .add(ModItems.DAMAGE_BOOST_MODULE_1.get())
       .add(ModItems.DAMAGE_BOOST_MODULE_2.get())
       .add(ModItems.DAMAGE_BOOST_MODULE_3.get())
+      .add(ModItems.DAMAGE_BOOST_MODULE_4.get())
       .add(ModItems.DAMAGE_MULTIPLIER_MODULE_1.get())
       .add(ModItems.DAMAGE_MULTIPLIER_MODULE_2.get())
       .add(ModItems.DAMAGE_MULTIPLIER_MODULE_3.get())
+      .add(ModItems.DAMAGE_MULTIPLIER_MODULE_4.get())
       .add(ModItems.MINING_SPEED_MODULE_1.get())
       .add(ModItems.MINING_SPEED_MODULE_2.get())
       .add(ModItems.MINING_SPEED_MODULE_3.get())
@@ -436,12 +442,17 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .add(ModItems.FORTUNE_LOOTING_MODULE_1.get())
       .add(ModItems.FORTUNE_LOOTING_MODULE_2.get())
       .add(ModItems.FORTUNE_LOOTING_MODULE_3.get())
+      .add(ModItems.FORTUNE_LOOTING_MODULE_4.get())
       .add(ModItems.REACH_EXTENSION_MODULE_1.get())
       .add(ModItems.REACH_EXTENSION_MODULE_2.get())
       .add(ModItems.REACH_EXTENSION_MODULE_3.get())
+      .add(ModItems.REACH_EXTENSION_MODULE_4.get())
       .add(ModItems.SILK_TOUCH_MODULE.get())
       .add(ModItems.ANTI_ADAPTATION_MODULE.get())
-      .add(ModItems.UNIFORM_MINING_MODULE.get());
+      .add(ModItems.UNIFORM_MINING_MODULE.get())
+      .add(ModItems.SWEEPING_BOOST_MODULE_1.get())
+      .add(ModItems.SWEEPING_BOOST_MODULE_2.get())
+      .add(ModItems.SWEEPING_BOOST_MODULE_3.get());
     tag(ModItemTags.SUITE_MODULES_ARMOR)
       .add(ModItems.DAMAGE_REFLECTION_MODULE_1.get())
       .add(ModItems.DAMAGE_REFLECTION_MODULE_2.get())
@@ -451,7 +462,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
       .add(ModItems.EFFECT_FILTER_MODULE_3.get())
       .add(ModItems.HEALTH_BOOST_MODULE_1.get())
       .add(ModItems.HEALTH_BOOST_MODULE_2.get())
-      .add(ModItems.HEALTH_BOOST_MODULE_3.get());
+      .add(ModItems.HEALTH_BOOST_MODULE_3.get())
+      .add(ModItems.HEALTH_BOOST_MODULE_4.get());
     tag(ModItemTags.SUITE_MODULES_HELMET);
     tag(ModItemTags.SUITE_MODULES_CHESTPLATE);
     tag(ModItemTags.SUITE_MODULES_LEGGINGS)

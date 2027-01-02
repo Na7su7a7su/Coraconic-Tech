@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 512000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:health_boost_module_3"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:resonance_module_coupler"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/astraconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/beyond"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:revival_mint"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:health_boost_module_4"
+  },
+  "time": 160
+}

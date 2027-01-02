@@ -35,7 +35,7 @@ public class DurabilityModuleItem extends AbstractSuiteAugmentItem {
     return super.getName(stack)
       .copy()
       .withStyle(style ->
-        style.withColor(this.durabilityAugment.minCoreTier().colorRgb())
+        style.withColor(this.durabilityAugment.displayColorRgb())
       );
   }
 

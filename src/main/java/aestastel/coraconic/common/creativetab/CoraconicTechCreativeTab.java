@@ -107,10 +107,12 @@ public final class CoraconicTechCreativeTab {
           output.accept(ModItems.ENERGY_CENTER_CHIP_ENHANCED);
           output.accept(ModItems.ENERGY_CENTER_CHIP_ASCENDANT);
           output.accept(ModItems.ENERGY_CENTER_CHIP_SUPERIOR);
+          output.accept(ModItems.ENERGY_CENTER_CHIP_BEYOND);
           output.accept(ModItems.PRIMITIVE_COMPUTATION_CIRCUIT);
           output.accept(ModItems.ENHANCED_COMPUTATION_CIRCUIT);
           output.accept(ModItems.ASCENDANT_COMPUTATION_CIRCUIT);
           output.accept(ModItems.SUPERIOR_COMPUTATION_CIRCUIT);
+          output.accept(ModItems.BEYOND_COMPUTATION_CIRCUIT);
           output.accept(ModItems.RAW_LEAD);
           output.accept(ModItems.RAW_TIN);
           output.accept(ModItems.RAW_SILVER);

@@ -1,0 +1,41 @@
+{
+  "type": "coraconic:instrument_assembling",
+  "energy": 512000,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:reach_extension_module_3"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "coraconic:resonance_module_coupler"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:ingots/astraconic"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "tag": "c:circuits/beyond"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "coraconic:spatial_scaling_core"
+      }
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "coraconic:reach_extension_module_4"
+  },
+  "time": 160
+}

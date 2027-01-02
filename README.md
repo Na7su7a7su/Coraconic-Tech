@@ -27,7 +27,7 @@
 ---
 
 > [!WARNING]
-> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6b`, latest tag `0.1.6b_A_261231_a`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
+> **Early Development Notice**: Coraconic Tech is under active development (version `0.1.6b`, latest tag `0.1.6b_A_270102_a`). Registry IDs, recipes, and balance numbers may still change, and **backwards compatibility with older saves is not guaranteed**.
 
 ## Table of Contents
 
@@ -51,7 +51,18 @@
 
 ## Latest Highlights
 
-**`0.1.6b`** (latest commit `0.1.6b_A_261231_a`, 2026-12-31):
+**`0.1.6b`** (latest commit `0.1.6b_A_270102_a`, 2027-01-02):
+
+- **Beyond Computation Circuit, Beyond Energy Center Chip & 6 Astraconic Mk.IV Suite Modules**:
+  - Added fire-resistant 5th-tier **Beyond Computation Circuit** (`coraconic:beyond_computation_circuit`, `#c:circuits/beyond` → `#c:circuits`, `32×32` sprite) and **Beyond Energy Center Chip** (`coraconic:energy_center_chip_beyond`, `16×16` sprite) with Astraconic lime (`#A8F532`) tier coloring and Circuit Etching recipes; upgraded Astraconic Suite Kit and Mk.IV modules to use `#c:circuits/beyond`.
+  - Added 6 fire-resistant Astraconic-tier **Mk.IV Suite Modules** (all installable in **Emberaconic and Astraconic Suite Kits**): **Damage Boost Mk.IV** (`+7`/module, max 16), **Damage Multiplier Mk.IV** (exponential up to `12×`, max 4), **Fortune & Looting Mk.IV** (max 12, levels `1, 3, 5, 6, 8, 11, 15, 18, 21, 25, 30, 32`), **Reach Extension Mk.IV** (`+2` blocks/module, max 4), **Energy Efficiency / Durability Mk.IV** (exponential wear reduction down to `0.01%`, max 8), and **Health Boost Mk.IV** (`+4` max health/module, max 10); synced all 7 languages to **977 keys**.
+- **Suite Kit Redesign, Animated Glow & Unified Dual-Accent Module Palette**:
+  - Redesigned all 4 **Upgrade Suite Kits** as symmetric industrial modular dock bases progressing across 4 / 6 / 8 / 12 slot arrays with 8-frame interpolated `.png.mcmeta` glow animations.
+  - Restored tier secondary accent colors across all lower-tier suite kits, 36 numbered modules, and 3 standalone modules (Coraconic gold-yellow `#FCF044`, Aviraconic sky-blue `#4EB6DF`, Emberaconic flame-orange `#EF9047`) matching Astraconic's lime + cyan-blue dual-tone standard.
+- **Create Mod Compatibility**:
+  - Added `CreateCompatRecipesProvider` (`mod_loaded: create`) with tag-based Brass alloying (`1× #c:ingots/copper + 1× #c:ingots/zinc → 2× create:brass_ingot`, `3200 FE / 40t`) and common `#c:ingots/zinc` / `#c:ingots/brass` tag constants.
+
+**`0.1.6b`** (`0.1.6b_A_261231_a`, 2026-12-31):
 
 - **Astraconic Upgrade Suite, Astraconic Core & Armor Trim**:
   - Added the 4th-tier **Astraconic Suite Kit** (`coraconic:astraconic_suite_kit`, 12 slots, `640k FE / 200t` install, Instrument Assembling recipe): amplifies **7 numeric suite modules** (Damage Boost, Damage Multiplier, Attack Speed Boost, Mining Speed, Reach Extension, Damage Reflection, and Health Boost) to **`4×`** with live amplified readouts in tooltips and the configuration screen.

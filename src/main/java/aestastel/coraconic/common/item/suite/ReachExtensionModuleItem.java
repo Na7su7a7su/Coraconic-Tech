@@ -35,7 +35,7 @@ public class ReachExtensionModuleItem extends AbstractSuiteAugmentItem {
     return super.getName(stack)
       .copy()
       .withStyle(style ->
-        style.withColor(this.reachAugment.minCoreTier().colorRgb())
+        style.withColor(this.reachAugment.displayColorRgb())
       );
   }
 

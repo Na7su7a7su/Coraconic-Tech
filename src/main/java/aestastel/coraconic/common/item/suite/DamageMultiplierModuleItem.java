@@ -35,7 +35,7 @@ public class DamageMultiplierModuleItem extends AbstractSuiteAugmentItem {
     return super.getName(stack)
       .copy()
       .withStyle(style ->
-        style.withColor(this.multiplierAugment.minCoreTier().colorRgb())
+        style.withColor(this.multiplierAugment.displayColorRgb())
       );
   }
 

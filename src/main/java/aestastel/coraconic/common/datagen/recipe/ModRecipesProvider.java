@@ -10,6 +10,7 @@
 package aestastel.coraconic.common.datagen.recipe;
 
 import aestastel.coraconic.common.datagen.recipe.ae2Compat.AE2CompatRecipesProvider;
+import aestastel.coraconic.common.datagen.recipe.createCompat.CreateCompatRecipesProvider;
 import aestastel.coraconic.common.datagen.recipe.mekanismCompat.MekanismCompatRecipesProvider;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -55,7 +56,8 @@ public class ModRecipesProvider implements DataProvider {
       new ModExtractionSeparationRecipesProvider(output, registries),
       new ModSmeltingRecipesProvider(output, registries),
       new MekanismCompatRecipesProvider(output, registries),
-      new AE2CompatRecipesProvider(output, registries)
+      new AE2CompatRecipesProvider(output, registries),
+      new CreateCompatRecipesProvider(output, registries)
     );
   }
 
